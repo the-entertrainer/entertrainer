@@ -17,16 +17,11 @@ useSeoMeta({
 <template>
   <div class="el">
     <div class="el__wrap">
-      <header class="el__head">
-        <span class="br-meta el__kicker">Elevate · Ep 01 · EN / हिन्दी · CC</span>
-        <h1 class="el__title br-display">{{ featured.title }}</h1>
-      </header>
+      <h1 class="el__title br-display">{{ featured.title }}</h1>
 
       <EdElevateVideoPlayer ref="playerRef" :slug="featured.slug" />
 
-      <p class="el__dek">{{ featured.dek }}</p>
-
-      <div class="el__chs" role="group" aria-label="Jump to chapter">
+      <div class="el__chs" role="group" aria-label="Chapters">
         <button
           v-for="(ch, i) in featured.chapters"
           :key="ch.label"
@@ -43,11 +38,9 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.el { background: var(--paper); color: var(--ink); padding: 16px var(--hub-gutter, 16px) 84px; }
+.el { background: var(--paper); color: var(--ink); padding: 18px var(--hub-gutter, 16px) 84px; }
 .el__wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
-.el__kicker { color: var(--accent-text); display: block; margin-bottom: 5px; }
-.el__title { font-size: clamp(24px, 3.8vw, 42px); line-height: 1.04; margin: 0; }
-.el__dek { margin: 0; font: 400 14.5px/1.5 var(--font-ui); color: var(--muted); max-width: 64ch; }
+.el__title { font-size: clamp(22px, 3.4vw, 38px); line-height: 1.06; margin: 0; }
 .el__chs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .el__chs::-webkit-scrollbar { display: none; }
 .el__ch {

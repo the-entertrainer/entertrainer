@@ -79,21 +79,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <span class="mh__search-label" aria-hidden="true">Index</span>
           <kbd class="mh__kbd" aria-hidden="true">{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
         </button>
-        <button
-          v-if="wotdEnabled"
-          type="button"
-          class="mh__icon mh__icon--wotd u-icon-btn"
-          aria-haspopup="dialog"
-          :aria-label="wotdDot ? 'WOTD — new for today' : 'WOTD'"
-          @click="openWotd()"
-        >
-          <span class="mh__wotd" aria-hidden="true">
-            <span class="mh__wotd-tile mh__wotd-tile--a">W</span>
-            <span class="mh__wotd-tile mh__wotd-tile--b">O</span>
-            <span class="mh__wotd-tile mh__wotd-tile--c">D</span>
-          </span>
-          <span v-if="wotdDot" class="mh__dot" aria-hidden="true" />
-        </button>
 
         <button
           type="button"
@@ -131,15 +116,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <span>{{ l.label }}</span>
           <EdSignalIcon name="external" />
         </NuxtLink>
-        <button
-          v-if="wotdEnabled"
-          type="button"
-          class="mh__sheet-link mh__sheet-wotd"
-          @click="open = false; openWotd()"
-        >
-          <span>{{ wotdDot ? 'WOTD · new' : 'WOTD' }}</span>
-          <EdSignalIcon name="word" />
-        </button>
         <button type="button" class="mh__sheet-link mh__sheet-settings mh__sheet-search" @click="open = false; indexOpen = true">
           <span>Search</span>
           <EdSignalIcon name="search" />

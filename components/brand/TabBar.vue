@@ -141,7 +141,8 @@ function tap(i: number) {
     left: 12px;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 8000;
+    z-index: var(--z-tabbar, 60);
+    transition: transform 0.24s ease, opacity 0.2s ease;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     height: 64px;
@@ -191,4 +192,5 @@ function tap(i: number) {
 }
 .tb__pill.is-dragging { transition: none; scale: 1.04 0.96; }
 @media (prefers-reduced-motion: reduce) { .tb__pill, .tb__ico { transition: none; } }
+:global(html[data-overlay-open="true"]) .tb { opacity: 0; pointer-events: none; transform: translateY(130%); }
 </style>

@@ -275,7 +275,9 @@
   --z-page: 1;
   --z-sticky: 20;
   --z-chrome: 40;
-  --z-overlay: 60;
+  --z-tabbar: 60;
+  --z-overlay: 9200;
+  --z-preloader: 9999;
 
   --dur-tap:  120ms;
   --dur-fast: 220ms;

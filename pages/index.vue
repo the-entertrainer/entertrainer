@@ -15,6 +15,7 @@ const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
 const flagshipVideo = ELEVATE_VIDEOS[0]
 const flagshipSkill = LLM_SKILLS[0]
+const { openGame: openWotd } = useDailyWord()
 
 type MenuKey = 'elevate' | 'empower' | 'engage'
 const openKey = ref<MenuKey | null>(null)
@@ -168,6 +169,13 @@ onMounted(() => nextTick(play))
                 <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </NuxtLink>
+            <button type="button" class="mn__item mn__item--btn" @click="openWotd()">
+              <span class="mn__item-t">Word of the Day</span>
+              <span class="br-meta mn__card-m">Daily Puzzle</span>
+              <svg class="mn__arr" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -362,6 +370,7 @@ onMounted(() => nextTick(play))
   text-decoration: none;
   color: var(--ink);
 }
+.mn__item--btn { width: 100%; background: transparent; border: 0; text-align: left; cursor: pointer; }
 .mn__item-t { font: 700 clamp(18px, 2vw, 24px)/1.2 var(--font-ui); letter-spacing: -0.02em; }
 .mn__arr { transition: transform 0.22s ease; }
 .mn__item:hover .mn__arr { transform: translateX(4px); }

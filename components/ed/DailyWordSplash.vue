@@ -355,12 +355,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .wotd {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-overlay) + 30);
+  z-index: var(--z-overlay, 9200);
   display: grid;
-  place-items: end center;
-  padding: max(12rem, var(--safe-top)) 12rem max(12rem, var(--safe-bottom));
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
-  backdrop-filter: blur(3px);
+  place-items: center;
+  padding: max(16rem, var(--safe-top)) 16rem max(16rem, var(--safe-bottom));
+  background: rgba(18, 17, 15, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 @media (min-width: 560px) {
   .wotd { place-items: center; }
@@ -368,18 +369,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .wotd__panel {
   position: relative;
   isolation: isolate;
-  width: min(420rem, 100%);
-  padding: 16rem 16rem 14rem;
+  width: min(440rem, 100%);
+  max-height: calc(100dvh - 32rem);
+  overflow-y: auto;
+  padding: 22rem 20rem 20rem;
   background: var(--paper);
   color: var(--ink);
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-l) var(--radius-l) var(--radius-m) var(--radius-m);
-  box-shadow: 5rem 5rem 0 color-mix(in srgb, var(--ink) 88%, transparent);
+  border: 1.5px solid var(--ink);
+  border-radius: 18rem;
+  box-shadow: 0 24rem 64rem -16rem rgba(0, 0, 0, 0.45);
   animation: wotd-in 240ms var(--ease-out) both;
   opacity: 1;
 }
 @media (min-width: 560px) {
-  .wotd__panel { border-radius: var(--radius-l); padding: 20rem 22rem 18rem; }
+  .wotd__panel { border-radius: 20rem; padding: 24rem 26rem 22rem; }
 }
 @keyframes wotd-in {
   from { opacity: 0; transform: translateY(14rem) scale(.98); }

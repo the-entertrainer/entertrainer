@@ -1,61 +1,117 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'Engage · Stack · Entertrainer',
-  description: 'Play Stack — a crisp 3D WebGL arcade game about timing and rhythm.',
-  ogTitle: 'Engage · Stack',
-  ogDescription: 'Tap to drop. Only the overlap stays.'
+  title: 'Engage · Entertrainer',
+  description: 'Play Stack and Word of the Day.',
+  ogTitle: 'Engage · Entertrainer',
+  ogDescription: 'Play Stack and Word of the Day.'
 })
+
+const { openGame: openWotd, solvedToday } = useDailyWord()
 </script>
 
 <template>
   <div class="eng">
     <div class="eng__wrap">
-      <header class="eng__head">
-        <span class="br-meta eng__kicker">Engage · 3D Arcade</span>
-        <h1 class="eng__title br-display">Stack</h1>
-      </header>
+      <h1 class="eng__title br-display">Engage</h1>
 
-      <NuxtLink to="/engage/stack" class="eng__card">
-        <div class="eng__visual" aria-hidden="true">
-          <svg viewBox="0 0 360 170" class="eng__svg">
-            <rect x="74" y="122" width="212" height="24" rx="5" fill="#12110F" />
-            <rect x="90" y="94" width="180" height="24" rx="5" fill="#2A2823" />
-            <rect x="106" y="66" width="148" height="24" rx="5" fill="#FFD43B" />
-            <rect x="134" y="38" width="120" height="24" rx="5" fill="#E8542A" />
-          </svg>
-        </div>
-        <div class="eng__body">
-          <span class="br-meta eng__tag">WebGL · Touch &amp; Keyboard</span>
-          <p class="eng__line">Tap to drop each sliding block. Only the overlap stays.</p>
-          <span class="fx-btn fx-btn--sun eng__cta">
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <polygon points="7,4 20,12 7,20" fill="currentColor" />
+      <div class="eng__grid">
+        <!-- 01 · Stack -->
+        <NuxtLink to="/engage/stack" class="eng__card">
+          <div class="eng__visual" aria-hidden="true">
+            <svg viewBox="0 0 320 150" class="eng__svg">
+              <rect x="64" y="108" width="192" height="22" rx="5" fill="#161618" />
+              <rect x="78" y="82" width="164" height="22" rx="5" fill="#2A2823" />
+              <rect x="94" y="56" width="132" height="22" rx="5" fill="#FFD43B" />
+              <rect x="118" y="30" width="106" height="22" rx="5" fill="#E8542A" />
             </svg>
-            <span>Play Stack</span>
-          </span>
-        </div>
-      </NuxtLink>
+          </div>
+          <div class="eng__body">
+            <span class="br-meta eng__tag">3D Arcade</span>
+            <h2 class="eng__name">Stack</h2>
+            <p class="eng__line">Tap to drop. Only the overlap stays.</p>
+            <span class="eng__cta">Play Stack</span>
+          </div>
+        </NuxtLink>
+
+        <!-- 02 · Word of the Day -->
+        <button type="button" class="eng__card eng__card--btn" @click="openWotd()">
+          <div class="eng__visual eng__visual--wotd" aria-hidden="true">
+            <div class="eng__tiles">
+              <span class="eng__tile eng__tile--y">W</span>
+              <span class="eng__tile">O</span>
+              <span class="eng__tile eng__tile--y">D</span>
+            </div>
+          </div>
+          <div class="eng__body">
+            <span class="br-meta eng__tag">{{ solvedToday ? 'Solved Today' : 'Daily Puzzle' }}</span>
+            <h2 class="eng__name">Word of the Day</h2>
+            <p class="eng__line">Unscramble today’s word from one clue.</p>
+            <span class="eng__cta">{{ solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
+          </div>
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.eng { background: var(--paper); color: var(--ink); padding: 18px var(--hub-gutter, 16px) 84px; }
-.eng__wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; }
-.eng__kicker { color: var(--accent-text); display: block; margin-bottom: 4px; }
-.eng__title { font-size: clamp(32px, 5vw, 56px); margin: 0; line-height: 0.96; }
+.eng { background: var(--paper); color: var(--ink); padding: 20px var(--hub-gutter, 16px) 92px; }
+.eng__wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
+.eng__title { font-size: clamp(32px, 5vw, 52px); margin: 0; line-height: 0.96; }
+.eng__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .eng__grid { grid-template-columns: 1fr; } }
+
 .eng__card {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: center;
-  padding: 18px; border-radius: 16px;
-  background: var(--br-ink); color: var(--br-paper);
-  text-decoration: none; border: 1px solid var(--line-strong);
-  transition: transform 0.18s var(--br-ease);
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--br-ink);
+  color: var(--br-paper);
+  text-decoration: none;
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
-.eng__card:hover { transform: translateY(-2px); }
-@media (max-width: 680px) { .eng__card { grid-template-columns: 1fr; gap: 14px; } }
-.eng__visual { aspect-ratio: 16 / 9; border-radius: 10px; background: var(--br-paper); display: grid; place-items: center; padding: 10px; }
+.eng__card:hover { transform: translateY(-2px); border-color: #FFD43B; }
+
+.eng__visual {
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--br-paper);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
 .eng__svg { width: 100%; height: auto; display: block; }
-.eng__tag { color: var(--br-sun); display: block; margin-bottom: 6px; }
-.eng__line { margin: 0 0 14px; font: 400 14.5px/1.45 var(--font-ui); color: rgba(247, 241, 228, 0.82); }
-.eng__cta { min-height: 40px; padding: 0 18px; font-size: 14px; pointer-events: none; }
+.eng__tiles { display: flex; gap: 10px; }
+.eng__tile {
+  width: 50px;
+  height: 54px;
+  border-radius: 10px;
+  border: 2px solid #161618;
+  background: #FFFFFF;
+  color: #161618;
+  display: grid;
+  place-items: center;
+  font: 800 24px/1 var(--font-ui);
+}
+.eng__tile--y { background: #FFD43B; }
+
+.eng__body { display: grid; gap: 6px; justify-items: start; }
+.eng__tag { color: #FFD43B; }
+.eng__name { margin: 0; font: 800 24px/1.1 var(--font-ui); letter-spacing: -0.03em; color: #FFFFFF; }
+.eng__line { margin: 0 0 8px; font: 400 14px/1.45 var(--font-ui); color: rgba(255, 255, 255, 0.78); }
+.eng__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #FFD43B;
+  color: #161618;
+  font: 700 13px/1 var(--font-ui);
+}
 </style>

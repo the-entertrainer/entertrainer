@@ -95,16 +95,16 @@ onMounted(() => nextTick(play))
 
         <div class="mn__panel" :inert="openKey !== 'elevate'">
           <div class="mn__panel-in">
-            <NuxtLink v-if="flagshipVideo" :to="`/elevate/${flagshipVideo.slug}`" class="mn__card">
+            <NuxtLink v-for="v in ELEVATE_VIDEOS" :key="v.slug" :to="`/elevate/${v.slug}`" class="mn__card">
               <span class="mn__thumb">
-                <img :src="flagshipVideo.poster" :alt="flagshipVideo.title" loading="lazy" decoding="async">
+                <img :src="v.poster" :alt="v.title" loading="lazy" decoding="async">
                 <span class="mn__play" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="16" height="16"><polygon points="7,4 20,12 7,20" fill="currentColor" /></svg>
                 </span>
               </span>
               <span class="mn__card-copy">
-                <span class="mn__card-t">{{ flagshipVideo.title }}</span>
-                <span class="br-meta mn__card-m">{{ flagshipVideo.tracks.en.duration }} · EN / हिन्दी</span>
+                <span class="mn__card-t">{{ v.title }}</span>
+                <span class="br-meta mn__card-m">{{ v.tracks.en.duration }} · EN / हिन्दी</span>
               </span>
             </NuxtLink>
           </div>

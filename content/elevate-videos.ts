@@ -19,6 +19,35 @@ export interface ElevateVideo {
 
 export const ELEVATE_VIDEOS: ElevateVideo[] = [
   {
+    slug: 'learn-better-prompting-in-60-seconds',
+    title: 'Learn better prompting under 60 seconds',
+    dek: 'Four peer-reviewed prompting techniques from Stanford, OpenAI, Meta AI, and CMU that double AI output quality in under a minute.',
+    poster: '/videos/elevate/prompting-60s-poster.jpg',
+    chapters: [
+      { time: 0, label: 'The Search-Bar Trap' },
+      { time: 6, label: 'Edges Beat Middle' },
+      { time: 18, label: 'Contrastive Anchors' },
+      { time: 28, label: 'Verify First' },
+      { time: 38, label: 'Self-Refine Loop' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/prompting-60s-en.mp4',
+        vtt: '/videos/elevate/prompting-60s-en.vtt',
+        duration: '0:48'
+      },
+      hi: {
+        label: 'Hindi',
+        nativeLabel: 'हिन्दी',
+        video: '/videos/elevate/prompting-60s-hi.mp4',
+        vtt: '/videos/elevate/prompting-60s-hi.vtt',
+        duration: '0:55'
+      }
+    }
+  },
+  {
     slug: 'how-claude-and-chatgpt-work',
     title: 'You know what Claude or ChatGPT is, but how do they work?',
     dek: 'Follow one real question — "Why is the sky blue?" — step by step through tokenization, embeddings, attention, and next-word prediction until the final reply appears.',

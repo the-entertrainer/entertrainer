@@ -221,6 +221,7 @@ export function useDailyWord() {
   })
 
   const featureEnabled = computed(() => settings.value.wordOfTheDay)
+  const solvedToday = computed(() => record.value?.date === today && record.value?.status === 'solved')
 
   /** @deprecated auto-popup removed — use openGame() from masthead / home. */
   function shouldShow(): boolean {
@@ -249,7 +250,6 @@ export function useDailyWord() {
   function openGame() {
     if (!import.meta.client) return
     refresh()
-    if (!settings.value.wordOfTheDay) return
     open.value = true
   }
 
@@ -275,6 +275,7 @@ export function useDailyWord() {
     shouldShow,
     hasNotification,
     featureEnabled,
+    solvedToday,
     markSolved,
     markSkipped,
     markRevealed,

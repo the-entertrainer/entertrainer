@@ -2,44 +2,70 @@
 import { useThemeStore } from '~/stores/theme'
 
 /**
- * Fixed Bottom Press Bar + Slide-Up "In This Edition" Contents Drawer
- * modeled directly on thefold.news.
+ * Fixed Bottom Press Bar + Vertical Tick-Mark Progress Ruler + Multi-Column
+ * "IN THIS EDITION" Drawer calibrated to live thefold.news observation.
  */
 const route = useRoute()
 const theme = useThemeStore()
 const drawerOpen = ref(false)
-const activeFolio = useState<string>('fold-active-folio', () => 'A1 Front page')
+const activeFolio = useState<string>('fold-active-folio', () => 'Page 1 · Front')
+const scrollPct = ref(0)
+const belowFold = ref(false)
+const motionReduced = ref(false)
 
 const editionPages = [
-  { to: '/', folio: 'A1', name: 'Front page', patch: 'patch--k', hed: 'Learning people actually remember.' },
-  { to: '/elevate', folio: 'A2', name: 'Elevate', patch: 'patch--y', hed: 'You know what Claude or ChatGPT is, but how do they work?' },
-  { to: '/empower', folio: 'A3', name: 'Empower', patch: 'patch--c', hed: 'master-chief & universal skills for any LLM.' },
-  { to: '/engage', folio: 'A4', name: 'Engage', patch: 'patch--e', hed: 'Stack — 3D timing & focus arcade.' },
-  { to: '/about', folio: 'A5', name: 'Colophon', patch: 'patch--ky', hed: 'Naveen Jose — story-first instructional design.' }
+  { to: '/', folio: 'Page 1', name: 'Front', patch: 'patch--k', color: 'var(--ink)', hed: 'Learning people actually remember.' },
+  { to: '/elevate', folio: 'Page 2', name: 'Elevate', patch: 'patch--y', color: 'var(--yellow)', hed: 'You know what Claude or ChatGPT is, but how do they work?' },
+  { to: '/empower', folio: 'Page 3', name: 'Empower', patch: 'patch--c', color: 'var(--cyan)', hed: 'master-chief & universal skills for any LLM.' },
+  { to: '/engage', folio: 'Page 4', name: 'Engage', patch: 'patch--e', color: 'var(--forest)', hed: 'Stack — 3D WebGL timing & focus arcade.' },
+  { to: '/about', folio: 'Last Page', name: 'Colophon', patch: 'patch--ky', color: 'var(--rust)', hed: 'Naveen Jose — story-first instructional design.' }
 ]
 
 const currentFolioLabel = computed(() => {
-  if (route.path === '/') return activeFolio.value || 'A1 Front page'
+  if (route.path === '/') return activeFolio.value || 'Page 1 · Front'
   const match = editionPages.find((p) => p.to !== '/' && route.path.startsWith(p.to))
-  return match ? `${match.folio} ${match.name}` : 'A1 Front page'
+  return match ? `${match.folio} · ${match.name}` : 'Page 1 · Front'
 })
 
-function toggleDrawer() {
-  drawerOpen.value = !drawerOpen.value
-}
-function closeDrawer() {
-  drawerOpen.value = false
+const rulerStatus = computed(() => {
+  if (route.path === '/') {
+    return belowFold.value ? `Below the fold · ${scrollPct.value}%` : 'Above the fold'
+  }
+  return `${scrollPct.value}% read`
+})
+
+function updateScrollRuler() {
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+  const y = window.scrollY
+  scrollPct.value = Math.min(100, Math.max(0, Math.round((y / max) * 100)))
+  belowFold.value = y > window.innerHeight * 0.55
 }
 
-watch(() => route.path, closeDrawer)
+function toggleMotion() {
+  motionReduced.value = !motionReduced.value
+  document.documentElement.setAttribute('data-reduce-motion', motionReduced.value ? 'on' : 'off')
+}
+
+onMounted(() => {
+  motionReduced.value = document.documentElement.getAttribute('data-reduce-motion') === 'on'
+  updateScrollRuler()
+  window.addEventListener('scroll', updateScrollRuler, { passive: true })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateScrollRuler)
+})
+
+watch(() => route.path, () => {
+  drawerOpen.value = false
+  requestAnimationFrame(updateScrollRuler)
+})
 </script>
 
 <template>
   <div class="pbar-wrap">
-    <!-- Backdrop -->
-    <div v-if="drawerOpen" class="pbar-backdrop" @click="closeDrawer" />
+    <div v-if="drawerOpen" class="pbar-backdrop" @click="drawerOpen = false" />
 
-    <!-- Slide-Up "In This Edition" Contents Drawer -->
+    <!-- Multi-Column "IN THIS EDITION" Drawer -->
     <aside
       id="edition-drawer"
       class="ed-drawer"
@@ -47,50 +73,61 @@ watch(() => route.path, closeDrawer)
       aria-label="In this edition"
     >
       <div class="ed-drawer__head">
-        <span class="ed-drawer__kicker">In this edition · Vol. I</span>
-        <button type="button" class="ed-drawer__close" @click="closeDrawer">Close</button>
+        <span class="ed-drawer__kicker">In this edition · Edition 1</span>
+        <button type="button" class="ed-drawer__close" @click="drawerOpen = false">Close</button>
       </div>
-      <ol class="ed-drawer__list">
-        <li v-for="p in editionPages" :key="p.to">
-          <NuxtLink :to="p.to" class="ed-drawer__item" @click="closeDrawer">
-            <span class="patch" :class="p.patch" aria-hidden="true" />
-            <span class="ed-drawer__folio">{{ p.folio }}</span>
-            <span class="ed-drawer__name">{{ p.name }}</span>
-            <span class="ed-drawer__hed">{{ p.hed }}</span>
-          </NuxtLink>
-        </li>
-      </ol>
-      <div class="ed-drawer__switches">
-        <button type="button" class="press-link" @click="theme.toggle()">
-          {{ theme.current === 'dark' ? 'Switch to Day edition' : 'Switch to Night edition' }}
-        </button>
+      <div class="ed-drawer__cols">
+        <NuxtLink
+          v-for="p in editionPages"
+          :key="p.to"
+          :to="p.to"
+          class="ed-card"
+          @click="drawerOpen = false"
+        >
+          <span class="ed-card__bar" :style="{ background: p.color }" aria-hidden="true" />
+          <span class="ed-card__folio">{{ p.folio }}</span>
+          <span class="ed-card__name">{{ p.name }}</span>
+          <span class="ed-card__hed">{{ p.hed }}</span>
+        </NuxtLink>
       </div>
     </aside>
 
-    <!-- Fixed Bottom Press Bar -->
-    <nav class="pbar" aria-label="Press bar">
+    <!-- Fixed Bottom Press Toolbar -->
+    <nav class="pbar" aria-label="Press toolbar">
       <div class="pbar__in">
-        <NuxtLink to="/" class="pbar__brand" aria-label="Entertrainer front page">
-          <EdWordmark variant="mark" :size="22" />
-          <span class="pbar__word">entertrainer</span>
-        </NuxtLink>
+        <div class="pbar__left">
+          <NuxtLink to="/" class="pbar__brand" aria-label="Entertrainer front page">
+            <EdWordmark variant="mark" :size="20" />
+            <span class="pbar__word">ENTERTRAINER</span>
+          </NuxtLink>
 
-        <button
-          type="button"
-          class="pbar__folio"
-          :aria-expanded="drawerOpen"
-          aria-controls="edition-drawer"
-          @click="toggleDrawer"
-        >
-          <span>{{ currentFolioLabel }}</span>
-          <svg class="pbar__chev" :class="{ 'is-open': drawerOpen }" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-            <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
+          <button
+            type="button"
+            class="pbar__folio"
+            :aria-expanded="drawerOpen"
+            aria-controls="edition-drawer"
+            @click="drawerOpen = !drawerOpen"
+          >
+            <span class="pbar__folio-k">CONTENTS</span>
+            <span>{{ currentFolioLabel }}</span>
+            <span aria-hidden="true">{{ drawerOpen ? '−' : '+' }}</span>
+          </button>
+
+          <!-- Vertical Tick-Mark Progress Ruler -->
+          <div class="pbar__ruler" aria-hidden="true">
+            <span class="pbar__ticks">
+              <i class="pbar__needle" :style="{ left: `${scrollPct}%` }" />
+            </span>
+            <span class="pbar__status">{{ rulerStatus }}</span>
+          </div>
+        </div>
 
         <div class="pbar__right">
+          <button type="button" class="pbar__btn" @click="toggleMotion">
+            Motion {{ motionReduced ? 'OFF' : 'ON' }}
+          </button>
           <button type="button" class="pbar__btn" @click="theme.toggle()">
-            {{ theme.current === 'dark' ? 'Day' : 'Night' }}
+            {{ theme.current === 'dark' ? 'NIGHT' : 'DAY' }} edition
           </button>
         </div>
       </div>
@@ -110,17 +147,17 @@ watch(() => route.path, closeDrawer)
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--bar-h, 54px);
+  bottom: var(--bar-h, 50px);
   z-index: 4900;
-  max-width: 960px;
+  max-width: 1280px;
   margin-inline: auto;
   background: var(--fold-paper);
   color: var(--ink);
-  border: 1px solid var(--fold-rule-strong);
+  border: 1.5px solid var(--fold-rule-strong);
   border-bottom: 0;
-  padding: 20px clamp(16px, 3vw, 32px);
+  padding: 18px clamp(16px, 3vw, 28px) 22px;
   transform: translateY(108%);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 .ed-drawer.is-open {
@@ -132,11 +169,12 @@ watch(() => route.path, closeDrawer)
   justify-content: space-between;
   align-items: center;
   padding-bottom: 12px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--fold-rule);
 }
 .ed-drawer__kicker {
   font: 700 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -144,45 +182,39 @@ watch(() => route.path, closeDrawer)
   border: 1px solid var(--fold-rule);
   background: transparent;
   color: var(--ink);
-  padding: 5px 10px;
-  font: 700 10.5px/1 var(--font-mono);
+  padding: 4px 10px;
+  font: 700 10px/1 var(--font-mono);
   text-transform: uppercase;
   cursor: pointer;
 }
-.ed-drawer__list {
-  list-style: none;
-  margin: 0;
-  padding: 8px 0;
+.ed-drawer__cols {
   display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
-.ed-drawer__item {
+.ed-card {
   display: grid;
-  grid-template-columns: 20px 30px 96px 1fr;
-  align-items: baseline;
-  gap: 12px;
-  padding: 11px 4px;
-  border-bottom: 1px solid var(--fold-rule);
+  align-content: start;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--fold-rule);
+  background: var(--fold-paper);
   text-decoration: none;
   color: var(--ink);
+  transition: background-color 0.14s ease;
 }
-.ed-drawer__item:hover {
-  background: var(--fold-paper-shade);
-}
-.ed-drawer__folio { font: 700 11px/1 var(--font-mono); color: var(--muted); }
-.ed-drawer__name { font: 800 14px/1.2 var(--font-ui); letter-spacing: -0.02em; }
-.ed-drawer__hed { font: 400 13.5px/1.3 var(--font-ui); color: var(--muted); }
-.ed-drawer__switches {
-  padding-top: 14px;
-  display: flex;
-  gap: 10px;
-}
+.ed-card:hover { background: var(--fold-paper-shade); }
+.ed-card__bar { height: 5px; width: 100%; display: block; margin-bottom: 2px; }
+.ed-card__folio { font: 700 10px/1 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+.ed-card__name { font: 700 17px/1.1 "Fraunces", Georgia, serif; }
+.ed-card__hed { font: 400 12.5px/1.35 "Source Serif 4", Georgia, serif; color: var(--muted); }
 
 .pbar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--bar-h, 54px);
+  height: var(--bar-h, 50px);
   z-index: 5000;
   background: var(--fold-paper);
   border-top: 1.5px solid var(--fold-rule-strong);
@@ -198,48 +230,87 @@ watch(() => route.path, closeDrawer)
   justify-content: space-between;
   gap: 12px;
 }
+.pbar__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pbar__brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   text-decoration: none;
   color: var(--ink);
+  flex: none;
 }
 .pbar__word {
-  font: 800 16px/1 var(--font-ui);
-  letter-spacing: -0.05em;
-  text-transform: lowercase;
+  font: 800 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em;
 }
 .pbar__folio {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  padding: 6px 10px;
   border: 1px solid var(--fold-rule-strong);
   background: var(--fold-paper-shade);
   color: var(--ink);
-  font: 700 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: 700 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
 }
-.pbar__chev { transition: transform 0.22s ease; }
-.pbar__chev.is-open { transform: rotate(180deg); }
-.pbar__right { display: inline-flex; align-items: center; gap: 8px; }
+.pbar__folio-k { opacity: 0.6; }
+
+.pbar__ruler {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pbar__ticks {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 12px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--ink) 0 1px,
+    transparent 1px 6px
+  );
+  opacity: 0.45;
+}
+.pbar__needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink);
+}
+.pbar__status {
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pbar__right { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .pbar__btn {
-  padding: 6px 10px;
+  padding: 6px 9px;
   border: 1px solid var(--fold-rule);
   background: transparent;
   color: var(--ink);
-  font: 700 10.5px/1 var(--font-mono);
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
 }
-.pbar__btn:hover { border-color: var(--ink); }
+.pbar__btn:hover { border-color: var(--ink); background: var(--fold-paper-shade); }
 
-@media (max-width: 680px) {
-  .pbar__word { display: none; }
-  .ed-drawer__item { grid-template-columns: 20px 28px 1fr; }
-  .ed-drawer__hed { grid-column: 1 / -1; padding-left: 32px; }
+@media (max-width: 960px) {
+  .ed-drawer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pbar__ruler { display: none; }
+}
+@media (max-width: 640px) {
+  .pbar__word, .pbar__folio-k { display: none; }
+  .ed-drawer__cols { grid-template-columns: 1fr; max-height: 60vh; overflow-y: auto; }
 }
 </style>

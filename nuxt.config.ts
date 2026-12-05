@@ -42,7 +42,7 @@ export default defineNuxtConfig({
   // observer never fires.
   modules: ['@pinia/nuxt', '@vite-pwa/nuxt'],
   // Faces first, then the system that uses them.
-  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/dawn.css', '~/assets/css/brand.css', '~/assets/css/fold3d.css', '~/assets/css/fold-press.css'],
+  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/dawn.css', '~/assets/css/brand.css'],
   runtimeConfig: {
     // Server-only — set via GIPHY_API_KEY env var (Vercel project settings).
     // When absent, /api/giphy serves a curated fallback manifest.
@@ -95,7 +95,7 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Naveen Jose makes lessons, useful little tools, and clearer ways into complicated things.' },
         { name: 'theme-color', content: '#0B0B0C', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#eeeae3', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
@@ -142,8 +142,8 @@ export default defineNuxtConfig({
       name: 'Entertrainer',
       short_name: 'Entertrainer',
       description: 'Essays, free apps for trainers, and small games about learning, by Naveen Jose.',
-      theme_color: '#eeeae3',
-      background_color: '#eeeae3',
+      theme_color: '#FFFFFF',
+      background_color: '#FFFFFF',
       display: 'standalone',
       orientation: 'any',
       scope: '/',

@@ -43,7 +43,7 @@ function shouldRunPreloader(path: string) {
 // sides start from the path alone and the client corrects it on mount. An
 // inline head script adds html.pl-skip before paint for returning visitors,
 // so the gate never flashes (see nuxt.config.ts and the style block below).
-const showPreloader = useState<boolean>('dp-preloader', () => false)
+const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
 /** Where the ident's rings and wordmark sat when it ended: the home hero
  *  Flips its own rings and the masthead wordmark from these rects. */
 const handoff = useState<{ rings: DOMRectLike | null; word: DOMRectLike | null } | null>('dp-handoff', () => null)
@@ -72,7 +72,7 @@ function onPreloaderComplete() {
 }
 const socialPreview = computed(() => getSocialPreview(r.path))
 const socialImage = computed(() => getSocialImage(socialPreview.value))
-const usesFoldSheet = computed(() => r.path === '/' || r.path.startsWith('/elevate') || r.path.startsWith('/empower') || r.path === '/engage' || r.path === '/engage/')
+const isElevateArticle = computed(() => r.path.startsWith('/elevate/') && r.path !== '/elevate/')
 
 useSeoMeta({
   title: () => socialPreview.value.title,
@@ -120,19 +120,9 @@ onBeforeUnmount(() => theme.dispose())
 
 <template>
   <div id="app-root">
-    <!-- Printer marks drawn once and referenced by FoldPressSheet -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <symbol id="reg" viewBox="0 0 20 20">
-        <circle cx="10" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1" />
-        <path d="M10 0v20M0 10h20" stroke="currentColor" stroke-width="1" />
-      </symbol>
-      <symbol id="crop" viewBox="0 0 20 20">
-        <path d="M0 15.5h12M15.5 0v12" stroke="currentColor" stroke-width="1" fill="none" />
-      </symbol>
-    </svg>
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
-    <EdDailyWordSplash v-if="!bare && !usesFoldSheet" />
-    <EdSettingsPanel v-if="!usesFoldSheet" />
+    <EdDailyWordSplash v-if="!bare" />
+    <EdSettingsPanel />
     <div v-show="!showPreloader" class="dp-site" :inert="showPreloader ? '' : undefined">
       <template v-if="bare">
         <EdSeedMark class="bare-seed" :size="28" />
@@ -140,22 +130,20 @@ onBeforeUnmount(() => theme.dispose())
       </template>
 
       <template v-else>
-        <EdMasthead v-if="!usesFoldSheet" />
+        <EdMasthead />
         <main id="main" tabindex="-1">
-          <NuxtPage :transition="{ name: 'fold-page', mode: 'out-in' }" />
+          <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
         </main>
-                <EdFooter v-if="!usesFoldSheet" />
-        <BrandTabBar v-if="!usesFoldSheet" />
-        <FoldBottomPressBar v-else />
+                <EdFooter />
+        <BrandTabBar />
       </template>
 
       <div class="u-grain" aria-hidden="true" />
     </div>
     <div class="br-progress" aria-hidden="true" />
-    <ClientOnly><FoldRotaryPress3D /><FoldWebGLPageTurn /></ClientOnly>
     <div class="dp-wipe" aria-hidden="true" />
     <EdIndexPalette />
-    <BrandSunCursor v-if="!usesFoldSheet" />
+    <BrandSunCursor />
   </div>
 </template>
 

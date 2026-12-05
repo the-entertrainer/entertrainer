@@ -247,8 +247,7 @@ onMounted(() => nextTick(play))
 @keyframes hx-drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 @media (max-width: 760px) {
   .hx__stick { height: auto; min-height: calc(100svh - 52px - 84px); padding-top: 20px; padding-bottom: 20px; gap: 18px; }
-  .hx__orbit { position: absolute; inset: -12%; width: 124%; height: 124%; fill: none; stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 0.6; stroke-dasharray: 4 6; animation: hx-spin 55s linear infinite; pointer-events: none; }
-@keyframes hx-spin { to { transform: rotate(360deg); } }
+  
 .hx__sun-track { width: min(92vw, 70vh); top: 46%; }
   .hx__quote { width: min(100%, 86vw); }
   .hx__foot { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -332,8 +331,7 @@ onMounted(() => nextTick(play))
 .me__body { max-width: 46ch; margin: 0 0 28px; font-size: 17px; line-height: 1.55; color: var(--gray-500); }
 @media (max-width: 760px) { .me { grid-template-columns: 1fr; } .me__photo { max-width: 400px; } }
 
-@media (prefers-reduced-motion: reduce) { .hx__scroll i { animation: none; } .hx__orbit { position: absolute; inset: -12%; width: 124%; height: 124%; fill: none; stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 0.6; stroke-dasharray: 4 6; animation: hx-spin 55s linear infinite; pointer-events: none; }
-@keyframes hx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hx__scroll i { animation: none; } 
 .hx__sun-track { transition: none; } }
 html[data-reduce-motion="on"] .hx__scroll i { animation: none; }
 </style>

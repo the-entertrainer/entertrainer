@@ -9,23 +9,34 @@ let timer: ReturnType<typeof setTimeout> | undefined
 function flash(msg: string) {
   statusMsg.value = msg
   clearTimeout(timer)
-  timer = setTimeout(() => { statusMsg.value = '' }, 2600)
+  timer = setTimeout(() => { statusMsg.value = '' }, 2800)
 }
 
 const encodedPrompt = computed(() => encodeURIComponent(props.skill.starterPrompt))
 const claudeUrl = computed(() => `https://claude.ai/new?q=${encodedPrompt.value}`)
 const chatgptUrl = computed(() => `https://chatgpt.com/?q=${encodedPrompt.value}`)
+// Google AI Studio (Gemini) natively pre-populates the prompt via ?prompt=
+const geminiUrl = computed(() => `https://aistudio.google.com/prompts/new_chat?prompt=${encodedPrompt.value}`)
 const perplexityUrl = computed(() => `https://www.perplexity.ai/?q=${encodedPrompt.value}`)
 
-async function openGemini() {
+async function copyPromptQuietly() {
   if (!import.meta.client) return
   try {
     await navigator.clipboard.writeText(props.skill.starterPrompt)
-    flash('Starter prompt copied — paste directly into Gemini')
+    flash('Prompt pre-filled in Gemini (also copied to clipboard)')
   } catch {
-    flash('Opening Gemini')
+    // non-blocking
   }
-  window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer')
+}
+
+async function copyStarterPrompt() {
+  if (!import.meta.client) return
+  try {
+    await navigator.clipboard.writeText(props.skill.starterPrompt)
+    flash('Starter prompt copied to clipboard')
+  } catch {
+    flash('Could not copy prompt')
+  }
 }
 
 async function copyFullSkill() {
@@ -59,12 +70,12 @@ onBeforeUnmount(() => clearTimeout(timer))
         </svg>
         <span>Open in ChatGPT</span>
       </a>
-      <button type="button" class="slb__llm" @click="openGemini">
+      <a :href="geminiUrl" target="_blank" rel="noopener noreferrer" class="slb__llm" @click="copyPromptQuietly">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" fill="currentColor" />
         </svg>
         <span>Open in Gemini</span>
-      </button>
+      </a>
       <a :href="perplexityUrl" target="_blank" rel="noopener noreferrer" class="slb__llm">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
@@ -75,6 +86,12 @@ onBeforeUnmount(() => clearTimeout(timer))
     </div>
 
     <div class="slb__utils">
+      <button type="button" class="slb__util br-meta" @click="copyStarterPrompt">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>Copy Prompt</span>
+      </button>
       <button type="button" class="slb__util br-meta" @click="copyFullSkill">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
           <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
@@ -100,21 +117,21 @@ onBeforeUnmount(() => clearTimeout(timer))
 .slb__llm {
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 40px; padding: 0 14px; border-radius: 10px;
-  border: 1px solid rgba(247, 241, 228, 0.24);
-  background: rgba(247, 241, 228, 0.08);
-  color: #F7F1E4; text-decoration: none;
-  font: 600 13.5px/1 var(--font-ui); cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF; text-decoration: none;
+  font: 700 13.5px/1 var(--font-ui); cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
-.slb__llm:hover { background: rgba(247, 241, 228, 0.16); border-color: #FFD43B; transform: translateY(-1px); }
-.slb__llm--primary { background: #FFD43B; color: #12110F; border-color: #FFD43B; }
-.slb__llm--primary:hover { background: #FFE066; color: #12110F; }
+.slb__llm:hover { background: rgba(255, 255, 255, 0.16); border-color: #FFD43B; transform: translateY(-1px); }
+.slb__llm--primary { background: #FFD43B; color: #161618; border-color: #FFD43B; }
+.slb__llm--primary:hover { background: #FFE066; color: #161618; }
 .slb__utils { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
 .slb__util {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 10px; border-radius: 7px;
-  border: 1px solid rgba(247, 241, 228, 0.2);
-  background: transparent; color: rgba(247, 241, 228, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent; color: rgba(255, 255, 255, 0.86);
   text-decoration: none; cursor: pointer;
 }
 .slb__util:hover { border-color: #FFD43B; color: #FFD43B; }

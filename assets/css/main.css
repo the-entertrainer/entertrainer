@@ -50,13 +50,13 @@
 
   /* Dawn Press: the documented cream stock (DESIGN.md), with two warmer
      folds for wells and panels. */
-  --paper:   #F7F1E4;
-  --paper-2: #F1E9D8;
-  --paper-3: #E9DFCA;
+  --paper:   #FFFFFF;
+  --paper-2: var(--gray-50);
+  --paper-3: var(--gray-100);
   --ink:     var(--gray-900);
   --muted:   var(--gray-600);
-  --line:    #D9CFBB;
-  --line-strong: #8C8373;
+  --line:    var(--gray-200);
+  --line-strong: var(--gray-400);
 
   /* Six accents. Saturated enough to sort a page from across the room, dark
      enough to carry white text where they need to. Each is paired below with
@@ -189,10 +189,10 @@
    ============================================================ */
 
 :root {
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-ui:      "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-body:   var(--font-ui);
-  --font-reading: "Source Serif 4", Georgia, serif;
+  --font-reading: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fraunces axes. SOFT rounds the terminals; WONK swaps in the splayed

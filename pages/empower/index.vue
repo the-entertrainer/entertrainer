@@ -24,7 +24,7 @@ const tiers = [
         <p class="emp__dek">Open any skill directly in Claude, ChatGPT, Gemini, or Perplexity with one tap.</p>
       </header>
 
-      <article v-for="skill in LLM_SKILLS" :key="skill.slug" class="emp__feat">
+      <article v-for="skill in LLM_SKILLS" :key="skill.slug" class="emp__feat" data-fold-sheet data-tilt-3d>
         <div class="emp__feat-top">
           <span class="br-meta emp__badge">{{ skill.category }}</span>
           <NuxtLink :to="`/empower/${skill.slug}`" class="br-meta emp__detail">Details</NuxtLink>
@@ -37,7 +37,7 @@ const tiers = [
       </article>
 
       <div class="emp__tiers">
-        <article v-for="t in tiers" :key="t.level" class="emp__tier">
+        <article v-for="t in tiers" :key="t.level" class="emp__tier" data-tilt-3d>
           <span class="br-meta emp__lvl">{{ t.level }}</span>
           <h3 class="emp__name br-display">{{ t.title }}</h3>
           <p class="emp__sum">{{ t.desc }}</p>

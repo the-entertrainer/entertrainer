@@ -49,7 +49,6 @@ function play() {
         const to = sun.getBoundingClientRect()
         gsap.from(sun, { x: h.rings.x + h.rings.width / 2 - (to.x + to.width / 2), y: h.rings.y + h.rings.height / 2 - (to.y + to.height / 2), scale: h.rings.width / to.width, duration: 1.25 * k, ease: 'ink', clearProps: 'transform' })
       } else {
-        tl.from('.hx__sun', { yPercent: 55 * d, scale: 0.65, duration: 1.45 * k, ease: 'sun', clearProps: 'transform' }, 0)
       }
     }
 
@@ -58,7 +57,6 @@ function play() {
     // 1. Hero scroll climb
     if (desk) {
       gsap.timeline({ scrollTrigger: { trigger: '.hx', start: 'top top', end: 'bottom top', scrub: 0.55 } })
-        .to('.hx__sun-track', { yPercent: -26, scale: 1.26, ease: 'none' }, 0)
         .to('.hx__meta, .hx__foot', { autoAlpha: 0, y: -18, ease: 'none', duration: 0.35 }, 0)
     }
 
@@ -115,9 +113,9 @@ onMounted(() => nextTick(play))
           <span>Instructional designer</span>
           <span class="hx__meta-r">Videos · Apps · Games</span>
         </div>
-        <div class="hx__sun-track" :style="{ '--px': `${px}px`, '--py': `${py}px` }">
-          <svg class="hx__orbit" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" /><circle cx="100" cy="100" r="98" /></svg><BrandSun class="hx__sun" />
-        </div>
+        <ClientOnly>
+          <BrandFoldStage3D />
+        </ClientOnly>
         <h1 id="hx-title" class="sr-only">Entertrainer</h1>
         <BrandSunQuote class="hx__quote" />
         <div class="hx__foot">
@@ -131,7 +129,8 @@ onMounted(() => nextTick(play))
     </section>
 
     <!-- 2 · Manifesto: Kinetic word-by-word illumination -->
-    <section class="mf" aria-label="Manifesto">
+    <div class="fold-crease" aria-hidden="true" />
+    <section class="mf" data-fold-sheet aria-label="Manifesto">
       <BrandSun class="mf__sun" :intensity="1.6" />
       <p class="mf__kicker br-meta">Entertrainer · Manifesto</p>
       <p class="mf__text br-display"><span v-for="(w, i) in words" :key="i" class="mf__w">{{ w }}</span></p>
@@ -140,6 +139,7 @@ onMounted(() => nextTick(play))
     </section>
 
     <!-- 3 · The Three Es: Videos, Apps, Games -->
+    <div class="fold-crease" aria-hidden="true" />
     <section class="es" aria-label="The three Es">
       <div class="es__track">
         <!-- 01 · Elevate (Video Hub) -->
@@ -151,7 +151,7 @@ onMounted(() => nextTick(play))
           </header>
           <ol class="es__list es__list--videos">
             <li v-for="v in featuredVideos" :key="v.slug" class="es__item">
-              <NuxtLink :to="`/elevate/${v.slug}`" class="es__vid" data-cursor="Watch">
+              <NuxtLink :to="`/elevate/${v.slug}`" class="es__vid" data-tilt-3d data-cursor="Watch">
                 <span class="es__vthumb">
                   <img :src="v.poster" :alt="v.title" loading="lazy" decoding="async">
                   <span class="es__vplay" aria-hidden="true">
@@ -175,7 +175,7 @@ onMounted(() => nextTick(play))
           </header>
           <ul class="es__list">
             <li v-for="a in APPS" :key="a.id" class="es__item">
-              <NuxtLink :to="a.href" class="es__member" data-cursor="Open">
+              <NuxtLink :to="a.href" class="es__member" data-tilt-3d data-cursor="Open">
                 <BrandMark :id="a.id" :size="52" />
                 <span class="es__member-name br-display">{{ a.name }}</span>
                 <span class="es__member-line">{{ a.line }}</span>
@@ -194,7 +194,7 @@ onMounted(() => nextTick(play))
           </header>
           <ul class="es__list">
             <li v-for="g in GAMES" :key="g.id" class="es__item">
-              <NuxtLink :to="g.href" class="es__member" data-cursor="Play">
+              <NuxtLink :to="g.href" class="es__member" data-tilt-3d data-cursor="Play">
                 <BrandMark :id="g.id" :size="52" tone="ink" />
                 <span class="es__member-name br-display">{{ g.name }}</span>
                 <span class="es__member-line">{{ g.line }}</span>
@@ -207,8 +207,9 @@ onMounted(() => nextTick(play))
     </section>
 
     <!-- 4 · The person (concise, scannable) -->
-    <section class="me" aria-labelledby="me-name">
-      <div class="me__photo"><div class="me__photo-in"><img src="/about/naveen-portrait.jpg" alt="Naveen Jose" loading="lazy" decoding="async"></div></div>
+    <div class="fold-crease" aria-hidden="true" />
+    <section class="me" data-fold-sheet aria-labelledby="me-name">
+      <div class="me__photo" data-tilt-3d><div class="me__photo-in"><img src="/about/naveen-portrait.jpg" alt="Naveen Jose" loading="lazy" decoding="async"></div></div>
       <div class="me__copy">
         <p class="br-meta">The person behind it</p>
         <h2 id="me-name" class="me__name br-display br-mask"><span>Hi, I’m Naveen.</span></h2>

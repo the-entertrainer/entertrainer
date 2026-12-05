@@ -16,7 +16,7 @@ useSeoMeta({
 
 <template>
   <div class="el">
-    <div class="el__wrap">
+    <div class="el__wrap" data-fold-sheet>
       <header class="el__head">
         <span class="br-meta el__kicker">Elevate · Ep 01 · EN / हिन्दी · CC</span>
         <h1 class="el__title br-display">{{ featured.title }}</h1>

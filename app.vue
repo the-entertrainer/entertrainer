@@ -132,7 +132,7 @@ onBeforeUnmount(() => theme.dispose())
       <template v-else>
         <EdMasthead />
         <main id="main" tabindex="-1">
-          <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
+          <NuxtPage :transition="{ name: 'fold-page', mode: 'out-in' }" />
         </main>
                 <EdFooter />
         <BrandTabBar />

@@ -42,7 +42,7 @@ export default defineNuxtConfig({
   // observer never fires.
   modules: ['@pinia/nuxt', '@vite-pwa/nuxt'],
   // Faces first, then the system that uses them.
-  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/dawn.css', '~/assets/css/brand.css'],
+  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/dawn.css', '~/assets/css/brand.css', '~/assets/css/fold3d.css'],
   runtimeConfig: {
     // Server-only — set via GIPHY_API_KEY env var (Vercel project settings).
     // When absent, /api/giphy serves a curated fallback manifest.

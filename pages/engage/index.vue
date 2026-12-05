@@ -15,7 +15,7 @@ useSeoMeta({
         <h1 class="eng__title br-display">Stack</h1>
       </header>
 
-      <NuxtLink to="/engage/stack" class="eng__card">
+      <NuxtLink to="/engage/stack" class="eng__card" data-fold-sheet data-tilt-3d>
         <div class="eng__visual" aria-hidden="true">
           <svg viewBox="0 0 360 170" class="eng__svg">
             <rect x="74" y="122" width="212" height="24" rx="5" fill="#12110F" />

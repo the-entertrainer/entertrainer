@@ -134,8 +134,7 @@ onBeforeUnmount(() => theme.dispose())
         <main id="main" tabindex="-1">
           <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
         </main>
-        <EdBlogReadingLayer v-if="isElevateArticle" />
-        <EdFooter />
+                <EdFooter />
         <BrandTabBar />
       </template>
 

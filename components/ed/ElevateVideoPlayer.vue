@@ -7,15 +7,18 @@ const episode = computed(() => getElevateVideo(props.slug))
 const lang = ref<VideoLang>('en')
 const ccOn = ref(true)
 const playing = ref(false)
+const loadingTrack = ref(false)
 const muted = ref(false)
 const currentTime = ref(0)
-const duration = ref(88)
+const duration = ref(90)
 const activeCue = ref('')
 const showControls = ref(true)
+const scrubbing = ref(false)
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 
 const videoEl = ref<HTMLVideoElement | null>(null)
 const stageEl = ref<HTMLElement | null>(null)
+const scrubEl = ref<HTMLElement | null>(null)
 
 interface VttCue { start: number; end: number; text: string }
 const cues = ref<VttCue[]>([])
@@ -74,19 +77,42 @@ function skip(delta: number) {
   const v = videoEl.value
   if (!v) return
   v.currentTime = Math.max(0, Math.min(v.duration || duration.value, v.currentTime + delta))
+  currentTime.value = v.currentTime
+  syncCue()
+  bumpControls()
 }
 
 function seekTo(sec: number) {
   const v = videoEl.value
   if (!v) return
-  v.currentTime = Math.max(0, Math.min(v.duration || duration.value, sec))
+  const clamped = Math.max(0, Math.min(v.duration || duration.value, sec))
+  v.currentTime = clamped
+  currentTime.value = clamped
+  syncCue()
 }
 
-function onScrub(e: MouseEvent) {
-  const bar = e.currentTarget as HTMLElement
+function seekFromClientX(clientX: number) {
+  const bar = scrubEl.value
+  if (!bar) return
   const rect = bar.getBoundingClientRect()
-  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)))
   seekTo(ratio * (videoEl.value?.duration || duration.value))
+}
+
+function onScrubDown(e: PointerEvent) {
+  scrubbing.value = true
+  scrubEl.value?.setPointerCapture?.(e.pointerId)
+  seekFromClientX(e.clientX)
+  bumpControls()
+}
+function onScrubMove(e: PointerEvent) {
+  if (!scrubbing.value) return
+  seekFromClientX(e.clientX)
+}
+function onScrubUp(e: PointerEvent) {
+  if (!scrubbing.value) return
+  scrubbing.value = false
+  if (scrubEl.value?.hasPointerCapture?.(e.pointerId)) scrubEl.value.releasePointerCapture(e.pointerId)
 }
 
 function toggleMute() {
@@ -94,6 +120,7 @@ function toggleMute() {
   if (!v) return
   v.muted = !v.muted
   muted.value = v.muted
+  bumpControls()
 }
 
 function toggleFullscreen() {
@@ -108,43 +135,71 @@ async function switchLang(nextLang: VideoLang) {
   const v = videoEl.value
   const wasPlaying = v ? !v.paused : false
   const prevRatio = v && v.duration ? v.currentTime / v.duration : 0
+  loadingTrack.value = true
   lang.value = nextLang
   await loadVtt(episode.value.tracks[nextLang].vtt)
   await nextTick()
   if (v) {
-    v.load()
-    const onReady = () => {
-      if (v.duration) v.currentTime = prevRatio * v.duration
+    const applyPos = () => {
+      if (v.duration && Number.isFinite(v.duration)) {
+        v.currentTime = prevRatio * v.duration
+        currentTime.value = v.currentTime
+        duration.value = v.duration
+      }
+      loadingTrack.value = false
+      syncCue()
       if (wasPlaying) void v.play().catch(() => {})
-      v.removeEventListener('loadedmetadata', onReady)
     }
-    v.addEventListener('loadedmetadata', onReady)
+    v.load()
+    if (v.readyState >= 1) applyPos()
+    else v.addEventListener('loadedmetadata', applyPos, { once: true })
+  } else {
+    loadingTrack.value = false
   }
 }
 
 function bumpControls() {
   showControls.value = true
   clearTimeout(hideTimer)
-  if (playing.value) hideTimer = setTimeout(() => { showControls.value = false }, 2600)
+  if (playing.value && !scrubbing.value) {
+    hideTimer = setTimeout(() => { showControls.value = false }, 2400)
+  }
 }
 
 function onTimeUpdate() {
   const v = videoEl.value
   if (!v) return
-  currentTime.value = v.currentTime
+  if (!scrubbing.value) currentTime.value = v.currentTime
   if (v.duration && Number.isFinite(v.duration)) duration.value = v.duration
   syncCue()
 }
 
+function onKey(e: KeyboardEvent) {
+  const tag = (e.target as HTMLElement | null)?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return
+  if (e.code === 'Space' || e.key === 'k' || e.key === 'K') { e.preventDefault(); togglePlay() }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-5) }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); skip(5) }
+  else if (e.key === 'm' || e.key === 'M') toggleMute()
+  else if (e.key === 'c' || e.key === 'C') ccOn.value = !ccOn.value
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen()
+}
+
+defineExpose({ seekTo })
+
 onMounted(() => {
   void loadVtt(track.value.vtt)
+  window.addEventListener('keydown', onKey)
   if (props.autoplay && videoEl.value) void videoEl.value.play().catch(() => {})
 })
-onBeforeUnmount(() => clearTimeout(hideTimer))
+onBeforeUnmount(() => {
+  clearTimeout(hideTimer)
+  window.removeEventListener('keydown', onKey)
+})
 </script>
 
 <template>
-  <div ref="stageEl" class="cp" @pointermove="bumpControls" @click.self="togglePlay">
+  <div ref="stageEl" class="cp" :class="{ 'hud-up': showControls || !playing }" @pointermove="bumpControls">
     <video
       ref="videoEl"
       class="cp__video"
@@ -156,67 +211,61 @@ onBeforeUnmount(() => clearTimeout(hideTimer))
       @play="playing = true; bumpControls()"
       @pause="playing = false; showControls = true"
       @ended="playing = false; showControls = true"
+      @waiting="loadingTrack = true"
+      @canplay="loadingTrack = false"
       @timeupdate="onTimeUpdate"
       @loadedmetadata="onTimeUpdate"
     />
 
-    <!-- Center Big Play Overlay when paused -->
-    <button v-if="!playing" type="button" class="cp__center-play" aria-label="Play video" @click="togglePlay">
-      <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+    <button v-if="!playing && !loadingTrack" type="button" class="cp__center-play" aria-label="Play video" @click="togglePlay">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
         <polygon points="7,4 20,12 7,20" fill="currentColor" />
       </svg>
     </button>
 
-    <!-- Real-Time WebVTT Closed Captions Overlay (Toggleable, EN + HI) -->
+    <div v-if="loadingTrack" class="cp__spin" aria-label="Loading" />
+
+    <!-- Real-Time WebVTT Closed Captions (lifts smoothly above controls when HUD is visible) -->
     <div v-if="ccOn && activeCue" class="cp__cc" aria-live="polite">
       <span class="cp__cc-pill">{{ activeCue }}</span>
     </div>
 
-    <!-- Custom Controls Bar -->
     <div class="cp__hud" :class="{ 'is-visible': showControls || !playing }">
-      <!-- Interactive Scrubber with Chapter Ticks -->
-      <div class="cp__scrub" role="slider" :aria-valuenow="Math.round(currentTime)" :aria-valuemax="Math.round(duration)" aria-label="Seek video" @click="onScrub">
+      <div
+        ref="scrubEl"
+        class="cp__scrub"
+        role="slider"
+        :aria-valuenow="Math.round(currentTime)"
+        :aria-valuemax="Math.round(duration)"
+        aria-label="Seek video"
+        @pointerdown="onScrubDown"
+        @pointermove="onScrubMove"
+        @pointerup="onScrubUp"
+        @pointercancel="onScrubUp"
+      >
         <div class="cp__scrub-bg">
           <div class="cp__scrub-fill" :style="{ width: `${progressPct}%` }" />
-          <span
-            v-for="ch in episode.chapters"
-            :key="ch.label"
-            class="cp__tick"
-            :style="{ left: `${(ch.time / Math.max(1, duration)) * 100}%` }"
-            :title="ch.label"
-          />
+          <span class="cp__thumb" :style="{ left: `${progressPct}%` }" />
         </div>
       </div>
 
       <div class="cp__bar">
         <div class="cp__left">
           <button type="button" class="cp__btn" :aria-label="playing ? 'Pause' : 'Play'" @click="togglePlay">
-            <svg v-if="playing" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <svg v-if="playing" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
               <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" />
               <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" />
             </svg>
-            <svg v-else viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <svg v-else viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
               <polygon points="7,4 20,12 7,20" fill="currentColor" />
             </svg>
           </button>
 
-          <button type="button" class="cp__btn" aria-label="Back 10 seconds" @click="skip(-10)">
-            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-              <path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor" />
-            </svg>
-          </button>
-
-          <button type="button" class="cp__btn" aria-label="Forward 10 seconds" @click="skip(10)">
-            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-              <path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" fill="currentColor" />
-            </svg>
-          </button>
-
           <button type="button" class="cp__btn" :aria-label="muted ? 'Unmute' : 'Mute'" @click="toggleMute">
-            <svg v-if="muted" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+            <svg v-if="muted" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <svg v-else viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+            <svg v-else viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
@@ -225,42 +274,13 @@ onBeforeUnmount(() => clearTimeout(hideTimer))
         </div>
 
         <div class="cp__right">
-          <!-- Language Switcher: English / Hindi -->
-          <div class="cp__langs" role="group" aria-label="Audio and caption language">
-            <button
-              type="button"
-              class="cp__lang br-meta"
-              :class="{ 'is-on': lang === 'en' }"
-              :aria-pressed="lang === 'en'"
-              @click="switchLang('en')"
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              class="cp__lang br-meta"
-              :class="{ 'is-on': lang === 'hi' }"
-              :aria-pressed="lang === 'hi'"
-              @click="switchLang('hi')"
-            >
-              हिन्दी
-            </button>
+          <div class="cp__langs" role="group" aria-label="Language">
+            <button type="button" class="cp__lang br-meta" :class="{ 'is-on': lang === 'en' }" :aria-pressed="lang === 'en'" @click="switchLang('en')">EN</button>
+            <button type="button" class="cp__lang br-meta" :class="{ 'is-on': lang === 'hi' }" :aria-pressed="lang === 'hi'" @click="switchLang('hi')">हिन्दी</button>
           </div>
-
-          <!-- Real-Time CC Toggle -->
-          <button
-            type="button"
-            class="cp__cc-btn br-meta"
-            :class="{ 'is-on': ccOn }"
-            :aria-pressed="ccOn"
-            aria-label="Toggle closed captions"
-            @click="ccOn = !ccOn"
-          >
-            CC
-          </button>
-
+          <button type="button" class="cp__cc-btn br-meta" :class="{ 'is-on': ccOn }" :aria-pressed="ccOn" aria-label="Toggle captions" @click="ccOn = !ccOn">CC</button>
           <button type="button" class="cp__btn" aria-label="Fullscreen" @click="toggleFullscreen">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
@@ -272,83 +292,64 @@ onBeforeUnmount(() => clearTimeout(hideTimer))
 
 <style scoped>
 .cp {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #090C1C;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  user-select: none;
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background: #12110F; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line-strong); user-select: none;
 }
 .cp__video { width: 100%; height: 100%; display: block; object-fit: cover; cursor: pointer; }
 .cp__center-play {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 68px; height: 68px; border-radius: 50%;
-  background: rgba(18, 17, 15, 0.78);
-  border: 2px solid #FFD43B; color: #FFD43B;
-  display: grid; place-items: center; cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: transform 0.16s ease, background-color 0.16s ease;
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(18, 17, 15, 0.82); border: 2px solid #FFD43B; color: #FFD43B;
+  display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px);
 }
-.cp__center-play:hover { transform: translate(-50%, -50%) scale(1.06); background: #FFD43B; color: #12110F; }
+.cp__center-play:hover { background: #FFD43B; color: #12110F; }
+.cp__spin {
+  position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border: 3px solid rgba(255, 212, 59, 0.28); border-top-color: #FFD43B; border-radius: 50%;
+  animation: cp-rot 0.7s linear infinite;
+}
+@keyframes cp-rot { to { transform: rotate(360deg); } }
 
 .cp__cc {
-  position: absolute; left: 5%; right: 5%; bottom: 72px;
+  position: absolute; left: 4%; right: 4%; bottom: 16px;
   display: flex; justify-content: center; pointer-events: none; z-index: 4;
+  transition: bottom 0.2s ease;
 }
+.cp.hud-up .cp__cc { bottom: 68px; }
 .cp__cc-pill {
-  background: rgba(11, 12, 18, 0.84);
-  backdrop-filter: blur(6px);
-  color: #F8FAFC;
-  font: 500 clamp(13px, 1.6vw, 18px)/1.4 var(--font-ui);
-  padding: 7px 14px;
-  border-radius: 8px;
-  text-align: center;
-  max-width: 58ch;
+  background: rgba(18, 17, 15, 0.86); color: #F7F1E4;
+  font: 500 clamp(12.5px, 1.5vw, 17px)/1.38 var(--font-ui);
+  padding: 6px 12px; border-radius: 7px; text-align: center; max-width: 56ch;
 }
 
 .cp__hud {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-  padding: 28px 16px 12px;
-  background: linear-gradient(0deg, rgba(10, 11, 16, 0.92) 0%, rgba(10, 11, 16, 0.45) 65%, transparent 100%);
-  opacity: 0; transition: opacity 0.2s ease;
+  padding: 22px 12px 10px;
+  background: linear-gradient(0deg, rgba(18, 17, 15, 0.92) 0%, rgba(18, 17, 15, 0.42) 65%, transparent 100%);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
 }
-.cp__hud.is-visible { opacity: 1; }
-.cp__scrub { padding: 8px 0; cursor: pointer; }
-.cp__scrub-bg { position: relative; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); }
+.cp__hud.is-visible { opacity: 1; pointer-events: auto; }
+.cp__scrub { padding: 10px 0 6px; cursor: pointer; touch-action: none; }
+.cp__scrub-bg { position: relative; height: 4px; border-radius: 99px; background: rgba(247, 241, 228, 0.28); }
 .cp__scrub-fill { height: 100%; border-radius: 99px; background: #FFD43B; }
-.cp__tick {
-  position: absolute; top: -1px; width: 2px; height: 7px;
-  background: rgba(18, 17, 15, 0.7); pointer-events: none;
+.cp__thumb {
+  position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%;
+  background: #FFD43B; transform: translate(-50%, -50%); pointer-events: none;
 }
 
-.cp__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
-.cp__left, .cp__right { display: flex; align-items: center; gap: 6px; }
+.cp__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp__left, .cp__right { display: flex; align-items: center; gap: 5px; }
 .cp__btn {
   width: 34px; height: 34px; border: 0; border-radius: 8px;
   background: transparent; color: #F7F1E4; display: grid; place-items: center; cursor: pointer;
 }
-.cp__btn:hover { background: rgba(255, 255, 255, 0.14); }
-.cp__time { color: rgba(247, 241, 228, 0.85); margin-left: 4px; white-space: nowrap; }
-
-.cp__langs {
-  display: inline-flex; padding: 2px; border-radius: 8px;
-  background: rgba(255, 255, 255, 0.14);
-}
-.cp__lang {
-  border: 0; border-radius: 6px; padding: 5px 9px;
-  background: transparent; color: #F7F1E4; cursor: pointer; text-transform: none;
-}
+.cp__btn:hover { background: rgba(247, 241, 228, 0.14); }
+.cp__time { color: rgba(247, 241, 228, 0.85); margin-left: 2px; white-space: nowrap; }
+.cp__langs { display: inline-flex; padding: 2px; border-radius: 7px; background: rgba(247, 241, 228, 0.14); }
+.cp__lang { border: 0; border-radius: 5px; padding: 5px 8px; background: transparent; color: #F7F1E4; cursor: pointer; text-transform: none; }
 .cp__lang.is-on { background: #FFD43B; color: #12110F; }
-.cp__cc-btn {
-  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px;
-  padding: 5px 8px; background: transparent; color: #F7F1E4; cursor: pointer;
-}
+.cp__cc-btn { border: 1px solid rgba(247, 241, 228, 0.32); border-radius: 6px; padding: 5px 8px; background: transparent; color: #F7F1E4; cursor: pointer; }
 .cp__cc-btn.is-on { background: #FFD43B; color: #12110F; border-color: #FFD43B; }
-
-@media (max-width: 560px) {
-  .cp__cc { bottom: 60px; }
-  .cp__time { display: none; }
-}
+@media (max-width: 520px) { .cp__time { display: none; } }
 </style>

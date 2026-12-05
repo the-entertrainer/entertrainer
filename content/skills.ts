@@ -12,6 +12,22 @@ export interface LlmSkill {
 
 export const LLM_SKILLS: LlmSkill[] = [
   {
+    slug: 'elevate-explainer',
+    name: 'elevate-explainer',
+    tier: 'Advanced',
+    category: 'Video · Visual Storytelling',
+    tagline: 'Build 16:9 bilingual EN+HI animated explainer videos with lip-synced characters, pycairo visuals, and WebVTT captions.',
+    description: 'Builds and renders thrilling, visual-storytelling 16:9 (1280x720, 24 fps) Entertrainer Elevate explainer videos in both English and Hindi with lip-synced Kenney characters, custom pycairo vector animations, synchronized WebVTT (.vtt) subtitles, and 16:9 poster thumbnails.',
+    skillPath: '/skills/elevate-explainer/SKILL.md',
+    highlights: [
+      'Five visual-storytelling chapters alternating dark and paper themes',
+      'Bilingual English and Hindi TTS narration with real-time lip sync',
+      'Mandatory 5-scene visual QA sheet before full 24 fps rendering',
+      'Outputs EN/HI MP4s, synced WebVTT subtitles, and 16:9 poster'
+    ],
+    starterPrompt: 'Adopt the elevate-explainer skill from https://entertrainer.in/skills/elevate-explainer/SKILL.md to design and render a thrilling 5-scene 16:9 (1280x720, 24 fps) bilingual English + Hindi visual-storytelling explainer video with lip-synced Kenney character animation, pycairo diagrams, synchronized WebVTT subtitles, and a 16:9 poster. Ask me what topic I want to explain first.'
+  },
+  {
     slug: 'master-chief',
     name: 'master-chief',
     tier: 'Intermediate',

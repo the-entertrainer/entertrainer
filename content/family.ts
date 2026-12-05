@@ -12,8 +12,8 @@ export interface FamilyMember {
 export const APPS: FamilyMember[] = [
   {
     id: 'aim',
-    name: 'Basic to Advanced',
-    line: 'Portable skills for Claude, ChatGPT, and Gemini.',
+    name: 'master-chief',
+    line: 'Microsoft Writing Style Guide editorial skill for any LLM.',
     dek: 'Clear prompting, everyday workflows, and advanced reusable LLM skills.',
     href: '/empower',
     kind: 'app',

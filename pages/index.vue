@@ -252,7 +252,7 @@ onMounted(() => nextTick(play))
 }
 
 /* 2 · Manifesto */
-.mf { position: relative; background: var(--br-dusk); color: var(--br-paper); padding: clamp(96px, 15vw, 220px) var(--hub-gutter); overflow: hidden; isolation: isolate; }
+.mf { position: relative; background: var(--br-dusk); color: var(--br-paper); padding: clamp(56px, 10vw, 136px) var(--hub-gutter); overflow: hidden; isolation: isolate; }
 .mf__sun { position: absolute; width: min(60vw, 820px); right: -14vw; bottom: -30%; z-index: -1; opacity: .95; }
 .mf__kicker { color: var(--br-sun); margin: 0 0 28px; }
 .mf__text { font-size: clamp(38px, 6.2vw, 112px); line-height: .98; letter-spacing: -.035em; max-width: 15em; margin: 0; }
@@ -263,7 +263,7 @@ onMounted(() => nextTick(play))
 /* 3 · Three Es */
 .es { position: relative; }
 .es__track { display: grid; }
-.es__panel { position: relative; padding: clamp(56px, 8vw, 120px) var(--hub-gutter); display: grid; gap: 28px; align-content: start; }
+.es__panel { position: relative; padding: clamp(34px, 5vw, 76px) var(--hub-gutter); display: grid; gap: 28px; align-content: start; }
 .es__panel--elevate { background: var(--br-paper); color: var(--br-ink); }
 .es__panel--empower { background: var(--br-ink); color: var(--br-paper); }
 .es__panel--engage { background: var(--br-sun); color: var(--br-ink); }
@@ -319,7 +319,7 @@ onMounted(() => nextTick(play))
 }
 
 /* 4 · Person */
-.me { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding: clamp(72px, 11vw, 160px) var(--hub-gutter); }
+.me { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding: clamp(44px, 7vw, 96px) var(--hub-gutter); }
 .me__photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; background: var(--paper-3); }
 .me__photo-in, .me__photo img { width: 100%; height: 100%; }
 .me__photo img { object-fit: cover; display: block; filter: grayscale(.2) contrast(1.05); }

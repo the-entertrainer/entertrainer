@@ -65,8 +65,8 @@ const letters = [...'entertrainer']
 </template>
 
 <style scoped>
-.ft { background: var(--br-ink); color: var(--br-paper); margin-top: var(--space-89); overflow: hidden; position: relative; isolation: isolate; }
-.ft__top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; padding: clamp(64px, 9vw, 140px) var(--hub-gutter) 40px; position: relative; z-index: 2; }
+.ft { background: var(--br-ink); color: var(--br-paper); margin-top: 32px; overflow: hidden; position: relative; isolation: isolate; }
+.ft__top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; padding: clamp(32px, 5vw, 64px) var(--hub-gutter) 24px; position: relative; z-index: 2; }
 @media (max-width: 860px) { .ft__top { grid-template-columns: 1fr; } }
 .ft__k { color: var(--br-sun); margin: 0 0 18px; }
 .ft__mail { display: inline-block; font-size: clamp(32px, 4.6vw, 80px); color: var(--br-paper); text-decoration: none; letter-spacing: -.035em; line-height: 1; background: linear-gradient(var(--br-sun), var(--br-sun)) 0 100% / 0 3px no-repeat; transition: background-size .6s var(--br-ease); padding-bottom: 8px; overflow-wrap: anywhere; }
@@ -76,7 +76,7 @@ const letters = [...'entertrainer']
 .ft__link { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--br-paper) 22%, transparent); color: var(--br-paper); text-decoration: none; font: 400 clamp(28px, 3vw, 44px)/1 var(--font-display); letter-spacing: -.02em; transition: color .3s, padding .5s var(--br-ease); flex-direction: row-reverse; }
 .ft__link .br-meta { opacity: .5; }
 .ft__link:hover { color: var(--br-sun); padding-left: 12px; }
-.ft__horizon { position: relative; height: clamp(120px, 18vw, 280px); margin-top: 20px; overflow: hidden; border-bottom: 1px solid color-mix(in srgb, var(--br-paper) 35%, transparent); }
+.ft__horizon { position: relative; height: clamp(64px, 10vw, 140px); margin-top: 20px; overflow: hidden; border-bottom: 1px solid color-mix(in srgb, var(--br-paper) 35%, transparent); }
 .ft__sun { position: absolute; left: 50%; bottom: -60%; width: clamp(240px, 34vw, 560px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #FFE070, var(--br-sun) 45%, #F4A62A); box-shadow: 0 0 140px 30px color-mix(in srgb, var(--br-sun) 30%, transparent); }
 .ft__word { font-size: 17.2vw; line-height: .78; letter-spacing: -.055em; margin: 0; padding: 0 1vw; white-space: nowrap; overflow: hidden; color: var(--br-paper); display: flex; }
 .ft__word span { display: inline-block; }

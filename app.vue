@@ -72,7 +72,7 @@ function onPreloaderComplete() {
 }
 const socialPreview = computed(() => getSocialPreview(r.path))
 const socialImage = computed(() => getSocialImage(socialPreview.value))
-const isElevateArticle = computed(() => r.path.startsWith('/elevate/') && r.path !== '/elevate/')
+const usesFoldSheet = computed(() => r.path === '/' || r.path.startsWith('/elevate') || r.path.startsWith('/empower') || r.path === '/engage' || r.path === '/engage/')
 
 useSeoMeta({
   title: () => socialPreview.value.title,
@@ -120,6 +120,16 @@ onBeforeUnmount(() => theme.dispose())
 
 <template>
   <div id="app-root">
+    <!-- Printer marks drawn once and referenced by FoldPressSheet -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="reg" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1" />
+        <path d="M10 0v20M0 10h20" stroke="currentColor" stroke-width="1" />
+      </symbol>
+      <symbol id="crop" viewBox="0 0 20 20">
+        <path d="M0 15.5h12M15.5 0v12" stroke="currentColor" stroke-width="1" fill="none" />
+      </symbol>
+    </svg>
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
     <EdDailyWordSplash v-if="!bare" />
     <EdSettingsPanel />
@@ -130,7 +140,7 @@ onBeforeUnmount(() => theme.dispose())
       </template>
 
       <template v-else>
-        <EdMasthead />
+        <EdMasthead v-if="!usesFoldSheet" />
         <main id="main" tabindex="-1">
           <NuxtPage :transition="{ name: 'fold-page', mode: 'out-in' }" />
         </main>

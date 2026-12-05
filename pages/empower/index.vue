@@ -2,73 +2,91 @@
 import { LLM_SKILLS } from '~/content/skills'
 
 useSeoMeta({
-  title: 'Empower · Any LLM Skills · Entertrainer',
-  description: 'Portable skills for Claude, ChatGPT, Gemini, and Perplexity — launch any skill in one tap.',
-  ogTitle: 'Empower · Any LLM Skills',
-  ogDescription: 'Portable skills for any LLM, from basic to advanced.'
+  title: 'Empower — Any LLM Skills · Entertrainer',
+  description: 'Universal skills for Claude, ChatGPT, Gemini, and Perplexity — from Basic to Advanced — with one-click preset prompt launchers.',
+  ogTitle: 'Empower — Any LLM Skills · Entertrainer',
+  ogDescription: 'Universal skills for Claude, ChatGPT, Gemini, and Perplexity with one-click launchers.',
+  ogUrl: 'https://www.entertrainer.in/empower'
 })
 
 const tiers = [
-  { level: '01 · Basic', title: 'Foundations', desc: 'Clear prompting and reliable first-pass answers.' },
-  { level: '02 · Intermediate', title: 'Editorial & Workflows', desc: 'Style guides, document polish, and critique.' },
-  { level: '03 · Advanced', title: 'Agent Systems', desc: 'Multi-step skills, audits, and tool pipelines.' }
+  { level: '01 · Basic', title: 'Everyday Clarity', desc: 'Crisp prompts and reusable habits for daily emails, notes, and quick summaries.' },
+  { level: '02 · Intermediate', title: 'Editorial & Workflow Craft', desc: 'Style-guide editors like master-chief, structured briefs, and clean document polish.' },
+  { level: '03 · Advanced', title: 'Multi-Step Systems', desc: 'Reusable playbooks, rubrics, and research pipelines portable across any LLM.' }
 ]
 </script>
 
 <template>
-  <div class="emp">
-    <div class="emp__wrap">
-      <header class="emp__head">
-        <span class="br-meta emp__kicker">Empower · Any LLM Skills</span>
-        <h1 class="emp__title br-display">Skills for any LLM.</h1>
-        <p class="emp__dek">Open any skill directly in Claude, ChatGPT, Gemini, or Perplexity with one tap.</p>
-      </header>
-
-      <article v-for="skill in LLM_SKILLS" :key="skill.slug" class="emp__feat" data-fold-sheet data-tilt-3d>
-        <div class="emp__feat-top">
-          <span class="br-meta emp__badge">{{ skill.category }}</span>
-          <NuxtLink :to="`/empower/${skill.slug}`" class="br-meta emp__detail">Details</NuxtLink>
+  <FoldPressSheet
+    folio="A3 Empower"
+    ear-left-label="Section · A3"
+    ear-left-val="Empower"
+    ear-left-sub="Any LLM Skills"
+    ear-right-label="Compatible"
+    ear-right-val="Claude · GPT · Gemini"
+    ear-right-sub="One-Click Launch"
+  >
+    <div class="half--top">
+      <section v-for="skill in LLM_SKILLS" :key="skill.slug" class="band emp-lead">
+        <div class="emp-lead__copy">
+          <p class="band__kicker"><i aria-hidden="true" /> {{ skill.tier }} · {{ skill.category }}</p>
+          <h2 class="band__hed">
+            <NuxtLink :to="`/empower/${skill.slug}`" class="emp-lead__link">{{ skill.name }}</NuxtLink>
+          </h2>
+          <p class="band__deck">{{ skill.summary }}</p>
+          <NuxtLink :to="`/empower/${skill.slug}`" class="fold-cta fold-cta--ghost">
+            <span>Inspect full skill sheet</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </NuxtLink>
         </div>
-        <h2 class="emp__feat-title br-display">
-          <NuxtLink :to="`/empower/${skill.slug}`" class="emp__feat-link">{{ skill.name }}</NuxtLink>
-        </h2>
-        <p class="emp__feat-desc">{{ skill.tagline }}</p>
-        <EdSkillLaunchBar :skill="skill" />
-      </article>
-
-      <div class="emp__tiers">
-        <article v-for="t in tiers" :key="t.level" class="emp__tier" data-tilt-3d>
-          <span class="br-meta emp__lvl">{{ t.level }}</span>
-          <h3 class="emp__name br-display">{{ t.title }}</h3>
-          <p class="emp__sum">{{ t.desc }}</p>
-        </article>
-      </div>
+        <div class="emp-lead__panel band__col-rule">
+          <div class="emp-launch-card" data-tilt-3d>
+            <EdSkillLaunchBar :skill="skill" />
+          </div>
+        </div>
+      </section>
     </div>
-  </div>
+
+    <div class="fold" aria-hidden="true" />
+
+    <div class="half--low">
+      <section class="band emp-tiers" data-fold-sheet aria-label="Skill progression tiers">
+        <article
+          v-for="(t, i) in tiers"
+          :key="t.level"
+          class="emp-tier"
+          :class="{ 'band__col-rule': i > 0 }"
+          data-tilt-3d
+        >
+          <p class="band__kicker"><i aria-hidden="true" /> {{ t.level }}</p>
+          <h3 class="band__hed band__hed--sm">{{ t.title }}</h3>
+          <p class="band__deck">{{ t.desc }}</p>
+        </article>
+      </section>
+    </div>
+  </FoldPressSheet>
 </template>
 
 <style scoped>
-.emp { background: var(--paper); color: var(--ink); padding: 18px var(--hub-gutter, 16px) 84px; }
-.emp__wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
-.emp__kicker { color: var(--accent-text); display: block; margin-bottom: 6px; }
-.emp__title { font-size: clamp(32px, 5.2vw, 56px); margin: 0; line-height: 0.96; }
-.emp__dek { margin: 8px 0 0; font: 400 15px/1.45 var(--font-ui); color: var(--muted); }
-.emp__feat {
-  padding: 20px; border-radius: 16px;
-  background: var(--br-ink); color: var(--br-paper);
-  display: grid; gap: 12px;
+.emp-lead__copy { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; }
+.emp-lead__link { color: inherit; text-decoration: none; }
+.emp-lead__link:hover { text-decoration: underline; text-underline-offset: 6px; }
+.emp-lead__panel { grid-column: span 3; display: flex; align-items: center; }
+.emp-launch-card {
+  width: 100%;
+  background: #161618;
+  color: #FFFFFF;
+  padding: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--fold-rule);
 }
-.emp__feat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.emp__badge { color: var(--br-sun); }
-.emp__detail { color: rgba(247, 241, 228, 0.78); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
-.emp__detail:hover { color: #FFD43B; }
-.emp__feat-title { font-size: clamp(28px, 4vw, 40px); margin: 0; }
-.emp__feat-link { color: var(--br-paper); text-decoration: none; }
-.emp__feat-desc { margin: 0; font: 400 14.5px/1.5 var(--font-ui); color: rgba(247, 241, 228, 0.82); max-width: 56ch; }
-.emp__tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 720px) { .emp__tiers { grid-template-columns: 1fr; } }
-.emp__tier { padding: 14px 16px; border-radius: 12px; background: var(--paper-2); border: 1px solid var(--line); display: grid; gap: 4px; }
-.emp__lvl { color: var(--accent-text); }
-.emp__name { font-size: 19px; margin: 0; }
-.emp__sum { margin: 0; font: 400 13.5px/1.4 var(--font-ui); color: var(--muted); }
+.emp-tier { grid-column: span 2; }
+
+@media (max-width: 1020px) {
+  .emp-lead__copy, .emp-lead__panel { grid-column: span 4; }
+  .emp-tier { grid-column: span 4; }
+}
+@media (max-width: 680px) {
+  .emp-lead__copy, .emp-lead__panel, .emp-tier { grid-column: span 2; }
+}
 </style>

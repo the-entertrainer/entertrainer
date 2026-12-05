@@ -14,6 +14,7 @@ const flagshipVideo = ELEVATE_VIDEOS[0]
 const flagshipSkill = LLM_SKILLS[0]
 const playerRef = ref<{ seekTo: (sec: number) => void } | null>(null)
 const activeFolio = useState<string>('fold-active-folio', () => 'Page 1 · Front')
+const pressRpm = useState<number>('fold-press-rpm', () => 0)
 
 const editionDate = computed(() =>
   new Intl.DateTimeFormat('en-GB', {
@@ -280,7 +281,7 @@ onBeforeUnmount(() => io?.disconnect())
 
           <!-- THE DESK Interactive Box (exact 00:17 & 00:21 look) -->
           <div class="desk-box">
-            <div class="desk-box__bar">THE DESK · LAUNCH MASTER-CHIEF IN ANY LLM</div>
+            <div class="desk-box__bar"><span>THE DESK · LAUNCH MASTER-CHIEF IN ANY LLM</span><span v-if="pressRpm > 0" class="desk-rpm">PRESS: {{ pressRpm }} RPM</span></div>
             <div class="desk-box__body">
               <EdSkillLaunchBar :skill="flagshipSkill" />
             </div>

@@ -1,17 +1,18 @@
 <script setup lang="ts">
 /**
- * 3D Rotary Newspaper Press Engine (Bulletproof 60fps Cylindrical Renderer).
+ * 3D Rotary Newspaper Press Engine with Dynamic Perspective Camera.
  *
- * Uses true 3D cylindrical geometry projection (y(theta), z(theta) + Lambertian
- * directional shading + velocity motion blur) rendered on a high-DPI 2D canvas
- * so it NEVER suffers from black WebGL contexts on any mobile or desktop GPU.
- *
- * Modes:
- * 1. Opening Press Run: Fast spinning brushed-steel rollers feed Entertrainer's
- *    5-page broadsheet web across the 3D press, decelerating onto Page 1.
- * 2. Interactive PRESS VIEW: Triggered anytime from the bottom bar — drag
- *    vertically (or use wheel / arrows) to spin the rollers and run the web
- *    around the 3D cylinders, then tap to read the page in front.
+ * 1. Opening Press Run (00:01-00:04):
+ *    - Camera starts at a dramatic 56-degree low oblique angle looking UP the
+ *      receding 3D paper web toward the glowing brushed-steel top roller.
+ *    - Paper web whips downward with real vertical motion-blur streaks as the
+ *      dynamic camera orbits smoothly from 56 deg -> 0 deg straight-on.
+ *    - Heavy flywheel deceleration brakes onto Page 1 and zooms seamlessly into
+ *      the live DOM front page.
+ * 2. Interactive PRESS VIEW (00:22-00:28):
+ *    - Drag vertically, scroll, or tap arrows to spin the steel rollers and
+ *      feed Entertrainer's 5-page broadsheet web around the 3D cylinders.
+ *    - Includes a Replay Intro button to re-watch the 3D dynamic-camera run.
  */
 const pressOpen = useState<boolean>('fold-press-view', () => false)
 const openingDone = useState<boolean>('fold-opening-done', () => false)
@@ -42,6 +43,16 @@ let dragging = false
 let dragStartY = 0
 let dragLastY = 0
 let dragMoved = 0
+let openStart = 0
+const OPEN_DUR = 2500
+
+function triggerOpeningRun() {
+  pressOpen.value = false
+  isOpening.value = true
+  openStart = performance.now()
+  scrollPos = 3.8
+  targetPos = 0
+}
 
 function buildRollCanvas(dark: boolean): HTMLCanvasElement {
   const pageW = 680
@@ -64,7 +75,6 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
 
   PAGES.forEach((p, idx) => {
     const y0 = idx * pageH
-
     if (idx > 0) {
       ctx.save()
       ctx.strokeStyle = rule
@@ -77,7 +87,6 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
       ctx.restore()
     }
 
-    // 5-swatch colour registration strip
     const swW = (pageW - 60) / 5
     swatches.forEach((col, si) => {
       ctx.fillStyle = col
@@ -86,7 +95,6 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
     })
     ctx.globalAlpha = 1
 
-    // Top rule + Masthead
     ctx.strokeStyle = ink
     ctx.lineWidth = 2.5
     ctx.beginPath()
@@ -106,11 +114,9 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
     ctx.textAlign = 'right'
     ctx.fillText('EDITION NO. 1', pageW - 30, y0 + 144)
 
-    // Plate bar
     ctx.fillStyle = p.color
     ctx.fillRect(30, y0 + 158, pageW - 60, 8)
 
-    // Monumental 2-line headline
     const lines = p.hed.split('\n')
     ctx.textAlign = 'left'
     ctx.font = '700 54px Georgia, serif'
@@ -135,7 +141,6 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
     ctx.fillStyle = muted
     ctx.fillText(p.sub, 30, y0 + 356)
 
-    // 45-degree Halftone Plate Figure
     const bx = 30
     const by = y0 + 382
     const bw = pageW - 60
@@ -153,9 +158,8 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
         const dy = (gy - (by + bh * 0.5)) / (bh * 0.42)
         const d = Math.hypot(dx, dy)
         if (d < 1.1) {
-          const rad = Math.max(0.8, (1.15 - d) * 4.2)
           ctx.beginPath()
-          ctx.arc(gx, gy, rad, 0, Math.PI * 2)
+          ctx.arc(gx, gy, Math.max(0.8, (1.15 - d) * 4.2), 0, Math.PI * 2)
           ctx.fill()
         }
       }
@@ -167,14 +171,12 @@ function buildRollCanvas(dark: boolean): HTMLCanvasElement {
     ctx.fill()
     ctx.globalAlpha = 1
 
-    // CMYK strip
     const cw = bw / 4
     ;['#2295b7', '#c45f86', '#d4c14f', '#2d2926'].forEach((col, ci) => {
       ctx.fillStyle = col
       ctx.fillRect(bx + ci * cw, by + bh - 8, cw, 8)
     })
 
-    // Broadsheet columns below plate
     ctx.fillStyle = rule
     for (let col = 0; col < 3; col++) {
       const cx = 30 + col * 212
@@ -259,15 +261,6 @@ onMounted(() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
 
-  let runOpening = false
-  if (route.path === '/' && !openingDone.value && !reduced) {
-    try {
-      if (sessionStorage.getItem('entertrainer.press-run-done') !== '1') runOpening = true
-    } catch {
-      runOpening = true
-    }
-  }
-
   let darkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
   let rollCanvas = buildRollCanvas(darkTheme)
 
@@ -300,18 +293,16 @@ onMounted(() => {
     const y0 = cy - radius
     const h = radius * 2
 
-    // Brushed steel cylindrical gradient
     const g = ctx!.createLinearGradient(0, y0, 0, y0 + h)
     g.addColorStop(0, '#2a2826')
     g.addColorStop(0.18, '#7a7770')
-    g.addColorStop(0.36, '#efede8')
+    g.addColorStop(0.36, '#f2f0ea')
     g.addColorStop(0.52, '#a9a59d')
     g.addColorStop(0.78, '#46433e')
     g.addColorStop(1, '#141311')
     ctx!.fillStyle = g
     ctx!.fillRect(x0, y0, width, h)
 
-    // Spinning lathe-groove highlight lines showing physical rotation
     ctx!.save()
     ctx!.beginPath()
     ctx!.rect(x0, y0, width, h)
@@ -319,14 +310,13 @@ onMounted(() => {
     for (let k = 0; k < 6; k++) {
       const a = ((spinAngle + k * (Math.PI / 3)) % Math.PI + Math.PI) % Math.PI - Math.PI * 0.5
       const ly = cy + Math.sin(a) * radius * 0.92
-      const alpha = Math.max(0, Math.cos(a)) * 0.24
+      const alpha = Math.max(0, Math.cos(a)) * 0.28
       ctx!.fillStyle = `rgba(255, 250, 235, ${alpha.toFixed(3)})`
       ctx!.fillRect(x0, ly, width, 1.8)
     }
     ctx!.restore()
 
-    // Machined dark steel end collars & axles
-    const collarW = Math.max(16, width * 0.045)
+    const collarW = Math.max(16, width * 0.048)
     for (const side of [-1, 1]) {
       const ex = side < 0 ? x0 - collarW : x0 + width
       const cg = ctx!.createLinearGradient(0, y0 - 4, 0, y0 + h + 4)
@@ -336,102 +326,120 @@ onMounted(() => {
       cg.addColorStop(1, '#090807')
       ctx!.fillStyle = cg
       ctx!.fillRect(ex, y0 - 4, collarW, h + 8)
-      // Side bearing axle
-      ctx!.fillStyle = '#6f6c65'
+      ctx!.fillStyle = '#737068'
       ctx!.fillRect(side < 0 ? ex - 18 : ex + collarW, cy - 8, 18, 16)
     }
   }
 
-  function renderPressFrame(pos: number, zoom: number, speedBlur: number) {
-    // Dark press-room studio backdrop with overhead vignette
-    const bg = ctx!.createRadialGradient(vw * 0.5, vh * 0.45, 40, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.78)
+  /**
+   * True 3D perspective strip-mapped press renderer.
+   * pitchRad = 0 -> straight-on PRESS VIEW (00:22-00:28)
+   * pitchRad = 0.95 rad (~55 deg) -> dramatic low oblique press-bed intro (00:02)
+   */
+  function renderPressFrame(pos: number, pitchRad: number, zoom: number, speedBlur: number) {
+    const bg = ctx!.createRadialGradient(vw * 0.5, vh * 0.42, 30, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.8)
     bg.addColorStop(0, '#22201d')
-    bg.addColorStop(0.55, '#11100e')
-    bg.addColorStop(1, '#060605')
+    bg.addColorStop(0.52, '#100f0e')
+    bg.addColorStop(1, '#050504')
     ctx!.fillStyle = bg
     ctx!.fillRect(0, 0, vw, vh)
 
     const cx = vw * 0.5
     const cy = vh * 0.5
-    const webW = Math.min(vw * 0.78, 430) * zoom
-    const webH = Math.min(vh * 0.64, 560) * zoom
+    const webW = Math.min(vw * 0.8, 440) * zoom
+    const webH = Math.min(vh * 0.66, 580) * zoom
     const rollerR = Math.max(20, webW * 0.072)
-    const topY = cy - webH * 0.5
-    const botY = cy + webH * 0.5
-    const spinAngle = pos * Math.PI * 5.2
+    const focal = 780
+    const cosP = Math.cos(pitchRad)
+    const sinP = Math.sin(pitchRad)
+    const spinAngle = pos * Math.PI * 6.0
 
-    // Draw top & bottom steel rollers behind the paper curl
-    drawMetallicRoller(cx, topY, webW + rollerR * 2.2, rollerR, spinAngle)
-    drawMetallicRoller(cx, botY, webW + rollerR * 2.2, rollerR, spinAngle)
+    // Project top & bottom rollers in 3D perspective
+    const projectPoint = (y3: number, z3: number) => {
+      const ry = y3 * cosP - z3 * sinP
+      const rz = y3 * sinP + z3 * cosP
+      const s = focal / Math.max(120, focal + rz)
+      return { sy: cy + ry * s, scale: s, rz }
+    }
 
-    // Render curved 3D paper web in 84 horizontal perspective strips
+    const topProj = projectPoint(-webH * 0.5, 0)
+    const botProj = projectPoint(webH * 0.5, 0)
+
+    drawMetallicRoller(cx, topProj.sy, (webW + rollerR * 2.2) * topProj.scale, rollerR * topProj.scale, spinAngle)
+    if (pitchRad < 0.55) {
+      drawMetallicRoller(cx, botProj.sy, (webW + rollerR * 2.2) * botProj.scale, rollerR * botProj.scale, spinAngle)
+    }
+
+    // Project 96 curved 3D paper web strips
     const pageH = rollCanvas.height / PAGES.length
     const srcCenterY = pos * pageH + pageH * 0.5
-    const strips = 84
-    const totalArcH = webH + rollerR * 1.4
-    const stripDestH = totalArcH / strips
+    const strips = 96
+    const totalArcH = webH + rollerR * 1.35
 
     for (let i = 0; i < strips; i++) {
-      const u = i / (strips - 1) // 0 (top roller wrap) -> 1 (bottom roller wrap)
-      const destY = (cy - totalArcH * 0.5) + i * stripDestH
+      const u0 = i / strips
+      const u1 = (i + 1) / strips
+      const u = (u0 + u1) * 0.5
 
-      // Cylindrical curl perspective near top (u < 0.14) and bottom (u > 0.86)
-      let scaleX = 1.0
-      let shadeAlpha = 0.0
-      let arcOffset = (u - 0.5) * pageH * 0.96
-
+      // 3D local position on curved web (flat front + cylinder wrap at top/bottom)
+      let y3 = (u - 0.5) * totalArcH
+      let z3 = 0
+      let shadeAlpha = 0
       if (u < 0.14) {
-        const k = 1 - u / 0.14 // 0 -> 1 at top edge
-        scaleX = 1 - k * k * 0.055
-        shadeAlpha = k * k * 0.68
-        arcOffset -= k * k * 28
+        const k = 1 - u / 0.14
+        z3 = k * k * rollerR * 1.15
+        shadeAlpha = k * k * 0.66
       } else if (u > 0.86) {
-        const k = (u - 0.86) / 0.14 // 0 -> 1 at bottom edge
-        scaleX = 1 - k * k * 0.055
-        shadeAlpha = k * k * 0.68
-        arcOffset += k * k * 28
+        const k = (u - 0.86) / 0.14
+        z3 = k * k * rollerR * 1.15
+        shadeAlpha = k * k * 0.66
       } else {
-        // Subtle directional overhead highlight across flat front face
-        const centerDist = Math.abs(u - 0.45)
-        shadeAlpha = centerDist * 0.12
+        shadeAlpha = Math.abs(u - 0.45) * 0.11
       }
 
-      const drawW = webW * scaleX
+      const p0 = projectPoint((u0 - 0.5) * totalArcH, z3)
+      const p1 = projectPoint((u1 - 0.5) * totalArcH, z3)
+      const destY = Math.min(p0.sy, p1.sy)
+      const destH = Math.max(1.2, Math.abs(p1.sy - p0.sy) + 0.9)
+      const drawW = webW * p0.scale
       const drawX = cx - drawW * 0.5
+
+      // Distance atmospheric darkening when camera is oblique (00:02 depth fog!)
+      const depthShade = Math.max(0, Math.min(0.65, (p0.rz / 620) * 0.55))
+
+      const arcOffset = (u - 0.5) * pageH * 0.96
       let sy = srcCenterY + arcOffset
-      // Wrap smoothly inside rollCanvas bounds
       sy = ((sy % rollCanvas.height) + rollCanvas.height) % rollCanvas.height
       const sh = Math.max(2, (pageH * 0.96) / strips)
       const safeSy = Math.min(rollCanvas.height - sh, sy)
 
-      ctx!.drawImage(rollCanvas, 0, safeSy, rollCanvas.width, sh, drawX, destY, drawW, stripDestH + 0.8)
+      ctx!.drawImage(rollCanvas, 0, safeSy, rollCanvas.width, sh, drawX, destY, drawW, destH)
 
-      // Speed motion-blur streaks during fast opening run
-      if (speedBlur > 0.05) {
-        ctx!.fillStyle = `rgba(238, 234, 227, ${(speedBlur * 0.16).toFixed(3)})`
-        ctx!.fillRect(drawX, destY, drawW, stripDestH + 0.8)
+      // Vertical velocity motion-blur streaks during fast opening press run (00:02-00:04)
+      if (speedBlur > 0.04) {
+        const blurSy = ((safeSy - speedBlur * 95) % rollCanvas.height + rollCanvas.height) % rollCanvas.height
+        ctx!.globalAlpha = Math.min(0.55, speedBlur * 0.5)
+        ctx!.drawImage(rollCanvas, 0, Math.min(rollCanvas.height - sh, blurSy), rollCanvas.width, sh, drawX, destY, drawW, destH)
+        ctx!.globalAlpha = 1
       }
 
-      // Cylindrical curvature shadow
-      if (shadeAlpha > 0.01) {
-        ctx!.fillStyle = `rgba(6, 6, 5, ${shadeAlpha.toFixed(3)})`
-        ctx!.fillRect(drawX, destY, drawW, stripDestH + 0.8)
+      const totalShade = Math.min(0.82, shadeAlpha + depthShade)
+      if (totalShade > 0.01) {
+        ctx!.fillStyle = `rgba(5, 5, 4, ${totalShade.toFixed(3)})`
+        ctx!.fillRect(drawX, destY, drawW, destH)
       }
     }
-
-    // Crisp side edge shadow framing the paper web
-    ctx!.strokeStyle = 'rgba(255, 255, 255, 0.12)'
-    ctx!.lineWidth = 1
-    ctx!.strokeRect(cx - webW * 0.5, cy - webH * 0.5, webW, webH)
   }
 
-  let openStart = 0
-  const openDur = 1950
-  if (runOpening) {
-    isOpening.value = true
-    openStart = performance.now()
-    scrollPos = 3.0
-    targetPos = 0
+  // Launch 3D Dynamic-Camera Opening Run on initial load of '/'
+  if (route.path === '/' && !openingDone.value && !reduced) {
+    let seen = false
+    try { seen = sessionStorage.getItem('entertrainer.press-run-done') === '1' } catch {}
+    if (!seen) {
+      triggerOpeningRun()
+    } else {
+      openingDone.value = true
+    }
   } else {
     openingDone.value = true
   }
@@ -452,13 +460,22 @@ onMounted(() => {
     if (!isVisible.value) return
 
     if (isOpening.value) {
-      const t = Math.min(1, (now - openStart) / openDur)
-      const easeOut = 1 - Math.pow(1 - t, 3.2)
+      const t = Math.min(1, (now - openStart) / OPEN_DUR)
+      // Phase 1 (0..0.55): Dynamic camera orbits from 56 deg oblique press bed up to 0 deg straight-on
+      const camU = Math.min(1, t / 0.58)
+      const camEase = 1 - Math.pow(1 - camU, 3)
+      const pitchRad = 0.96 * (1 - camEase)
+
+      // Paper web races past and brakes smoothly onto Page 1 (0)
+      const rollEase = 1 - Math.pow(1 - t, 3.4)
       const prevPos = scrollPos
-      scrollPos = 3.0 * (1 - easeOut)
-      const speed = Math.min(1, Math.abs(scrollPos - prevPos) * 8)
-      const zoom = t > 0.72 ? 1 + ((t - 0.72) / 0.28) * 0.55 : 1.0
-      renderPressFrame(scrollPos, zoom, speed)
+      scrollPos = 3.8 * (1 - rollEase)
+      const speedBlur = Math.min(1, Math.abs(scrollPos - prevPos) * 10)
+
+      // Final phase (0.76..1.0): Camera smoothly zooms forward into live DOM Page 1
+      const zoom = t > 0.76 ? 1 + Math.pow((t - 0.76) / 0.24, 2) * 0.65 : 1.0
+
+      renderPressFrame(scrollPos, pitchRad, zoom, speedBlur)
 
       if (t >= 1) {
         isOpening.value = false
@@ -468,13 +485,13 @@ onMounted(() => {
       return
     }
 
-    // Interactive PRESS VIEW loop
+    // Interactive PRESS VIEW (straight-on 3D rollers with gentle drag momentum)
     const prevPos = scrollPos
     scrollPos += (targetPos - scrollPos) * 0.16
-    const speed = Math.min(1, Math.abs(scrollPos - prevPos) * 6)
+    const speedBlur = Math.min(1, Math.abs(scrollPos - prevPos) * 6)
     const idx = Math.max(0, Math.min(PAGES.length - 1, Math.round(scrollPos)))
     if (activePageIdx.value !== idx) activePageIdx.value = idx
-    renderPressFrame(scrollPos, 1.0, speed)
+    renderPressFrame(scrollPos, 0.06, 1.0, speedBlur)
   }
 
   rafId = requestAnimationFrame(animate)
@@ -509,7 +526,10 @@ onMounted(() => {
           <p class="rp3d__kicker">PRESS VIEW</p>
           <p class="rp3d__hint">Drag to run the press. Tap to read the page in front.</p>
         </div>
-        <button type="button" class="rp3d__close" @click="closePress">Close ×</button>
+        <div class="rp3d__top-btns">
+          <button type="button" class="rp3d__close" @click="triggerOpeningRun">Replay intro</button>
+          <button type="button" class="rp3d__close" @click="closePress">Close ×</button>
+        </div>
       </div>
 
       <div class="rp3d__controls">
@@ -549,7 +569,7 @@ onMounted(() => {
   background: #0b0a09;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rp3d.is-visible { opacity: 1; }
 .rp3d.is-interactive { pointer-events: auto; }
@@ -571,10 +591,11 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
   color: #eeeae3;
   pointer-events: none;
 }
+.rp3d__top-btns { display: flex; gap: 8px; flex: none; }
 .rp3d__kicker {
   margin: 0 0 4px;
   font: 700 11px/1 var(--font-mono);
@@ -589,11 +610,11 @@ onMounted(() => {
 }
 .rp3d__close {
   pointer-events: auto;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border: 1px solid rgba(238, 234, 227, 0.4);
-  background: rgba(11, 10, 9, 0.78);
+  background: rgba(11, 10, 9, 0.8);
   color: #eeeae3;
-  font: 700 11px/1 var(--font-mono);
+  font: 700 10.5px/1 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;

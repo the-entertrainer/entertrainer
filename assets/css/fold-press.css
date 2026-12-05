@@ -295,7 +295,7 @@ html, body {
 /* ── Dual-Sheet 3D FOLD Crease Unfold (exact 00:08 look) ────────────────── */
 [data-fold-top] {
   transform-origin: 50% 100%;
-  transform: perspective(1500px) rotateX(var(--fold-top-rx, 0deg)) scale(var(--fold-top-sc, 1));
+  transform: perspective(1150px) rotateX(var(--fold-top-rx, 0deg)) scale(var(--fold-top-sc, 1));
   will-change: transform;
 }
 
@@ -327,7 +327,7 @@ html, body {
 [data-fold-unfold] {
   position: relative;
   transform-origin: 50% 0%;
-  transform: perspective(1500px) rotateX(var(--unfold-rx, 0deg));
+  transform: perspective(1150px) rotateX(var(--unfold-rx, 0deg)) scale(var(--unfold-sc, 1));
   will-change: transform;
 }
 [data-fold-unfold]::after {
@@ -569,3 +569,24 @@ html[data-reduce-motion="on"] [data-fold-unfold]::after,
 html[data-reduce-motion="on"] .ink-w::after { display: none !important; }
 html[data-reduce-motion="on"] [data-cmyk-snap],
 html[data-reduce-motion="on"] .cmyk-step__num { text-shadow: none !important; }
+
+/* ── Live Scroll-Velocity CMYK Slip (00:17 'until the colours slip out of register') ── */
+.band__hed,
+.banner-line1,
+.kpi-cell__num {
+  text-shadow:
+    calc(var(--press-slip, 0px) * -1) calc(var(--press-slip, 0px) * 0.45) 0 rgba(34, 149, 183, 0.72),
+    var(--press-slip, 0px) calc(var(--press-slip, 0px) * -0.45) 0 rgba(196, 95, 134, 0.72);
+}
+.desk-box__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.desk-rpm {
+  padding: 2px 6px;
+  background: #ffd43b;
+  color: #161513;
+  font: 700 9.5px/1 var(--font-mono);
+}

@@ -52,6 +52,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   // ── 2. Dual-Sheet 3D FOLD Crease Unfold (00:08) ──────────────────────────
+  const pressRpm = useState<number>('fold-press-rpm', () => 0)
+  let lastScrollY = window.scrollY
+  let lastScrollTs = performance.now()
+  let slipVal = 0
+  let slipDecayTimer = 0
   let foldTopEl: HTMLElement | null = null
   let unfoldEls: HTMLElement[] = []
 
@@ -76,17 +81,40 @@ export default defineNuxtPlugin((nuxtApp) => {
       const p = Math.max(0, Math.min(1, raw))
       const eased = p * p * (3 - 2 * p)
 
-      // Bottom half unfolds from -54deg -> 0deg flat
-      el.style.setProperty('--unfold-rx', `${(-eased * 54).toFixed(2)}deg`)
-      el.style.setProperty('--unfold-shade', (eased * 0.55).toFixed(3))
+      // Dramatic dual-panel 3D V-fold crossing (00:08): both halves visibly tilt in 3D space over the fold!
+      const bell = Math.sin(p * Math.PI)
+      el.style.setProperty('--unfold-rx', `${(-eased * 44).toFixed(2)}deg`)
+      el.style.setProperty('--unfold-sc', (1 - bell * 0.055).toFixed(4))
+      el.style.setProperty('--unfold-shade', (eased * 0.58).toFixed(3))
 
-      // Top half subtly tilts backward ONLY during the active crease crossing (0.15 < p < 0.85)
       if (foldTopEl) {
-        const bell = Math.sin(p * Math.PI)
-        foldTopEl.style.setProperty('--fold-top-rx', `${(bell * 14).toFixed(2)}deg`)
-        foldTopEl.style.setProperty('--fold-top-sc', (1 - bell * 0.045).toFixed(4))
+        foldTopEl.style.setProperty('--fold-top-rx', `${(bell * 24).toFixed(2)}deg`)
+        foldTopEl.style.setProperty('--fold-top-sc', (1 - bell * 0.065).toFixed(4))
       }
     }
+  }
+
+  function updatePressVelocity() {
+    if (reduced()) {
+      document.documentElement.style.setProperty('--press-slip', '0px')
+      pressRpm.value = 0
+      return
+    }
+    const now = performance.now()
+    const dt = Math.max(8, now - lastScrollTs)
+    const dy = Math.abs(window.scrollY - lastScrollY)
+    lastScrollY = window.scrollY
+    lastScrollTs = now
+    const pxPerMs = dy / dt
+    const rpm = Math.min(150, Math.round(pxPerMs * 65))
+    pressRpm.value = rpm
+    slipVal = Math.min(4.5, pxPerMs * 1.9)
+    document.documentElement.style.setProperty('--press-slip', `${slipVal.toFixed(2)}px`)
+    clearTimeout(slipDecayTimer)
+    slipDecayTimer = window.setTimeout(() => {
+      document.documentElement.style.setProperty('--press-slip', '0px')
+      pressRpm.value = 0
+    }, 180)
   }
 
   function syncScroll() {
@@ -94,6 +122,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       currentY = window.scrollY
       targetY = currentY
     }
+    updatePressVelocity()
     updateFoldPhysics()
   }
 

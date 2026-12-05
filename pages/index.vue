@@ -159,11 +159,11 @@ onMounted(() => nextTick(play))
                   </span>
                 </span>
                 <span class="es__essay-t">{{ v.title }}</span>
-                <span class="br-meta">{{ v.duration }}</span>
+                <span class="br-meta">{{ v.tracks.en.duration }} · EN / हिन्दी</span>
               </NuxtLink>
             </li>
           </ol>
-          <NuxtLink to="/elevate" class="es__all">All 10 videos <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
+          <NuxtLink to="/elevate" class="es__all">Watch episode <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
         </article>
 
         <!-- 02 · Empower (Apps) -->
@@ -171,7 +171,7 @@ onMounted(() => nextTick(play))
           <header class="es__head">
             <span class="br-meta">02 / 03 · Make</span>
             <h2 class="es__big br-display br-mask"><span>Empower</span></h2>
-            <p class="es__deck">Free browser tools for people who train people.</p>
+            <p class="es__deck">Universal skills for Claude, ChatGPT, and Gemini.</p>
           </header>
           <ul class="es__list">
             <li v-for="a in APPS" :key="a.id" class="es__item">
@@ -182,7 +182,7 @@ onMounted(() => nextTick(play))
               </NuxtLink>
             </li>
           </ul>
-          <NuxtLink to="/empower" class="es__all">All apps <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
+          <NuxtLink to="/empower" class="es__all">Explore skills <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
         </article>
 
         <!-- 03 · Engage (Games) -->
@@ -190,7 +190,7 @@ onMounted(() => nextTick(play))
           <header class="es__head">
             <span class="br-meta">03 / 03 · Play</span>
             <h2 class="es__big br-display br-mask"><span>Engage</span></h2>
-            <p class="es__deck">Small games about how we learn. A minute each.</p>
+            <p class="es__deck">A 3D stacking arcade built for timing and focus.</p>
           </header>
           <ul class="es__list">
             <li v-for="g in GAMES" :key="g.id" class="es__item">
@@ -201,7 +201,7 @@ onMounted(() => nextTick(play))
               </NuxtLink>
             </li>
           </ul>
-          <NuxtLink to="/engage" class="es__all">All games <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
+          <NuxtLink to="/engage" class="es__all">Play Stack <svg class="es__arr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></NuxtLink>
         </article>
       </div>
     </section>

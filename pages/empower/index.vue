@@ -1,41 +1,64 @@
 <script setup lang="ts">
-import { APPS } from '~/content/family'
-
 useSeoMeta({
-  title: 'Empower · Entertrainer',
-  description: 'Free apps for people who train people: write measurable objectives, make instructions plain, plan a session minute by minute.',
-  ogTitle: 'Empower · Entertrainer apps',
-  ogDescription: 'Aim, Plain and Cue. Free, in the browser, no sign-up.'
+  title: 'Empower · Any LLM Skills · Entertrainer',
+  description: 'Practical skills for any LLM — Claude, ChatGPT, or Gemini — from basic everyday workflows to advanced systems.',
+  ogTitle: 'Empower · Any LLM Skills',
+  ogDescription: 'Universal LLM skills from basic to advanced.'
 })
+
+const tiers = [
+  {
+    level: '01 · Basic',
+    title: 'Foundations',
+    summary: 'Clear prompting, context framing, and getting reliable answers on the first try with any LLM.'
+  },
+  {
+    level: '02 · Intermediate',
+    title: 'Everyday Workflows',
+    summary: 'Structured critique, research synthesis, document drafting, and repeatable personal templates.'
+  },
+  {
+    level: '03 · Advanced',
+    title: 'Systems & Agent Skills',
+    summary: 'Reusable skill packages, verification gates, multi-step pipelines, and custom tool orchestration.'
+  }
+]
 </script>
 
 <template>
-  <div class="hubpage hubpage--empower">
-    <div class="hp">
-      <EdHubHero title="Empower" no="02" kicker="Apps for people who train people" deck="Three small, sharp tools from the Entertrainer workshop. Free, no sign-up, and your work stays in your browser.">
-        <template #art>
-          <div class="hp__marks">
-            <BrandMark v-for="(a, i) in APPS" :key="a.id" :id="a.id" :size="160" :class="`hp__m hp__m--${i}`" />
-          </div>
-        </template>
-      </EdHubHero>
-      <BrandFamilyIndex :members="APPS" tone="ink" class="hp__list" />
-      <p class="hp__note br-meta">More apps are on the bench. They land here when they are ready.</p>
+  <div class="emp">
+    <div class="emp__wrap">
+      <header class="emp__head">
+        <span class="br-meta emp__kicker">Empower · Any LLM</span>
+        <h1 class="emp__title br-display">Skills for any LLM.</h1>
+        <p class="emp__dek">Practical, portable skills that work across Claude, ChatGPT, and Gemini — from basic habits to advanced workflows. Curated skill packs are landing here next.</p>
+      </header>
+
+      <div class="emp__tiers">
+        <article v-for="t in tiers" :key="t.level" class="emp__tier">
+          <span class="br-meta emp__lvl">{{ t.level }}</span>
+          <h2 class="emp__name br-display">{{ t.title }}</h2>
+          <p class="emp__sum">{{ t.summary }}</p>
+        </article>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.hp { padding: var(--space-34) var(--hub-gutter) 0; max-width: 1600px; margin: 0 auto; }
-.hp__marks { position: relative; width: min(36vw, 420px); aspect-ratio: 1; }
-.hp__m { position: absolute; width: 46%; height: auto; animation: hp-float 9s ease-in-out infinite; }
-.hp__m--0 { left: 0; top: 8%; }
-.hp__m--1 { right: 0; top: 0; animation-delay: -3s; }
-.hp__m--2 { left: 26%; bottom: 0; animation-delay: -6s; }
-@keyframes hp-float { 50% { transform: translateY(-14px) rotate(6deg); } }
-@media (prefers-reduced-motion: reduce) { .hp__m { animation: none; } }
-html[data-reduce-motion="on"] .hp__m { animation: none; }
-.hp__list { margin-top: clamp(40px, 6vw, 96px); }
-.hp__note { margin: 28px 0 80px; color: var(--gray-500); }
-@media (max-width: 760px) { .hp__marks { width: 220px; } }
+.emp { background: var(--paper); color: var(--ink); min-height: calc(100dvh - var(--nav-h, 55px)); padding: clamp(28px, 5vw, 56px) var(--hub-gutter, 21px) 96px; }
+.emp__wrap { max-width: 1080px; margin: 0 auto; }
+.emp__kicker { color: var(--accent-text); display: block; margin-bottom: 10px; }
+.emp__title { font-size: clamp(42px, 6.4vw, 84px); margin: 0; line-height: 0.96; }
+.emp__dek { margin: 16px 0 40px; max-width: 52ch; font: 400 18px/1.55 var(--font-ui); color: var(--muted); }
+.emp__tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 820px) { .emp__tiers { grid-template-columns: 1fr; } }
+.emp__tier {
+  padding: 26px; border-radius: 14px;
+  background: var(--paper-2); border: 1px solid var(--line-strong);
+  display: grid; gap: 10px; align-content: start;
+}
+.emp__lvl { color: var(--accent-text); }
+.emp__name { font-size: 28px; margin: 0; }
+.emp__sum { margin: 0; font: 400 15px/1.55 var(--font-ui); color: var(--muted); }
 </style>

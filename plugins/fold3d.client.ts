@@ -1,12 +1,13 @@
 /**
- * Entertrainer 3D Fold, Smooth Momentum & CMYK Press-Print Engine.
+ * Entertrainer Broadsheet Press Physics & Per-Word CMYK Ink-Slug Engine.
  *
- * 1. Weighted inertial smooth scroll on desktop mouse-wheel (native touch untouched).
- * 2. Physical 3D paper unfold at the Page 1 FOLD crease ([data-fold-unfold]):
- *    unfolds from -54deg to 0deg as you scroll across the crease, then locks dead-flat.
- * 3. Scroll-triggered CMYK plate-snap ([data-cmyk-snap]) & CMYK ink-block print
- *    wipe ([data-ink-print]) as headlines and paragraphs enter the viewport.
- * 4. Tactile 3D pointer-tilt + specular sheen on figure plates ([data-tilt-3d]).
+ * 1. Weighted inertial smooth scroll on desktop mouse-wheel.
+ * 2. Dual-sheet 3D FOLD crease ([data-fold-top] folds back while
+ *    [data-fold-unfold] unfolds flat from behind it — exact 00:08 look).
+ * 3. Per-word staggered CMYK ink-slug printing ([data-ink-print]): wraps words
+ *    in tiny Cyan/Magenta/Yellow/Ink slug blocks that stamp rapidly into text
+ *    word-by-word as each paragraph enters view (exact 00:11-00:13 look).
+ * 4. Giant CMYK plate-snap numerals & headlines ([data-cmyk-snap]).
  */
 export default defineNuxtPlugin((nuxtApp) => {
   if (!import.meta.client) return
@@ -15,7 +16,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
 
-  // ── 1. Weighted Inertial Wheel Momentum (desktop only) ───────────────────
+  // ── 1. Smooth Inertial Wheel Momentum (desktop only) ─────────────────────
   let targetY = window.scrollY
   let currentY = window.scrollY
   let wheelActive = false
@@ -50,11 +51,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     scheduleTick()
   }
 
-  // ── 2. Physical 3D FOLD Crease Unfold ([data-fold-unfold]) ───────────────
+  // ── 2. Dual-Sheet 3D FOLD Crease Unfold (00:08) ──────────────────────────
+  let foldTopEl: HTMLElement | null = null
   let unfoldEls: HTMLElement[] = []
 
-  function updateUnfold() {
-    if (!unfoldEls.length) return
+  function updateFoldPhysics() {
     const off = reduced()
     const vh = window.innerHeight || 800
 
@@ -62,20 +63,29 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (off) {
         el.style.setProperty('--unfold-rx', '0deg')
         el.style.setProperty('--unfold-shade', '0')
+        if (foldTopEl) {
+          foldTopEl.style.setProperty('--fold-top-rx', '0deg')
+          foldTopEl.style.setProperty('--fold-top-sc', '1')
+        }
         continue
       }
       const rect = el.getBoundingClientRect()
-      // Unfolds smoothly as top crease rises from 95% viewport height to 48%, then locks dead-flat (0deg)!
       const start = vh * 0.96
-      const end = vh * 0.46
+      const end = vh * 0.42
       const raw = (rect.top - end) / (start - end)
       const p = Math.max(0, Math.min(1, raw))
       const eased = p * p * (3 - 2 * p)
 
-      const rx = -eased * 52 // physical 3D unfold from -52deg to 0deg flat
-      const shade = eased * 0.52
-      el.style.setProperty('--unfold-rx', `${rx.toFixed(2)}deg`)
-      el.style.setProperty('--unfold-shade', shade.toFixed(3))
+      // Bottom half unfolds from -54deg -> 0deg flat
+      el.style.setProperty('--unfold-rx', `${(-eased * 54).toFixed(2)}deg`)
+      el.style.setProperty('--unfold-shade', (eased * 0.55).toFixed(3))
+
+      // Top half subtly tilts backward ONLY during the active crease crossing (0.15 < p < 0.85)
+      if (foldTopEl) {
+        const bell = Math.sin(p * Math.PI)
+        foldTopEl.style.setProperty('--fold-top-rx', `${(bell * 14).toFixed(2)}deg`)
+        foldTopEl.style.setProperty('--fold-top-sc', (1 - bell * 0.045).toFixed(4))
+      }
     }
   }
 
@@ -84,7 +94,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       currentY = window.scrollY
       targetY = currentY
     }
-    updateUnfold()
+    updateFoldPhysics()
   }
 
   function tick() {
@@ -101,24 +111,48 @@ export default defineNuxtPlugin((nuxtApp) => {
         scheduleTick()
       }
     }
-    updateUnfold()
+    updateFoldPhysics()
   }
 
   function scheduleTick() {
     if (!rafId) rafId = requestAnimationFrame(tick)
   }
 
-  // ── 3. Scroll-Triggered CMYK Ink-Block Printing & Plate Snap ─────────────
+  // ── 3. Per-Word Staggered CMYK Ink-Slug Printing (00:11-00:13) ───────────
+  const SLUG_COLORS = ['var(--cyan)', 'var(--magenta)', 'var(--yellow)', 'var(--ink)']
   let printIO: IntersectionObserver | null = null
+
+  function splitWordsForInkPrint(el: HTMLElement) {
+    if (el.dataset.inkSplit === '1') return
+    el.dataset.inkSplit = '1'
+    const text = (el.textContent || '').trim()
+    if (!text) return
+    const words = text.split(/\s+/)
+    el.textContent = ''
+    words.forEach((word, i) => {
+      const sp = document.createElement('span')
+      sp.className = 'ink-w'
+      sp.textContent = word
+      const delay = Math.min(480, i * 18)
+      sp.style.setProperty('--slug-d', `${delay}ms`)
+      sp.style.setProperty('--slug-c', SLUG_COLORS[i % SLUG_COLORS.length])
+      el.appendChild(sp)
+    })
+  }
 
   function bindPressReveals() {
     printIO?.disconnect()
-    const els = document.querySelectorAll<HTMLElement>('[data-ink-print], [data-cmyk-snap]')
-    if (!els.length) return
+    const printEls = document.querySelectorAll<HTMLElement>('[data-ink-print]')
+    const snapEls = document.querySelectorAll<HTMLElement>('[data-cmyk-snap], .cmyk-step')
+
     if (reduced()) {
-      els.forEach((el) => el.classList.add('is-printed'))
+      printEls.forEach((el) => el.classList.add('is-printed'))
+      snapEls.forEach((el) => el.classList.add('is-printed'))
       return
     }
+
+    printEls.forEach(splitWordsForInkPrint)
+
     printIO = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -126,55 +160,23 @@ export default defineNuxtPlugin((nuxtApp) => {
           printIO?.unobserve(entry.target)
         }
       }
-    }, { rootMargin: '0px 0px 80px 0px', threshold: 0.01 })
-    els.forEach((el) => printIO!.observe(el))
-  }
+    }, { rootMargin: '0px 0px 60px 0px', threshold: 0.05 })
 
-  // ── 4. Tactile 3D Pointer-Tilt Plates ([data-tilt-3d]) ───────────────────
-  function bindTiltCards() {
-    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
-    if (!finePointer) return
-    document.querySelectorAll<HTMLElement>('[data-tilt-3d]').forEach((card) => {
-      if (card.dataset.tiltBound === '1') return
-      card.dataset.tiltBound = '1'
-      card.addEventListener('pointerenter', () => {
-        if (reduced()) return
-        card.classList.add('is-tilting')
-        card.style.setProperty('--tilt-z', '8px')
-        card.style.setProperty('--tilt-glow', '1')
-      })
-      card.addEventListener('pointermove', (e: PointerEvent) => {
-        if (reduced()) return
-        const r = card.getBoundingClientRect()
-        if (!r.width || !r.height) return
-        const nx = (e.clientX - r.left) / r.width
-        const ny = (e.clientY - r.top) / r.height
-        card.style.setProperty('--tilt-rx', `${((0.5 - ny) * 6).toFixed(2)}deg`)
-        card.style.setProperty('--tilt-ry', `${((nx - 0.5) * 7).toFixed(2)}deg`)
-        card.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`)
-        card.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`)
-      })
-      card.addEventListener('pointerleave', () => {
-        card.classList.remove('is-tilting')
-        card.style.setProperty('--tilt-rx', '0deg')
-        card.style.setProperty('--tilt-ry', '0deg')
-        card.style.setProperty('--tilt-z', '0px')
-        card.style.setProperty('--tilt-glow', '0')
-      })
-    })
+    printEls.forEach((el) => printIO!.observe(el))
+    snapEls.forEach((el) => printIO!.observe(el))
   }
 
   function scanPage() {
+    foldTopEl = document.querySelector<HTMLElement>('[data-fold-top]')
     unfoldEls = Array.from(document.querySelectorAll<HTMLElement>('[data-fold-unfold]'))
-    updateUnfold()
+    updateFoldPhysics()
     bindPressReveals()
-    bindTiltCards()
   }
 
   const isTouch = window.matchMedia?.('(pointer: coarse)').matches
   if (!isTouch) window.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('scroll', syncScroll, { passive: true })
-  window.addEventListener('resize', () => { wheelActive = false; updateUnfold() }, { passive: true })
+  window.addEventListener('resize', () => { wheelActive = false; updateFoldPhysics() }, { passive: true })
   window.addEventListener('pointerdown', () => { wheelActive = false }, { passive: true })
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) wheelActive = false

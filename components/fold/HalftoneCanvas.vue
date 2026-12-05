@@ -1,13 +1,11 @@
 <script setup lang="ts">
 /**
- * Living 45-degree Halftone Dot-Screen Canvas (inspired by thefold.news).
+ * Full-Frame 45-Degree Halftone Dot-Screen Canvas (matches 00:06, 00:10, 00:16).
  *
- * Renders bespoke Entertrainer editorial illustrations as real-time 45-degree
- * rotated halftone dot screens in Charcoal Ink + Duotone Yellow/Cyan:
- *   - 'snake'  : Coiled Snake-'e' symbolic monolith breathing smoothly
- *   - 'llm'    : Sentence -> Tokens -> Attention -> Reply press diagram
- *   - 'pencil' : Editorial blue/gold pencil sweeping across manuscript lines
- *   - 'stack'  : Isometric 3D gliding slabs stacking cleanly
+ * Draws a crisp 45-degree halftone background screen across the entire frame,
+ * layered with a bold duotone accent disc (Yellow/Cyan/Ember) and animated
+ * Entertrainer editorial figures (Coiled Snake-'e', LLM Flow, Editorial Pencil,
+ * Gliding Stack Slabs).
  */
 const props = withDefaults(defineProps<{
   scene: 'snake' | 'llm' | 'pencil' | 'stack'
@@ -32,7 +30,6 @@ onMounted(() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
 
-  // Offscreen luminance buffer for halftone sampling
   const buf = document.createElement('canvas')
   const bctx = buf.getContext('2d', { willReadFrequently: true })
   if (!bctx) return
@@ -47,13 +44,12 @@ onMounted(() => {
     const rect = canvas.getBoundingClientRect()
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     w = Math.max(200, Math.round(rect.width))
-    h = Math.max(160, Math.round(rect.height))
+    h = Math.max(150, Math.round(rect.height))
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
-    // Buffer at 1/2 res for silky 60fps halftone sampling
-    buf.width = Math.max(80, Math.round(w * 0.5))
-    buf.height = Math.max(64, Math.round(h * 0.5))
+    buf.width = Math.max(90, Math.round(w * 0.5))
+    buf.height = Math.max(68, Math.round(h * 0.5))
   }
 
   resize()
@@ -76,40 +72,29 @@ onMounted(() => {
   function drawSceneToBuffer(t: number) {
     const bw = buf.width
     const bh = buf.height
-    bctx!.clearRect(0, 0, bw, bh)
-    bctx!.fillStyle = '#ffffff'
+    // Base mid-light gray so the entire canvas renders with a subtle 45-deg halftone screen (00:06 look!)
+    bctx!.fillStyle = '#cfcfcf'
     bctx!.fillRect(0, 0, bw, bh)
 
-    const cx = bw * 0.5 + (mx - 0.5) * 8
-    const cy = bh * 0.5 + (my - 0.5) * 6
+    const cx = bw * 0.5 + (mx - 0.5) * 6
+    const cy = bh * 0.5 + (my - 0.5) * 5
 
     if (props.scene === 'snake') {
-      // Soft radial paper tone behind the coiled serpent-'e'
-      const g = bctx!.createRadialGradient(cx, cy, 4, cx, cy, Math.min(bw, bh) * 0.48)
-      g.addColorStop(0, 'rgba(0,0,0,0.06)')
-      g.addColorStop(0.6, 'rgba(0,0,0,0.16)')
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      bctx!.fillStyle = g
-      bctx!.fillRect(0, 0, bw, bh)
-
-      // Symbolic single-stroke coiled snake-'e' in dark ink channel (R) + duotone accent (G)
       const s = Math.min(bw, bh) / 240
       bctx!.save()
       bctx!.translate(cx - 120 * s, cy - 120 * s)
       bctx!.scale(s, s)
-      const breath = reduced ? 0 : Math.sin(t * 1.4) * 3.5
+      const breath = reduced ? 0 : Math.sin(t * 1.4) * 3.2
 
-      // Trace the symbolic 'e' + extended coiled tail
-      bctx!.strokeStyle = '#181818'
+      // Bold dark ink channel for the symbolic coiled snake-'e'
+      bctx!.strokeStyle = '#0c0c0c'
       bctx!.lineCap = 'round'
       bctx!.lineJoin = 'round'
-      bctx!.lineWidth = 19
+      bctx!.lineWidth = 21
 
       bctx!.beginPath()
-      // Crossbar
       bctx!.moveTo(104, 122)
       bctx!.lineTo(154, 122)
-      // Upper arch + lower bowl
       for (let k = 1; k <= 54; k++) {
         const u = k / 54
         const a = -u * (1.74 * Math.PI)
@@ -119,7 +104,6 @@ onMounted(() => {
       }
       bctx!.stroke()
 
-      // Extended tapering coiled tail
       const lx = 123 + 52 * Math.cos(-1.74 * Math.PI)
       const ly = 122 + 52.4 * Math.sin(-1.74 * Math.PI)
       const a0 = Math.atan2(ly - 120, lx - 120)
@@ -132,7 +116,7 @@ onMounted(() => {
         const rad = r0 + (94 + breath - r0) * (1 - Math.pow(1 - u, 2.2))
         const nx = 120 + rad * Math.cos(ang)
         const ny = 120 + rad * Math.sin(ang)
-        bctx!.lineWidth = Math.max(2.4, 18.5 * (1 - 0.88 * Math.pow(u, 1.25)))
+        bctx!.lineWidth = Math.max(2.6, 20 * (1 - 0.88 * Math.pow(u, 1.25)))
         bctx!.beginPath()
         bctx!.moveTo(px, py)
         bctx!.lineTo(nx, ny)
@@ -141,73 +125,59 @@ onMounted(() => {
         py = ny
       }
 
-      // Viper head at (102, 122)
-      bctx!.fillStyle = '#121212'
+      // Viper head
+      bctx!.fillStyle = '#080808'
       bctx!.beginPath()
-      bctx!.ellipse(97, 122, 11, 8, 0, 0, Math.PI * 2)
+      bctx!.ellipse(97, 122, 12, 8.5, 0, 0, Math.PI * 2)
       bctx!.fill()
-
-      // Duotone accent halo (encoded in pure green channel so halftone draws yellow dots)
-      bctx!.strokeStyle = 'rgb(200, 120, 40)'
-      bctx!.lineWidth = 8
-      bctx!.beginPath()
-      bctx!.arc(120, 120, 106 + breath * 0.6, 0, Math.PI * 2)
-      bctx!.stroke()
       bctx!.restore()
     } else if (props.scene === 'llm') {
-      // Animated Token -> Embedding -> Attention arcs -> Next-Token bar
       const cols = 4
-      const pad = bw * 0.12
+      const pad = bw * 0.14
       const step = (bw - pad * 2) / (cols - 1)
-      bctx!.strokeStyle = '#333333'
-      bctx!.lineWidth = 3
+      bctx!.strokeStyle = '#1a1a1a'
+      bctx!.lineWidth = 3.5
       for (let i = 0; i < cols - 1; i++) {
         const x1 = pad + i * step
         const x2 = pad + (i + 1) * step
         const pulse = reduced ? 0.5 : (Math.sin(t * 2.2 - i * 0.9) + 1) * 0.5
         bctx!.beginPath()
         bctx!.moveTo(x1, cy)
-        bctx!.quadraticCurveTo((x1 + x2) * 0.5, cy - 28 - pulse * 18, x2, cy)
+        bctx!.quadraticCurveTo((x1 + x2) * 0.5, cy - 26 - pulse * 16, x2, cy)
         bctx!.stroke()
       }
       for (let i = 0; i < cols; i++) {
         const x = pad + i * step
         const active = reduced ? 0.5 : (Math.sin(t * 2.4 - i * 1.1) + 1) * 0.5
-        bctx!.fillStyle = i === cols - 1 ? '#181818' : `rgba(30,30,30,${0.45 + active * 0.5})`
+        bctx!.fillStyle = '#111111'
         bctx!.beginPath()
         bctx!.arc(x, cy, 11 + active * 5, 0, Math.PI * 2)
         bctx!.fill()
       }
     } else if (props.scene === 'pencil') {
-      // Manuscript rules + animated editorial stroke sweeping across
-      bctx!.fillStyle = '#555555'
+      bctx!.fillStyle = '#333333'
       for (let i = 0; i < 6; i++) {
-        const y = bh * 0.22 + i * (bh * 0.11)
-        const lw = bw * (i === 5 ? 0.45 : 0.72)
-        bctx!.fillRect(bw * 0.14, y, lw, 4.5)
+        const y = bh * 0.2 + i * (bh * 0.11)
+        bctx!.fillRect(bw * 0.12, y, bw * (i === 5 ? 0.45 : 0.74), 5)
       }
       const sweep = reduced ? 0.55 : (Math.sin(t * 1.3) + 1) * 0.5
       bctx!.save()
-      bctx!.translate(bw * (0.24 + sweep * 0.48), bh * 0.46)
+      bctx!.translate(bw * (0.24 + sweep * 0.48), bh * 0.48)
       bctx!.rotate(-0.52)
-      bctx!.fillStyle = '#141414'
-      bctx!.fillRect(-8, -42, 16, 68)
+      bctx!.fillStyle = '#0b0b0b'
+      bctx!.fillRect(-9, -44, 18, 70)
       bctx!.beginPath()
-      bctx!.moveTo(-8, 26)
-      bctx!.lineTo(8, 26)
-      bctx!.lineTo(0, 44)
-      bctx!.closePath()
+      bctx!.moveTo(-9, 26); bctx!.lineTo(9, 26); bctx!.lineTo(0, 46); bctx!.closePath()
       bctx!.fill()
       bctx!.restore()
     } else if (props.scene === 'stack') {
-      // Isometric gliding slabs
       const slide = reduced ? 0 : Math.sin(t * 2.1) * (bw * 0.14)
       for (let i = 0; i < 5; i++) {
-        const y = bh * 0.76 - i * (bh * 0.12)
+        const y = bh * 0.78 - i * (bh * 0.12)
         const sw = bw * (0.52 - i * 0.05)
         const ox = i === 4 ? slide : (i % 2 === 0 ? -3 : 3)
-        bctx!.fillStyle = i === 4 ? '#111111' : `rgb(${45 + i * 18}, ${45 + i * 18}, ${45 + i * 18})`
-        bctx!.fillRect(cx - sw * 0.5 + ox, y, sw, bh * 0.085)
+        bctx!.fillStyle = i === 4 ? '#0a0a0a' : '#282828'
+        bctx!.fillRect(cx - sw * 0.5 + ox, y, sw, bh * 0.09)
       }
     }
   }
@@ -219,19 +189,39 @@ onMounted(() => {
     const img = bctx!.getImageData(0, 0, bw, bh).data
 
     const dark = document.documentElement.getAttribute('data-theme') === 'dark'
-    const inkColor = dark ? '#ede8df' : '#2d2926'
-    const duoColor = props.duo === 'cyan' ? '#2295b7' : props.duo === 'ember' ? '#e8542a' : '#d4b22a'
+    const inkColor = dark ? '#eeeae3' : '#2d2926'
+    const duoColor = props.duo === 'cyan' ? '#2295b7' : props.duo === 'ember' ? '#e8542a' : '#ffd43b'
 
     ctx!.clearRect(0, 0, w, h)
 
-    // 45-degree rotated halftone screen grid
-    const step = Math.max(4, props.pitch)
+    // Bold offset duotone halftone sun/disc behind the main figure (exact 00:06 yellow circle look!)
+    const discX = w * 0.66
+    const discY = h * 0.52
+    const discR = Math.min(w, h) * 0.36
+
+    const step = Math.max(5, props.pitch)
     const cos45 = Math.SQRT1_2
     const sin45 = Math.SQRT1_2
-    const diag = Math.hypot(w, h)
-    const half = diag * 0.55
+    const half = Math.hypot(w, h) * 0.55
 
-    // Pass 1: Ink halftone dots at 45 deg
+    // Pass 1: Duotone accent disc in 45-deg halftone dots
+    ctx!.fillStyle = duoColor
+    ctx!.beginPath()
+    for (let u = -half; u <= half; u += step) {
+      for (let v = -half; v <= half; v += step) {
+        const sx = w * 0.5 + u * cos45 - v * sin45
+        const sy = h * 0.5 + u * sin45 + v * cos45
+        if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue
+        if (Math.hypot(sx - discX, sy - discY) <= discR) {
+          const r = step * 0.44
+          ctx!.moveTo(sx + r, sy)
+          ctx!.arc(sx, sy, r, 0, Math.PI * 2)
+        }
+      }
+    }
+    ctx!.fill()
+
+    // Pass 2: Full-frame 45-degree ink halftone dot screen + high-contrast figure
     ctx!.fillStyle = inkColor
     ctx!.beginPath()
     for (let u = -half; u <= half; u += step) {
@@ -245,43 +235,19 @@ onMounted(() => {
         const lum = (img[idx] * 0.299 + img[idx + 1] * 0.587 + img[idx + 2] * 0.114) / 255
         const darkness = 1 - lum
         if (darkness < 0.08) continue
-        const r = Math.min(step * 0.48, darkness * step * 0.52)
+        const r = Math.min(step * 0.49, darkness * step * 0.54)
         ctx!.moveTo(sx + r, sy)
         ctx!.arc(sx, sy, r, 0, Math.PI * 2)
       }
     }
     ctx!.fill()
-
-    // Pass 2: Offset duotone plate (15 deg offset feel via half-pitch shift)
-    ctx!.fillStyle = duoColor
-    ctx!.globalAlpha = dark ? 0.55 : 0.42
-    ctx!.beginPath()
-    for (let u = -half + step * 0.5; u <= half; u += step * 1.25) {
-      for (let v = -half + step * 0.5; v <= half; v += step * 1.25) {
-        const sx = w * 0.5 + u * cos45 - v * sin45
-        const sy = h * 0.5 + u * sin45 + v * cos45
-        if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue
-        const bx = Math.min(bw - 1, Math.floor((sx / w) * bw))
-        const by = Math.min(bh - 1, Math.floor((sy / h) * bh))
-        const idx = (by * bw + bx) * 4
-        const lum = (img[idx] + img[idx + 1] + img[idx + 2]) / (3 * 255)
-        const darkness = 1 - lum
-        if (darkness < 0.12 || darkness > 0.85) continue
-        const r = darkness * step * 0.34
-        ctx!.moveTo(sx + r, sy)
-        ctx!.arc(sx, sy, r, 0, Math.PI * 2)
-      }
-    }
-    ctx!.fill()
-    ctx!.globalAlpha = 1
   }
 
-  let start = performance.now()
+  const start = performance.now()
   function loop(now: number) {
     rafId = requestAnimationFrame(loop)
     if (!visible) return
-    const t = (now - start) * 0.001
-    render(t)
+    render((now - start) * 0.001)
     if (reduced) cancelAnimationFrame(rafId)
   }
   rafId = requestAnimationFrame(loop)
@@ -300,9 +266,5 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.ht-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+.ht-canvas { display: block; width: 100%; height: 100%; }
 </style>

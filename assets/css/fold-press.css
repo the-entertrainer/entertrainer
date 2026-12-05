@@ -1,14 +1,13 @@
 /* ============================================================================
-   ENTERTRAINER — BROADSHEET PRESS SYSTEM (Live-Calibrated Edition)
+   ENTERTRAINER — BROADSHEET PRESS SYSTEM (Frame-by-Frame Calibrated)
    ----------------------------------------------------------------------------
-   Original Nuxt 3 implementation calibrated to live broadsheet craft:
-   - Warm newsprint stock (#eeeae3 day / #161513 night), charcoal ink (#2d2926)
-   - CMYK print-plate registration snap animation on headlines & numerals
-   - Full-width inverted banner headline + 2/3 halftone hero + 1/3 lead/INDEX box
-   - Sub-masthead date/motto/edition rule bar + edge-to-edge dashed FOLD crease
-   - Fixed bottom press toolbar with live vertical tick-mark progress ruler
-     (Above the fold -> Below the fold -> % read) + multi-column Edition drawer
-   - Open-licensed self-hosted fonts: Fraunces, Source Serif 4, Archivo, IBM Plex Mono
+   Matches every observed physical & typographic mechanic:
+   - Per-word staggered CMYK ink-slug printing (.ink-w)
+   - Giant CMYK offset registration numerals (.cmyk-num) snapping into crisp ink
+   - Dual-sheet 3D FOLD crease (top sheet folds back while lower half unfolds)
+   - Full-frame 45-degree halftone screen plates + agate "Unfold to read it" link
+   - 2x2 broadsheet KPI numeral grid + THE DESK interactive callout boxes
+   - Compact sub-page mini-flag + active-solid / inactive-halftone colour strip
    ============================================================================ */
 
 :root,
@@ -20,19 +19,18 @@
   --muted: #58544e;
   --line: #b6b2aa;
   --line-strong: #2d2926;
-  --accent: #d4b22a;
+  --accent: #d4c14f;
   --accent-bright: #ffd43b;
   --accent-ink: #2d2926;
   --cyan: #2295b7;
   --magenta: #c45f86;
   --yellow: #d4c14f;
-  --navy: #294166;
   --forest: #2e6b4e;
   --rust: #b54d2b;
 
   --fold-cols: 6;
   --fold-gutter: 24px;
-  --fold-margin: clamp(16px, 3.2vw, 44px);
+  --fold-margin: clamp(14px, 3.2vw, 44px);
   --fold-rule: rgba(45, 41, 38, 0.24);
   --fold-rule-strong: #2d2926;
   --fold-paper: #eeeae3;
@@ -41,64 +39,35 @@
 }
 
 [data-theme="dark"] {
-  --paper: #161513;
-  --paper-2: #1f1d1a;
-  --paper-3: #282521;
+  --paper: #121110;
+  --paper-2: #1c1a17;
+  --paper-3: #26231f;
   --ink: #eeeae3;
-  --muted: #a69f95;
+  --muted: #a8a196;
   --line: rgba(238, 234, 227, 0.22);
   --line-strong: #eeeae3;
-  --fold-rule: rgba(238, 234, 227, 0.2);
+  --fold-rule: rgba(238, 234, 227, 0.22);
   --fold-rule-strong: #eeeae3;
-  --fold-paper: #161513;
-  --fold-paper-shade: #1f1d1a;
+  --fold-paper: #121110;
+  --fold-paper-shade: #1c1a17;
 }
 
-@media (max-width: 1020px) {
-  :root { --fold-cols: 4; --fold-gutter: 18px; }
-}
-@media (max-width: 680px) {
-  :root { --fold-cols: 2; --fold-gutter: 14px; }
-}
+@media (max-width: 1020px) { :root { --fold-cols: 4; --fold-gutter: 18px; } }
+@media (max-width: 680px)  { :root { --fold-cols: 2; --fold-gutter: 14px; } }
 
 html, body {
   background-color: var(--fold-paper) !important;
   color: var(--ink) !important;
 }
 
-/* ── CMYK Registration Plate Snap Animation ─────────────────────────────── */
-@keyframes cmyk-snap {
-  0% {
-    text-shadow: -4px 2px 0 rgba(34, 149, 183, 0.72), 4px -2px 0 rgba(196, 95, 134, 0.72);
-    opacity: 0.45;
-  }
-  55% {
-    text-shadow: -1.5px 0.8px 0 rgba(34, 149, 183, 0.45), 1.5px -0.8px 0 rgba(196, 95, 134, 0.45);
-    opacity: 0.92;
-  }
-  100% {
-    text-shadow: 0 0 0 transparent, 0 0 0 transparent;
-    opacity: 1;
-  }
-}
-
-.cmyk-hed {
-  animation: cmyk-snap 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cmyk-hed { animation: none !important; }
-}
-html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
-
-/* ── Cutline (dashed CUT line between sheets on the roll) ───────────────── */
+/* ── Cutline between pages on the continuous roll ───────────────────────── */
 .cutline {
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: 1440px;
   margin-inline: auto;
-  padding: 26px var(--fold-margin) 8px;
+  padding: 24px var(--fold-margin) 8px;
   font: 700 10.5px/1 var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -112,7 +81,7 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   opacity: 0.5;
 }
 
-/* ── Press Margin & Print Registration Colour Bar ───────────────────────── */
+/* ── Press Margin & Print Registration Colour Strip ─────────────────────── */
 .press-margin {
   display: flex;
   align-items: center;
@@ -124,11 +93,7 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   color: var(--muted);
 }
 
-.colour-bar {
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
+.colour-bar { overflow-x: auto; scrollbar-width: none; }
 .colour-bar::-webkit-scrollbar { display: none; }
 .colour-bar ul {
   display: flex;
@@ -150,59 +115,57 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   padding: 4px 0;
   white-space: nowrap;
 }
-.colour-bar a.is-active .patch {
-  background: var(--p1, var(--ink));
-}
 
-/* Halftone colour-bar patches (solid when active, 45-deg halftone otherwise) */
+/* 45-degree halftone colour patches (SOLID for active page, halftone dots for others) */
 .patch {
   flex: none;
-  width: 22px;
-  height: 11px;
-  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  width: 24px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
   background:
     radial-gradient(circle, var(--p1, var(--ink)) 0 1.25px, transparent 1.65px) 0 0 / 4px 4px,
     radial-gradient(circle, var(--p2, transparent) 0 1.25px, transparent 1.65px) 2px 2px / 4px 4px;
 }
+.colour-bar a.is-active .patch,
+.patch.is-solid {
+  background: var(--p1, var(--ink)) !important;
+}
 .patch--k  { --p1: var(--ink); --p2: color-mix(in srgb, var(--ink) 35%, transparent); }
 .patch--y  { --p1: #d4c14f; --p2: #ffd43b; }
 .patch--c  { --p1: #2295b7; --p2: #1e617d; }
-.patch--m  { --p1: #c45f86; --p2: #903d58; }
 .patch--e  { --p1: #2e6b4e; --p2: #d4c14f; }
 .patch--ky { --p1: #b54d2b; --p2: var(--ink); }
 
-.reg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  color: var(--ink);
-  opacity: 0.78;
+.reg { width: 18px; height: 18px; flex: none; color: var(--ink); opacity: 0.78; }
+
+/* Mobile: edge-to-edge full-width 5-swatch colour strip (exact 00:05 & 00:15 look) */
+@media (max-width: 680px) {
+  .press-margin { padding: 0; }
+  .press-margin .reg { display: none; }
+  .colour-bar { width: 100%; }
+  .colour-bar ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: 100%; }
+  .colour-bar a { display: block; padding: 0; width: 100%; }
+  .colour-bar a span:not(.patch) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .colour-bar .patch { display: block; width: 100%; height: 16px; border: 0; border-right: 1px solid var(--fold-paper); }
 }
 
-/* ── Broadsheet Sheet Container (.sheet) ────────────────────────────────── */
+/* ── Broadsheet Sheet Container ─────────────────────────────────────────── */
 .sheet {
   position: relative;
   max-width: 1440px;
   margin-inline: auto;
-  padding: 0 var(--fold-margin) clamp(28px, 3.6vw, 48px);
+  padding: 0 var(--fold-margin) clamp(24px, 3vw, 44px);
   background: var(--fold-paper);
 }
 
-.crop {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  color: var(--ink);
-  opacity: 0.65;
-  pointer-events: none;
-}
+.crop { position: absolute; width: 18px; height: 18px; color: var(--ink); opacity: 0.65; pointer-events: none; }
 .crop--tl { top: 0; left: calc(var(--fold-margin) - 22px); }
 .crop--tr { top: 0; right: calc(var(--fold-margin) - 22px); transform: scaleX(-1); }
 .crop--bl { bottom: 12px; left: calc(var(--fold-margin) - 22px); transform: scaleY(-1); }
 .crop--br { bottom: 12px; right: calc(var(--fold-margin) - 22px); transform: scale(-1); }
 @media (max-width: 820px) { .crop { display: none; } }
 
-/* ── Broadsheet Flag + Sub-Masthead Date/Edition Rule Bar ───────────────── */
+/* ── Broadsheet Flag + Compact Sub-Page Header (00:15 look) ─────────────── */
 .flag {
   display: grid;
   grid-template-columns: repeat(var(--fold-cols), minmax(0, 1fr));
@@ -213,53 +176,55 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   border-bottom: 1px solid var(--fold-rule-strong);
 }
 
-.ear {
-  display: grid;
-  gap: 2px;
-  align-content: end;
-  grid-column: span 1;
-  padding-bottom: 4px;
+.subflag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 10px;
+  border-top: 2px solid var(--fold-rule-strong);
+  border-bottom: 1px solid var(--fold-rule);
 }
-.ear--right { text-align: right; }
-.ear__label {
-  font: 700 10px/1.2 var(--font-mono);
-  letter-spacing: 0.1em;
+.subflag__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ink);
+  font: 700 20px/1 "Fraunces", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.subflag__folio {
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.ear__val {
-  font: 700 14px/1.15 var(--font-ui);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.ear__agate {
-  font: 400 11px/1.25 var(--font-ui);
-  color: var(--muted);
+.subflag__back {
+  font: 600 11px/1 var(--font-ui);
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.masthead {
-  grid-column: 2 / -2;
-  justify-self: center;
-  margin: 0;
-  line-height: 0.9;
-}
-.masthead a {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(10px, 1.5vw, 18px);
-  text-decoration: none;
-  color: var(--ink);
-}
+.ear { display: grid; gap: 2px; align-content: end; grid-column: span 1; padding-bottom: 4px; }
+.ear--right { text-align: right; }
+.ear__label { font: 700 10px/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ear__val { font: 700 14px/1.15 var(--font-ui); letter-spacing: -0.02em; color: var(--ink); }
+.ear__agate { font: 400 11px/1.25 var(--font-ui); color: var(--muted); }
+
+.masthead { grid-column: 2 / -2; justify-self: center; margin: 0; line-height: 0.9; }
+.masthead a { display: inline-flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); text-decoration: none; color: var(--ink); }
 .masthead__split {
   position: relative;
   display: inline-block;
   font-family: "Fraunces", Georgia, serif;
   font-weight: 700;
   font-variation-settings: "opsz" 144, "SOFT" 15, "WONK" 0;
-  font-size: clamp(34px, min(6.6vw, 9.2svh), 88px);
+  font-size: clamp(36px, min(7.2vw, 10svh), 92px);
   letter-spacing: -0.018em;
   text-transform: lowercase;
-  line-height: 0.88;
+  line-height: 0.9;
 }
 .masthead__split::after {
   content: '';
@@ -277,38 +242,31 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 6px 0;
   border-bottom: 2px solid var(--fold-rule-strong);
   font: 600 11px/1.2 var(--font-ui);
   color: var(--ink);
 }
-.flag-subbar span:nth-child(2) {
-  font-style: italic;
-  font-family: "Source Serif 4", Georgia, serif;
-  font-size: 12.5px;
-}
+.flag-subbar span:nth-child(2) { font-style: italic; font-family: "Source Serif 4", Georgia, serif; font-size: 12.5px; }
 .flag-subbar span:last-child { text-align: right; }
 
 @media (max-width: 680px) {
-  .flag { grid-template-columns: 1fr; justify-items: center; padding: 10px 0; }
+  .flag { grid-template-columns: 1fr; justify-items: center; padding: 10px 0 8px; }
   .masthead { grid-column: 1; }
   .ear { display: none; }
-  .flag-subbar { grid-template-columns: 1fr; text-align: center; gap: 3px; }
+  .flag-subbar { grid-template-columns: 1fr; text-align: center; gap: 2px; }
   .flag-subbar span:last-child { text-align: center; }
 }
 
-/* ── Full-Width Two-Line Inverted Banner Headline (signature thefold.news) ─ */
-.banner-block {
-  padding: 10px 0 10px;
-  border-bottom: 1px solid var(--fold-rule);
-}
+/* ── Full-Width Two-Line Inverted Banner Headline (exact 00:05 look) ────── */
+.banner-block { padding: 10px 0 10px; border-bottom: 1px solid var(--fold-rule); }
 .banner-line1 {
   font-family: "Fraunces", Georgia, serif;
   font-weight: 700;
-  font-size: clamp(32px, 5.1vw, 76px);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: clamp(38px, 6.2vw, 88px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: var(--ink);
   margin: 0;
 }
@@ -318,35 +276,36 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   color: var(--fold-paper);
   font-family: "Fraunces", Georgia, serif;
   font-weight: 700;
-  font-size: clamp(32px, 5.1vw, 76px);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  padding: 6px 14px 10px;
+  font-size: clamp(36px, 6.1vw, 86px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  padding: 4px 12px 8px;
   margin: 6px 0 10px;
   text-align: center;
 }
 .banner-deck {
   font-family: "Source Serif 4", Georgia, serif;
   font-style: italic;
-  font-size: clamp(16px, 1.7vw, 22px);
+  font-size: clamp(15px, 1.6vw, 21px);
   line-height: 1.35;
   color: var(--muted);
   margin: 0;
 }
 
-/* ── Physical FOLD Crease ───────────────────────────────────────────────── */
+/* ── Dual-Sheet 3D FOLD Crease Unfold (exact 00:08 look) ────────────────── */
+[data-fold-top] {
+  transform-origin: 50% 100%;
+  transform: perspective(1500px) rotateX(var(--fold-top-rx, 0deg)) scale(var(--fold-top-sc, 1));
+  will-change: transform;
+}
+
 .fold {
   position: relative;
   height: 2px;
-  margin: 8px calc(var(--fold-margin) * -1);
-  background: linear-gradient(
-    to bottom,
-    var(--fold-paper-shade) 0 1px,
-    color-mix(in srgb, var(--ink) 30%, transparent) 1px 2px
-  );
+  margin: 10px calc(var(--fold-margin) * -1);
+  background: linear-gradient(to bottom, var(--fold-paper-shade) 0 1px, color-mix(in srgb, var(--ink) 32%, transparent) 1px 2px);
 }
-.fold::before,
-.fold::after {
+.fold::before, .fold::after {
   content: '';
   position: absolute;
   top: 0;
@@ -365,74 +324,192 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   color: var(--muted);
 }
 
-/* ── Broadsheet Bands, Typography & Plates ──────────────────────────────── */
+[data-fold-unfold] {
+  position: relative;
+  transform-origin: 50% 0%;
+  transform: perspective(1500px) rotateX(var(--unfold-rx, 0deg));
+  will-change: transform;
+}
+[data-fold-unfold]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--unfold-shade, 0);
+  background: linear-gradient(to bottom, rgba(12, 11, 10, 0.55) 0%, rgba(12, 11, 10, 0.18) 32%, rgba(12, 11, 10, 0) 78%);
+}
+
+/* ── Broadsheet Bands, KPI Grid & THE DESK Boxes ────────────────────────── */
 .band {
   display: grid;
   grid-template-columns: repeat(var(--fold-cols), minmax(0, 1fr));
   column-gap: var(--fold-gutter);
-  row-gap: clamp(16px, 2.2vw, 26px);
-  padding-block: clamp(16px, 2.4vw, 30px);
+  row-gap: clamp(14px, 2vw, 24px);
+  padding-block: clamp(14px, 2.2vw, 28px);
   border-bottom: 1px solid var(--fold-rule);
 }
 .band:last-child { border-bottom: 0; }
 
-.band__label {
-  font: 700 10.5px/1.2 var(--font-mono);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 8px;
+.band__label { font: 700 10.5px/1.2 var(--font-mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.band__hed { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: clamp(26px, 3.4vw, 48px); line-height: 1; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--ink); }
+.band__hed--sm { font-size: clamp(20px, 2.1vw, 30px); }
+.band__deck { font-family: "Source Serif 4", Georgia, serif; font-size: clamp(15px, 1.25vw, 17.5px); line-height: 1.5; color: var(--ink); margin: 0 0 14px; max-width: 54ch; }
+
+.band__col-rule { border-left: 1px solid var(--fold-rule); padding-left: var(--fold-gutter); }
+@media (max-width: 1020px) {
+  .band__col-rule { border-left: 0; padding-left: 0; border-top: 1px solid var(--fold-rule); padding-top: 18px; }
 }
 
-.band__hed {
+/* 2x2 Broadsheet KPI Numeral Grid (exact 00:10 look: 22 | 11 / 57% | 1941) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--fold-rule-strong);
+  border-bottom: 1px solid var(--fold-rule-strong);
+}
+.kpi-cell {
+  padding: 16px 14px;
+  border-right: 1px solid var(--fold-rule);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.kpi-cell:last-child { border-right: 0; }
+.kpi-cell__num {
   font-family: "Fraunces", Georgia, serif;
   font-weight: 700;
-  font-size: clamp(26px, 3.4vw, 50px);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-  margin: 0 0 10px;
+  font-size: clamp(32px, 4.2vw, 56px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
-.band__hed--sm { font-size: clamp(20px, 2.1vw, 30px); }
-.band__deck {
-  font-family: "Source Serif 4", Georgia, serif;
-  font-size: clamp(15px, 1.25vw, 17.5px);
-  line-height: 1.5;
+.kpi-cell__cap {
+  font: 600 10px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
-  margin: 0 0 14px;
-  max-width: 54ch;
+}
+@media (max-width: 720px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-cell:nth-child(2n) { border-right: 0; }
+  .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--fold-rule); }
 }
 
-.band__col-rule {
-  border-left: 1px solid var(--fold-rule);
-  padding-left: var(--fold-gutter);
+/* Giant CMYK-Offset Registration Numerals (exact 00:19 -> 00:20 look) */
+.cmyk-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--fold-rule);
 }
-@media (max-width: 1020px) {
-  .band__col-rule {
-    border-left: 0;
-    padding-left: 0;
-    border-top: 1px solid var(--fold-rule);
-    padding-top: 18px;
-  }
+.cmyk-step { display: grid; gap: 6px; align-content: start; }
+.cmyk-step__num {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(34px, 4.4vw, 58px);
+  line-height: 0.95;
+  color: var(--ink);
+  text-shadow: -4px 2px 0 rgba(34, 149, 183, 0.8), 4px -2px 0 rgba(196, 95, 134, 0.8);
+  transition: text-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-/* CMYK Colour Strip under Figures */
-.cmyk-strip {
+.cmyk-step.is-printed .cmyk-step__num {
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+}
+.cmyk-step__bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: 6px;
+  height: 4px;
+  transition: opacity 0.4s ease 0.2s;
 }
+.cmyk-step__bar i:nth-child(1) { background: var(--cyan); }
+.cmyk-step__bar i:nth-child(2) { background: var(--magenta); }
+.cmyk-step__bar i:nth-child(3) { background: var(--yellow); }
+.cmyk-step__bar i:nth-child(4) { background: var(--ink); }
+.cmyk-step__cap {
+  font: 700 10.5px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .cmyk-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* THE DESK Interactive Box (exact 00:17 & 00:21 look) */
+.desk-box {
+  border: 1.5px solid var(--fold-rule-strong);
+  background: var(--fold-paper);
+  overflow: hidden;
+}
+.desk-box__bar {
+  background: var(--ink);
+  color: var(--fold-paper);
+  padding: 7px 12px;
+  font: 700 10.5px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.desk-box__body { padding: 14px; }
+
+/* ── Per-Word Staggered CMYK Ink-Slug Printing (exact 00:11-00:13 look) ─── */
+.ink-w {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.26em;
+}
+.ink-w::after {
+  content: '';
+  position: absolute;
+  inset: 1px -1px;
+  background: var(--slug-c, var(--cyan));
+  transform: scaleX(1);
+  transform-origin: 100% 50%;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) var(--slug-d, 0ms);
+  pointer-events: none;
+}
+.is-printed .ink-w::after {
+  transform: scaleX(0);
+}
+
+[data-cmyk-snap] {
+  text-shadow: -3px 1.5px 0 rgba(34, 149, 183, 0.78), 3px -1.5px 0 rgba(196, 95, 134, 0.78);
+  transition: text-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-cmyk-snap].is-printed {
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+}
+
+/* Agate caption + cyan Unfold link (exact 00:07 look) */
+.agate-cap {
+  margin: 6px 0 0;
+  font: 400 12px/1.4 var(--font-ui);
+  color: var(--muted);
+}
+.agate-cap a,
+.agate-cap button {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cmyk-strip { display: grid; grid-template-columns: repeat(4, 1fr); height: 6px; }
 .cmyk-strip i:nth-child(1) { background: var(--cyan); }
 .cmyk-strip i:nth-child(2) { background: var(--magenta); }
 .cmyk-strip i:nth-child(3) { background: var(--yellow); }
 .cmyk-strip i:nth-child(4) { background: var(--ink); }
 
-/* Dark Editorial Callout Header Box (like Web PAGE 2 box on thefold.news) */
 .plate-box {
   background: var(--ink);
   color: var(--fold-paper);
-  padding: 10px 12px;
-  margin-bottom: 12px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -440,17 +517,12 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.plate-bar {
-  height: 4px;
-  width: 100%;
-  margin-bottom: 10px;
-}
+.plate-bar { height: 4px; width: 100%; margin-bottom: 10px; }
 .plate-bar--y { background: var(--yellow); }
 .plate-bar--c { background: var(--cyan); }
 .plate-bar--m { background: var(--magenta); }
 .plate-bar--f { background: var(--forest); }
 
-/* Editorial Broadsheet Links */
 .press-link {
   display: inline-flex;
   align-items: center;
@@ -466,24 +538,10 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
-.press-link:hover,
-.press-link--fill {
-  background: var(--ink);
-  color: var(--fold-paper);
-}
-.press-link--fill:hover {
-  background: #ffd43b;
-  color: #2d2926;
-  border-color: #2d2926;
-}
+.press-link:hover, .press-link--fill { background: var(--ink); color: var(--fold-paper); }
+.press-link--fill:hover { background: #ffd43b; color: #2d2926; border-color: #2d2926; }
 
-.press-plate {
-  position: relative;
-  border: 1px solid var(--fold-rule);
-  background: var(--fold-paper-shade);
-  overflow: hidden;
-  margin: 0;
-}
+.press-plate { position: relative; border: 1px solid var(--fold-rule); background: var(--fold-paper-shade); overflow: hidden; margin: 0; }
 .press-plate__cap {
   display: flex;
   justify-content: space-between;
@@ -500,107 +558,14 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
 
 .press-roll-end { height: calc(var(--bar-h) + 28px); }
 
-/* ── Mobile Edge-to-Edge Full-Width Colour Strip (matches thefold.news) ── */
-@media (max-width: 680px) {
-  .press-margin {
-    padding: 0;
-  }
-  .press-margin .reg {
-    display: none;
-  }
-  .colour-bar {
-    width: 100%;
-  }
-  .colour-bar ul {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
-    width: 100%;
-  }
-  .colour-bar a {
-    display: block;
-    padding: 0;
-    width: 100%;
-  }
-  .colour-bar a span:not(.patch) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-  .colour-bar .patch {
-    display: block;
-    width: 100%;
-    height: 16px;
-    border: 0;
-    border-right: 1px solid var(--fold-paper);
-  }
-}
-
-/* ── Physical 3D FOLD Crease Unfold (Page 1 Lower Half) ─────────────────── */
-[data-fold-unfold] {
-  position: relative;
-  transform-origin: 50% 0%;
-  transform: perspective(1600px) rotateX(var(--unfold-rx, 0deg));
-  will-change: transform;
-}
-[data-fold-unfold]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  opacity: var(--unfold-shade, 0);
-  background: linear-gradient(
-    to bottom,
-    rgba(22, 21, 19, 0.42) 0%,
-    rgba(22, 21, 19, 0.14) 32%,
-    rgba(22, 21, 19, 0) 75%
-  );
-}
-
-/* ── Scroll-Triggered CMYK Ink-Block Progressive Printing ───────────────── */
-[data-cmyk-snap] {
-  text-shadow: -3px 1.5px 0 rgba(34, 149, 183, 0.72), 3px -1.5px 0 rgba(196, 95, 134, 0.72);
-  opacity: 1;
-  transition: text-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-}
-[data-cmyk-snap].is-printed {
-  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
-  opacity: 1;
-}
-
-[data-ink-print] {
-  position: relative;
-  overflow: hidden;
-}
-[data-ink-print]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--cyan) 0 25%,
-    var(--magenta) 25% 50%,
-    var(--yellow) 50% 75%,
-    var(--ink) 75% 100%
-  );
-  transform: scaleX(1);
-  transform-origin: 100% 50%;
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
-}
-[data-ink-print].is-printed::after {
-  transform: scaleX(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-fold-unfold] { transform: none !important; }
-  [data-fold-unfold]::after, [data-ink-print]::after { display: none !important; }
-  [data-cmyk-snap] { text-shadow: none !important; opacity: 1 !important; }
+  [data-fold-top], [data-fold-unfold] { transform: none !important; }
+  [data-fold-unfold]::after, .ink-w::after { display: none !important; }
+  [data-cmyk-snap], .cmyk-step__num { text-shadow: none !important; }
 }
+html[data-reduce-motion="on"] [data-fold-top],
 html[data-reduce-motion="on"] [data-fold-unfold] { transform: none !important; }
 html[data-reduce-motion="on"] [data-fold-unfold]::after,
-html[data-reduce-motion="on"] [data-ink-print]::after { display: none !important; }
-html[data-reduce-motion="on"] [data-cmyk-snap] { text-shadow: none !important; opacity: 1 !important; }
+html[data-reduce-motion="on"] .ink-w::after { display: none !important; }
+html[data-reduce-motion="on"] [data-cmyk-snap],
+html[data-reduce-motion="on"] .cmyk-step__num { text-shadow: none !important; }

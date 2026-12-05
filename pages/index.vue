@@ -280,11 +280,11 @@ onBeforeUnmount(() => io?.disconnect())
 <style scoped>
 .front-grid { align-items: stretch; }
 .front-grid__hero { grid-column: span 4; display: flex; flex-direction: column; }
-.front-grid__ht { flex: 1; min-height: clamp(280px, 44vh, 460px); }
+.front-grid__ht { height: clamp(240px, 34vh, 330px); }
 .front-grid__side { grid-column: span 2; display: flex; flex-direction: column; }
 
 .front-index {
-  margin-top: auto;
+  margin-top: 14px;
   border-top: 2px solid var(--fold-rule-strong);
   padding-top: 8px;
 }
@@ -306,7 +306,8 @@ onBeforeUnmount(() => io?.disconnect())
 }
 .front-index li a:hover { text-decoration: underline; }
 
-.b3-col { grid-column: span 2; }
+.b3-col { grid-column: span 2; display: flex; flex-direction: column; }
+.b3-col .press-link { margin-top: auto; align-self: flex-start; }
 
 .roll-el__head { grid-column: 1 / -1; }
 .roll-el__player { grid-column: span 4; }
@@ -331,7 +332,7 @@ onBeforeUnmount(() => io?.disconnect())
 
 .roll-emp__copy { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; }
 .roll-emp__plate { grid-column: span 3; display: flex; flex-direction: column; }
-.roll-emp__ht { flex: 1; min-height: 240px; }
+.roll-emp__ht { height: 220px; }
 
 .roll-eng__copy { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; }
 .roll-eng__plate { grid-column: span 3; display: flex; flex-direction: column; text-decoration: none; color: inherit; }

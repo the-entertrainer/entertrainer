@@ -190,10 +190,10 @@
 
 :root {
   --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-ui:      "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-ui:      "Archivo", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
   --font-body:   var(--font-ui);
   --font-reading: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:    "IBM Plex Mono", "Noto Sans Devanagari", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fraunces axes. SOFT rounds the terminals; WONK swaps in the splayed
      alternates. Set once here so a headline and the masthead are demonstrably

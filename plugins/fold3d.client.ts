@@ -96,11 +96,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       // Smooth ease-out curve so once inside the reading zone it locks dead-flat
       const eased = p * p * (3 - 2 * p)
 
-      const rx = -eased * 13.5 // unfolds from -13.5deg into 0deg flat
-      const tz = -eased * 44
+      const rx = 0 // keep broadsheet column rules razor-sharp with zero trapezoid aliasing
+      const tz = 0
       const ty = eased * 18
-      const sc = 1 - eased * 0.028
-      const shade = Math.min(0.75, eased * 0.85)
+      const sc = 1
+      const shade = Math.min(0.14, eased * 0.16)
 
       el.style.setProperty('--fold-rx', `${rx.toFixed(2)}deg`)
       el.style.setProperty('--fold-z', `${tz.toFixed(1)}px`)

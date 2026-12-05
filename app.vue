@@ -131,8 +131,8 @@ onBeforeUnmount(() => theme.dispose())
       </symbol>
     </svg>
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
-    <EdDailyWordSplash v-if="!bare" />
-    <EdSettingsPanel />
+    <EdDailyWordSplash v-if="!bare && !usesFoldSheet" />
+    <EdSettingsPanel v-if="!usesFoldSheet" />
     <div v-show="!showPreloader" class="dp-site" :inert="showPreloader ? '' : undefined">
       <template v-if="bare">
         <EdSeedMark class="bare-seed" :size="28" />
@@ -155,7 +155,7 @@ onBeforeUnmount(() => theme.dispose())
     <ClientOnly><FoldWebGLPageTurn /></ClientOnly>
     <div class="dp-wipe" aria-hidden="true" />
     <EdIndexPalette />
-    <BrandSunCursor />
+    <BrandSunCursor v-if="!usesFoldSheet" />
   </div>
 </template>
 

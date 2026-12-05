@@ -108,13 +108,14 @@ onBeforeUnmount(() => clearTimeout(timer))
   text-transform: uppercase;
   color: var(--muted);
 }
-.slb__llms { display: flex; flex-wrap: wrap; gap: 8px; }
+.slb__llms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .slb__llm {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 36px;
   padding: 0 12px;
+  justify-content: center;
   border: 1px solid var(--ink);
   background: var(--fold-paper);
   color: var(--ink);

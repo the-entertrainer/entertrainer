@@ -21,14 +21,14 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
   {
     slug: 'how-claude-and-chatgpt-work',
     title: 'You know what Claude or ChatGPT is, but how do they work?',
-    dek: 'Tokens, vector space, attention spotlights, and next-word prediction — animated inside the machine, with real-time captions in English and Hindi.',
+    dek: 'Follow one real question — "Why is the sky blue?" — step by step through tokenization, embeddings, attention, and next-word prediction until the final reply appears.',
     poster: '/videos/elevate/how-llms-work-poster.jpg',
     chapters: [
-      { time: 0, label: 'The Illusion' },
+      { time: 0, label: 'The Question' },
       { time: 17, label: 'Tokenization' },
-      { time: 34, label: 'Vector Space' },
-      { time: 52, label: 'Attention' },
-      { time: 68, label: 'Next-Token Wheel' }
+      { time: 32, label: 'Embeddings' },
+      { time: 48, label: 'Attention' },
+      { time: 65, label: 'Building the Reply' }
     ],
     tracks: {
       en: {
@@ -36,14 +36,14 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
         nativeLabel: 'EN',
         video: '/videos/elevate/how-llms-work-en.mp4',
         vtt: '/videos/elevate/how-llms-work-en.vtt',
-        duration: '1:28'
+        duration: '1:30'
       },
       hi: {
         label: 'Hindi',
         nativeLabel: 'हिन्दी',
         video: '/videos/elevate/how-llms-work-hi.mp4',
         vtt: '/videos/elevate/how-llms-work-hi.vtt',
-        duration: '1:24'
+        duration: '1:18'
       }
     }
   }

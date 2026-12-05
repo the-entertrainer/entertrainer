@@ -1,38 +1,23 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.200
-You have probably typed a question into Claude or ChatGPT and watched an answer stream back in seconds.
+00:00:00.000 --> 00:00:06.500
+Watch what really happens the moment you ask Claude or ChatGPT one simple question: Why is the sky blue?
 
-00:00:06.200 --> 00:00:13.500
-It feels like talking to a mind. But inside the screen, there is no tiny brain reading your words.
+00:00:06.500 --> 00:00:18.500
+Step one: tokenization. It slices your sentence into six bite-sized tokens and turns each piece into an ID number.
 
-00:00:13.500 --> 00:00:17.500
-So how do they actually work?
+00:00:18.500 --> 00:00:32.000
+Step two: embeddings. Sky and blue drop right beside sunlight, atmosphere, and scattering in meaning space.
 
-00:00:17.500 --> 00:00:24.500
-First, they cannot read letters the way you do.
+00:00:32.000 --> 00:00:48.000
+Step three: attention. Blue shines its strongest spotlight onto sky and why, while ignoring filler words like the.
 
-00:00:24.500 --> 00:00:33.500
-A tokenizer slices your sentence into bite-sized Lego pieces called tokens, and turns every piece into a number.
+00:00:48.000 --> 00:01:02.000
+Step four: next-token prediction. The model scores its vocabulary and picks the highest probability next token: Sunlight.
 
-00:00:33.500 --> 00:00:43.000
-Next, those numbers drop into a giant multi-dimensional galaxy of meaning called vector space.
+00:01:02.000 --> 00:01:17.000
+Then it loops Sunlight right back into the input and predicts: scatters… blue… light… most.
 
-00:00:43.000 --> 00:00:51.500
-Words that share similar ideas—like king and queen, or river and water—live in the same neighborhood.
-
-00:00:51.500 --> 00:00:58.500
-Now comes the real breakthrough: attention. Imagine the word bank.
-
-00:00:58.500 --> 00:01:08.000
-Attention shines glowing spotlights between every word, letting river light up bank so the model locks onto the right context.
-
-00:01:08.000 --> 00:01:16.500
-Finally, the model spins a probability wheel over its vocabulary and predicts the single most likely next token.
-
-00:01:16.500 --> 00:01:23.000
-It loops that new word right back into the input and predicts the next one until a full answer appears.
-
-00:01:23.000 --> 00:01:28.000
-No magic, no secret consciousness—just tokens, geometry, attention, and next-word prediction at breathtaking scale.
+00:01:17.000 --> 00:01:30.500
+One token at a time, a complete answer appears: Sunlight scatters blue light most.
 

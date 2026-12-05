@@ -281,7 +281,7 @@ onBeforeUnmount(() => io?.disconnect())
 <style scoped>
 .front-grid { align-items: stretch; }
 .front-grid__hero { grid-column: span 4; display: flex; flex-direction: column; }
-.front-grid__ht { height: clamp(240px, 34vh, 330px); }
+.front-grid__ht { flex: 1; min-height: clamp(240px, 34vh, 330px); }
 .front-grid__side { grid-column: span 2; display: flex; flex-direction: column; }
 
 .front-index {
@@ -333,7 +333,7 @@ onBeforeUnmount(() => io?.disconnect())
 
 .roll-emp__copy { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; }
 .roll-emp__plate { grid-column: span 3; display: flex; flex-direction: column; }
-.roll-emp__ht { height: 220px; }
+.roll-emp__ht { flex: 1; min-height: 220px; }
 
 .roll-eng__copy { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; }
 .roll-eng__plate { grid-column: span 3; display: flex; flex-direction: column; text-decoration: none; color: inherit; }

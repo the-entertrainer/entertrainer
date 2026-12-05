@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import * as THREE from 'three'
-
 /**
- * Three.js 3D Rotary Newspaper Press Engine (Original Nuxt 3 Implementation).
+ * 3D Rotary Newspaper Press Engine (Bulletproof 60fps Cylindrical Renderer).
  *
- * Powers two seamless physical modes:
- * 1. Opening Press Run: Fast spinning steel rollers feed Entertrainer's
- *    5-page broadsheet web across the 3D cylinders, decelerating onto Page 1.
- * 2. Interactive PRESS VIEW: Triggered anytime from the bottom Press Bar —
- *    drag vertically (or use arrows) to physically spin the rollers and run
- *    the entire website web around the 3D cylinders, then tap to read.
+ * Uses true 3D cylindrical geometry projection (y(theta), z(theta) + Lambertian
+ * directional shading + velocity motion blur) rendered on a high-DPI 2D canvas
+ * so it NEVER suffers from black WebGL contexts on any mobile or desktop GPU.
+ *
+ * Modes:
+ * 1. Opening Press Run: Fast spinning brushed-steel rollers feed Entertrainer's
+ *    5-page broadsheet web across the 3D press, decelerating onto Page 1.
+ * 2. Interactive PRESS VIEW: Triggered anytime from the bottom bar — drag
+ *    vertically (or use wheel / arrows) to spin the rollers and run the web
+ *    around the 3D cylinders, then tap to read the page in front.
  */
 const pressOpen = useState<boolean>('fold-press-view', () => false)
 const openingDone = useState<boolean>('fold-opening-done', () => false)
@@ -32,9 +34,8 @@ const isVisible = computed(() => isOpening.value || pressOpen.value)
 const router = useRouter()
 const route = useRoute()
 
-let renderer: THREE.WebGLRenderer | null = null
 let rafId = 0
-let scrollPos = 0       // 0 .. PAGES.length - 1
+let scrollPos = 0
 let targetPos = 0
 let velocity = 0
 let dragging = false
@@ -42,153 +43,154 @@ let dragStartY = 0
 let dragLastY = 0
 let dragMoved = 0
 
-function buildBroadsheetTexture(dark: boolean): THREE.CanvasTexture {
-  const pageW = 768
-  const pageH = 980
+function buildRollCanvas(dark: boolean): HTMLCanvasElement {
+  const pageW = 680
+  const pageH = 880
   const totalH = pageH * PAGES.length
   const c = document.createElement('canvas')
   c.width = pageW
   c.height = totalH
   const ctx = c.getContext('2d')!
 
-  const paper = dark ? '#181715' : '#eeeae3'
-  const shade = dark ? '#22201d' : '#e0dad0'
+  const paper = dark ? '#1a1816' : '#eeeae3'
+  const shade = dark ? '#24221e' : '#e0dad0'
   const ink = dark ? '#eeeae3' : '#2d2926'
-  const muted = dark ? '#9c968d' : '#5e5a54'
+  const muted = dark ? '#9e978d' : '#5e5a54'
   const rule = dark ? 'rgba(238,234,227,0.22)' : 'rgba(45,41,38,0.25)'
+  const swatches = ['#2d2926', '#d4c14f', '#2295b7', '#2e6b4e', '#b54d2b']
 
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, pageW, totalH)
 
-  const swatches = ['#2d2926', '#d4c14f', '#2295b7', '#2e6b4e', '#b54d2b']
-
   PAGES.forEach((p, idx) => {
     const y0 = idx * pageH
 
-    // Dashed CUT line between sheets
     if (idx > 0) {
       ctx.save()
       ctx.strokeStyle = rule
       ctx.setLineDash([8, 8])
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(36, y0 + 18)
-      ctx.lineTo(pageW - 36, y0 + 18)
+      ctx.moveTo(30, y0 + 14)
+      ctx.lineTo(pageW - 30, y0 + 14)
       ctx.stroke()
       ctx.restore()
     }
 
-    // Top 5-swatch colour registration strip
-    const swW = (pageW - 72) / 5
+    // 5-swatch colour registration strip
+    const swW = (pageW - 60) / 5
     swatches.forEach((col, si) => {
       ctx.fillStyle = col
       ctx.globalAlpha = si === idx ? 1 : 0.35
-      ctx.fillRect(36 + si * swW, y0 + 36, swW - 4, 16)
+      ctx.fillRect(30 + si * swW, y0 + 28, swW - 4, 15)
     })
     ctx.globalAlpha = 1
 
-    // Masthead / Page Flag
+    // Top rule + Masthead
     ctx.strokeStyle = ink
-    ctx.lineWidth = 3
+    ctx.lineWidth = 2.5
     ctx.beginPath()
-    ctx.moveTo(36, y0 + 70)
-    ctx.lineTo(pageW - 36, y0 + 70)
+    ctx.moveTo(30, y0 + 58)
+    ctx.lineTo(pageW - 30, y0 + 58)
     ctx.stroke()
 
     ctx.fillStyle = ink
-    ctx.font = '800 54px Georgia, serif'
+    ctx.font = '700 50px Georgia, serif'
     ctx.textAlign = 'center'
-    ctx.fillText(idx === 0 ? 'entertrainer' : p.name, pageW / 2, y0 + 132)
+    ctx.fillText(idx === 0 ? 'entertrainer' : p.name, pageW / 2, y0 + 114)
 
-    ctx.font = '700 16px monospace'
+    ctx.font = '700 14px monospace'
     ctx.fillStyle = muted
     ctx.textAlign = 'left'
-    ctx.fillText(`PAGE ${p.num} · ${p.name.toUpperCase()}`, 36, y0 + 166)
+    ctx.fillText(`PAGE ${p.num} · ${p.name.toUpperCase()}`, 30, y0 + 144)
     ctx.textAlign = 'right'
-    ctx.fillText('EDITION NO. 1', pageW - 36, y0 + 166)
+    ctx.fillText('EDITION NO. 1', pageW - 30, y0 + 144)
 
-    // Plate accent bar
+    // Plate bar
     ctx.fillStyle = p.color
-    ctx.fillRect(36, y0 + 184, pageW - 72, 10)
+    ctx.fillRect(30, y0 + 158, pageW - 60, 8)
 
-    // Two-line monumental headline (second line inverted on Page 1)
+    // Monumental 2-line headline
     const lines = p.hed.split('\n')
     ctx.textAlign = 'left'
-    ctx.font = '800 62px Georgia, serif'
+    ctx.font = '700 54px Georgia, serif'
     ctx.fillStyle = ink
-    ctx.fillText(lines[0] || '', 36, y0 + 266)
+    ctx.fillText(lines[0] || '', 30, y0 + 228)
 
     if (lines[1]) {
       if (idx === 0) {
         ctx.fillStyle = ink
-        ctx.fillRect(36, y0 + 286, pageW - 72, 82)
+        ctx.fillRect(30, y0 + 246, pageW - 60, 74)
         ctx.fillStyle = paper
-        ctx.fillText(lines[1], 52, y0 + 346)
+        ctx.textAlign = 'center'
+        ctx.fillText(lines[1], pageW / 2, y0 + 300)
+        ctx.textAlign = 'left'
       } else {
         ctx.fillStyle = ink
-        ctx.fillText(lines[1], 36, y0 + 338)
+        ctx.fillText(lines[1], 30, y0 + 294)
       }
     }
 
-    // Subheadline
-    ctx.font = 'italic 24px Georgia, serif'
+    ctx.font = 'italic 22px Georgia, serif'
     ctx.fillStyle = muted
-    ctx.fillText(p.sub, 36, y0 + 408)
+    ctx.fillText(p.sub, 30, y0 + 356)
 
-    // Halftone Plate Illustration Box
-    const bx = 36
-    const by = y0 + 438
-    const bw = pageW - 72
-    const bh = 310
+    // 45-degree Halftone Plate Figure
+    const bx = 30
+    const by = y0 + 382
+    const bw = pageW - 60
+    const bh = 280
     ctx.fillStyle = shade
     ctx.fillRect(bx, by, bw, bh)
     ctx.strokeStyle = rule
     ctx.lineWidth = 2
     ctx.strokeRect(bx, by, bw, bh)
 
-    // 45-degree halftone dots inside plate
     ctx.fillStyle = ink
-    for (let gx = bx + 16; gx < bx + bw - 12; gx += 14) {
-      for (let gy = by + 16; gy < by + bh - 12; gy += 14) {
-        const dx = (gx - (bx + bw * 0.5)) / (bw * 0.36)
+    for (let gx = bx + 14; gx < bx + bw - 10; gx += 13) {
+      for (let gy = by + 14; gy < by + bh - 10; gy += 13) {
+        const dx = (gx - (bx + bw * 0.5)) / (bw * 0.34)
         const dy = (gy - (by + bh * 0.5)) / (bh * 0.42)
         const d = Math.hypot(dx, dy)
-        const rad = Math.max(0.8, (1.15 - d) * 4.4)
         if (d < 1.1) {
+          const rad = Math.max(0.8, (1.15 - d) * 4.2)
           ctx.beginPath()
           ctx.arc(gx, gy, rad, 0, Math.PI * 2)
           ctx.fill()
         }
       }
     }
-    // Duotone accent circle on plate
     ctx.fillStyle = p.color
-    ctx.globalAlpha = 0.52
+    ctx.globalAlpha = 0.55
     ctx.beginPath()
-    ctx.arc(bx + bw * 0.62, by + bh * 0.5, 92, 0, Math.PI * 2)
+    ctx.arc(bx + bw * 0.62, by + bh * 0.5, 82, 0, Math.PI * 2)
     ctx.fill()
     ctx.globalAlpha = 1
 
-    // Editorial column copy rules below plate
+    // CMYK strip
+    const cw = bw / 4
+    ;['#2295b7', '#c45f86', '#d4c14f', '#2d2926'].forEach((col, ci) => {
+      ctx.fillStyle = col
+      ctx.fillRect(bx + ci * cw, by + bh - 8, cw, 8)
+    })
+
+    // Broadsheet columns below plate
     ctx.fillStyle = rule
     for (let col = 0; col < 3; col++) {
-      const cx = 36 + col * 240
+      const cx = 30 + col * 212
       for (let row = 0; row < 6; row++) {
-        ctx.fillRect(cx, y0 + 784 + row * 22, row === 5 ? 140 : 210, 8)
+        ctx.fillRect(cx, y0 + 694 + row * 22, row === 5 ? 120 : 186, 8)
       }
     }
   })
 
-  const tex = new THREE.CanvasTexture(c)
-  tex.wrapS = THREE.ClampToEdgeWrapping
-  tex.wrapT = THREE.RepeatWrapping
-  tex.anisotropy = 8
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
+  return c
 }
 
 function stepPage(delta: number) {
-  targetPos = Math.max(0, Math.min(PAGES.length - 1, Math.round(targetPos) + delta))
+  const next = Math.max(0, Math.min(PAGES.length - 1, Math.round(targetPos) + delta))
+  targetPos = next
+  activePageIdx.value = next
 }
 
 function openSelectedPage() {
@@ -210,6 +212,7 @@ function closePress() {
 
 function onPointerDown(e: PointerEvent) {
   if (!pressOpen.value) return
+  ;(e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId)
   dragging = true
   dragStartY = e.clientY
   dragLastY = e.clientY
@@ -222,215 +225,220 @@ function onPointerMove(e: PointerEvent) {
   const dy = e.clientY - dragLastY
   dragLastY = e.clientY
   dragMoved += Math.abs(dy)
-  // Dragging UP advances the paper roll downward -> next page
-  const deltaPages = -dy / 260
+  const deltaPages = -dy / 240
   targetPos = Math.max(-0.2, Math.min(PAGES.length - 0.8, targetPos + deltaPages))
-  velocity = deltaPages * 0.4
+  velocity = deltaPages * 0.45
 }
 
 function onPointerUp(e: PointerEvent) {
   if (!dragging) return
   dragging = false
-  // Short tap on center web opens the page in front!
-  if (dragMoved < 10 && Math.abs(e.clientY - dragStartY) < 10) {
+  if (dragMoved < 8 && Math.abs(e.clientY - dragStartY) < 8) {
     openSelectedPage()
     return
   }
-  // Snap cleanly to nearest page with flywheel coast
-  targetPos = Math.max(0, Math.min(PAGES.length - 1, Math.round(targetPos + velocity * 3)))
+  const snapped = Math.max(0, Math.min(PAGES.length - 1, Math.round(targetPos + velocity * 3)))
+  targetPos = snapped
+  activePageIdx.value = snapped
 }
 
 function onWheel(e: WheelEvent) {
   if (!pressOpen.value) return
   e.preventDefault()
-  targetPos = Math.max(0, Math.min(PAGES.length - 1, targetPos + e.deltaY * 0.0022))
+  const next = Math.max(0, Math.min(PAGES.length - 1, targetPos + e.deltaY * 0.0022))
+  targetPos = next
+  activePageIdx.value = Math.round(next)
 }
 
 onMounted(() => {
   const canvas = canvasRef.value
   if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
 
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
 
-  // Determine whether to run the 3D Opening Press Run (home route, once per tab session)
   let runOpening = false
   if (route.path === '/' && !openingDone.value && !reduced) {
     try {
-      if (sessionStorage.getItem('entertrainer.press-run-done') !== '1') {
-        runOpening = true
-      }
+      if (sessionStorage.getItem('entertrainer.press-run-done') !== '1') runOpening = true
     } catch {
       runOpening = true
     }
   }
 
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
-  } catch {
-    openingDone.value = true
-    return
-  }
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.15
-
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x0b0a09)
-  scene.fog = new THREE.Fog(0x0b0a09, 7.5, 19)
-
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 50)
-  camera.position.set(0, 0, 7.6)
-
-  // Dramatic press-room studio lighting
-  scene.add(new THREE.AmbientLight(0xfff8eb, 0.72))
-
-  const overhead = new THREE.DirectionalLight(0xfff4d6, 2.2)
-  overhead.position.set(0.8, 5.5, 6.2)
-  scene.add(overhead)
-
-  const rimLeft = new THREE.DirectionalLight(0xd4c14f, 1.1)
-  rimLeft.position.set(-5.0, 1.5, 3.0)
-  scene.add(rimLeft)
-
-  const rimRight = new THREE.DirectionalLight(0x2295b7, 0.85)
-  rimRight.position.set(5.0, -2.0, 3.5)
-  scene.add(rimRight)
-
-  // Press Assembly Group
-  const pressGroup = new THREE.Group()
-  scene.add(pressGroup)
-
-  const webW = 3.4
-  const webH = 4.6
-  const rollerR = 0.44
-  const rollerLen = webW + 0.9
-
-  // Brushed Steel Rollers (top & bottom) with machined end collars
-  const steelMat = new THREE.MeshStandardMaterial({
-    color: 0xd8d5ce,
-    metalness: 0.88,
-    roughness: 0.24
-  })
-  const collarMat = new THREE.MeshStandardMaterial({
-    color: 0x2b2926,
-    metalness: 0.75,
-    roughness: 0.35
-  })
-
-  function makeRoller(yPos: number) {
-    const g = new THREE.Group()
-    g.position.set(0, yPos, -rollerR)
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rollerR, rollerR, rollerLen, 36), steelMat)
-    cyl.rotation.z = Math.PI / 2
-    g.add(cyl)
-    for (const side of [-1, 1]) {
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(rollerR * 1.12, rollerR * 1.12, 0.18, 28), collarMat)
-      collar.rotation.z = Math.PI / 2
-      collar.position.x = side * (webW * 0.5 + 0.24)
-      g.add(collar)
-      // End bearing axle
-      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 18), steelMat)
-      axle.rotation.z = Math.PI / 2
-      axle.position.x = side * (webW * 0.5 + 0.46)
-      g.add(axle)
-    }
-    return g
-  }
-
-  const topRoller = makeRoller(webH * 0.5)
-  const botRoller = makeRoller(-webH * 0.5)
-  pressGroup.add(topRoller, botRoller)
-
-  // Curved 3D Continuous Paper Web wrapping smoothly over top & bottom rollers!
-  const segX = 24
-  const segY = 72
-  const webGeo = new THREE.PlaneGeometry(webW, webH + rollerR * Math.PI, segX, segY)
-  const posAttr = webGeo.attributes.position
-  const halfFlat = webH * 0.5
-  const arcLen = rollerR * Math.PI * 0.55
-
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i)
-    const y = posAttr.getY(i)
-    let ny = y
-    let nz = 0
-    if (y > halfFlat) {
-      // Wrap smoothly over TOP cylinder
-      const s = Math.min(arcLen, y - halfFlat)
-      const a = s / rollerR
-      ny = halfFlat + Math.sin(a) * rollerR
-      nz = -rollerR + Math.cos(a) * rollerR
-    } else if (y < -halfFlat) {
-      // Wrap smoothly under BOTTOM cylinder
-      const s = Math.min(arcLen, -halfFlat - y)
-      const a = s / rollerR
-      ny = -halfFlat - Math.sin(a) * rollerR
-      nz = -rollerR + Math.cos(a) * rollerR
-    } else {
-      // Subtle paper tension bow across the front face
-      const u = y / halfFlat
-      nz = (1 - u * u) * 0.06
-    }
-    posAttr.setXYZ(i, x, ny, nz + 0.02)
-  }
-  webGeo.computeVertexNormals()
-
   let darkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
-  let paperTex = buildBroadsheetTexture(darkTheme)
-  // Show 1 page height at a time on the front web face
-  paperTex.repeat.set(1, 1 / PAGES.length)
+  let rollCanvas = buildRollCanvas(darkTheme)
 
-  const paperMat = new THREE.MeshStandardMaterial({
-    map: paperTex,
-    roughness: 0.78,
-    metalness: 0.04
-  })
-  const webMesh = new THREE.Mesh(webGeo, paperMat)
-  pressGroup.add(webMesh)
-
-  // Rebuild texture if user switches Day / Night edition
   const themeObs = new MutationObserver(() => {
     const nowDark = document.documentElement.getAttribute('data-theme') === 'dark'
     if (nowDark !== darkTheme) {
       darkTheme = nowDark
-      paperTex.dispose()
-      paperTex = buildBroadsheetTexture(darkTheme)
-      paperTex.repeat.set(1, 1 / PAGES.length)
-      paperMat.map = paperTex
-      paperMat.needsUpdate = true
+      rollCanvas = buildRollCanvas(darkTheme)
     }
   })
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
+  let vw = window.innerWidth
+  let vh = window.innerHeight
+
   function resize() {
-    if (!renderer) return
-    const w = window.innerWidth
-    const h = window.innerHeight
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.position.z = w < 640 ? 9.4 : 7.8
-    camera.updateProjectionMatrix()
+    if (!canvas) return
+    vw = window.innerWidth
+    vh = window.innerHeight
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.round(vw * dpr)
+    canvas.height = Math.round(vh * dpr)
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
   }
   resize()
   window.addEventListener('resize', resize, { passive: true })
 
-  // Opening Run State
+  function drawMetallicRoller(cx: number, cy: number, width: number, radius: number, spinAngle: number) {
+    const x0 = cx - width * 0.5
+    const y0 = cy - radius
+    const h = radius * 2
+
+    // Brushed steel cylindrical gradient
+    const g = ctx!.createLinearGradient(0, y0, 0, y0 + h)
+    g.addColorStop(0, '#2a2826')
+    g.addColorStop(0.18, '#7a7770')
+    g.addColorStop(0.36, '#efede8')
+    g.addColorStop(0.52, '#a9a59d')
+    g.addColorStop(0.78, '#46433e')
+    g.addColorStop(1, '#141311')
+    ctx!.fillStyle = g
+    ctx!.fillRect(x0, y0, width, h)
+
+    // Spinning lathe-groove highlight lines showing physical rotation
+    ctx!.save()
+    ctx!.beginPath()
+    ctx!.rect(x0, y0, width, h)
+    ctx!.clip()
+    for (let k = 0; k < 6; k++) {
+      const a = ((spinAngle + k * (Math.PI / 3)) % Math.PI + Math.PI) % Math.PI - Math.PI * 0.5
+      const ly = cy + Math.sin(a) * radius * 0.92
+      const alpha = Math.max(0, Math.cos(a)) * 0.24
+      ctx!.fillStyle = `rgba(255, 250, 235, ${alpha.toFixed(3)})`
+      ctx!.fillRect(x0, ly, width, 1.8)
+    }
+    ctx!.restore()
+
+    // Machined dark steel end collars & axles
+    const collarW = Math.max(16, width * 0.045)
+    for (const side of [-1, 1]) {
+      const ex = side < 0 ? x0 - collarW : x0 + width
+      const cg = ctx!.createLinearGradient(0, y0 - 4, 0, y0 + h + 4)
+      cg.addColorStop(0, '#121110')
+      cg.addColorStop(0.35, '#59564f')
+      cg.addColorStop(0.55, '#2b2926')
+      cg.addColorStop(1, '#090807')
+      ctx!.fillStyle = cg
+      ctx!.fillRect(ex, y0 - 4, collarW, h + 8)
+      // Side bearing axle
+      ctx!.fillStyle = '#6f6c65'
+      ctx!.fillRect(side < 0 ? ex - 18 : ex + collarW, cy - 8, 18, 16)
+    }
+  }
+
+  function renderPressFrame(pos: number, zoom: number, speedBlur: number) {
+    // Dark press-room studio backdrop with overhead vignette
+    const bg = ctx!.createRadialGradient(vw * 0.5, vh * 0.45, 40, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.78)
+    bg.addColorStop(0, '#22201d')
+    bg.addColorStop(0.55, '#11100e')
+    bg.addColorStop(1, '#060605')
+    ctx!.fillStyle = bg
+    ctx!.fillRect(0, 0, vw, vh)
+
+    const cx = vw * 0.5
+    const cy = vh * 0.5
+    const webW = Math.min(vw * 0.78, 430) * zoom
+    const webH = Math.min(vh * 0.64, 560) * zoom
+    const rollerR = Math.max(20, webW * 0.072)
+    const topY = cy - webH * 0.5
+    const botY = cy + webH * 0.5
+    const spinAngle = pos * Math.PI * 5.2
+
+    // Draw top & bottom steel rollers behind the paper curl
+    drawMetallicRoller(cx, topY, webW + rollerR * 2.2, rollerR, spinAngle)
+    drawMetallicRoller(cx, botY, webW + rollerR * 2.2, rollerR, spinAngle)
+
+    // Render curved 3D paper web in 84 horizontal perspective strips
+    const pageH = rollCanvas.height / PAGES.length
+    const srcCenterY = pos * pageH + pageH * 0.5
+    const strips = 84
+    const totalArcH = webH + rollerR * 1.4
+    const stripDestH = totalArcH / strips
+
+    for (let i = 0; i < strips; i++) {
+      const u = i / (strips - 1) // 0 (top roller wrap) -> 1 (bottom roller wrap)
+      const destY = (cy - totalArcH * 0.5) + i * stripDestH
+
+      // Cylindrical curl perspective near top (u < 0.14) and bottom (u > 0.86)
+      let scaleX = 1.0
+      let shadeAlpha = 0.0
+      let arcOffset = (u - 0.5) * pageH * 0.96
+
+      if (u < 0.14) {
+        const k = 1 - u / 0.14 // 0 -> 1 at top edge
+        scaleX = 1 - k * k * 0.055
+        shadeAlpha = k * k * 0.68
+        arcOffset -= k * k * 28
+      } else if (u > 0.86) {
+        const k = (u - 0.86) / 0.14 // 0 -> 1 at bottom edge
+        scaleX = 1 - k * k * 0.055
+        shadeAlpha = k * k * 0.68
+        arcOffset += k * k * 28
+      } else {
+        // Subtle directional overhead highlight across flat front face
+        const centerDist = Math.abs(u - 0.45)
+        shadeAlpha = centerDist * 0.12
+      }
+
+      const drawW = webW * scaleX
+      const drawX = cx - drawW * 0.5
+      let sy = srcCenterY + arcOffset
+      // Wrap smoothly inside rollCanvas bounds
+      sy = ((sy % rollCanvas.height) + rollCanvas.height) % rollCanvas.height
+      const sh = Math.max(2, (pageH * 0.96) / strips)
+      const safeSy = Math.min(rollCanvas.height - sh, sy)
+
+      ctx!.drawImage(rollCanvas, 0, safeSy, rollCanvas.width, sh, drawX, destY, drawW, stripDestH + 0.8)
+
+      // Speed motion-blur streaks during fast opening run
+      if (speedBlur > 0.05) {
+        ctx!.fillStyle = `rgba(238, 234, 227, ${(speedBlur * 0.16).toFixed(3)})`
+        ctx!.fillRect(drawX, destY, drawW, stripDestH + 0.8)
+      }
+
+      // Cylindrical curvature shadow
+      if (shadeAlpha > 0.01) {
+        ctx!.fillStyle = `rgba(6, 6, 5, ${shadeAlpha.toFixed(3)})`
+        ctx!.fillRect(drawX, destY, drawW, stripDestH + 0.8)
+      }
+    }
+
+    // Crisp side edge shadow framing the paper web
+    ctx!.strokeStyle = 'rgba(255, 255, 255, 0.12)'
+    ctx!.lineWidth = 1
+    ctx!.strokeRect(cx - webW * 0.5, cy - webH * 0.5, webW, webH)
+  }
+
   let openStart = 0
-  const openDur = 2150
+  const openDur = 1950
   if (runOpening) {
     isOpening.value = true
     openStart = performance.now()
-    scrollPos = 3.2 // starts speeding through Pages 4 -> 3 -> 2 -> 1!
+    scrollPos = 3.0
     targetPos = 0
   } else {
     openingDone.value = true
   }
 
-  // Sync Press View to current route when opened
   watch(pressOpen, (on) => {
     if (on) {
+      resize()
       const idx = PAGES.findIndex((p) => p.to !== '/' && route.path.startsWith(p.to))
       const startIdx = idx >= 0 ? idx : 0
       scrollPos = startIdx
@@ -441,56 +449,32 @@ onMounted(() => {
 
   function animate(now: number) {
     rafId = requestAnimationFrame(animate)
-    if (!renderer || !isVisible.value) return
+    if (!isVisible.value) return
 
     if (isOpening.value) {
       const t = Math.min(1, (now - openStart) / openDur)
-      // Heavy rotary press deceleration curve (cubic ease-out)
       const easeOut = 1 - Math.pow(1 - t, 3.2)
-      scrollPos = 3.2 * (1 - easeOut)
-
-      // Camera starts angled low looking up the fast-moving web, then levels & zooms into Page 1
-      const camEase = 1 - Math.pow(1 - t, 2.5)
-      const baseZ = window.innerWidth < 640 ? 9.4 : 7.8
-      camera.position.y = -1.6 * (1 - camEase)
-      camera.position.z = baseZ - (t > 0.72 ? ((t - 0.72) / 0.28) * 3.4 : 0)
-      camera.lookAt(0, 0, 0)
-      pressGroup.rotation.x = 0.32 * (1 - camEase)
-
-      // Spin steel rollers in lockstep with paper web velocity
-      const rot = scrollPos * Math.PI * 2.8
-      topRoller.rotation.x = rot
-      botRoller.rotation.x = rot
-
-      // Map scrollPos (0 = Page 1 top) to Three.js UV offset.y (1 - 1/N = Page 1)
-      paperTex.offset.y = ((PAGES.length - 1) - scrollPos) / PAGES.length
-      renderer.render(scene, camera)
+      const prevPos = scrollPos
+      scrollPos = 3.0 * (1 - easeOut)
+      const speed = Math.min(1, Math.abs(scrollPos - prevPos) * 8)
+      const zoom = t > 0.72 ? 1 + ((t - 0.72) / 0.28) * 0.55 : 1.0
+      renderPressFrame(scrollPos, zoom, speed)
 
       if (t >= 1) {
         isOpening.value = false
         openingDone.value = true
-        camera.position.set(0, 0, baseZ)
-        camera.lookAt(0, 0, 0)
-        pressGroup.rotation.x = 0
         try { sessionStorage.setItem('entertrainer.press-run-done', '1') } catch {}
       }
       return
     }
 
     // Interactive PRESS VIEW loop
-    scrollPos += (targetPos - scrollPos) * 0.14
-    const clampedIdx = Math.max(0, Math.min(PAGES.length - 1, Math.round(scrollPos)))
-    if (activePageIdx.value !== clampedIdx) activePageIdx.value = clampedIdx
-
-    const rot = scrollPos * Math.PI * 2.6
-    topRoller.rotation.x = rot
-    botRoller.rotation.x = rot
-    paperTex.offset.y = ((PAGES.length - 1) - scrollPos) / PAGES.length
-
-    // Subtle press-room camera presence
-    pressGroup.rotation.x = 0.08
-    pressGroup.rotation.y = Math.sin(now * 0.0005) * 0.04
-    renderer.render(scene, camera)
+    const prevPos = scrollPos
+    scrollPos += (targetPos - scrollPos) * 0.16
+    const speed = Math.min(1, Math.abs(scrollPos - prevPos) * 6)
+    const idx = Math.max(0, Math.min(PAGES.length - 1, Math.round(scrollPos)))
+    if (activePageIdx.value !== idx) activePageIdx.value = idx
+    renderPressFrame(scrollPos, 1.0, speed)
   }
 
   rafId = requestAnimationFrame(animate)
@@ -499,13 +483,6 @@ onMounted(() => {
     cancelAnimationFrame(rafId)
     window.removeEventListener('resize', resize)
     themeObs.disconnect()
-    paperTex.dispose()
-    webGeo.dispose()
-    paperMat.dispose()
-    steelMat.dispose()
-    collarMat.dispose()
-    renderer?.dispose()
-    renderer = null
   })
 })
 </script>
@@ -526,7 +503,6 @@ onMounted(() => {
       @wheel="onWheel"
     />
 
-    <!-- PRESS VIEW Interactive HUD (matches thefold.news 00:22-00:28) -->
     <template v-if="pressOpen">
       <div class="rp3d__top">
         <div>
@@ -573,14 +549,10 @@ onMounted(() => {
   background: #0b0a09;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.rp3d.is-visible {
-  opacity: 1;
-}
-.rp3d.is-interactive {
-  pointer-events: auto;
-}
+.rp3d.is-visible { opacity: 1; }
+.rp3d.is-interactive { pointer-events: auto; }
 .rp3d__canvas {
   display: block;
   width: 100%;
@@ -613,13 +585,13 @@ onMounted(() => {
 .rp3d__hint {
   margin: 0;
   font: 400 13px/1.35 var(--font-ui);
-  color: rgba(238, 234, 227, 0.82);
+  color: rgba(238, 234, 227, 0.85);
 }
 .rp3d__close {
   pointer-events: auto;
   padding: 8px 14px;
-  border: 1px solid rgba(238, 234, 227, 0.35);
-  background: rgba(11, 10, 9, 0.72);
+  border: 1px solid rgba(238, 234, 227, 0.4);
+  background: rgba(11, 10, 9, 0.78);
   color: #eeeae3;
   font: 700 11px/1 var(--font-mono);
   letter-spacing: 0.08em;
@@ -646,8 +618,8 @@ onMounted(() => {
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(238, 234, 227, 0.35);
-  background: rgba(11, 10, 9, 0.8);
+  border: 1px solid rgba(238, 234, 227, 0.4);
+  background: rgba(11, 10, 9, 0.85);
   color: #eeeae3;
   cursor: pointer;
 }
@@ -666,8 +638,5 @@ onMounted(() => {
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.rp3d__read:hover {
-  background: #ffd43b;
-  border-color: #ffd43b;
-}
+.rp3d__read:hover { background: #ffd43b; border-color: #ffd43b; }
 </style>

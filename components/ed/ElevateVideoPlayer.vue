@@ -35,10 +35,7 @@ async function loadVtt(url: string) {
   try {
     const raw = await fetch(url).then((r) => r.text())
     const parsed: VttCue[] = []
-    const blocks = raw.replace(/
-/g, '').split(/
-
-+/)
+    const blocks = raw.replace(/\r/g, '').split(/\n\n+/)
     for (const block of blocks) {
       const lines = block.trim().split('\n')
       const timeLineIdx = lines.findIndex((l) => l.includes('-->'))

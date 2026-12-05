@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:12.200
+Imagine a problem so massive that the world's fastest supercomputer would need 10 septillion years to solve it — far longer than the age of the universe. Google's tiny new quantum chip, called Willow, solved it in under 5 minutes.
+
+2
+00:00:12.200 --> 00:00:24.500
+How? Normal computers use bits: switches that are either 0 or 1, testing one path through a maze at a time. Willow uses 105 qubits that explore many paths at once, like water flooding an entire maze in a flash.
+
+3
+00:00:24.500 --> 00:00:36.800
+For 30 years, quantum chips had a fatal curse: qubits are so fragile that adding more of them created even more errors.
+
+4
+00:00:36.800 --> 00:00:51.000
+Willow just broke that curse. As Google scaled Willow up from 3x3 to 5x5 to 7x7 qubit grids, errors got cut in half at every step.
+
+5
+00:00:51.000 --> 00:01:04.000
+We are still years from everyday quantum computers, but Willow just proved the future of new medicines, super batteries, and clean energy is finally within reach.

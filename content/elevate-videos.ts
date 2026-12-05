@@ -19,31 +19,31 @@ export interface ElevateVideo {
 
 export const ELEVATE_VIDEOS: ElevateVideo[] = [
   {
-    slug: 'learn-better-prompting-in-60-seconds',
-    title: 'Learn better prompting under 60 seconds',
-    dek: 'It is 4:55 PM on Friday. Watch four simple workplace habits turn a robotic client delay email into a crisp, human reply in under 60 seconds.',
-    poster: '/videos/elevate/prompting-60s-poster.jpg',
+    slug: 'what-is-google-willow',
+    title: 'Get to know what is Google Willow!',
+    dek: 'How Google’s 105-qubit quantum chip solved a 10-septillion-year problem in under 5 minutes and broke quantum computing’s 30-year error curse.',
+    poster: '/videos/elevate/google-willow-poster.jpg',
     chapters: [
-      { time: 0, label: '4:55 PM Friday' },
-      { time: 12, label: 'Who & Stakes' },
-      { time: 22, label: 'Paste One Sample' },
-      { time: 32, label: 'Ask 3 Questions' },
-      { time: 43, label: 'Cut Draft One' }
+      { time: 0, label: '5 Mins vs. 10 Septillion Yrs' },
+      { time: 12, label: 'Bits vs. Qubits' },
+      { time: 25, label: 'The 30-Year Curse' },
+      { time: 37, label: 'Willow’s Breakthrough' },
+      { time: 51, label: 'The Road Ahead' }
     ],
     tracks: {
       en: {
         label: 'English',
         nativeLabel: 'EN',
-        video: '/videos/elevate/prompting-60s-en.mp4',
-        vtt: '/videos/elevate/prompting-60s-en.vtt',
-        duration: '0:56'
+        video: '/videos/elevate/google-willow-en.mp4',
+        vtt: '/videos/elevate/google-willow-en.vtt',
+        duration: '1:04'
       },
       hi: {
         label: 'Hindi',
         nativeLabel: 'हिन्दी',
-        video: '/videos/elevate/prompting-60s-hi.mp4',
-        vtt: '/videos/elevate/prompting-60s-hi.vtt',
-        duration: '0:49'
+        video: '/videos/elevate/google-willow-hi.mp4',
+        vtt: '/videos/elevate/google-willow-hi.vtt',
+        duration: '0:53'
       }
     }
   },

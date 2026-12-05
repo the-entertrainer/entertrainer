@@ -1,21 +1,21 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:06.200
-90% of people prompt AI like a search bar. Here are four published techniques that double your results in under 60 seconds.
+00:00:00.000 --> 00:00:11.800
+It's 4:55 on Friday. Your boss needs a client delay email right now. You ask AI to write it, and it gives you four paragraphs of robotic fluff starting with: I hope this email finds you well.
 
 2
-00:00:06.200 --> 00:00:18.200
-First: edges beat the middle. Stanford's Lost in the Middle study proved AI remembers the start and end, dropping up to 30% accuracy in the middle. Put your hardest constraints at the top and bottom.
+00:00:11.800 --> 00:00:22.400
+Here are four simple tricks that fix AI at work in under 60 seconds. First: tell AI who is reading and what's at stake. Say: write to a frustrated client whose launch slipped three days.
 
 3
-00:00:18.200 --> 00:00:27.600
-Second: stop using adjectives like punchy or executive. Paste one bad example and one gold example. Contrastive few-shot anchors beat ten lines of instructions.
+00:00:22.400 --> 00:00:32.000
+Second: stop describing your tone. Paste one real email you wrote before and say: match my voice.
 
 4
-00:00:27.600 --> 00:00:37.800
-Third: force verification before drafting. Add: list three assumptions and ask clarifying questions before writing. Meta's Chain-of-Verification slashes hallucinations before a single sentence is written.
+00:00:32.000 --> 00:00:42.800
+Third: add one magic line. Before writing, ask me three quick questions. AI will pull out the exact facts it needs instead of guessing.
 
 5
-00:00:37.800 --> 00:00:48.200
-Fourth: never accept draft one. End with: score your draft out of ten, name the two weakest lines, and rewrite once. Four rules. Under 60 seconds. Completely different AI.
+00:00:42.800 --> 00:00:55.800
+Fourth: never send draft one. Reply: cut this in half, delete every robotic phrase, and make it sound human. Four simple habits. Under 60 seconds. And you just sent the cleanest email of your week.

@@ -21,14 +21,14 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
   {
     slug: 'learn-better-prompting-in-60-seconds',
     title: 'Learn better prompting under 60 seconds',
-    dek: 'Four peer-reviewed prompting techniques from Stanford, OpenAI, Meta AI, and CMU that double AI output quality in under a minute.',
+    dek: 'It is 4:55 PM on Friday. Watch four simple workplace habits turn a robotic client delay email into a crisp, human reply in under 60 seconds.',
     poster: '/videos/elevate/prompting-60s-poster.jpg',
     chapters: [
-      { time: 0, label: 'The Search-Bar Trap' },
-      { time: 6, label: 'Edges Beat Middle' },
-      { time: 18, label: 'Contrastive Anchors' },
-      { time: 28, label: 'Verify First' },
-      { time: 38, label: 'Self-Refine Loop' }
+      { time: 0, label: '4:55 PM Friday' },
+      { time: 12, label: 'Who & Stakes' },
+      { time: 22, label: 'Paste One Sample' },
+      { time: 32, label: 'Ask 3 Questions' },
+      { time: 43, label: 'Cut Draft One' }
     ],
     tracks: {
       en: {
@@ -36,14 +36,14 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
         nativeLabel: 'EN',
         video: '/videos/elevate/prompting-60s-en.mp4',
         vtt: '/videos/elevate/prompting-60s-en.vtt',
-        duration: '0:48'
+        duration: '0:56'
       },
       hi: {
         label: 'Hindi',
         nativeLabel: 'हिन्दी',
         video: '/videos/elevate/prompting-60s-hi.mp4',
         vtt: '/videos/elevate/prompting-60s-hi.vtt',
-        duration: '0:55'
+        duration: '0:49'
       }
     }
   },

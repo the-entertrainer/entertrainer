@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { useThemeStore } from '~/stores/theme'
-
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   folio: string
   showCutline?: boolean
   showFlag?: boolean
@@ -19,33 +17,28 @@ const props = withDefaults(defineProps<{
   earLeftSub: 'Instructional Designer',
   earRightLabel: 'Price: Attention',
   earRightVal: 'EN · हिन्दी',
-  earRightSub: 'Videos · Skills · Games'
+  earRightSub: 'One continuous roll'
 })
 
 const route = useRoute()
-const theme = useThemeStore()
 
 const navItems = [
   { to: '/', label: 'Front', patch: 'patch--k' },
   { to: '/elevate', label: 'Elevate', patch: 'patch--y' },
   { to: '/empower', label: 'Empower', patch: 'patch--c' },
   { to: '/engage', label: 'Engage', patch: 'patch--e' },
-  { to: '/about', label: 'About', patch: 'patch--ky' }
+  { to: '/about', label: 'Colophon', patch: 'patch--ky' }
 ]
 
 function isActive(path: string) {
   if (path === '/') return route.path === '/'
   return route.path === path || route.path.startsWith(`${path}/`)
 }
-
-function toggleEdition() {
-  theme.toggle()
-}
 </script>
 
 <template>
-  <div class="press-page">
-    <!-- Cutline (interior pages on the web roll) -->
+  <div class="press-page" :data-roll-folio="folio">
+    <!-- Cutline between pages on the continuous roll -->
     <div v-if="showCutline" class="cutline" aria-hidden="true">
       <span>Cut</span>
       <span class="cutline__rule" />
@@ -54,7 +47,7 @@ function toggleEdition() {
       <span>{{ folio }}</span>
     </div>
 
-    <!-- Press Margin: Halftone Colour-Bar Navigation + Registration Mark -->
+    <!-- Press Margin: 45-degree Halftone Colour-Bar Navigation + Registration Mark -->
     <div class="press-margin">
       <nav class="colour-bar" aria-label="Pages">
         <ul>
@@ -66,22 +59,17 @@ function toggleEdition() {
           </li>
         </ul>
       </nav>
-      <div class="press-margin__tools">
-        <button type="button" class="press-edition-btn" @click="toggleEdition">
-          <span>{{ theme.current === 'dark' ? 'Day' : 'Night' }}</span>
-        </button>
-        <svg class="reg" aria-hidden="true"><use href="#reg" /></svg>
-      </div>
+      <svg class="reg" aria-hidden="true"><use href="#reg" /></svg>
     </div>
 
-    <!-- Physical Broadsheet Sheet with Printer's Corner Crop Marks -->
+    <!-- Broadsheet Sheet with Corner Crop Marks -->
     <div class="sheet">
       <svg class="crop crop--tl" aria-hidden="true"><use href="#crop" /></svg>
       <svg class="crop crop--tr" aria-hidden="true"><use href="#crop" /></svg>
       <svg class="crop crop--bl" aria-hidden="true"><use href="#crop" /></svg>
       <svg class="crop crop--br" aria-hidden="true"><use href="#crop" /></svg>
 
-      <!-- Broadsheet Flag -->
+      <!-- Broadsheet Flag with Ears & Split-Crease Masthead -->
       <header v-if="showFlag" class="flag">
         <div class="ear">
           <span class="ear__label">{{ earLeftLabel }}</span>
@@ -91,8 +79,8 @@ function toggleEdition() {
 
         <h1 class="masthead">
           <NuxtLink to="/" aria-label="Entertrainer front page">
-            <EdWordmark variant="mark" :size="52" />
-            <span class="masthead__word">entertrainer</span>
+            <EdWordmark variant="mark" :size="56" />
+            <span class="masthead__split">entertrainer</span>
           </NuxtLink>
         </h1>
 
@@ -107,10 +95,3 @@ function toggleEdition() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.press-page {
-  min-height: calc(100svh - 64px);
-  padding-bottom: 24px;
-}
-</style>

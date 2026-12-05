@@ -144,13 +144,15 @@ onBeforeUnmount(() => theme.dispose())
         <main id="main" tabindex="-1">
           <NuxtPage :transition="{ name: 'fold-page', mode: 'out-in' }" />
         </main>
-                <EdFooter />
-        <BrandTabBar />
+                <EdFooter v-if="!usesFoldSheet" />
+        <BrandTabBar v-if="!usesFoldSheet" />
+        <FoldBottomPressBar v-else />
       </template>
 
       <div class="u-grain" aria-hidden="true" />
     </div>
     <div class="br-progress" aria-hidden="true" />
+    <ClientOnly><FoldWebGLPageTurn /></ClientOnly>
     <div class="dp-wipe" aria-hidden="true" />
     <EdIndexPalette />
     <BrandSunCursor />

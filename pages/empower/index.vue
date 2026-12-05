@@ -74,10 +74,10 @@ const tiers = [
 .emp-lead__panel { grid-column: span 3; display: flex; align-items: center; }
 .emp-launch-card {
   width: 100%;
-  background: #161618;
-  color: #FFFFFF;
+  background: var(--fold-paper-shade);
+  color: var(--ink);
   padding: 20px;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid var(--fold-rule);
 }
 .emp-tier { grid-column: span 2; }

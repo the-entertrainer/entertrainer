@@ -70,10 +70,10 @@ useSeoMeta({
 }
 .sk__copy { grid-column: span 3; }
 .sk__launch {
-  background: #161618;
-  color: #FFFFFF;
+  background: var(--fold-paper-shade);
+  color: var(--ink);
   padding: 18px;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid var(--fold-rule);
 }
 .sk__prompt { grid-column: span 3; }

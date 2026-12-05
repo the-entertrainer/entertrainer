@@ -1,0 +1,417 @@
+/* ============================================================================
+   ENTERTRAINER — BROADSHEET PRESS SYSTEM (Original Nuxt Implementation)
+   ----------------------------------------------------------------------------
+   Inspired by the architectural mechanics of thefold.news:
+   - Warm newsprint stock (#eeeae3 day / #161513 night), deep charcoal ink
+   - 6-col desktop / 4-col tablet / 2-col mobile grid with hairline rules
+   - One continuous roll: cutlines, halftone colour-bar, corner crop marks
+   - Split-crease monumental masthead + edge-to-edge dashed fold crease
+   - Fixed bottom press bar + slide-up "In This Edition" contents drawer
+   - Open-licensed self-hosted fonts: Archivo, Fraunces, Source Serif 4, IBM Plex Mono
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  --paper: #eeeae3;
+  --paper-2: #e6e1d8;
+  --paper-3: #ded8cc;
+  --newsprint: #ceccc6;
+  --ink: #2d2926;
+  --muted: #58544e;
+  --line: #b8b4ac;
+  --line-strong: #2d2926;
+  --accent: #ffd43b;
+  --accent-strong: #d4b22a;
+  --accent-ink: #2d2926;
+  --cyan: #2295b7;
+  --magenta: #c45f86;
+  --ember: #e8542a;
+
+  --fold-cols: 6;
+  --fold-gutter: 24px;
+  --fold-margin: clamp(16px, 3.4vw, 48px);
+  --fold-rule: rgba(45, 41, 38, 0.24);
+  --fold-rule-strong: #2d2926;
+  --fold-paper: #eeeae3;
+  --fold-paper-shade: #e1dcd3;
+  --bar-h: 54px;
+}
+
+[data-theme="dark"] {
+  --paper: #161513;
+  --paper-2: #1f1d1a;
+  --paper-3: #282521;
+  --newsprint: #35312c;
+  --ink: #ede8df;
+  --muted: #a69f95;
+  --line: rgba(237, 232, 223, 0.2);
+  --line-strong: #ede8df;
+  --fold-rule: rgba(237, 232, 223, 0.2);
+  --fold-rule-strong: #ede8df;
+  --fold-paper: #161513;
+  --fold-paper-shade: #1f1d1a;
+}
+
+@media (max-width: 1020px) {
+  :root {
+    --fold-cols: 4;
+    --fold-gutter: 18px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --fold-cols: 2;
+    --fold-gutter: 14px;
+  }
+}
+
+html, body {
+  background-color: var(--fold-paper) !important;
+  color: var(--ink) !important;
+}
+
+/* ── Cutline (separates pages on the continuous roll) ───────────────────── */
+.cutline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 28px var(--fold-margin) 8px;
+  font: 700 10.5px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cutline__rule {
+  flex: 1;
+  height: 1px;
+  border-top: 1px dashed var(--fold-rule-strong);
+  opacity: 0.45;
+}
+
+/* ── Press Margin & Halftone Colour-Bar Navigation ──────────────────────── */
+.press-margin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 12px var(--fold-margin) 8px;
+  color: var(--muted);
+}
+
+.colour-bar {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.colour-bar::-webkit-scrollbar { display: none; }
+
+.colour-bar ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.colour-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ink);
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 0;
+  border-bottom: 1.5px solid transparent;
+  white-space: nowrap;
+  transition: border-color 0.18s ease;
+}
+.colour-bar a:hover,
+.colour-bar a.is-active {
+  border-bottom-color: var(--ink);
+}
+
+/* 45-degree halftone colour-bar patches */
+.patch {
+  flex: none;
+  width: 20px;
+  height: 11px;
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  background:
+    radial-gradient(circle, var(--p1, var(--ink)) 0 1.2px, transparent 1.6px) 0 0 / 4px 4px,
+    radial-gradient(circle, var(--p2, transparent) 0 1.2px, transparent 1.6px) 2px 2px / 4px 4px;
+}
+.patch--k  { --p1: var(--ink); --p2: color-mix(in srgb, var(--ink) 35%, transparent); }
+.patch--y  { --p1: #d4b22a; --p2: #ffd43b; background-color: rgba(255, 212, 59, 0.22); }
+.patch--c  { --p1: #2295b7; --p2: #1e617d; }
+.patch--e  { --p1: #e8542a; --p2: #ffd43b; }
+.patch--ky { --p1: var(--ink); --p2: #d4b22a; }
+
+.reg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+/* ── Broadsheet Sheet Container (.sheet) ────────────────────────────────── */
+.sheet {
+  position: relative;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 var(--fold-margin) clamp(32px, 4vw, 56px);
+  background: var(--fold-paper);
+}
+
+.crop {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.crop--tl { top: 0; left: calc(var(--fold-margin) - 22px); }
+.crop--tr { top: 0; right: calc(var(--fold-margin) - 22px); transform: scaleX(-1); }
+.crop--bl { bottom: 12px; left: calc(var(--fold-margin) - 22px); transform: scaleY(-1); }
+.crop--br { bottom: 12px; right: calc(var(--fold-margin) - 22px); transform: scale(-1); }
+@media (max-width: 820px) { .crop { display: none; } }
+
+/* ── Broadsheet Flag (Left Ear · Split-Crease Masthead · Right Ear) ─────── */
+.flag {
+  display: grid;
+  grid-template-columns: repeat(var(--fold-cols), minmax(0, 1fr));
+  column-gap: var(--fold-gutter);
+  align-items: end;
+  padding: 10px 0 12px;
+  border-top: 2px solid var(--fold-rule-strong);
+  border-bottom: 1px solid var(--fold-rule-strong);
+  position: relative;
+}
+.flag::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: var(--fold-rule-strong);
+}
+
+.ear {
+  display: grid;
+  gap: 2px;
+  align-content: end;
+  grid-column: span 1;
+  padding-bottom: 4px;
+}
+.ear--right { text-align: right; }
+.ear__label {
+  font: 700 10px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ear__val {
+  font: 700 14px/1.15 var(--font-ui);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.ear__agate {
+  font: 400 11px/1.25 var(--font-ui);
+  color: var(--muted);
+}
+
+.masthead {
+  grid-column: 2 / -2;
+  justify-self: center;
+  margin: 0;
+  line-height: 0.9;
+}
+.masthead a {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 20px);
+  text-decoration: none;
+  color: var(--ink);
+}
+.masthead__split {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: clamp(36px, min(8.6vw, 12.5svh), 120px);
+  letter-spacing: -0.055em;
+  text-transform: lowercase;
+  line-height: 0.88;
+}
+/* Real horizontal crease split at 56% height like thefold.news */
+.masthead__split::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 56%;
+  height: 2px;
+  background: var(--fold-paper);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .flag {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 10px 0;
+  }
+  .masthead { grid-column: 1; }
+  .ear { display: none; }
+}
+
+/* ── Above/Below the Fold & Physical Crease ─────────────────────────────── */
+.half--top {
+  min-height: calc(100svh - 148px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+@media (max-width: 680px) {
+  .half--top { min-height: 0; }
+}
+
+.fold {
+  position: relative;
+  height: 2px;
+  margin: 4px calc(var(--fold-margin) * -1);
+  background: linear-gradient(
+    to bottom,
+    var(--fold-paper-shade) 0 1px,
+    color-mix(in srgb, var(--ink) 28%, transparent) 1px 2px
+  );
+}
+.fold::before,
+.fold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: calc(var(--fold-margin) - 8px);
+  border-top: 1px dashed var(--ink);
+}
+.fold::before { left: 0; }
+.fold::after { right: 0; }
+
+/* ── Broadsheet Bands & Editorial Typography ────────────────────────────── */
+.band {
+  display: grid;
+  grid-template-columns: repeat(var(--fold-cols), minmax(0, 1fr));
+  column-gap: var(--fold-gutter);
+  row-gap: clamp(16px, 2.2vw, 28px);
+  padding-block: clamp(20px, 2.8vw, 34px);
+  border-bottom: 1px solid var(--fold-rule);
+}
+.band:last-child { border-bottom: 0; }
+
+.band__label {
+  font: 700 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.band__hed {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: clamp(28px, 3.9vw, 58px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.band__hed--banner {
+  font-size: clamp(36px, 5.2vw, 78px);
+  line-height: 0.91;
+}
+.band__hed--sm {
+  font-size: clamp(22px, 2.3vw, 34px);
+}
+.band__deck {
+  font: 400 clamp(15px, 1.3vw, 18.5px)/1.48 var(--font-ui);
+  color: var(--muted);
+  margin: 0 0 16px;
+  max-width: 50ch;
+}
+
+.band__col-rule {
+  border-left: 1px solid var(--fold-rule);
+  padding-left: var(--fold-gutter);
+}
+@media (max-width: 1020px) {
+  .band__col-rule {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--fold-rule);
+    padding-top: 18px;
+  }
+}
+
+/* Editorial Broadsheet Links (no glossy SaaS pills) */
+.press-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 700 12.5px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.press-link:hover,
+.press-link--fill {
+  background: var(--ink);
+  color: var(--fold-paper);
+}
+.press-link--fill:hover {
+  background: #ffd43b;
+  color: #2d2926;
+  border-color: #2d2926;
+}
+
+/* Broadsheet Figure Plate */
+.press-plate {
+  position: relative;
+  border: 1px solid var(--fold-rule);
+  background: var(--fold-paper-shade);
+  overflow: hidden;
+  margin: 0;
+}
+.press-plate__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--fold-rule);
+  background: var(--fold-paper);
+  font: 600 10px/1.3 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Bottom press-bar clearance */
+.press-roll-end {
+  height: calc(var(--bar-h) + 28px);
+}

@@ -43,7 +43,7 @@ function shouldRunPreloader(path: string) {
 // sides start from the path alone and the client corrects it on mount. An
 // inline head script adds html.pl-skip before paint for returning visitors,
 // so the gate never flashes (see nuxt.config.ts and the style block below).
-const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
+const showPreloader = useState<boolean>('dp-preloader', () => false)
 /** Where the ident's rings and wordmark sat when it ended: the home hero
  *  Flips its own rings and the masthead wordmark from these rects. */
 const handoff = useState<{ rings: DOMRectLike | null; word: DOMRectLike | null } | null>('dp-handoff', () => null)
@@ -152,7 +152,7 @@ onBeforeUnmount(() => theme.dispose())
       <div class="u-grain" aria-hidden="true" />
     </div>
     <div class="br-progress" aria-hidden="true" />
-    <ClientOnly><FoldWebGLPageTurn /></ClientOnly>
+    <ClientOnly><FoldRotaryPress3D /><FoldWebGLPageTurn /></ClientOnly>
     <div class="dp-wipe" aria-hidden="true" />
     <EdIndexPalette />
     <BrandSunCursor v-if="!usesFoldSheet" />

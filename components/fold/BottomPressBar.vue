@@ -2,23 +2,24 @@
 import { useThemeStore } from '~/stores/theme'
 
 /**
- * Fixed Bottom Press Bar + Vertical Tick-Mark Progress Ruler + Multi-Column
- * "IN THIS EDITION" Drawer calibrated to live thefold.news observation.
+ * Fixed Bottom Press Bar + Interactive 3D PRESS Button + Vertical Tick-Mark
+ * Progress Ruler + Multi-Column "IN THIS EDITION" Drawer.
  */
 const route = useRoute()
 const theme = useThemeStore()
 const drawerOpen = ref(false)
+const pressOpen = useState<boolean>('fold-press-view', () => false)
 const activeFolio = useState<string>('fold-active-folio', () => 'Page 1 · Front')
 const scrollPct = ref(0)
 const belowFold = ref(false)
 const motionReduced = ref(false)
 
 const editionPages = [
-  { to: '/', folio: 'Page 1', name: 'Front', patch: 'patch--k', color: 'var(--ink)', hed: 'Learning people actually remember.' },
-  { to: '/elevate', folio: 'Page 2', name: 'Elevate', patch: 'patch--y', color: 'var(--yellow)', hed: 'You know what Claude or ChatGPT is, but how do they work?' },
-  { to: '/empower', folio: 'Page 3', name: 'Empower', patch: 'patch--c', color: 'var(--cyan)', hed: 'master-chief & universal skills for any LLM.' },
-  { to: '/engage', folio: 'Page 4', name: 'Engage', patch: 'patch--e', color: 'var(--forest)', hed: 'Stack — 3D WebGL timing & focus arcade.' },
-  { to: '/about', folio: 'Last Page', name: 'Colophon', patch: 'patch--ky', color: 'var(--rust)', hed: 'Naveen Jose — story-first instructional design.' }
+  { to: '/', folio: 'Page 1', name: 'Front', color: 'var(--ink)', hed: 'Learning people actually remember.' },
+  { to: '/elevate', folio: 'Page 2', name: 'Elevate', color: 'var(--yellow)', hed: 'You know what Claude or ChatGPT is, but how do they work?' },
+  { to: '/empower', folio: 'Page 3', name: 'Empower', color: 'var(--cyan)', hed: 'master-chief & universal skills for any LLM.' },
+  { to: '/engage', folio: 'Page 4', name: 'Engage', color: 'var(--forest)', hed: 'Stack — 3D WebGL timing & focus arcade.' },
+  { to: '/about', folio: 'Last Page', name: 'Colophon', color: 'var(--rust)', hed: 'Naveen Jose — story-first instructional design.' }
 ]
 
 const currentFolioLabel = computed(() => {
@@ -39,6 +40,11 @@ function updateScrollRuler() {
   const y = window.scrollY
   scrollPct.value = Math.min(100, Math.max(0, Math.round((y / max) * 100)))
   belowFold.value = y > window.innerHeight * 0.55
+}
+
+function togglePressView() {
+  drawerOpen.value = false
+  pressOpen.value = !pressOpen.value
 }
 
 function toggleMotion() {
@@ -113,7 +119,7 @@ watch(() => route.path, () => {
             <span aria-hidden="true">{{ drawerOpen ? '−' : '+' }}</span>
           </button>
 
-          <!-- Vertical Tick-Mark Progress Ruler -->
+          <!-- Vertical Tick-Mark Progress Ruler (desktop) -->
           <div class="pbar__ruler" aria-hidden="true">
             <span class="pbar__ticks">
               <i class="pbar__needle" :style="{ left: `${scrollPct}%` }" />
@@ -123,11 +129,38 @@ watch(() => route.path, () => {
         </div>
 
         <div class="pbar__right">
-          <button type="button" class="pbar__btn" @click="toggleMotion">
+          <button
+            type="button"
+            class="pbar__btn pbar__btn--press"
+            :class="{ 'is-active': pressOpen }"
+            @click="togglePressView"
+          >
+            <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+              <rect x="2" y="3" width="16" height="3.2" rx="1.4" fill="currentColor" />
+              <rect x="4.5" y="7.5" width="11" height="5" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <rect x="2" y="13.8" width="16" height="3.2" rx="1.4" fill="currentColor" />
+            </svg>
+            <span>PRESS</span>
+          </button>
+
+          <button type="button" class="pbar__btn pbar__btn--motion" @click="toggleMotion">
             Motion {{ motionReduced ? 'OFF' : 'ON' }}
           </button>
-          <button type="button" class="pbar__btn" @click="theme.toggle()">
-            {{ theme.current === 'dark' ? 'NIGHT' : 'DAY' }} edition
+
+          <button
+            type="button"
+            class="pbar__btn pbar__btn--theme"
+            :aria-label="theme.current === 'dark' ? 'Switch to Day edition' : 'Switch to Night edition'"
+            @click="theme.toggle()"
+          >
+            <svg v-if="theme.current === 'dark'" viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+              <circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <svg v-else viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+              <path d="M15.5 12.2A6.5 6.5 0 0 1 7.8 4.5a6.5 6.5 0 1 0 7.7 7.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <span class="pbar__theme-txt">{{ theme.current === 'dark' ? 'NIGHT' : 'DAY' }}</span>
           </button>
         </div>
       </div>
@@ -160,10 +193,7 @@ watch(() => route.path, () => {
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
-.ed-drawer.is-open {
-  transform: translateY(0);
-  pointer-events: auto;
-}
+.ed-drawer.is-open { transform: translateY(0); pointer-events: auto; }
 .ed-drawer__head {
   display: flex;
   justify-content: space-between;
@@ -228,9 +258,9 @@ watch(() => route.path, () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
-.pbar__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pbar__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pbar__brand {
   display: inline-flex;
   align-items: center;
@@ -246,34 +276,26 @@ watch(() => route.path, () => {
 .pbar__folio {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 6px 10px;
   border: 1px solid var(--fold-rule-strong);
   background: var(--fold-paper-shade);
   color: var(--ink);
   font: 700 10.5px/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
 }
 .pbar__folio-k { opacity: 0.6; }
 
-.pbar__ruler {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
+.pbar__ruler { display: inline-flex; align-items: center; gap: 10px; }
 .pbar__ticks {
   position: relative;
   display: block;
-  width: 96px;
+  width: 90px;
   height: 12px;
-  background: repeating-linear-gradient(
-    to right,
-    var(--ink) 0 1px,
-    transparent 1px 6px
-  );
+  background: repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 6px);
   opacity: 0.45;
 }
 .pbar__needle {
@@ -284,15 +306,18 @@ watch(() => route.path, () => {
   background: var(--ink);
 }
 .pbar__status {
-  font: 600 10.5px/1 var(--font-mono);
+  font: 600 10px/1 var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
 }
 
-.pbar__right { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.pbar__right { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .pbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 6px 9px;
   border: 1px solid var(--fold-rule);
   background: transparent;
@@ -304,13 +329,24 @@ watch(() => route.path, () => {
   white-space: nowrap;
 }
 .pbar__btn:hover { border-color: var(--ink); background: var(--fold-paper-shade); }
+.pbar__btn--press {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--fold-paper);
+}
+.pbar__btn--press:hover,
+.pbar__btn--press.is-active {
+  background: #ffd43b;
+  color: #2d2926;
+  border-color: #2d2926;
+}
 
 @media (max-width: 960px) {
   .ed-drawer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pbar__ruler { display: none; }
+  .pbar__ruler, .pbar__btn--motion { display: none; }
 }
 @media (max-width: 640px) {
-  .pbar__word, .pbar__folio-k { display: none; }
+  .pbar__word, .pbar__folio-k, .pbar__theme-txt { display: none; }
   .ed-drawer__cols { grid-template-columns: 1fr; max-height: 60vh; overflow-y: auto; }
 }
 </style>

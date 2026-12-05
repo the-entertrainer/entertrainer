@@ -498,3 +498,108 @@ html[data-reduce-motion="on"] .cmyk-hed { animation: none !important; }
 }
 
 .press-roll-end { height: calc(var(--bar-h) + 28px); }
+
+/* ── Mobile Edge-to-Edge Full-Width Colour Strip (matches thefold.news) ── */
+@media (max-width: 680px) {
+  .press-margin {
+    padding: 0;
+  }
+  .press-margin .reg {
+    display: none;
+  }
+  .colour-bar {
+    width: 100%;
+  }
+  .colour-bar ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+  }
+  .colour-bar a {
+    display: block;
+    padding: 0;
+    width: 100%;
+  }
+  .colour-bar a span:not(.patch) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .colour-bar .patch {
+    display: block;
+    width: 100%;
+    height: 16px;
+    border: 0;
+    border-right: 1px solid var(--fold-paper);
+  }
+}
+
+/* ── Physical 3D FOLD Crease Unfold (Page 1 Lower Half) ─────────────────── */
+[data-fold-unfold] {
+  position: relative;
+  transform-origin: 50% 0%;
+  transform: perspective(1600px) rotateX(var(--unfold-rx, 0deg));
+  will-change: transform;
+}
+[data-fold-unfold]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--unfold-shade, 0);
+  background: linear-gradient(
+    to bottom,
+    rgba(22, 21, 19, 0.42) 0%,
+    rgba(22, 21, 19, 0.14) 32%,
+    rgba(22, 21, 19, 0) 75%
+  );
+}
+
+/* ── Scroll-Triggered CMYK Ink-Block Progressive Printing ───────────────── */
+[data-cmyk-snap] {
+  text-shadow: -3px 1.5px 0 rgba(34, 149, 183, 0.72), 3px -1.5px 0 rgba(196, 95, 134, 0.72);
+  opacity: 0.4;
+  transition: text-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+}
+[data-cmyk-snap].is-printed {
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+  opacity: 1;
+}
+
+[data-ink-print] {
+  position: relative;
+  overflow: hidden;
+}
+[data-ink-print]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--cyan) 0 25%,
+    var(--magenta) 25% 50%,
+    var(--yellow) 50% 75%,
+    var(--ink) 75% 100%
+  );
+  transform: scaleX(1);
+  transform-origin: 100% 50%;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-ink-print].is-printed::after {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fold-unfold] { transform: none !important; }
+  [data-fold-unfold]::after, [data-ink-print]::after { display: none !important; }
+  [data-cmyk-snap] { text-shadow: none !important; opacity: 1 !important; }
+}
+html[data-reduce-motion="on"] [data-fold-unfold] { transform: none !important; }
+html[data-reduce-motion="on"] [data-fold-unfold]::after,
+html[data-reduce-motion="on"] [data-ink-print]::after { display: none !important; }
+html[data-reduce-motion="on"] [data-cmyk-snap] { text-shadow: none !important; opacity: 1 !important; }

@@ -55,6 +55,7 @@ onBeforeUnmount(() => io?.disconnect())
     <!-- PAGE 1 · FRONT PAGE (ABOVE & BELOW THE FOLD)                       -->
     <!-- ================================================================== -->
     <FoldPressSheet
+      id="roll-front"
       folio="Page 1 · Front"
       :show-cutline="false"
       ear-left-label="Gurugram · India"
@@ -101,7 +102,7 @@ onBeforeUnmount(() => io?.disconnect())
             <span>Page 2</span>
           </div>
           <div class="plate-bar plate-bar--y" aria-hidden="true" />
-          <h3 v-if="flagshipVideo" class="band__hed band__hed--sm cmyk-hed">
+          <h3 v-if="flagshipVideo" class="band__hed band__hed--sm" data-cmyk-snap>
             {{ flagshipVideo.title }}
           </h3>
           <p v-if="flagshipVideo" class="band__deck">
@@ -128,12 +129,12 @@ onBeforeUnmount(() => io?.disconnect())
       <div class="fold" aria-hidden="true"><span class="fold__tag">FOLD</span></div>
 
       <!-- BELOW THE FOLD: 3-Column Broadsheet Stories -->
-      <section class="band below-three" data-fold-sheet aria-label="Below the fold">
+      <section class="band below-three" data-fold-unfold aria-label="Below the fold">
         <article class="b3-col">
           <div class="plate-bar plate-bar--y" aria-hidden="true" />
           <p class="band__label">Page 2 · Elevate</p>
-          <h3 class="band__hed band__hed--sm cmyk-hed">How AI answers one real sentence</h3>
-          <p class="band__deck">
+          <h3 class="band__hed band__hed--sm" data-cmyk-snap>How AI answers one real sentence</h3>
+          <p class="band__deck" data-ink-print>
             Follow “Why is the sky blue?” through tokenization, embeddings, attention, and next-token prediction in English and Hindi.
           </p>
           <NuxtLink to="/elevate" class="press-link">Watch film</NuxtLink>
@@ -142,8 +143,8 @@ onBeforeUnmount(() => io?.disconnect())
         <article class="b3-col band__col-rule">
           <div class="plate-bar plate-bar--c" aria-hidden="true" />
           <p class="band__label">Page 3 · Empower</p>
-          <h3 class="band__hed band__hed--sm cmyk-hed">master-chief editorial skill</h3>
-          <p class="band__deck">
+          <h3 class="band__hed band__hed--sm" data-cmyk-snap>master-chief editorial skill</h3>
+          <p class="band__deck" data-ink-print>
             Grounded in the latest Microsoft Writing Style Guide. Launches directly into Claude, ChatGPT, Gemini, or Perplexity in one click.
           </p>
           <NuxtLink to="/empower" class="press-link">Open skill</NuxtLink>
@@ -152,8 +153,8 @@ onBeforeUnmount(() => io?.disconnect())
         <article class="b3-col band__col-rule">
           <div class="plate-bar plate-bar--f" aria-hidden="true" />
           <p class="band__label">Page 4 · Engage</p>
-          <h3 class="band__hed band__hed--sm cmyk-hed">Stack 3D timing arcade</h3>
-          <p class="band__deck">
+          <h3 class="band__hed band__hed--sm" data-cmyk-snap>Stack 3D timing arcade</h3>
+          <p class="band__deck" data-ink-print>
             Drop moving slabs cleanly onto the tower. Every millimeter of overhang slices away as rhythm and speed build.
           </p>
           <NuxtLink to="/engage/stack" class="press-link">Play Stack</NuxtLink>
@@ -164,13 +165,13 @@ onBeforeUnmount(() => io?.disconnect())
     <!-- ================================================================== -->
     <!-- PAGE 2 · ELEVATE (CONTINUOUS ROLL)                                 -->
     <!-- ================================================================== -->
-    <FoldPressSheet v-if="flagshipVideo" folio="Page 2 · Elevate" :show-flag="false">
+    <FoldPressSheet v-if="flagshipVideo" id="roll-elevate" folio="Page 2 · Elevate" :show-flag="false">
       <section class="band roll-el" data-fold-sheet aria-labelledby="roll-el-hed">
         <div class="roll-el__head">
           <div class="plate-bar plate-bar--y" aria-hidden="true" />
           <p class="band__label">Page 2 · The Yellow Plate · {{ flagshipVideo.tracks.en.duration }} EN / {{ flagshipVideo.tracks.hi.duration }} हिन्दी</p>
-          <h2 id="roll-el-hed" class="band__hed cmyk-hed">{{ flagshipVideo.title }}</h2>
-          <p class="band__deck">{{ flagshipVideo.summary }}</p>
+          <h2 id="roll-el-hed" class="band__hed" data-cmyk-snap>{{ flagshipVideo.title }}</h2>
+          <p class="band__deck" data-ink-print>{{ flagshipVideo.summary }}</p>
         </div>
 
         <div class="roll-el__player">
@@ -202,13 +203,13 @@ onBeforeUnmount(() => io?.disconnect())
     <!-- ================================================================== -->
     <!-- PAGE 3 · EMPOWER (CONTINUOUS ROLL)                                 -->
     <!-- ================================================================== -->
-    <FoldPressSheet v-if="flagshipSkill" folio="Page 3 · Empower" :show-flag="false">
+    <FoldPressSheet v-if="flagshipSkill" id="roll-empower" folio="Page 3 · Empower" :show-flag="false">
       <section class="band roll-emp" data-fold-sheet aria-labelledby="roll-emp-hed">
         <div class="roll-emp__copy">
           <div class="plate-bar plate-bar--c" aria-hidden="true" />
           <p class="band__label">Page 3 · The Cyan Plate · {{ flagshipSkill.tier }} · {{ flagshipSkill.category }}</p>
-          <h2 id="roll-emp-hed" class="band__hed cmyk-hed">{{ flagshipSkill.name }}</h2>
-          <p class="band__deck">{{ flagshipSkill.summary }}</p>
+          <h2 id="roll-emp-hed" class="band__hed" data-cmyk-snap>{{ flagshipSkill.name }}</h2>
+          <p class="band__deck" data-ink-print>{{ flagshipSkill.summary }}</p>
           <EdSkillLaunchBar :skill="flagshipSkill" />
           <div style="margin-top: 14px;">
             <NuxtLink :to="`/empower/${flagshipSkill.slug}`" class="press-link">Read full skill sheet</NuxtLink>
@@ -228,13 +229,13 @@ onBeforeUnmount(() => io?.disconnect())
     <!-- ================================================================== -->
     <!-- PAGE 4 · ENGAGE (CONTINUOUS ROLL)                                  -->
     <!-- ================================================================== -->
-    <FoldPressSheet folio="Page 4 · Engage" :show-flag="false">
+    <FoldPressSheet id="roll-engage" folio="Page 4 · Engage" :show-flag="false">
       <section class="band roll-eng" data-fold-sheet aria-labelledby="roll-eng-hed">
         <div class="roll-eng__copy">
           <div class="plate-bar plate-bar--f" aria-hidden="true" />
           <p class="band__label">Page 4 · Back Page · 3D Arcade</p>
-          <h2 id="roll-eng-hed" class="band__hed cmyk-hed">Stack</h2>
-          <p class="band__deck">
+          <h2 id="roll-eng-hed" class="band__hed" data-cmyk-snap>Stack</h2>
+          <p class="band__deck" data-ink-print>
             One slab glides across the tower. Drop it dead-center to keep full width — every millimeter of overhang slices off and drops into the void.
           </p>
           <NuxtLink to="/engage/stack" class="press-link press-link--fill">Play Stack 3D</NuxtLink>
@@ -252,7 +253,7 @@ onBeforeUnmount(() => io?.disconnect())
     <!-- ================================================================== -->
     <!-- LAST PAGE · COLOPHON                                               -->
     <!-- ================================================================== -->
-    <FoldPressSheet folio="Last Page · Colophon" :show-flag="false">
+    <FoldPressSheet id="roll-colophon" folio="Last Page · Colophon" :show-flag="false">
       <section class="band roll-col" data-fold-sheet aria-labelledby="roll-col-hed">
         <figure class="press-plate roll-col__portrait" data-tilt-3d>
           <img src="/about/naveen-portrait.jpg" alt="Naveen Jose" loading="lazy" decoding="async">
@@ -261,8 +262,8 @@ onBeforeUnmount(() => io?.disconnect())
 
         <div class="roll-col__copy band__col-rule">
           <p class="band__label">Last Page · Colophon</p>
-          <h2 id="roll-col-hed" class="band__hed cmyk-hed">Hi, I’m Naveen.</h2>
-          <p class="band__deck">
+          <h2 id="roll-col-hed" class="band__hed" data-cmyk-snap>Hi, I’m Naveen.</h2>
+          <p class="band__deck" data-ink-print>
             Hospitality roots. Storytelling craft. Instructional design. At Club Mahindra I turned service training into comic strips. Engagement jumped, and I have been building story-first learning ever since.
           </p>
           <div class="roll-actions">

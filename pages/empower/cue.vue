@@ -14,7 +14,7 @@ const NINE: Omit<Beat, 'on' | 'min'>[] = [
   { id: 'transfer', name: 'Take it to work', weight: 8, does: 'Each person names one shift where they will use it this week.' }
 ]
 
-const topic = ref('Handling a guest complaint')
+const topic = ref('Running a clear team handover')
 const total = ref(60)
 const start = ref('10:00')
 const beats = ref<Beat[]>(NINE.map((b) => ({ ...b, on: true, min: 0 })))
@@ -90,7 +90,7 @@ watch([topic, total, start, beats], () => localStorage.setItem('et-cue', JSON.st
       </div>
 
       <div class="cue__bar" role="img" :aria-label="`Session of ${planned} minutes split into ${timeline.filter(b => b.on).length} beats`">
-        <span v-for="(b, i) in timeline.filter(x => x.on)" :key="b.id" :style="{ flexGrow: b.min }" :class="`c${i % 3}`"><em>{{ b.min }}</em></span>
+        <span v-for="(b, i) in timeline.filter(x => x.on)" :key="b.id" :style="{ flexGrow: b.min }" :class="`c${i % 3}`" aria-hidden="true"><em>{{ b.min }}m</em></span>
       </div>
       <p class="cue__sum br-meta" aria-live="polite">
         Planned {{ planned }} of {{ total }} min

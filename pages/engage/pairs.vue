@@ -87,7 +87,7 @@ onBeforeUnmount(() => clearInterval(timer))
         >
           <span class="pr__inner">
             <span class="pr__back" aria-hidden="true"><BrandMark id="pairs" :size="40" tone="paper" /></span>
-            <span class="pr__face"><small class="br-meta">{{ c.side === 'term' ? 'Term' : 'Means' }}</small>{{ c.face }}</span>
+            <span v-if="isUp(c)" class="pr__face"><small class="br-meta">{{ c.side === 'term' ? 'Term' : 'Means' }}</small>{{ c.face }}</span>
           </span>
         </button>
       </div>

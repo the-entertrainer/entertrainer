@@ -28,6 +28,10 @@ useSeoMeta({
         <p class="sk__desc">{{ skill.description }}</p>
       </header>
 
+      <div class="sk__showcase">
+        <EdSkillPreviewStage :skill="skill" />
+      </div>
+
       <div class="sk__launch">
         <EdSkillLaunchBar :skill="skill" />
       </div>
@@ -44,11 +48,12 @@ useSeoMeta({
 
 <style scoped>
 .sk { background: var(--paper); color: var(--ink); padding: 18px var(--hub-gutter, 16px) 84px; }
-.sk__wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 18px; }
+.sk__wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
 .sk__back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; justify-self: start; }
 .sk__kicker { color: var(--accent-text); display: block; margin-bottom: 6px; }
 .sk__title { font-size: clamp(34px, 5vw, 56px); margin: 0; line-height: 0.96; }
-.sk__desc { margin: 10px 0 0; font: 400 15.5px/1.55 var(--font-ui); color: var(--muted); max-width: 58ch; }
+.sk__desc { margin: 10px 0 0; font: 400 15.5px/1.55 var(--font-ui); color: var(--muted); max-width: 62ch; }
+.sk__showcase { width: 100%; }
 .sk__launch { padding: 20px; border-radius: 16px; background: var(--br-ink); color: var(--br-paper); }
 .sk__box { padding: 18px 20px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); }
 .sk__box-h { color: var(--muted); margin: 0 0 10px; }

@@ -6,14 +6,31 @@ import {
   getElevateVideo
 } from '~/content/elevate-videos'
 
-const activeSlug = ref(ELEVATE_VIDEOS[0]!.slug)
+const route = useRoute()
+
+function initialSlug(): string {
+  const s = String(route.query.series || '')
+  if (s === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) return ELEVATE_ORIGINALS_VIDEOS[0].slug
+  if (s === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) return SKEETCH_EXPLAINS_VIDEOS[0].slug
+  return ELEVATE_VIDEOS[0]!.slug
+}
+
+const activeSlug = ref(initialSlug())
+const playingSkeetchIntro = ref(false)
 const autoPlayOnSwitch = ref(false)
 const featured = computed(() => getElevateVideo(activeSlug.value))
 const playerRef = ref<{ seekTo: (sec: number) => void } | null>(null)
 const stageRef = ref<HTMLElement | null>(null)
 
+watch(() => route.query.series, (s) => {
+  const val = String(s || '')
+  playingSkeetchIntro.value = false
+  if (val === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) activeSlug.value = ELEVATE_ORIGINALS_VIDEOS[0].slug
+  else if (val === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) activeSlug.value = SKEETCH_EXPLAINS_VIDEOS[0].slug
+})
+
 const activeSeriesLabel = computed(() =>
-  featured.value.series === 'skeetch-explains' ? 'SKEETCH EXPLAINS' : 'ELEVATE ORIGINALS'
+  featured.value.series === 'skeetch-explains' ? 'SKEETCH EXPLAINS' : 'ENTERTRAINER ORIGINALS'
 )
 
 const activeSeriesIndex = computed(() => {
@@ -22,12 +39,18 @@ const activeSeriesIndex = computed(() => {
 })
 
 function selectEpisode(slug: string) {
+  playingSkeetchIntro.value = false
   if (slug === activeSlug.value) {
     playerRef.value?.seekTo(0)
     return
   }
   activeSlug.value = slug
   autoPlayOnSwitch.value = true
+  stageRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function playSkeetchIntro() {
+  playingSkeetchIntro.value = true
   stageRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
@@ -46,7 +69,17 @@ useSeoMeta({
     <div class="stream__wrap">
       <section ref="stageRef" class="stream__stage" aria-label="Now playing">
         <div class="stream__player">
+          <video
+            v-if="playingSkeetchIntro"
+            class="stream__intro-vid"
+            src="/videos/elevate/skeetch-explains-intro.mp4"
+            poster="/videos/elevate/skeetch-explains-intro-poster.jpg"
+            controls
+            autoplay
+            playsinline
+          />
           <EdElevateVideoPlayer
+            v-else
             :key="featured.slug"
             ref="playerRef"
             :slug="featured.slug"
@@ -56,15 +89,19 @@ useSeoMeta({
 
         <div class="stream__bar">
           <div class="stream__meta">
-            <span class="stream__ep-tag">{{ activeSeriesLabel }} · EP 0{{ activeSeriesIndex + 1 }}</span>
-            <h1 class="stream__title br-display">{{ featured.title }}</h1>
+            <span class="stream__ep-tag">
+              {{ playingSkeetchIntro ? 'SKEETCH EXPLAINS · UNIFIED INTRO' : `${activeSeriesLabel} · EP 0${activeSeriesIndex + 1}` }}
+            </span>
+            <h1 class="stream__title br-display">
+              {{ playingSkeetchIntro ? 'Skeetch Explains — Unified Title Intro' : featured.title }}
+            </h1>
           </div>
           <span class="stream__dur">
-            {{ featured.tracks.en.duration }} · {{ featured.tracks.hi ? 'EN / हिन्दी' : 'EN' }}
+            {{ playingSkeetchIntro ? '0:04 · Repeatable Series Opener' : `${featured.tracks.en.duration} · ${featured.tracks.hi ? 'EN / हिन्दी' : 'EN'}` }}
           </span>
         </div>
 
-        <div class="stream__chs" role="group" aria-label="Chapters">
+        <div v-if="!playingSkeetchIntro" class="stream__chs" role="group" aria-label="Chapters">
           <button
             v-for="(ch, i) in featured.chapters"
             :key="ch.label"
@@ -78,40 +115,9 @@ useSeoMeta({
         </div>
       </section>
 
-      <section class="stream__shelf" aria-label="Skeetch Explains series">
+      <section class="stream__shelf" aria-label="Entertrainer Originals">
         <div class="stream__shelf-head">
-          <h2 class="stream__shelf-title">Skeetch Explains</h2>
-          <span class="stream__shelf-count">{{ SKEETCH_EXPLAINS_VIDEOS.length }} Episodes · Hand-Drawn Animated Series</span>
-        </div>
-
-        <div class="stream__grid" role="list">
-          <button
-            v-for="(v, idx) in SKEETCH_EXPLAINS_VIDEOS"
-            :key="v.slug"
-            type="button"
-            class="stream__card"
-            :class="{ 'is-active': v.slug === activeSlug }"
-            role="listitem"
-            @click="selectEpisode(v.slug)"
-          >
-            <div class="stream__thumb">
-              <img :src="v.poster" :alt="v.title" loading="lazy" />
-              <div class="stream__scrim" />
-              <span v-if="v.slug === activeSlug" class="stream__now">PLAYING</span>
-              <span v-else class="stream__play" aria-hidden="true">▶</span>
-              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
-            </div>
-            <div class="stream__info">
-              <span class="stream__card-num">EP 0{{ idx + 1 }} · SKEETCH EXPLAINS</span>
-              <span class="stream__card-title">{{ v.title }}</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <section class="stream__shelf" aria-label="Elevate Originals">
-        <div class="stream__shelf-head">
-          <h2 class="stream__shelf-title">Elevate Originals</h2>
+          <h2 class="stream__shelf-title">Entertrainer Originals</h2>
           <span class="stream__shelf-count">{{ ELEVATE_ORIGINALS_VIDEOS.length }} Episodes · EN / हिन्दी</span>
         </div>
 
@@ -121,19 +127,55 @@ useSeoMeta({
             :key="v.slug"
             type="button"
             class="stream__card"
-            :class="{ 'is-active': v.slug === activeSlug }"
+            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
             role="listitem"
             @click="selectEpisode(v.slug)"
           >
             <div class="stream__thumb">
               <img :src="v.poster" :alt="v.title" loading="lazy" />
               <div class="stream__scrim" />
-              <span v-if="v.slug === activeSlug" class="stream__now">PLAYING</span>
+              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
               <span v-else class="stream__play" aria-hidden="true">▶</span>
               <span class="stream__badge">{{ v.tracks.en.duration }}</span>
             </div>
             <div class="stream__info">
               <span class="stream__card-num">EP 0{{ idx + 1 }} · EN / हिन्दी</span>
+              <span class="stream__card-title">{{ v.title }}</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="stream__shelf" aria-label="Skeetch Explains series">
+        <div class="stream__shelf-head">
+          <div class="stream__shelf-left">
+            <h2 class="stream__shelf-title">Skeetch Explains</h2>
+            <button type="button" class="stream__intro-btn" @click="playSkeetchIntro">
+              ▶ Play Funny Intro
+            </button>
+          </div>
+          <span class="stream__shelf-count">{{ SKEETCH_EXPLAINS_VIDEOS.length }} Episodes · Hand-Drawn Animated Series</span>
+        </div>
+
+        <div class="stream__grid" role="list">
+          <button
+            v-for="(v, idx) in SKEETCH_EXPLAINS_VIDEOS"
+            :key="v.slug"
+            type="button"
+            class="stream__card"
+            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
+            role="listitem"
+            @click="selectEpisode(v.slug)"
+          >
+            <div class="stream__thumb">
+              <img :src="v.poster" :alt="v.title" loading="lazy" />
+              <div class="stream__scrim" />
+              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
+              <span v-else class="stream__play" aria-hidden="true">▶</span>
+              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
+            </div>
+            <div class="stream__info">
+              <span class="stream__card-num">EP 0{{ idx + 1 }} · SKEETCH EXPLAINS</span>
               <span class="stream__card-title">{{ v.title }}</span>
             </div>
           </button>
@@ -148,6 +190,7 @@ useSeoMeta({
 .stream__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
 .stream__stage { display: grid; gap: 12px; }
 .stream__player { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); }
+.stream__intro-vid { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
 .stream__bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .stream__meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .stream__ep-tag { font: 700 11px/1 var(--font-ui); letter-spacing: 0.08em; padding: 5px 8px; border-radius: 6px; background: #ffd43b; color: #121110; }
@@ -160,8 +203,20 @@ useSeoMeta({
 .stream__chn { font: 700 11px/1 var(--font-ui); color: #ffd43b; }
 .stream__cht { font: 500 12.5px/1 var(--font-ui); white-space: nowrap; }
 .stream__shelf { display: grid; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
-.stream__shelf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.stream__shelf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stream__shelf-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .stream__shelf-title { margin: 0; font: 700 15px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(247, 241, 228, 0.88); }
+.stream__intro-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 212, 59, 0.45);
+  background: rgba(255, 212, 59, 0.12);
+  color: #ffd43b;
+  font: 700 11.5px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.stream__intro-btn:hover { background: rgba(255, 212, 59, 0.25); }
 .stream__shelf-count { font: 600 12px/1 var(--font-ui); color: rgba(247, 241, 228, 0.5); }
 .stream__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
 .stream__card { display: grid; gap: 8px; padding: 0; background: transparent; border: none; color: inherit; text-align: left; cursor: pointer; transition: transform 0.18s ease; }

@@ -1,23 +1,12 @@
 <script setup lang="ts">
 /**
- * The hero title: a Vedic verse, headline-size, sitting on the sun. Every
- * 5 seconds it lifts off in heat haze and the next one rises through the glow.
- *
- * - Two stacked layers, so old and new overlap during the change. A hidden
- *   sizer holds every verse, so the box is always as tall as the longest and
- *   nothing below ever moves.
- * - The haze is one SVG feTurbulence + feDisplacementMap filter, switched on
- *   only while a change plays (desktop). Phones get rise + blur instead.
- * - Server and first paint always show quote 0. Order is randomised after
- *   mount, as a shuffled bag, so a verse never repeats back to back.
- * - Pauses when the tab is hidden, when the hero is off screen and on demand.
- *   Reduced motion: a plain cross-fade, no travel.
- * - Screen readers get one quiet, non-live copy; the visible layers are hidden
- *   from them so nothing is announced every 5 seconds.
+ * The hero title: a timeless verse floating over the breathing sun. Every
+ * 7.5 seconds it dissolves upward in slow golden heat haze while the next
+ * random verse drifts gently into focus.
  */
 import { VEDIC_QUOTES, type VedicQuote } from '~/utils/vedicQuotes'
 
-const INTERVAL = 5000
+const INTERVAL = 7500
 const uid = useId().replace(/[^a-z0-9]/gi, '')
 const filterId = `sqh-${uid}`
 const root = ref<HTMLElement | null>(null)
@@ -44,7 +33,10 @@ let io: IntersectionObserver | null = null
 function nextIndex() {
   if (!bag.length) {
     bag = VEDIC_QUOTES.map((_, i) => i)
-    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j]!, bag[i]!] }
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[bag[i], bag[j]] = [bag[j]!, bag[i]!]
+    }
     if (bag[0] === last) bag.push(bag.shift()!)
   }
   last = bag.shift()!
@@ -75,7 +67,7 @@ async function swap() {
   const kit = await getMotionKit()
   const A = layerEls.value[from]!, B = layerEls.value[to]!
   if (!kit || !A || !B || !stage.value) {
-    cur.value = to // CSS cross-fade
+    cur.value = to
     busy = false
     return
   }
@@ -83,12 +75,12 @@ async function swap() {
   const parts = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('.sq__w, .sq__aux'))
   const outP = parts(A), inP = parts(B)
   const haze = !cheap() && !!turb.value && !!disp.value
-  const blur = cheap() ? 6 : 10
-  const rise = (cheap() ? 34 : 54) * kit.d
+  const blur = cheap() ? 9 : 14
+  const rise = (cheap() ? 26 : 42) * kit.d
   const st = stage.value
   const p = { s: 0, f: 0 }
   st.classList.add('is-anim')
-  gsap.set(inP, { opacity: 0, y: rise, filter: `blur(${blur}px)` })
+  gsap.set(inP, { opacity: 0, y: rise, scale: 0.97, filter: `blur(${blur}px)` })
   B.classList.add('is-on')
   cur.value = to
   tl = gsap.timeline({
@@ -100,36 +92,64 @@ async function swap() {
       busy = false
     }
   })
-  // Out: lift, blur, dissolve. A beat later, in: rise from below, resolve sharp.
-  tl.to(outP, { y: -rise, opacity: 0, filter: `blur(${blur}px)`, duration: 0.95 * kit.k, ease: 'power2.in', stagger: 0.03 * kit.k }, 0)
-  tl.to(inP, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1.35 * kit.k, ease: 'ink', stagger: 0.04 * kit.k }, 0.55 * kit.k)
+  // Slow, dreamy hazy dissolve out, overlapping with gentle misty rise in.
+  tl.to(outP, {
+    y: -rise,
+    scale: 1.02,
+    opacity: 0,
+    filter: `blur(${blur}px)`,
+    duration: 1.55 * kit.k,
+    ease: 'sine.inOut',
+    stagger: 0.035 * kit.k
+  }, 0)
+  tl.to(inP, {
+    y: 0,
+    scale: 1,
+    opacity: 1,
+    filter: 'blur(0px)',
+    duration: 2.05 * kit.k,
+    ease: 'power2.out',
+    stagger: 0.045 * kit.k
+  }, 0.82 * kit.k)
+
   if (haze) {
     st.classList.add('is-haze')
     tl.to(p, {
-      s: 46, f: 1, duration: 1 * kit.k, ease: 'sine.inOut',
-      onUpdate() { disp.value?.setAttribute('scale', String(p.s)); turb.value?.setAttribute('baseFrequency', `${0.011 + p.f * 0.008} ${0.05 + p.f * 0.05}`) }
+      s: 58, f: 1, duration: 1.45 * kit.k, ease: 'sine.inOut',
+      onUpdate() {
+        disp.value?.setAttribute('scale', String(p.s))
+        turb.value?.setAttribute('baseFrequency', `${0.009 + p.f * 0.009} ${0.04 + p.f * 0.05}`)
+      }
     }, 0)
     tl.to(p, {
-      s: 0, f: 0.4, duration: 1.5 * kit.k, ease: 'sine.out',
-      onUpdate() { disp.value?.setAttribute('scale', String(p.s)); turb.value?.setAttribute('baseFrequency', `${0.011 + p.f * 0.008} ${0.05 + p.f * 0.05}`) }
-    }, 1 * kit.k)
+      s: 0, f: 0.25, duration: 2.1 * kit.k, ease: 'sine.out',
+      onUpdate() {
+        disp.value?.setAttribute('scale', String(p.s))
+        turb.value?.setAttribute('baseFrequency', `${0.009 + p.f * 0.009} ${0.04 + p.f * 0.05}`)
+      }
+    }, 1.45 * kit.k)
   }
 }
 
 function toggle() {
   paused.value = !paused.value
   if (paused.value) clearTimer()
-  else schedule(Math.max(700, INTERVAL - (performance.now() - lastStart)))
+  else schedule(Math.max(800, INTERVAL - (performance.now() - lastStart)))
 }
 
-function onVis() { document.hidden ? clearTimer() : schedule(Math.max(700, INTERVAL - (performance.now() - lastStart))) }
+function onVis() { document.hidden ? clearTimer() : schedule(Math.max(800, INTERVAL - (performance.now() - lastStart))) }
 
 onMounted(() => {
   lastStart = performance.now()
-  void getMotionKit() // warm GSAP; null when motion is off
+  void getMotionKit()
+  // Pick a random starting quote right after mount (so SSR stays deterministic, yet every visit feels fresh)
+  if (VEDIC_QUOTES.length > 1) {
+    const firstRand = nextIndex()
+    layers[0]!.q = VEDIC_QUOTES[firstRand]!
+  }
   io = new IntersectionObserver(([e]) => {
     inView = !!e?.isIntersecting
-    inView ? schedule(Math.max(700, INTERVAL - (performance.now() - lastStart))) : clearTimer()
+    inView ? schedule(Math.max(800, INTERVAL - (performance.now() - lastStart))) : clearTimer()
   }, { threshold: 0.05 })
   if (root.value) io.observe(root.value)
   document.addEventListener('visibilitychange', onVis)
@@ -145,17 +165,17 @@ onBeforeUnmount(() => {
 <template>
   <figure ref="root" class="sq" aria-label="A verse from the Vedas">
     <svg class="sq__defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter :id="filterId" x="-10%" y="-60%" width="120%" height="220%" color-interpolation-filters="sRGB">
-        <feTurbulence ref="turb" type="fractalNoise" baseFrequency="0.011 0.05" numOctaves="2" seed="7" result="n" />
+      <filter :id="filterId" x="-12%" y="-60%" width="124%" height="220%" color-interpolation-filters="sRGB">
+        <feTurbulence ref="turb" type="fractalNoise" baseFrequency="0.009 0.04" numOctaves="2" seed="7" result="n" />
         <feDisplacementMap ref="disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
     <div ref="stage" class="sq__stage" :style="{ '--sq-haze': `url(#${filterId})` }">
       <div class="sq__sizer" aria-hidden="true">
-        <div v-for="q in VEDIC_QUOTES" :key="q.src" class="sq__layer is-measure">
-          <p class="sq__t">{{ q.en }}</p>
-          <p class="sq__sa">{{ q.sa }}</p>
-          <p class="sq__src br-meta">{{ q.src }}</p>
+        <div class="sq__layer is-measure">
+          <p class="sq__t">The face of truth is veiled by a golden disc. Unveil it, O Sun, that I may see.</p>
+          <p class="sq__sa">hiraṇmayena pātreṇa satyasyāpihitaṃ mukham</p>
+          <p class="sq__src br-meta">Isha Upanishad 15</p>
         </div>
       </div>
       <div
@@ -169,7 +189,11 @@ onBeforeUnmount(() => {
         <template v-if="l.q">
           <p class="sq__t"><span v-for="(w, n) in split(l.q.en)" :key="n" class="sq__w">{{ w }}</span></p>
           <p class="sq__sa sq__aux" lang="sa-Latn">{{ l.q.sa }}</p>
-          <p class="sq__src sq__aux br-meta">{{ l.q.src }}</p>
+          <div class="sq__meta sq__aux">
+            <span class="sq__rule" aria-hidden="true" />
+            <p class="sq__src br-meta">{{ l.q.src }}</p>
+            <span class="sq__rule" aria-hidden="true" />
+          </div>
         </template>
       </div>
     </div>
@@ -184,56 +208,92 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.sq { position: relative; margin: 0; min-width: 0; width: 100%; text-align: center; color: var(--br-ink); padding-bottom: 36px; }
+.sq {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+  color: var(--ink, var(--br-ink));
+  padding-bottom: 34px;
+}
 .sq__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sq__stage { position: relative; display: grid; justify-items: stretch; align-items: center; }
 .sq__sizer { grid-area: 1 / 1; display: grid; visibility: hidden; pointer-events: none; align-self: stretch; }
 .sq__sizer .sq__layer { position: relative; grid-area: 1 / 1; opacity: 1; visibility: hidden; }
 .sq__stage.is-haze { filter: var(--sq-haze); }
-.sq__layer { grid-area: 1 / 1; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.sq__layer { grid-area: 1 / 1; opacity: 0; transition: opacity 1.4s ease, filter 1.4s ease; pointer-events: none; }
 .sq__layer.is-on { opacity: 1; pointer-events: auto; }
 .sq__stage.is-anim .sq__layer { transition: none; }
 .sq__stage.is-anim .sq__w, .sq__stage.is-anim .sq__aux { will-change: transform, opacity, filter; }
-/* Headline type, tight, balanced. A paper halo keeps ink letters sharp on the sun. */
+
 .sq__t {
   margin: 0;
-  font: 400 clamp(30px, 4.6vw, 68px)/1.05 var(--font-display);
-  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
-  letter-spacing: -.035em;
+  font: 400 clamp(26px, 3.8vw, 52px)/1.12 var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
+  letter-spacing: -0.028em;
   text-wrap: balance;
-  color: var(--br-ink);
+  color: var(--ink, var(--br-ink));
   text-shadow:
-    0 0 16px var(--br-paper),
-    0 0 36px var(--br-paper),
-    0 0 64px color-mix(in srgb, var(--br-paper) 80%, transparent);
+    0 0 18px var(--paper, var(--br-paper)),
+    0 0 42px color-mix(in srgb, var(--paper, var(--br-paper)) 85%, transparent);
 }
-.sq__w { display: inline-block; margin-right: .22em; }
+.sq__w { display: inline-block; margin-right: 0.22em; }
 .sq__w:last-child { margin-right: 0; }
 .sq__sa {
   margin: 14px 0 0;
-  font: italic 400 clamp(13px, 1.15vw, 16px)/1.4 var(--font-ui);
-  color: var(--br-ink);
-  opacity: .78;
-  text-shadow: 0 0 16px var(--br-paper), 0 0 28px var(--br-paper);
+  font: italic 400 clamp(13px, 1.1vw, 15.5px)/1.45 var(--font-ui);
+  letter-spacing: 0.01em;
+  color: var(--ink, var(--br-ink));
+  opacity: 0.72;
+  text-shadow: 0 0 16px var(--paper, var(--br-paper));
+}
+.sq__meta {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.sq__rule {
+  width: 22px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink, var(--br-ink)) 28%, transparent);
 }
 .sq__src {
-  margin: 8px 0 0;
-  color: var(--br-ink);
-  opacity: .72;
-  text-shadow: 0 0 16px var(--br-paper);
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink, var(--br-ink));
+  opacity: 0.68;
+  text-shadow: 0 0 14px var(--paper, var(--br-paper));
 }
 .sq__pause {
-  position: absolute; left: 50%; bottom: 0; width: 44px; height: 44px; border: 0; background: none; padding: 0;
-  display: grid; place-items: center; cursor: pointer; color: var(--br-ink); opacity: .5; transition: opacity .2s;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink, var(--br-ink));
+  opacity: 0.42;
+  transition: opacity 0.25s ease;
   translate: -50% 0;
 }
-.sq__pause:hover, .sq__pause:focus-visible { opacity: 1; }
-.sq__pause i { width: 10px; height: 12px; display: block; }
-.sq__pause .is-pause { border-inline: 3px solid currentColor; }
-.sq__pause .is-play { width: 0; height: 0; border-block: 6px solid transparent; border-left: 10px solid currentColor; }
+.sq__pause:hover, .sq__pause:focus-visible { opacity: 0.95; }
+.sq__pause i { width: 9px; height: 11px; display: block; }
+.sq__pause .is-pause { border-inline: 2.5px solid currentColor; }
+.sq__pause .is-play { width: 0; height: 0; border-block: 5.5px solid transparent; border-left: 9px solid currentColor; }
+
 @media (max-width: 760px) {
-  .sq__t { font-size: clamp(28px, 8.2vw, 36px); letter-spacing: -.03em; line-height: 1.08; }
-  .sq__sa { font-size: 13px; margin-top: 12px; }
+  .sq__t { font-size: clamp(23px, 6.8vw, 32px); letter-spacing: -0.024em; line-height: 1.14; }
+  .sq__sa { font-size: 12.5px; margin-top: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .sq__layer { transition: opacity .6s ease; } }
+@media (prefers-reduced-motion: reduce) { .sq__layer { transition: opacity 0.8s ease; } }
 </style>

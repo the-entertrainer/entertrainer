@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
- * The Entertrainer sun. A small WebGL shader: a sacred-yellow disc whose rim
- * breathes with slow noise, warm bands drifting across it like heat haze, and
- * paper grain. Falls back to a CSS disc when WebGL is missing; renders one still
- * frame when motion is off; pauses off screen.
+ * The Entertrainer sun. A warm WebGL shader: a luminous sacred-yellow disc
+ * wrapped in a soft breathing corona, slow-drifting atmospheric heat-haze bands,
+ * and subtle paper grain. Falls back gracefully to a layered CSS halo.
  */
 const props = withDefaults(defineProps<{ intensity?: number }>(), { intensity: 1 })
 const wrap = ref<HTMLElement | null>(null)
@@ -23,19 +22,23 @@ float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float fbm(vec2 v){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(v);v*=2.03;a*=.5;}return s;}
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);
-  vec2 q=uv+(p-.5)*.04;
+  vec2 q=uv+(p-.5)*.035;
   float ang=atan(q.y,q.x);
   float d=length(q);
-  float rim=.40+.003*k*sin(ang*5.+t*.8)+.008*k*(fbm(vec2(cos(ang),sin(ang))*1.6+t*.2)-.5);
-  float disc=smoothstep(rim+.003,rim-.003,d);
-  float bands=fbm(vec2(q.x*3.,q.y*9.-t*.15));
-  vec3 sun=vec3(1.,.831,.231);
-  vec3 deep=vec3(.98,.66,.12);
-  vec3 col=mix(sun,deep,smoothstep(.15,.9,bands)*.45+smoothstep(.0,.42,-q.y)*.18);
-  col+=vec3(.08,.05,0.)*smoothstep(rim,.0,d);
-  float glow=exp(-max(d-rim,0.)*16.)*(1.-disc)*.3*smoothstep(.5,.44,d);
-  float g=h(gl_FragCoord.xy+fract(t))*.06-.03;
-  float a=clamp(disc+glow,0.,1.);
+  float breathe=sin(t*.42)*.006*k;
+  float rim=.375+breathe+.0035*k*sin(ang*4.+t*.45)+.009*k*(fbm(vec2(cos(ang),sin(ang))*1.5+t*.12)-.5);
+  float disc=smoothstep(rim+.018,rim-.008,d);
+  float bands=fbm(vec2(q.x*2.4+sin(t*.08)*.25,q.y*6.8-t*.09));
+  float mist=fbm(vec2(q.x*1.6-t*.05,q.y*2.2-t*.07));
+  vec3 core=vec3(1.,.90,.46);
+  vec3 sun=vec3(1.,.825,.24);
+  vec3 amber=vec3(.97,.62,.14);
+  vec3 col=mix(sun,amber,smoothstep(.18,.88,bands)*.44+smoothstep(.0,.42,-q.y)*.18);
+  col=mix(col,core,smoothstep(rim,.0,d)*.42);
+  float innerGlow=exp(-max(d-rim,0.)*11.5)*(1.-disc)*.48*smoothstep(.52,.36,d);
+  float outerHaze=exp(-max(d-rim,0.)*5.2)*.26*(.75+.25*mist)*smoothstep(.52,.34,d);
+  float g=h(gl_FragCoord.xy+fract(t*.4))*.045-.0225;
+  float a=clamp(disc+innerGlow+outerHaze,0.,1.);
   gl_FragColor=vec4((col+g)*a,a);
 }`
 const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'
@@ -94,18 +97,43 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); cleanup?.()
 
 <template>
   <div ref="wrap" class="br-sun" :class="{ 'br-sun--css': !gl_ok }" aria-hidden="true">
+    <div class="br-sun__aura" />
     <canvas ref="canvas" class="br-sun__gl" />
   </div>
 </template>
 
 <style scoped>
 .br-sun { position: relative; aspect-ratio: 1; }
+.br-sun__aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 212, 59, 0.34) 0%,
+    rgba(249, 173, 48, 0.16) 44%,
+    rgba(249, 173, 48, 0) 72%
+  );
+  filter: blur(22px);
+  animation: sun-breathe 9s ease-in-out infinite;
+  pointer-events: none;
+}
 .br-sun::before {
-  content: ''; position: absolute; inset: 10%; border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #FFDD55, #FFD43B 45%, #F9B530 100%);
-  box-shadow: 0 0 120px 10px color-mix(in srgb, #FFD43B 35%, transparent);
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 48% 38%, #FFE880, #FFD43B 48%, #F4A623 100%);
+  box-shadow: 0 0 90px 14px rgba(255, 212, 59, 0.34);
 }
 .br-sun__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.br-sun:not(.br-sun--css)::before { opacity: 0; transition: opacity .6s .2s; }
+.br-sun:not(.br-sun--css)::before { opacity: 0; transition: opacity .7s .2s; }
 .br-sun--css .br-sun__gl { display: none; }
+@keyframes sun-breathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.78; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-sun__aura { animation: none; }
+}
 </style>

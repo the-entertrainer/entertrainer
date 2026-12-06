@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ELEVATE_VIDEOS } from '~/content/elevate-videos'
+import { ELEVATE_ORIGINALS_VIDEOS, SKEETCH_EXPLAINS_VIDEOS } from '~/content/elevate-videos'
 import { LLM_SKILLS } from '~/content/skills'
 import { useContentStore } from '~/stores/content'
 
@@ -13,8 +13,24 @@ useSeoMeta({
 
 const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
-const flagshipVideo = ELEVATE_VIDEOS[0]
-const flagshipSkill = LLM_SKILLS[0]
+const { openGame: openWotd } = useDailyWord()
+
+const elevateSeries = [
+  {
+    id: 'elevate-originals',
+    title: 'Entertrainer Originals',
+    meta: `${ELEVATE_ORIGINALS_VIDEOS.length} Episodes · EN / हिन्दी`,
+    poster: ELEVATE_ORIGINALS_VIDEOS[0]?.poster ?? '/videos/elevate/google-willow-poster.jpg',
+    to: '/elevate?series=elevate-originals'
+  },
+  {
+    id: 'skeetch-explains',
+    title: 'Skeetch Explains',
+    meta: `${SKEETCH_EXPLAINS_VIDEOS.length} Episodes · Hand-Drawn Series`,
+    poster: '/videos/elevate/skeetch-explains-intro-poster.jpg',
+    to: '/elevate?series=skeetch-explains'
+  }
+]
 
 type MenuKey = 'elevate' | 'empower' | 'engage'
 const openKey = ref<MenuKey | null>(null)
@@ -23,13 +39,12 @@ function toggle(key: MenuKey) {
   openKey.value = openKey.value === key ? null : key
 }
 
-// Subtle pointer parallax on the hero sun (desktop fine pointer only)
 const px = ref(0)
 const py = ref(0)
 function onPointerMove(e: PointerEvent) {
   if (e.pointerType !== 'mouse') return
-  px.value = (e.clientX / window.innerWidth - 0.5) * 32
-  py.value = (e.clientY / window.innerHeight - 0.5) * 24
+  px.value = (e.clientX / window.innerWidth - 0.5) * 26
+  py.value = (e.clientY / window.innerHeight - 0.5) * 20
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -44,10 +59,9 @@ function play() {
     const { gsap, k, d } = m
     if (!m.late) {
       const tl = gsap.timeline({ defaults: { ease: 'ink' } })
-      tl.from('.hx__sun', { yPercent: 45 * d, scale: 0.7, duration: 1.3 * k, ease: 'sun', clearProps: 'transform' }, 0)
-      tl.from('.hx__quote', { autoAlpha: 0, y: 20 * d, duration: 0.9 * k, clearProps: 'all' }, 0.14)
-      tl.from('.hx__lede', { autoAlpha: 0, y: 12 * d, duration: 0.7 * k, clearProps: 'all' }, 0.32)
-      tl.from('.mn__row', { autoAlpha: 0, y: 18 * d, stagger: 0.08 * k, duration: 0.7 * k, clearProps: 'all' }, 0.42)
+      tl.from('.hx__sun', { yPercent: 32 * d, scale: 0.78, duration: 1.4 * k, ease: 'sun', clearProps: 'transform' }, 0)
+      tl.from('.hx__quote', { autoAlpha: 0, y: 18 * d, filter: 'blur(8px)', duration: 1.15 * k, clearProps: 'all' }, 0.16)
+      tl.from('.mn__row', { autoAlpha: 0, y: 14 * d, stagger: 0.07 * k, duration: 0.65 * k, clearProps: 'all' }, 0.36)
     }
   })
 }
@@ -58,23 +72,22 @@ onMounted(() => nextTick(play))
 
 <template>
   <div ref="root" class="home" @pointermove="onPointerMove">
-    <!-- 1 · Clean Animated Hero -->
+    <!-- 1 · Luminous Sun & Slow-Haze Quote Hero -->
     <section class="hx" aria-labelledby="hx-title">
       <div class="hx__sun-track" :style="{ '--px': `${px}px`, '--py': `${py}px` }">
         <svg class="hx__orbit" viewBox="0 0 200 200" aria-hidden="true">
           <circle cx="100" cy="100" r="88" />
-          <circle cx="100" cy="100" r="98" />
+          <circle cx="100" cy="100" r="97" />
         </svg>
         <BrandSun class="hx__sun" />
       </div>
       <h1 id="hx-title" class="sr-only">Entertrainer</h1>
       <BrandSunQuote class="hx__quote" />
-      <p class="hx__lede">Learning people actually remember.</p>
     </section>
 
-    <!-- 2 · Simple Expandable Menu (click any section to expand its items) -->
+    <!-- 2 · Compact Expandable Menu -->
     <section class="mn" aria-label="Menu">
-      <!-- 01 · Elevate -->
+      <!-- 01 · Elevate (Main Categories Only) -->
       <div class="mn__row" :class="{ 'is-open': openKey === 'elevate' }">
         <button
           type="button"
@@ -85,7 +98,7 @@ onMounted(() => nextTick(play))
           <span class="mn__num br-meta">01</span>
           <span class="mn__name br-display">Elevate</span>
           <span class="mn__plus" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22">
+            <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               <path v-if="openKey !== 'elevate'" d="M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
@@ -93,17 +106,17 @@ onMounted(() => nextTick(play))
         </button>
 
         <div class="mn__panel" :inert="openKey !== 'elevate'">
-          <div class="mn__panel-in">
-            <NuxtLink v-for="v in ELEVATE_VIDEOS" :key="v.slug" :to="`/elevate/${v.slug}`" class="mn__card">
+          <div class="mn__panel-in mn__cats">
+            <NuxtLink v-for="cat in elevateSeries" :key="cat.id" :to="cat.to" class="mn__cat">
               <span class="mn__thumb">
-                <img :src="v.poster" :alt="v.title" loading="lazy" decoding="async">
+                <img :src="cat.poster" :alt="cat.title" loading="lazy" decoding="async">
                 <span class="mn__play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16"><polygon points="7,4 20,12 7,20" fill="currentColor" /></svg>
+                  <svg viewBox="0 0 24 24" width="15" height="15"><polygon points="7,4 20,12 7,20" fill="currentColor" /></svg>
                 </span>
               </span>
               <span class="mn__card-copy">
-                <span class="mn__card-t">{{ v.title }}</span>
-                <span class="br-meta mn__card-m">{{ v.tracks.en.duration }} · EN / हिन्दी</span>
+                <span class="mn__card-t">{{ cat.title }}</span>
+                <span class="br-meta mn__card-m">{{ cat.meta }}</span>
               </span>
             </NuxtLink>
           </div>
@@ -121,7 +134,7 @@ onMounted(() => nextTick(play))
           <span class="mn__num br-meta">02</span>
           <span class="mn__name br-display">Empower</span>
           <span class="mn__plus" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22">
+            <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               <path v-if="openKey !== 'empower'" d="M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
@@ -130,9 +143,9 @@ onMounted(() => nextTick(play))
 
         <div class="mn__panel" :inert="openKey !== 'empower'">
           <div class="mn__panel-in">
-            <NuxtLink v-if="flagshipSkill" :to="`/empower/${flagshipSkill.slug}`" class="mn__item">
-              <span class="mn__item-t">{{ flagshipSkill.name }}</span>
-              <span class="br-meta mn__card-m">{{ flagshipSkill.category }}</span>
+            <NuxtLink to="/empower" class="mn__item">
+              <span class="mn__item-t">LLM Skills Catalogue</span>
+              <span class="br-meta mn__card-m">{{ LLM_SKILLS.length }} Skills</span>
               <svg class="mn__arr" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -152,7 +165,7 @@ onMounted(() => nextTick(play))
           <span class="mn__num br-meta">03</span>
           <span class="mn__name br-display">Engage</span>
           <span class="mn__plus" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22">
+            <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               <path v-if="openKey !== 'engage'" d="M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
@@ -168,13 +181,13 @@ onMounted(() => nextTick(play))
                 <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </NuxtLink>
-            <NuxtLink to="/engage/word-of-the-day" class="mn__item">
+            <button type="button" class="mn__item mn__item--btn" @click="openWotd()">
               <span class="mn__item-t">Word of the Day</span>
               <span class="br-meta mn__card-m">Daily Puzzle</span>
               <svg class="mn__arr" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-            </NuxtLink>
+            </button>
           </div>
         </div>
       </div>
@@ -189,7 +202,7 @@ onMounted(() => nextTick(play))
         <p class="me__intro">Designing story-first learning experiences people actually remember.</p>
         <a :href="linkedin" target="_blank" rel="noopener noreferrer" class="me__btn">
           <span>LinkedIn</span>
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
             <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </a>
@@ -201,63 +214,54 @@ onMounted(() => nextTick(play))
 <style scoped>
 .home {
   overflow-x: clip;
-  padding-bottom: 48px;
+  padding-bottom: 32px;
 }
 
 /* 1 · Hero */
 .hx {
   position: relative;
-  min-height: clamp(360px, 60svh, 580px);
+  min-height: clamp(300px, 48svh, 460px);
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 20px;
-  padding: 40px var(--hub-gutter, 20px) 28px;
+  padding: 28px var(--hub-gutter, 20px) 18px;
   overflow: hidden;
 }
 .hx__sun-track {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(56vw, 440px);
+  width: min(54vw, 390px);
   translate: calc(-50% + var(--px, 0px)) calc(-50% + var(--py, 0px));
-  transition: translate 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+  transition: translate 0.65s cubic-bezier(0.19, 1, 0.22, 1);
   z-index: 0;
   pointer-events: none;
 }
 .hx__orbit {
   position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
+  inset: -11%;
+  width: 122%;
+  height: 122%;
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
-  stroke-width: 0.6;
-  stroke-dasharray: 4 6;
-  animation: hx-spin 55s linear infinite;
+  stroke: color-mix(in srgb, var(--ink) 10%, transparent);
+  stroke-width: 0.55;
+  stroke-dasharray: 3 7;
+  animation: hx-spin 72s linear infinite;
 }
 @keyframes hx-spin { to { transform: rotate(360deg); } }
 .hx__quote {
   position: relative;
   z-index: 1;
-  width: min(580px, 88vw);
+  width: min(600px, 88vw);
   margin: 0;
-}
-.hx__lede {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font: 700 clamp(17px, 1.8vw, 22px)/1.25 var(--font-ui);
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  text-align: center;
 }
 
-/* 2 · Expandable Menu */
+/* 2 · Compact Menu */
 .mn {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 8px var(--hub-gutter, 20px) 32px;
+  max-width: 740px;
+  margin: 4px auto 0;
+  padding: 0 var(--hub-gutter, 20px);
+  display: grid;
 }
 .mn__row {
   border-top: 1px solid var(--line);
@@ -268,158 +272,158 @@ onMounted(() => nextTick(play))
 .mn__trigger {
   width: 100%;
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 36px 1fr auto;
   align-items: center;
   gap: 12px;
-  padding: 20px 4px;
-  background: transparent;
+  padding: 15px 4px;
+  background: none;
   border: 0;
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
-.mn__trigger:hover {
-  padding-left: 10px;
-}
-.mn__num {
-  color: var(--muted);
-}
+.mn__num { color: var(--muted); }
 .mn__name {
-  font-size: clamp(32px, 5vw, 56px);
+  font-size: clamp(24px, 3.6vw, 36px);
   line-height: 1;
+  letter-spacing: -0.025em;
 }
 .mn__plus {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
-.mn__row.is-open .mn__plus {
-  background: #FFD43B;
-  border-color: #161618;
-  color: #161618;
-  transform: rotate(180deg);
+.mn__row.is-open .mn__plus,
+.mn__trigger:hover .mn__plus {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
-
 .mn__panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mn__row.is-open .mn__panel {
   grid-template-rows: 1fr;
 }
 .mn__panel-in {
   overflow: hidden;
-}
-
-.mn__card {
   display: grid;
-  grid-template-columns: 148px 1fr;
-  gap: 16px;
-  align-items: center;
-  padding: 6px 8px 22px 56px;
+  gap: 10px;
+}
+.mn__row.is-open .mn__panel-in {
+  padding: 2px 0 16px;
+}
+.mn__cats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mn__cat {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
   text-decoration: none;
   color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.mn__cat:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
 }
 .mn__thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background: #161618;
-  border: 1px solid var(--line);
+  display: block;
 }
 .mn__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
 }
-.mn__card:hover .mn__thumb img { transform: scale(1.05); }
 .mn__play {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(22, 22, 24, 0.84);
-  border: 1.5px solid #FFD43B;
-  color: #FFD43B;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(18, 17, 16, 0.82);
+  color: #ffd43b;
   display: grid;
   place-items: center;
 }
-.mn__card-copy { display: grid; gap: 6px; }
-.mn__card-t { font: 700 clamp(16px, 1.8vw, 20px)/1.25 var(--font-ui); letter-spacing: -0.02em; }
+.mn__card-copy { display: grid; gap: 2px; padding: 0 2px; }
+.mn__card-t { font: 700 15px/1.2 var(--font-ui); }
 .mn__card-m { color: var(--muted); }
 
 .mn__item {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
-  gap: 14px;
-  padding: 6px 8px 22px 56px;
-  text-decoration: none;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
   color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
 }
-.mn__item--btn { width: 100%; background: transparent; border: 0; text-align: left; cursor: pointer; }
-.mn__item-t { font: 700 clamp(18px, 2vw, 24px)/1.2 var(--font-ui); letter-spacing: -0.02em; }
-.mn__arr { transition: transform 0.22s ease; }
-.mn__item:hover .mn__arr { transform: translateX(4px); }
+.mn__item--btn { width: 100%; text-align: left; }
+.mn__item:hover { border-color: var(--ink); }
+.mn__item-t { font: 700 15px/1.2 var(--font-ui); }
+.mn__arr { opacity: 0.7; }
 
-/* 3 · Compact Bottom Naveen Card */
+/* 3 · Compact Bottom Intro */
 .me {
-  max-width: 860px;
-  margin: 24px auto 0;
-  padding: 28px var(--hub-gutter, 20px) 16px;
+  max-width: 740px;
+  margin: 28px auto 0;
+  padding: 20px var(--hub-gutter, 20px) 0;
   display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 20px;
+  grid-template-columns: 68px 1fr;
   align-items: center;
+  gap: 16px;
 }
 .me__photo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
   object-fit: cover;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
 }
-.me__copy { display: grid; gap: 5px; justify-items: start; }
-.me__name { margin: 0; font: 800 20px/1.15 var(--font-ui); letter-spacing: -0.03em; color: var(--ink); }
+.me__copy { display: grid; gap: 4px; }
+.me__name { margin: 0; font: 700 16px/1.2 var(--font-ui); }
 .me__role { margin: 0; color: var(--muted); }
-.me__intro { margin: 4px 0 8px; font: 400 15px/1.45 var(--font-ui); color: var(--muted); max-width: 44ch; }
+.me__intro { margin: 2px 0 4px; font: 400 13.5px/1.4 var(--font-ui); color: var(--muted); }
 .me__btn {
+  width: fit-content;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
+  gap: 6px;
+  padding: 7px 12px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
-  font: 700 13px/1 var(--font-ui);
   text-decoration: none;
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
-}
-.me__btn:hover {
-  background: #FFD43B;
-  color: #161618;
-  transform: translateY(-1px);
+  font: 700 12px/1 var(--font-ui);
 }
 
-@media (max-width: 640px) {
-  .mn__card { grid-template-columns: 112px 1fr; padding-left: 8px; }
-  .mn__item { padding-left: 8px; }
-  .me { grid-template-columns: 72px 1fr; gap: 16px; }
-  .me__photo { width: 72px; height: 72px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hx__orbit, .hx__sun-track, .mn__panel, .mn__plus { animation: none !important; transition: none !important; }
+@media (max-width: 600px) {
+  .mn__cats { grid-template-columns: 1fr; }
+  .me { grid-template-columns: 56px 1fr; gap: 12px; }
+  .me__photo { width: 56px; height: 56px; }
 }
 </style>

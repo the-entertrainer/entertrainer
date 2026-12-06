@@ -6,6 +6,7 @@ export interface SkillRunStep {
 
 export interface SkillPreview {
   kind: 'video' | 'diff'
+  thumbGif: string
   badge: string
   caption: string
   promptSample: string
@@ -54,6 +55,7 @@ export const LLM_SKILLS: LlmSkill[] = [
       badge: '2.39:1 IMAX · 12 FPS · BLENDER EEVEE',
       caption: 'Real output: Abhimanyu in the Chakravyuh — multi-plane parallax, engraved title sweep, volumetric lighting & Kodak 2383 LUT.',
       promptSample: 'Direct a 60s Hindi IMAX animated elevation film of Abhimanyu entering the Chakravyuh...',
+      thumbGif: '/skills/mythos-director/thumb.gif',
       videoSrc: '/skills/mythos-director/preview.mp4',
       posterSrc: '/skills/mythos-director/poster.jpg',
       aspect: '21/9',
@@ -85,6 +87,7 @@ export const LLM_SKILLS: LlmSkill[] = [
       badge: '16:9 · EN + HI · PYCAIRO + LIP-SYNC',
       caption: 'Real output: Google Willow Quantum Chip — 5-chapter visual storytelling with animated diagrams and lip-synced narration.',
       promptSample: 'Create a bilingual EN + HI Elevate explainer on how Google Willow reduces quantum errors...',
+      thumbGif: '/skills/elevate-explainer/thumb.gif',
       videoSrc: '/videos/elevate/google-willow-en.mp4',
       posterSrc: '/videos/elevate/google-willow-poster.jpg',
       aspect: '16/9',
@@ -116,6 +119,7 @@ export const LLM_SKILLS: LlmSkill[] = [
       badge: 'MICROSOFT STYLE · BEFORE → AFTER',
       caption: 'Real polish: transforms stiff, passive corporate prose into warm, scannable, bias-free copy while keeping structure intact.',
       promptSample: 'Polish this onboarding SOP to Microsoft Writing Style Guide standards—keep all headings...',
+      thumbGif: '/skills/master-chief/thumb.gif',
       beforeLabel: 'Before · Raw draft',
       beforeText: 'In order to ensure that the new employee is onboarded properly, the registration form is to be filled out and the ID must be verified by the HR associate, after which the badge will be provisioned as appropriate.',
       afterLabel: 'After · master-chief',

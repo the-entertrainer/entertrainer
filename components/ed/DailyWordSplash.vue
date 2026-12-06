@@ -91,7 +91,7 @@ watch(open, async (v) => {
   buildBoard()
   await nextTick()
   boardEl.value?.focus()
-})
+}, { immediate: true })
 
 function normalize(s: string) {
   return s.trim().toLowerCase().replace(/[^a-z]/g, '')
@@ -225,6 +225,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
+  <ClientOnly>
   <Teleport to="body">
     <div
       v-if="open"
@@ -349,6 +350,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
     </div>
   </Teleport>
+  </ClientOnly>
 </template>
 
 <style scoped>
@@ -369,17 +371,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .wotd__panel {
   position: relative;
   isolation: isolate;
-  width: min(440rem, 100%);
-  max-height: calc(100dvh - 32rem);
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  padding: 22rem 20rem 20rem;
+  padding: 22px 20px 20px;
   background: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
-  border-radius: 18rem;
-  box-shadow: 0 24rem 64rem -16rem rgba(0, 0, 0, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
   animation: wotd-in 240ms var(--ease-out) both;
   opacity: 1;
+}
+:global(html[data-theme="dark"]) .wotd__panel {
+  background: #17171A;
+  border-color: rgba(242, 242, 244, 0.3);
 }
 @media (min-width: 560px) {
   .wotd__panel { border-radius: 20rem; padding: 24rem 26rem 22rem; }
@@ -576,8 +582,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   transition: transform 120ms var(--ease-out), box-shadow 120ms ease, background 140ms ease;
 }
 .wotd__tile:hover {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: #FFE38A;
+  color: #161618;
   transform: translate(-1rem, -1rem);
   box-shadow: 3rem 3rem 0 var(--ink);
 }
@@ -666,8 +672,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   transition: transform 120ms ease, box-shadow 120ms ease, background 140ms ease;
 }
 .wotd__done:hover {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: #FFE38A;
+  color: #161618;
 }
 .wotd__done:active {
   transform: translate(1rem, 1rem);

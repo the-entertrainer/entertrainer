@@ -6,7 +6,12 @@ useSeoMeta({
   ogDescription: 'Play Stack and Word of the Day.'
 })
 
-const { openGame: openWotd, solvedToday } = useDailyWord()
+const { solvedToday, refresh } = useDailyWord()
+const hydrated = ref(false)
+onMounted(() => {
+  refresh()
+  hydrated.value = true
+})
 </script>
 
 <template>
@@ -34,7 +39,7 @@ const { openGame: openWotd, solvedToday } = useDailyWord()
         </NuxtLink>
 
         <!-- 02 · Word of the Day -->
-        <button type="button" class="eng__card eng__card--btn" @click="openWotd()">
+        <NuxtLink to="/engage/word-of-the-day" class="eng__card">
           <div class="eng__visual eng__visual--wotd" aria-hidden="true">
             <div class="eng__tiles">
               <span class="eng__tile eng__tile--y">W</span>
@@ -43,12 +48,12 @@ const { openGame: openWotd, solvedToday } = useDailyWord()
             </div>
           </div>
           <div class="eng__body">
-            <span class="br-meta eng__tag">{{ solvedToday ? 'Solved Today' : 'Daily Puzzle' }}</span>
+            <span class="br-meta eng__tag">{{ hydrated && solvedToday ? 'Solved Today' : 'Daily Puzzle' }}</span>
             <h2 class="eng__name">Word of the Day</h2>
             <p class="eng__line">Unscramble today’s word from one clue.</p>
-            <span class="eng__cta">{{ solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
+            <span class="eng__cta">{{ hydrated && solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
           </div>
-        </button>
+        </NuxtLink>
       </div>
     </div>
   </div>

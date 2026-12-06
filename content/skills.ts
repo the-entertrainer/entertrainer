@@ -42,6 +42,22 @@ export const LLM_SKILLS: LlmSkill[] = [
       'Preserves headings, tables, templates, and document structure'
     ],
     starterPrompt: 'Adopt the master-chief editorial skill from https://entertrainer.in/skills/master-chief/SKILL.md (latest Microsoft Writing Style Guide: warm human voice, active mood, sentence-style capitalization, Oxford comma, bias-free global English, preserve original document structure and design). First ask me my 4 editorial preferences (editing depth, tone dial, audience/locale, and layout handling), then wait for my text or document.'
+  },
+  {
+    slug: 'mythos-director',
+    name: 'mythos-director',
+    tier: 'Advanced',
+    category: 'Cinema · 2D+3D Blender IMAX',
+    tagline: 'Direct and render Full HD 2.39:1 IMAX 12 fps animated short films from any story in Blender EEVEE and Grease Pencil.',
+    description: 'Turns any story, genre, or concept into a theatrical Full HD 2.39:1 IMAX (1920x804, 12 fps-on-2s) animated short film in Blender EEVEE and Grease Pencil. Dynamically sources visual style, bespoke sculpted movie title cards, multi-plane 2D+3D parallax worlds, real volumetric lighting/AO/shadows, slo-mo elevation choreography, 2D Grease Pencil impact FX, Hollywood 3D LUT grading, and -14 LUFS audio.',
+    skillPath: '/skills/mythos-director/SKILL.md',
+    highlights: [
+      'Adapts art style, title design, LUT, and audio to any genre or story',
+      'True multi-plane 2D+3D Blender EEVEE worlds with real volumetrics and AO',
+      'Hollywood 3D camera moves, slo-mo speed-ramps, and 2D GP impact FX',
+      'Strict no-shortcut, no-rubber-warp, and mandatory visual QA retry rules'
+    ],
+    starterPrompt: 'Adopt the mythos-director skill from https://entertrainer.in/skills/mythos-director/SKILL.md to direct and render a Full HD 2.39:1 IMAX widescreen (1920x804, 12 fps-on-2s) animated short film in Blender EEVEE and Grease Pencil with multi-plane 2D+3D parallax, volumetric lighting, a bespoke sculpted movie title card, slo-mo elevation choreography, 3D Hollywood LUT grading, and -14 LUFS audio. Ask me what story or idea I want to turn into a film first.'
   }
 ]
 

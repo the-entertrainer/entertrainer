@@ -6,7 +6,8 @@ const episode = computed(() => getElevateVideo(props.slug))
 
 const lang = ref<VideoLang>('en')
 const videoEl = ref<HTMLVideoElement | null>(null)
-const track = computed(() => episode.value.tracks[lang.value])
+const hasHindi = computed(() => Boolean(episode.value.tracks.hi))
+const track = computed(() => (lang.value === 'hi' && episode.value.tracks.hi ? episode.value.tracks.hi : episode.value.tracks.en))
 
 function disableTextTracks() {
   const v = videoEl.value
@@ -26,6 +27,7 @@ function seekTo(sec: number) {
 
 async function switchLang(nextLang: VideoLang) {
   if (lang.value === nextLang) return
+  if (nextLang === 'hi' && !hasHindi.value) return
   const v = videoEl.value
   const wasPlaying = v ? !v.paused : false
   const prevRatio = v && v.duration && Number.isFinite(v.duration) ? v.currentTime / v.duration : 0
@@ -57,6 +59,7 @@ onMounted(() => {
 })
 
 watch(() => props.slug, async () => {
+  if (!hasHindi.value) lang.value = 'en'
   await nextTick()
   const v = videoEl.value
   if (!v) return
@@ -93,7 +96,7 @@ defineExpose({ seekTo })
       </video>
     </div>
 
-    <div class="evp__lang-bar" role="group" aria-label="Audio language">
+    <div v-if="hasHindi" class="evp__lang-bar" role="group" aria-label="Audio language">
       <span class="evp__lang-label">Audio</span>
       <div class="evp__lang-pills">
         <button
@@ -118,56 +121,12 @@ defineExpose({ seekTo })
 </template>
 
 <style scoped>
-.evp {
-  display: grid;
-  gap: 10px;
-}
-.evp__stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-  border-radius: 14px;
-  overflow: hidden;
-}
-.evp__video {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  background: #000;
-}
-.evp__lang-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.evp__lang-label {
-  font: 600 11px/1 var(--font-ui);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(247, 241, 228, 0.55);
-}
-.evp__lang-pills {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.evp__lang-btn {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: rgba(247, 241, 228, 0.78);
-  font: 700 12px/1 var(--font-ui);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-.evp__lang-btn.is-active {
-  background: #ffd43b;
-  color: #121110;
-}
+.evp { display: grid; gap: 10px; }
+.evp__stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
+.evp__video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.evp__lang-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.evp__lang-label { font: 600 11px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(247, 241, 228, 0.55); }
+.evp__lang-pills { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+.evp__lang-btn { padding: 5px 12px; border-radius: 999px; border: none; background: transparent; color: rgba(247, 241, 228, 0.78); font: 700 12px/1 var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.evp__lang-btn.is-active { background: #ffd43b; color: #121110; }
 </style>

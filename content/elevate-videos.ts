@@ -107,6 +107,35 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
         duration: '0:32'
       }
     }
+  },
+  {
+    slug: 'mind-glitch-spotlight-effect',
+    series: 'mind-glitch',
+    title: 'The Spotlight Effect',
+    dek: 'Why you feel like everyone is staring at your tiny slip-up — when they are all standing under their own invisible spotlight.',
+    poster: '/videos/elevate/mind-glitch-spotlight-effect-poster.jpg',
+    chapters: [
+      { time: 0, label: 'Under the Beam' },
+      { time: 8, label: 'The Spotlight Effect' },
+      { time: 16, label: 'Everyone’s Own Spotlight' },
+      { time: 23, label: 'Free to Live' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/mind-glitch-spotlight-effect.mp4',
+        vtt: '/videos/elevate/mind-glitch-spotlight-effect.vtt',
+        duration: '0:33'
+      },
+      hi: {
+        label: 'Hindi',
+        nativeLabel: 'हिन्दी',
+        video: '/videos/elevate/mind-glitch-spotlight-effect-hi.mp4',
+        vtt: '/videos/elevate/mind-glitch-spotlight-effect-hi.vtt',
+        duration: '0:33'
+      }
+    }
   }
 ]
 

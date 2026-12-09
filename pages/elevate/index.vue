@@ -1,225 +1,139 @@
 <script setup lang="ts">
-import {
-  ELEVATE_VIDEOS,
-  MIND_GLITCH_VIDEOS,
-  SKEETCH_EXPLAINS_VIDEOS,
-  ELEVATE_ORIGINALS_VIDEOS,
-  getElevateVideo
-} from '~/content/elevate-videos'
+import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
 
 const route = useRoute()
 
-function initialSlug(): string {
-  const s = String(route.query.series || '')
-  if (s === 'mind-glitch' && MIND_GLITCH_VIDEOS[0]) return MIND_GLITCH_VIDEOS[0].slug
-  if (s === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) return ELEVATE_ORIGINALS_VIDEOS[0].slug
-  if (s === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) return SKEETCH_EXPLAINS_VIDEOS[0].slug
-  return ELEVATE_VIDEOS[0]!.slug
-}
+useSeoMeta({
+  title: 'Mind Glitch · Elevate · Entertrainer',
+  description: '3D psychology shorts in English and Hindi.',
+  ogTitle: 'Mind Glitch · Entertrainer',
+  ogDescription: '3D psychology shorts in English and Hindi.'
+})
 
-const activeSlug = ref(initialSlug())
-const playingSkeetchIntro = ref(false)
-const autoPlayOnSwitch = ref(false)
+const activeSlug = ref<string>(
+  typeof route.query.watch === 'string' && MIND_GLITCH_VIDEOS.some((v) => v.slug === route.query.watch)
+    ? route.query.watch
+    : MIND_GLITCH_VIDEOS[0]!.slug
+)
+
 const featured = computed(() => getElevateVideo(activeSlug.value))
-const playerRef = ref<{ seekTo: (sec: number) => void } | null>(null)
-const stageRef = ref<HTMLElement | null>(null)
+const activeIndex = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
 
-watch(() => route.query.series, (s) => {
-  const val = String(s || '')
-  playingSkeetchIntro.value = false
-  if (val === 'mind-glitch' && MIND_GLITCH_VIDEOS[0]) activeSlug.value = MIND_GLITCH_VIDEOS[0].slug
-  else if (val === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) activeSlug.value = ELEVATE_ORIGINALS_VIDEOS[0].slug
-  else if (val === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) activeSlug.value = SKEETCH_EXPLAINS_VIDEOS[0].slug
-})
-
-const activeSeriesLabel = computed(() => {
-  if (featured.value.series === 'mind-glitch') return 'MIND GLITCH'
-  if (featured.value.series === 'skeetch-explains') return 'SKEETCH EXPLAINS'
-  return 'ENTERTRAINER ORIGINALS'
-})
-
-const activeSeriesIndex = computed(() => {
-  const list =
-    featured.value.series === 'mind-glitch'
-      ? MIND_GLITCH_VIDEOS
-      : featured.value.series === 'skeetch-explains'
-        ? SKEETCH_EXPLAINS_VIDEOS
-        : ELEVATE_ORIGINALS_VIDEOS
-  return Math.max(0, list.findIndex((v) => v.slug === featured.value.slug))
-})
+const shareMsg = ref('')
+let shareTimer: ReturnType<typeof setTimeout> | undefined
 
 function selectEpisode(slug: string) {
-  playingSkeetchIntro.value = false
-  if (slug === activeSlug.value) {
-    playerRef.value?.seekTo(0)
-    return
-  }
   activeSlug.value = slug
-  autoPlayOnSwitch.value = true
-  stageRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 }
 
-function playSkeetchIntro() {
-  playingSkeetchIntro.value = true
-  stageRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+async function shareEpisode(slug: string, title: string) {
+  if (!import.meta.client) return
+  const url = `${window.location.origin}/elevate/${slug}`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `${title} · Mind Glitch`, url })
+      return
+    }
+  } catch {
+    // user cancelled or share unsupported, fall through to clipboard
+  }
+  try {
+    await navigator.clipboard.writeText(url)
+    shareMsg.value = 'Link copied'
+    clearTimeout(shareTimer)
+    shareTimer = setTimeout(() => { shareMsg.value = '' }, 2400)
+  } catch {
+    shareMsg.value = url
+  }
 }
 
-useSeoMeta({
-  title: () => `${featured.value.title} · Elevate · Entertrainer`,
-  description: () => featured.value.dek,
-  ogTitle: () => featured.value.title,
-  ogDescription: () => featured.value.dek,
-  ogImage: () => `https://www.entertrainer.in${featured.value.poster}`,
-  twitterCard: 'summary_large_image'
-})
+onBeforeUnmount(() => clearTimeout(shareTimer))
 </script>
 
 <template>
   <div class="stream">
     <div class="stream__wrap">
-      <section ref="stageRef" class="stream__stage" aria-label="Now playing">
-        <div class="stream__player">
-          <video
-            v-if="playingSkeetchIntro"
-            class="stream__intro-vid"
-            src="/videos/elevate/skeetch-explains-intro.mp4"
-            poster="/videos/elevate/skeetch-explains-intro-poster.jpg"
-            controls
-            autoplay
-            playsinline
-          />
-          <EdElevateVideoPlayer
-            v-else
-            :key="featured.slug"
-            ref="playerRef"
-            :slug="featured.slug"
-            :autoplay="autoPlayOnSwitch"
-          />
-        </div>
-
-        <div class="stream__bar">
-          <div class="stream__meta">
-            <span class="stream__ep-tag">
-              {{ playingSkeetchIntro ? 'SKEETCH EXPLAINS · UNIFIED INTRO' : `${activeSeriesLabel} · EP 0${activeSeriesIndex + 1}` }}
-            </span>
-            <h1 class="stream__title br-display">
-              {{ playingSkeetchIntro ? 'Skeetch Explains — Unified Title Intro' : featured.title }}
-            </h1>
+      <!-- Featured Cinema Stage -->
+      <section class="stream__stage" aria-label="Now playing">
+        <div class="stream__head">
+          <div class="stream__head-left">
+            <span class="stream__series br-meta">MIND GLITCH</span>
+            <span class="stream__ep br-meta">EP {{ String(activeIndex + 1).padStart(2, '0') }}</span>
           </div>
-          <span class="stream__dur">
-            {{ playingSkeetchIntro ? '0:04 · Repeatable Series Opener' : `${featured.tracks.en.duration} · ${featured.tracks.hi ? 'EN / हिन्दी' : 'EN'}` }}
-          </span>
+          <div class="stream__actions">
+            <button
+              type="button"
+              class="stream__btn"
+              @click="shareEpisode(featured.slug, featured.title)"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>{{ shareMsg || 'Share' }}</span>
+            </button>
+            <NuxtLink :to="`/elevate/${featured.slug}`" class="stream__btn stream__btn--gold">
+              <span>Episode Page</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </NuxtLink>
+          </div>
         </div>
 
-        <div v-if="!playingSkeetchIntro" class="stream__chs" role="group" aria-label="Chapters">
-          <button
-            v-for="(ch, i) in featured.chapters"
-            :key="ch.label"
-            type="button"
-            class="stream__ch"
-            @click="playerRef?.seekTo(ch.time)"
-          >
-            <span class="stream__chn">0{{ i + 1 }}</span>
-            <span class="stream__cht">{{ ch.label }}</span>
-          </button>
+        <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
+
+        <div class="stream__meta">
+          <h1 class="stream__title">{{ featured.title }}</h1>
+          <p class="stream__dek">{{ featured.dek }}</p>
         </div>
       </section>
 
-      <section class="stream__shelf" aria-label="Mind Glitch series">
+      <!-- Mind Glitch Episode Shelf -->
+      <section class="stream__shelf" aria-label="Mind Glitch episodes">
         <div class="stream__shelf-head">
           <h2 class="stream__shelf-title">Mind Glitch</h2>
-          <span class="stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Episodes · 3D Psychology Shorts</span>
+          <span class="br-meta stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Episodes · EN / हिन्दी</span>
         </div>
 
-        <div class="stream__grid" role="list">
-          <button
+        <div class="stream__grid">
+          <article
             v-for="(v, idx) in MIND_GLITCH_VIDEOS"
             :key="v.slug"
-            type="button"
             class="stream__card"
-            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
-            role="listitem"
-            @click="selectEpisode(v.slug)"
+            :class="{ 'is-active': v.slug === featured.slug }"
           >
-            <div class="stream__thumb">
-              <img :src="v.poster" :alt="v.title" loading="lazy" />
-              <div class="stream__scrim" />
-              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
-              <span v-else class="stream__play" aria-hidden="true">▶</span>
-              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
-            </div>
-            <div class="stream__info">
-              <span class="stream__card-num">EP 0{{ idx + 1 }} · MIND GLITCH</span>
-              <span class="stream__card-title">{{ v.title }}</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <section class="stream__shelf" aria-label="Entertrainer Originals">
-        <div class="stream__shelf-head">
-          <h2 class="stream__shelf-title">Entertrainer Originals</h2>
-          <span class="stream__shelf-count">{{ ELEVATE_ORIGINALS_VIDEOS.length }} Episodes · EN / हिन्दी</span>
-        </div>
-
-        <div class="stream__grid" role="list">
-          <button
-            v-for="(v, idx) in ELEVATE_ORIGINALS_VIDEOS"
-            :key="v.slug"
-            type="button"
-            class="stream__card"
-            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
-            role="listitem"
-            @click="selectEpisode(v.slug)"
-          >
-            <div class="stream__thumb">
-              <img :src="v.poster" :alt="v.title" loading="lazy" />
-              <div class="stream__scrim" />
-              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
-              <span v-else class="stream__play" aria-hidden="true">▶</span>
-              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
-            </div>
-            <div class="stream__info">
-              <span class="stream__card-num">EP 0{{ idx + 1 }} · EN / हिन्दी</span>
-              <span class="stream__card-title">{{ v.title }}</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <section class="stream__shelf" aria-label="Skeetch Explains series">
-        <div class="stream__shelf-head">
-          <div class="stream__shelf-left">
-            <h2 class="stream__shelf-title">Skeetch Explains</h2>
-            <button type="button" class="stream__intro-btn" @click="playSkeetchIntro">
-              ▶ Play Funny Intro
+            <button
+              type="button"
+              class="stream__card-hit"
+              @click="selectEpisode(v.slug)"
+            >
+              <div class="stream__thumb">
+                <img :src="v.poster" :alt="v.title" loading="lazy" />
+                <span class="stream__dur br-meta">{{ v.tracks.en.duration }}</span>
+                <span class="stream__badge br-meta">EP {{ String(idx + 1).padStart(2, '0') }}</span>
+              </div>
+              <div class="stream__card-body">
+                <h3 class="stream__card-title">{{ v.title }}</h3>
+                <p class="stream__card-dek">{{ v.dek }}</p>
+              </div>
             </button>
-          </div>
-          <span class="stream__shelf-count">{{ SKEETCH_EXPLAINS_VIDEOS.length }} Episodes · Hand-Drawn Animated Series</span>
-        </div>
-
-        <div class="stream__grid" role="list">
-          <button
-            v-for="(v, idx) in SKEETCH_EXPLAINS_VIDEOS"
-            :key="v.slug"
-            type="button"
-            class="stream__card"
-            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
-            role="listitem"
-            @click="selectEpisode(v.slug)"
-          >
-            <div class="stream__thumb">
-              <img :src="v.poster" :alt="v.title" loading="lazy" />
-              <div class="stream__scrim" />
-              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
-              <span v-else class="stream__play" aria-hidden="true">▶</span>
-              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
+            <div class="stream__card-foot">
+              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__card-link br-meta">Open page →</NuxtLink>
+              <button
+                type="button"
+                class="stream__card-share br-meta"
+                @click="shareEpisode(v.slug, v.title)"
+              >
+                Share
+              </button>
             </div>
-            <div class="stream__info">
-              <span class="stream__card-num">EP 0{{ idx + 1 }} · SKEETCH EXPLAINS</span>
-              <span class="stream__card-title">{{ v.title }}</span>
-            </div>
-          </button>
+          </article>
         </div>
       </section>
     </div>
@@ -227,53 +141,243 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.stream { background: #0d0d0f; color: #f7f1e4; min-height: calc(100vh - 64px); padding: 16px var(--hub-gutter, 18px) 96px; }
-.stream__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
-.stream__stage { display: grid; gap: 12px; }
-.stream__player { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); }
-.stream__intro-vid { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
-.stream__bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.stream__meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.stream__ep-tag { font: 700 11px/1 var(--font-ui); letter-spacing: 0.08em; padding: 5px 8px; border-radius: 6px; background: #ffd43b; color: #121110; }
-.stream__title { font-size: clamp(20px, 2.8vw, 32px); line-height: 1.1; margin: 0; color: #ffffff; }
-.stream__dur { font: 600 12px/1 var(--font-ui); letter-spacing: 0.04em; color: rgba(247, 241, 228, 0.65); }
-.stream__chs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.stream__chs::-webkit-scrollbar { display: none; }
-.stream__ch { flex: none; display: inline-flex; align-items: baseline; gap: 7px; padding: 7px 12px; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); color: #f7f1e4; transition: background-color 0.15s ease, border-color 0.15s ease; }
-.stream__ch:hover { background: rgba(255, 212, 59, 0.16); border-color: #ffd43b; }
-.stream__chn { font: 700 11px/1 var(--font-ui); color: #ffd43b; }
-.stream__cht { font: 500 12.5px/1 var(--font-ui); white-space: nowrap; }
-.stream__shelf { display: grid; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
-.stream__shelf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.stream__shelf-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.stream__shelf-title { margin: 0; font: 700 15px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(247, 241, 228, 0.88); }
-.stream__intro-btn {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 212, 59, 0.45);
-  background: rgba(255, 212, 59, 0.12);
-  color: #ffd43b;
-  font: 700 11.5px/1 var(--font-ui);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+.stream {
+  min-height: 100svh;
+  background: #0D0D10;
+  color: #F7F1E4;
+  padding: clamp(16px, 2.6vw, 32px) clamp(14px, 3vw, 28px) 84px;
 }
-.stream__intro-btn:hover { background: rgba(255, 212, 59, 0.25); }
-.stream__shelf-count { font: 600 12px/1 var(--font-ui); color: rgba(247, 241, 228, 0.5); }
-.stream__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
-.stream__card { display: grid; gap: 8px; padding: 0; background: transparent; border: none; color: inherit; text-align: left; cursor: pointer; transition: transform 0.18s ease; }
-.stream__card:hover { transform: translateY(-3px); }
-.stream__thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #1a1918; border: 2px solid transparent; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
-.stream__card:hover .stream__thumb { border-color: rgba(255, 255, 255, 0.45); }
-.stream__card.is-active .stream__thumb { border-color: #ffd43b; box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.22); }
-.stream__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.stream__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 40%, rgba(0, 0, 0, 0.65) 100%); }
-.stream__play { position: absolute; inset: 0; margin: auto; width: 42px; height: 42px; border-radius: 999px; background: rgba(18, 17, 16, 0.78); border: 1.5px solid rgba(255, 255, 255, 0.8); color: #ffffff; display: grid; place-items: center; font-size: 14px; padding-left: 2px; opacity: 0; transform: scale(0.9); transition: opacity 0.16s ease, transform 0.16s ease; }
-.stream__card:hover .stream__play { opacity: 1; transform: scale(1); }
-.stream__now { position: absolute; top: 8px; left: 8px; padding: 4px 8px; border-radius: 6px; background: #ffd43b; color: #121110; font: 800 10px/1 var(--font-ui); letter-spacing: 0.08em; }
-.stream__badge { position: absolute; right: 8px; bottom: 8px; padding: 4px 7px; border-radius: 6px; background: rgba(12, 12, 14, 0.84); color: #f7f1e4; font: 700 11px/1 var(--font-ui); }
-.stream__info { display: grid; gap: 3px; padding: 0 2px; }
-.stream__card-num { font: 700 11px/1 var(--font-ui); letter-spacing: 0.05em; color: rgba(247, 241, 228, 0.52); }
-.stream__card.is-active .stream__card-num { color: #ffd43b; }
-.stream__card-title { font: 700 13.5px/1.3 var(--font-ui); color: #f7f1e4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (max-width: 640px) { .stream__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+.stream__wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: grid;
+  gap: 34px;
+}
+
+.stream__stage {
+  display: grid;
+  gap: 14px;
+}
+
+.stream__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stream__head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stream__series {
+  color: #FFD43B;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+
+.stream__ep {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(247, 241, 228, 0.8);
+  font-size: 10.5px;
+}
+
+.stream__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stream__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F7F1E4;
+  font: 600 12.5px/1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+.stream__btn:hover {
+  border-color: #FFD43B;
+  background: rgba(255, 212, 59, 0.12);
+}
+.stream__btn--gold {
+  background: #FFD43B;
+  color: #141416;
+  border-color: #FFD43B;
+}
+.stream__btn--gold:hover {
+  background: #FFE270;
+  color: #141416;
+}
+
+.stream__meta {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.stream__title {
+  margin: 0;
+  font: 800 clamp(24px, 3.6vw, 38px)/1.08 var(--font-ui);
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+
+.stream__dek {
+  margin: 0;
+  font: 400 14.5px/1.5 var(--font-ui);
+  color: rgba(247, 241, 228, 0.72);
+  max-width: 64ch;
+}
+
+.stream__shelf {
+  display: grid;
+  gap: 14px;
+}
+
+.stream__shelf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+}
+
+.stream__shelf-title {
+  margin: 0;
+  font: 700 18px/1.1 var(--font-ui);
+  color: #FFFFFF;
+}
+
+.stream__shelf-count {
+  color: rgba(247, 241, 228, 0.56);
+  font-size: 11px;
+}
+
+.stream__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 780px) {
+  .stream__grid { grid-template-columns: 1fr; }
+}
+
+.stream__card {
+  display: grid;
+  align-content: space-between;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #16161B;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.stream__card:hover {
+  border-color: rgba(255, 212, 59, 0.55);
+  transform: translateY(-2px);
+}
+.stream__card.is-active {
+  border-color: #FFD43B;
+  box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.35);
+}
+
+.stream__card-hit {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+}
+
+.stream__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #08080A;
+  overflow: hidden;
+}
+.stream__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stream__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(13, 13, 16, 0.82);
+  color: #FFD43B;
+  font-size: 10px;
+}
+.stream__dur {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(13, 13, 16, 0.84);
+  color: #FFFFFF;
+  font-size: 10px;
+}
+
+.stream__card-body {
+  padding: 12px 14px 8px;
+  display: grid;
+  gap: 5px;
+}
+.stream__card-title {
+  margin: 0;
+  font: 700 15.5px/1.25 var(--font-ui);
+  color: #FFFFFF;
+}
+.stream__card-dek {
+  margin: 0;
+  font: 400 12.5px/1.42 var(--font-ui);
+  color: rgba(247, 241, 228, 0.68);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stream__card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.stream__card-link {
+  color: #FFD43B;
+  text-decoration: none;
+  font-size: 11px;
+}
+.stream__card-link:hover { text-decoration: underline; }
+.stream__card-share {
+  border: 0;
+  background: transparent;
+  color: rgba(247, 241, 228, 0.65);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+.stream__card-share:hover { color: #FFFFFF; }
 </style>

@@ -1,139 +1,200 @@
 <script setup lang="ts">
 /**
- * The Entertrainer sun. A warm WebGL shader: a luminous sacred-yellow disc
- * wrapped in a soft breathing corona, slow-drifting atmospheric heat-haze bands,
- * and subtle paper grain. Falls back gracefully to a layered CSS halo.
+ * Luminous breathing sun centerpiece for the Entertrainer Home hero.
+ * Layered with a radiant core, soft solar corona, slow atmospheric haze drift,
+ * and subtle ray shimmer — sculpted for both daylight paper and night ink themes.
  */
-const props = withDefaults(defineProps<{ intensity?: number }>(), { intensity: 1 })
-const wrap = ref<HTMLElement | null>(null)
-const canvas = ref<HTMLCanvasElement | null>(null)
-const gl_ok = ref(true)
-let raf = 0
-let io: IntersectionObserver | null = null
-let visible = true
-let pointer = { x: 0.5, y: 0.5 }
-let cleanup: (() => void) | null = null
-
-const FRAG = `
-precision mediump float;
-uniform vec2 r; uniform float t; uniform vec2 p; uniform float k;
-float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 v){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(v);v*=2.03;a*=.5;}return s;}
-void main(){
-  vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);
-  vec2 q=uv+(p-.5)*.035;
-  float ang=atan(q.y,q.x);
-  float d=length(q);
-  float breathe=sin(t*.42)*.006*k;
-  float rim=.375+breathe+.0035*k*sin(ang*4.+t*.45)+.009*k*(fbm(vec2(cos(ang),sin(ang))*1.5+t*.12)-.5);
-  float disc=smoothstep(rim+.018,rim-.008,d);
-  float bands=fbm(vec2(q.x*2.4+sin(t*.08)*.25,q.y*6.8-t*.09));
-  float mist=fbm(vec2(q.x*1.6-t*.05,q.y*2.2-t*.07));
-  vec3 core=vec3(1.,.90,.46);
-  vec3 sun=vec3(1.,.825,.24);
-  vec3 amber=vec3(.97,.62,.14);
-  vec3 col=mix(sun,amber,smoothstep(.18,.88,bands)*.44+smoothstep(.0,.42,-q.y)*.18);
-  col=mix(col,core,smoothstep(rim,.0,d)*.42);
-  float innerGlow=exp(-max(d-rim,0.)*11.5)*(1.-disc)*.48*smoothstep(.52,.36,d);
-  float outerHaze=exp(-max(d-rim,0.)*5.2)*.26*(.75+.25*mist)*smoothstep(.52,.34,d);
-  float g=h(gl_FragCoord.xy+fract(t*.4))*.045-.0225;
-  float a=clamp(disc+innerGlow+outerHaze,0.,1.);
-  gl_FragColor=vec4((col+g)*a,a);
-}`
-const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'
-
-onMounted(() => {
-  const c = canvas.value!
-  const gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true })
-  if (!gl) { gl_ok.value = false; return }
-  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s }
-  const prog = gl.createProgram()!
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
-  gl.linkProgram(prog)
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl_ok.value = false; return }
-  gl.useProgram(prog)
-  const buf = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const loc = gl.getAttribLocation(prog, 'a')
-  gl.enableVertexAttribArray(loc)
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const uR = gl.getUniformLocation(prog, 'r'), uT = gl.getUniformLocation(prog, 't'), uP = gl.getUniformLocation(prog, 'p'), uK = gl.getUniformLocation(prog, 'k')
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-
-  const size = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    const b = c.getBoundingClientRect()
-    c.width = Math.max(2, Math.round(b.width * dpr)); c.height = Math.max(2, Math.round(b.height * dpr))
-    gl.viewport(0, 0, c.width, c.height)
-  }
-  size()
-  const ro = new ResizeObserver(size); ro.observe(c)
-  const still = motionLevel() === 'off'
-  const t0 = performance.now()
-  const frame = (now: number) => {
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-    gl.uniform2f(uR, c.width, c.height)
-    gl.uniform1f(uT, still ? 4 : (now - t0) / 1000)
-    gl.uniform2f(uP, pointer.x, pointer.y)
-    gl.uniform1f(uK, props.intensity)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-    if (!still && visible) raf = requestAnimationFrame(frame)
-  }
-  raf = requestAnimationFrame(frame)
-  io = new IntersectionObserver(([e]) => {
-    const was = visible; visible = !!e?.isIntersecting
-    if (visible && !was && !still) raf = requestAnimationFrame(frame)
-  })
-  io.observe(c)
-  const mv = (e: PointerEvent) => { pointer = { x: e.clientX / window.innerWidth, y: 1 - e.clientY / window.innerHeight } }
-  window.addEventListener('pointermove', mv, { passive: true })
-  cleanup = () => { ro.disconnect(); window.removeEventListener('pointermove', mv) }
-})
-onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); cleanup?.() })
 </script>
 
 <template>
-  <div ref="wrap" class="br-sun" :class="{ 'br-sun--css': !gl_ok }" aria-hidden="true">
-    <div class="br-sun__aura" />
-    <canvas ref="canvas" class="br-sun__gl" />
+  <div class="sun" aria-hidden="true">
+    <div class="sun__haze sun__haze--outer" />
+    <div class="sun__haze sun__haze--mid" />
+    <div class="sun__corona" />
+    <div class="sun__rays" />
+    <div class="sun__ring" />
+    <div class="sun__disc">
+      <div class="sun__core" />
+      <div class="sun__sheen" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-.br-sun { position: relative; aspect-ratio: 1; }
-.br-sun__aura {
+.sun {
+  position: relative;
+  width: clamp(236px, 34vw, 376px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.sun__haze {
   position: absolute;
-  inset: -14%;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.sun__haze--outer {
+  inset: -44%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 214, 70, 0.36) 0%,
+    rgba(255, 178, 56, 0.16) 36%,
+    rgba(255, 148, 58, 0.05) 62%,
+    transparent 78%
+  );
+  filter: blur(34px);
+  animation: sun-breathe-outer 13s ease-in-out infinite;
+}
+
+.sun__haze--mid {
+  inset: -18%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 224, 102, 0.56) 0%,
+    rgba(255, 196, 54, 0.28) 44%,
+    rgba(255, 162, 52, 0.08) 70%,
+    transparent 86%
+  );
+  filter: blur(18px);
+  animation: sun-breathe-mid 9.5s ease-in-out infinite;
+}
+
+.sun__corona {
+  position: absolute;
+  inset: -5%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 212, 59, 0.34) 0%,
-    rgba(249, 173, 48, 0.16) 44%,
-    rgba(249, 173, 48, 0) 72%
+    transparent 56%,
+    rgba(255, 218, 88, 0.42) 69%,
+    rgba(255, 184, 52, 0.18) 80%,
+    transparent 96%
   );
-  filter: blur(22px);
-  animation: sun-breathe 9s ease-in-out infinite;
-  pointer-events: none;
+  filter: blur(8px);
+  animation: sun-corona 11s ease-in-out infinite;
 }
-.br-sun::before {
-  content: '';
+
+.sun__rays {
   position: absolute;
-  inset: 12%;
+  inset: -10%;
   border-radius: 50%;
-  background: radial-gradient(circle at 48% 38%, #FFE880, #FFD43B 48%, #F4A623 100%);
-  box-shadow: 0 0 90px 14px rgba(255, 212, 59, 0.34);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 222, 108, 0.14) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 48%, #000 62%, transparent 94%);
+  mask-image: radial-gradient(circle, transparent 48%, #000 62%, transparent 94%);
+  filter: blur(4px);
+  animation: sun-spin 64s linear infinite;
 }
-.br-sun__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.br-sun:not(.br-sun--css)::before { opacity: 0; transition: opacity .7s .2s; }
-.br-sun--css .br-sun__gl { display: none; }
-@keyframes sun-breathe {
-  0%, 100% { transform: scale(0.96); opacity: 0.78; }
-  50% { transform: scale(1.07); opacity: 1; }
+
+.sun__ring {
+  position: absolute;
+  inset: 4.5%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 148, 0.45);
+  box-shadow: 0 0 26px rgba(255, 206, 68, 0.25);
+  animation: sun-ring-pulse 10s ease-in-out infinite;
 }
+
+.sun__disc {
+  position: relative;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 38% 34%,
+    #FFF7D1 0%,
+    #FFE373 28%,
+    #FFD036 58%,
+    #F5A924 88%,
+    #E6861C 100%
+  );
+  box-shadow:
+    inset 0 0 28px rgba(255, 250, 224, 0.8),
+    inset -14px -18px 34px rgba(220, 118, 16, 0.28),
+    0 0 46px rgba(255, 208, 54, 0.48),
+    0 0 96px rgba(255, 176, 48, 0.24);
+  animation: sun-disc-pulse 9.5s ease-in-out infinite;
+}
+
+.sun__core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 44% 40%,
+    rgba(255, 253, 240, 0.92) 0%,
+    rgba(255, 236, 158, 0.45) 52%,
+    transparent 78%
+  );
+  filter: blur(6px);
+}
+
+.sun__sheen {
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(
+    from 210deg,
+    transparent 0deg 260deg,
+    rgba(255, 255, 240, 0.22) 305deg,
+    transparent 355deg
+  );
+  animation: sun-spin 42s linear infinite reverse;
+}
+
+:global(html[data-theme="dark"]) .sun__haze--outer {
+  opacity: 0.72;
+}
+:global(html[data-theme="dark"]) .sun__haze--mid {
+  opacity: 0.68;
+}
+:global(html[data-theme="dark"]) .sun__disc {
+  box-shadow:
+    inset 0 0 26px rgba(255, 248, 210, 0.65),
+    0 0 54px rgba(255, 200, 48, 0.42),
+    0 0 110px rgba(255, 152, 36, 0.22);
+}
+
+@keyframes sun-breathe-outer {
+  0%, 100% { transform: scale(0.96) translateY(2px); opacity: 0.82; }
+  50% { transform: scale(1.07) translateY(-4px); opacity: 1; }
+}
+@keyframes sun-breathe-mid {
+  0%, 100% { transform: scale(0.97); opacity: 0.86; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+@keyframes sun-corona {
+  0%, 100% { transform: scale(0.98); opacity: 0.78; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes sun-ring-pulse {
+  0%, 100% { transform: scale(0.985); opacity: 0.48; }
+  50% { transform: scale(1.025); opacity: 0.85; }
+}
+@keyframes sun-disc-pulse {
+  0%, 100% { transform: scale(0.992); }
+  50% { transform: scale(1.016); }
+}
+@keyframes sun-spin {
+  to { transform: rotate(360deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .br-sun__aura { animation: none; }
+  .sun__haze,
+  .sun__corona,
+  .sun__rays,
+  .sun__ring,
+  .sun__disc,
+  .sun__sheen {
+    animation: none;
+  }
 }
 </style>

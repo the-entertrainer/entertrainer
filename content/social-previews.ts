@@ -18,7 +18,7 @@ const episodeEntries: Record<string, SocialPreview> = Object.fromEntries(
     `/elevate/${ep.slug}`,
     {
       key: ep.slug,
-      label: 'Elevate · Animated Explainer',
+      label: 'Mind Glitch · Elevate',
       title: ep.title,
       description: ep.dek,
       image: `${SITE_URL}${ep.poster}`,
@@ -33,8 +33,8 @@ const skillEntries: Record<string, SocialPreview> = Object.fromEntries(
     `/empower/${sk.slug}`,
     {
       key: sk.slug,
-      label: `Empower · ${sk.tier}`,
-      title: `${sk.name} · Any LLM Skill`,
+      label: 'Empower · AI Skill',
+      title: `${sk.name} · Entertrainer`,
       description: sk.tagline,
       image: `${SITE_URL}/og-card-2026d.png`,
       imageAlt: `${sk.name} skill on Entertrainer`,
@@ -47,8 +47,8 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
   '/': {
     key: 'home',
     label: 'Entertrainer',
-    title: 'Learning people actually remember',
-    description: 'If it doesn’t hold attention, it can’t transfer knowledge. Animated explainers, universal LLM skills, and Stack by Naveen Jose.',
+    title: 'Entertrainer',
+    description: 'Mind Glitch shorts, AI skills, and daily games.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Entertrainer card: a yellow sun on cream paper.'
   },
@@ -62,7 +62,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
   },
   '/elevate': {
     key: 'elevate',
-    label: 'Elevate',
+    label: 'Elevate · Mind Glitch',
     title: ELEVATE_VIDEOS[0]!.title,
     description: ELEVATE_VIDEOS[0]!.dek,
     image: `${SITE_URL}${ELEVATE_VIDEOS[0]!.poster}`,
@@ -72,25 +72,25 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
   '/empower': {
     key: 'empower',
     label: 'Empower',
-    title: 'Skills for any LLM · Entertrainer',
-    description: 'Portable skills for Claude, ChatGPT, Gemini, and Perplexity — launch any skill in one tap.',
+    title: 'Empower · Entertrainer',
+    description: 'Portable AI skills for Claude, ChatGPT, and Gemini.',
     image: `${SITE_URL}/og-card-2026d.png`,
-    imageAlt: 'Entertrainer Empower — Any LLM Skills.'
+    imageAlt: 'Entertrainer Empower — AI Skills.'
   },
   ...skillEntries,
   '/engage': {
     key: 'engage',
     label: 'Engage',
-    title: 'Stack · Engage · Entertrainer',
-    description: 'Tap to drop each sliding block. Only the overlap stays. A 3D WebGL arcade on Entertrainer.',
+    title: 'Engage · Entertrainer',
+    description: 'Play Stack and Word of the Day.',
     image: `${SITE_URL}/og-card-2026d.png`,
-    imageAlt: 'Entertrainer Engage — Stack.'
+    imageAlt: 'Entertrainer Engage.'
   },
   '/engage/stack': {
     key: 'stack',
     label: 'Stack · Engage',
     title: 'Stack · Engage · Entertrainer',
-    description: 'Tap to drop. Only the overlap stays. A 3D stacking arcade on Entertrainer.',
+    description: 'Tap to drop. Only the overlap stays.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Stack 3D arcade game on Entertrainer.'
   },
@@ -98,7 +98,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'colophon',
     label: 'Colophon',
     title: 'Colophon · How this site is built',
-    description: 'How Entertrainer is put together: Nuxt, Dawn Press design system, and open-source typefaces.',
+    description: 'How Entertrainer is put together.',
     image: `${SITE_URL}/og-card-2026d.png`
   }
 }

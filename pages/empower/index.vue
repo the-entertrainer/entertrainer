@@ -2,201 +2,110 @@
 import { LLM_SKILLS } from '~/content/skills'
 
 useSeoMeta({
-  title: 'Empower · Skills Catalogue · Entertrainer',
-  description: 'Portable LLM skills with silent preview thumbnails and one-tap launch.',
-  ogTitle: 'Empower · Skills Catalogue',
-  ogDescription: 'Portable LLM skills with silent preview thumbnails and one-tap launch.'
+  title: 'Empower · Entertrainer',
+  description: 'AI skills for Claude, ChatGPT, and Gemini.',
+  ogTitle: 'Empower · Entertrainer',
+  ogDescription: 'AI skills for Claude, ChatGPT, and Gemini.'
 })
-
-const openSlug = ref<string | null>(null)
-
-function toggle(slug: string) {
-  openSlug.value = openSlug.value === slug ? null : slug
-}
 </script>
 
 <template>
   <div class="emp">
     <div class="emp__wrap">
       <header class="emp__head">
-        <div>
-          <span class="br-meta emp__kicker">Portable Agent Skills · Tap to expand</span>
-          <div class="emp__title-row">
-            <h1 class="emp__title br-display">Skills</h1>
-            <span class="br-meta emp__count">{{ LLM_SKILLS.length }}</span>
-          </div>
-        </div>
+        <h1 class="emp__title br-display">Empower</h1>
       </header>
 
-      <div class="emp__list" role="list" aria-label="Skills catalogue">
-        <article
+      <div class="emp__grid">
+        <NuxtLink
           v-for="skill in LLM_SKILLS"
           :key="skill.slug"
-          class="emp__item"
-          :class="{ 'is-open': openSlug === skill.slug }"
-          role="listitem"
+          :to="`/empower/${skill.slug}`"
+          class="emp__card"
         >
-          <button
-            type="button"
-            class="emp__summary"
-            :aria-expanded="openSlug === skill.slug"
-            :aria-controls="`skill-panel-${skill.slug}`"
-            @click="toggle(skill.slug)"
-          >
-            <img
-              :src="skill.preview.thumbGif"
-              :alt="`${skill.name} silent preview`"
-              class="emp__thumb"
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="emp__meta">
-              <span class="br-meta emp__cat">{{ skill.tier }} · {{ skill.category }}</span>
-              <h2 class="emp__name br-display">{{ skill.name }}</h2>
-              <p class="emp__tag">{{ skill.tagline }}</p>
-            </div>
-            <span class="emp__chev" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </button>
-
-          <div
-            v-if="openSlug === skill.slug"
-            :id="`skill-panel-${skill.slug}`"
-            class="emp__body"
-          >
-            <div class="emp__info">
-              <ul class="emp__hi">
-                <li v-for="h in skill.highlights" :key="h">{{ h }}</li>
-              </ul>
-              <EdSkillLaunchBar :skill="skill" />
-              <NuxtLink :to="`/empower/${skill.slug}`" class="br-meta emp__full">
-                Open dedicated page →
-              </NuxtLink>
-            </div>
-            <div class="emp__stage">
-              <EdSkillPreviewStage :skill="skill" />
-            </div>
+          <div class="emp__thumb">
+            <img :src="skill.preview.thumbGif" :alt="skill.name" loading="lazy" />
           </div>
-        </article>
+          <div class="emp__body">
+            <h2 class="emp__name">{{ skill.name }}</h2>
+            <p class="emp__tag">{{ skill.tagline }}</p>
+          </div>
+        </NuxtLink>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.emp { background: var(--paper); color: var(--ink); padding: 20px var(--hub-gutter, 16px) 92px; }
-.emp__wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
-.emp__head { display: grid; gap: 6px; }
-.emp__kicker { color: var(--accent-text); display: block; margin-bottom: 4px; }
-.emp__title-row { display: flex; align-items: baseline; gap: 10px; }
-.emp__title { font-size: clamp(28px, 4.2vw, 44px); margin: 0; line-height: 1; }
-.emp__count { color: var(--muted); }
-
-.emp__list { display: grid; gap: 10px; }
-.emp__item {
-  border-radius: 16px;
-  background: var(--br-ink);
-  color: var(--br-paper);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-  transition: border-color 0.18s ease;
-}
-.emp__item:hover,
-.emp__item.is-open {
-  border-color: rgba(255, 212, 59, 0.45);
+.emp {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 28px) 84px;
 }
 
-.emp__summary {
-  width: 100%;
-  padding: 12px 16px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
+.emp__wrap {
+  max-width: 880px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 28px;
-  gap: 14px;
-  align-items: center;
+  gap: 20px;
 }
-@media (max-width: 600px) {
-  .emp__summary {
-    grid-template-columns: 88px minmax(0, 1fr) 24px;
-    padding: 10px 12px;
-    gap: 10px;
-  }
+
+.emp__title {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 50px);
+  line-height: 0.96;
+}
+
+.emp__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .emp__grid { grid-template-columns: 1fr; }
+}
+
+.emp__card {
+  display: grid;
+  align-content: start;
+  border-radius: 15px;
+  overflow: hidden;
+  background: var(--br-ink);
+  color: #FFFFFF;
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.emp__card:hover {
+  transform: translateY(-2px);
+  border-color: #FFD43B;
 }
 
 .emp__thumb {
-  width: 112px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 9px;
-  background: #0B0B0D;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  display: block;
-}
-@media (max-width: 600px) {
-  .emp__thumb { width: 88px; height: 52px; }
-}
-
-.emp__meta { display: grid; gap: 3px; min-width: 0; }
-.emp__cat { color: var(--br-sun); font-size: 10.5px; }
-.emp__name { font-size: clamp(20px, 2.5vw, 26px); margin: 0; line-height: 1.05; color: var(--br-paper); }
-.emp__tag {
-  margin: 0;
-  font: 400 13.5px/1.35 var(--font-ui);
-  color: rgba(247, 241, 228, 0.74);
-  white-space: nowrap;
+  aspect-ratio: 16 / 9;
+  background: #0D0D10;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
-
-.emp__chev {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(247, 241, 228, 0.65);
-  transition: transform 0.2s ease, color 0.15s ease;
-}
-.emp__item.is-open .emp__chev {
-  transform: rotate(180deg);
-  color: #FFD43B;
+.emp__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .emp__body {
-  padding: 4px 16px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 16px 16px;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
-  gap: 18px;
-  align-items: start;
+  gap: 4px;
 }
-@media (max-width: 820px) {
-  .emp__body {
-    grid-template-columns: 1fr;
-    padding: 8px 12px 16px;
-    gap: 14px;
-  }
-}
-
-.emp__info { display: grid; gap: 12px; padding-top: 10px; }
-.emp__hi {
+.emp__name {
   margin: 0;
-  padding-left: 16px;
-  display: grid;
-  gap: 6px;
+  font: 700 17px/1.2 var(--font-mono);
+  color: #FFD43B;
+}
+.emp__tag {
+  margin: 0;
   font: 400 13.5px/1.4 var(--font-ui);
-  color: rgba(247, 241, 228, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
-.emp__full {
-  color: rgba(247, 241, 228, 0.72);
-  text-decoration: none;
-  justify-self: start;
-}
-.emp__full:hover { color: #FFD43B; }
-.emp__stage { padding-top: 10px; }
 </style>

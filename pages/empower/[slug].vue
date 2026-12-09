@@ -7,7 +7,7 @@ const skill = computed(() => getLlmSkill(String(route.params.slug || '')) ?? LLM
 useSeoMeta({
   title: () => `${skill.value.name} · Empower · Entertrainer`,
   description: () => skill.value.tagline,
-  ogTitle: () => `${skill.value.name} · Any LLM Skill`,
+  ogTitle: () => `${skill.value.name} · Entertrainer`,
   ogDescription: () => skill.value.tagline
 })
 </script>
@@ -16,46 +16,71 @@ useSeoMeta({
   <div class="sk">
     <div class="sk__wrap">
       <NuxtLink to="/empower" class="sk__back br-meta">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span>All skills</span>
+        <span>Empower</span>
       </NuxtLink>
 
       <header class="sk__head">
-        <span class="br-meta sk__kicker">{{ skill.tier }} · {{ skill.category }}</span>
-        <h1 class="sk__title br-display">{{ skill.name }}</h1>
-        <p class="sk__desc">{{ skill.description }}</p>
+        <h1 class="sk__title">{{ skill.name }}</h1>
+        <p class="sk__tag">{{ skill.tagline }}</p>
       </header>
 
-      <div class="sk__showcase">
-        <EdSkillPreviewStage :skill="skill" />
-      </div>
+      <EdSkillPreviewStage :skill="skill" />
 
       <div class="sk__launch">
         <EdSkillLaunchBar :skill="skill" />
       </div>
-
-      <section class="sk__box" aria-label="What this skill does">
-        <p class="br-meta sk__box-h">What it does</p>
-        <ul class="sk__list">
-          <li v-for="h in skill.highlights" :key="h">{{ h }}</li>
-        </ul>
-      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.sk { background: var(--paper); color: var(--ink); padding: 18px var(--hub-gutter, 16px) 84px; }
-.sk__wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
-.sk__back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; justify-self: start; }
-.sk__kicker { color: var(--accent-text); display: block; margin-bottom: 6px; }
-.sk__title { font-size: clamp(34px, 5vw, 56px); margin: 0; line-height: 0.96; }
-.sk__desc { margin: 10px 0 0; font: 400 15.5px/1.55 var(--font-ui); color: var(--muted); max-width: 62ch; }
-.sk__showcase { width: 100%; }
-.sk__launch { padding: 20px; border-radius: 16px; background: var(--br-ink); color: var(--br-paper); }
-.sk__box { padding: 18px 20px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); }
-.sk__box-h { color: var(--muted); margin: 0 0 10px; }
-.sk__list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font: 400 14.5px/1.45 var(--font-ui); }
+.sk {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(18px, 3vw, 32px) clamp(16px, 3vw, 28px) 84px;
+}
+
+.sk__wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.sk__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  justify-self: start;
+}
+.sk__back:hover { color: var(--ink); }
+
+.sk__head {
+  display: grid;
+  gap: 4px;
+}
+
+.sk__title {
+  margin: 0;
+  font: 800 clamp(28px, 4.5vw, 44px)/1.05 var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.sk__tag {
+  margin: 0;
+  font: 400 15px/1.45 var(--font-ui);
+  color: var(--muted);
+}
+
+.sk__launch {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--br-ink);
+  color: var(--br-paper);
+}
 </style>

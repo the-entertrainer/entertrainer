@@ -136,6 +136,35 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
         duration: '0:33'
       }
     }
+  },
+  {
+    slug: 'mind-glitch-sunk-cost-fallacy',
+    series: 'mind-glitch',
+    title: 'The Sunk Cost Fallacy',
+    dek: 'Why your brain chains you to a bad choice just to protect the time you already lost — and how letting go opens the better road.',
+    poster: '/videos/elevate/mind-glitch-sunk-cost-fallacy-poster.jpg',
+    chapters: [
+      { time: 0, label: 'Waiting in Vain' },
+      { time: 7, label: 'The Sunk Cost Trap' },
+      { time: 14, label: 'Chained to Past Effort' },
+      { time: 20, label: 'The Better Road' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/mind-glitch-sunk-cost-fallacy.mp4',
+        vtt: '/videos/elevate/mind-glitch-sunk-cost-fallacy.vtt',
+        duration: '0:30'
+      },
+      hi: {
+        label: 'Hindi',
+        nativeLabel: 'हिन्दी',
+        video: '/videos/elevate/mind-glitch-sunk-cost-fallacy-hi.mp4',
+        vtt: '/videos/elevate/mind-glitch-sunk-cost-fallacy-hi.vtt',
+        duration: '0:30'
+      }
+    }
   }
 ]
 

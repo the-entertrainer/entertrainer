@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   ELEVATE_VIDEOS,
+  MIND_GLITCH_VIDEOS,
   SKEETCH_EXPLAINS_VIDEOS,
   ELEVATE_ORIGINALS_VIDEOS,
   getElevateVideo
@@ -10,6 +11,7 @@ const route = useRoute()
 
 function initialSlug(): string {
   const s = String(route.query.series || '')
+  if (s === 'mind-glitch' && MIND_GLITCH_VIDEOS[0]) return MIND_GLITCH_VIDEOS[0].slug
   if (s === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) return ELEVATE_ORIGINALS_VIDEOS[0].slug
   if (s === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) return SKEETCH_EXPLAINS_VIDEOS[0].slug
   return ELEVATE_VIDEOS[0]!.slug
@@ -25,16 +27,24 @@ const stageRef = ref<HTMLElement | null>(null)
 watch(() => route.query.series, (s) => {
   const val = String(s || '')
   playingSkeetchIntro.value = false
-  if (val === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) activeSlug.value = ELEVATE_ORIGINALS_VIDEOS[0].slug
+  if (val === 'mind-glitch' && MIND_GLITCH_VIDEOS[0]) activeSlug.value = MIND_GLITCH_VIDEOS[0].slug
+  else if (val === 'elevate-originals' && ELEVATE_ORIGINALS_VIDEOS[0]) activeSlug.value = ELEVATE_ORIGINALS_VIDEOS[0].slug
   else if (val === 'skeetch-explains' && SKEETCH_EXPLAINS_VIDEOS[0]) activeSlug.value = SKEETCH_EXPLAINS_VIDEOS[0].slug
 })
 
-const activeSeriesLabel = computed(() =>
-  featured.value.series === 'skeetch-explains' ? 'SKEETCH EXPLAINS' : 'ENTERTRAINER ORIGINALS'
-)
+const activeSeriesLabel = computed(() => {
+  if (featured.value.series === 'mind-glitch') return 'MIND GLITCH'
+  if (featured.value.series === 'skeetch-explains') return 'SKEETCH EXPLAINS'
+  return 'ENTERTRAINER ORIGINALS'
+})
 
 const activeSeriesIndex = computed(() => {
-  const list = featured.value.series === 'skeetch-explains' ? SKEETCH_EXPLAINS_VIDEOS : ELEVATE_ORIGINALS_VIDEOS
+  const list =
+    featured.value.series === 'mind-glitch'
+      ? MIND_GLITCH_VIDEOS
+      : featured.value.series === 'skeetch-explains'
+        ? SKEETCH_EXPLAINS_VIDEOS
+        : ELEVATE_ORIGINALS_VIDEOS
   return Math.max(0, list.findIndex((v) => v.slug === featured.value.slug))
 })
 
@@ -111,6 +121,37 @@ useSeoMeta({
           >
             <span class="stream__chn">0{{ i + 1 }}</span>
             <span class="stream__cht">{{ ch.label }}</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="stream__shelf" aria-label="Mind Glitch series">
+        <div class="stream__shelf-head">
+          <h2 class="stream__shelf-title">Mind Glitch</h2>
+          <span class="stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Episodes · 3D Psychology Shorts</span>
+        </div>
+
+        <div class="stream__grid" role="list">
+          <button
+            v-for="(v, idx) in MIND_GLITCH_VIDEOS"
+            :key="v.slug"
+            type="button"
+            class="stream__card"
+            :class="{ 'is-active': !playingSkeetchIntro && v.slug === activeSlug }"
+            role="listitem"
+            @click="selectEpisode(v.slug)"
+          >
+            <div class="stream__thumb">
+              <img :src="v.poster" :alt="v.title" loading="lazy" />
+              <div class="stream__scrim" />
+              <span v-if="!playingSkeetchIntro && v.slug === activeSlug" class="stream__now">PLAYING</span>
+              <span v-else class="stream__play" aria-hidden="true">▶</span>
+              <span class="stream__badge">{{ v.tracks.en.duration }}</span>
+            </div>
+            <div class="stream__info">
+              <span class="stream__card-num">EP 0{{ idx + 1 }} · MIND GLITCH</span>
+              <span class="stream__card-title">{{ v.title }}</span>
+            </div>
           </button>
         </div>
       </section>

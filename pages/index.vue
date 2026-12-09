@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ELEVATE_ORIGINALS_VIDEOS, SKEETCH_EXPLAINS_VIDEOS } from '~/content/elevate-videos'
+import { ELEVATE_ORIGINALS_VIDEOS, MIND_GLITCH_VIDEOS, SKEETCH_EXPLAINS_VIDEOS } from '~/content/elevate-videos'
 import { LLM_SKILLS } from '~/content/skills'
 import { useContentStore } from '~/stores/content'
 
@@ -16,6 +16,13 @@ const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'li
 const { openGame: openWotd } = useDailyWord()
 
 const elevateSeries = [
+  {
+    id: 'mind-glitch',
+    title: 'Mind Glitch',
+    meta: `${MIND_GLITCH_VIDEOS.length} Episodes · 3D Psychology Shorts`,
+    poster: '/videos/elevate/mind-glitch-dunning-kruger-poster.jpg',
+    to: '/elevate?series=mind-glitch'
+  },
   {
     id: 'elevate-originals',
     title: 'Entertrainer Originals',

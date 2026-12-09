@@ -1,5 +1,5 @@
 export type VideoLang = 'en' | 'hi'
-export type ElevateSeriesId = 'skeetch-explains' | 'elevate-originals'
+export type ElevateSeriesId = 'mind-glitch' | 'skeetch-explains' | 'elevate-originals'
 
 export interface VideoTrack {
   label: string
@@ -23,6 +23,70 @@ export interface ElevateVideo {
 }
 
 export const ELEVATE_VIDEOS: ElevateVideo[] = [
+  {
+    slug: 'mind-glitch-zeigarnik-effect',
+    series: 'mind-glitch',
+    title: 'The Zeigarnik Effect',
+    dek: 'Why one unfinished task hijacks your mind at 2 AM while ten completed ones vanish — and the one-line trick that closes the open mental tab.',
+    poster: '/videos/elevate/mind-glitch-zeigarnik-effect-poster.jpg',
+    chapters: [
+      { time: 0, label: 'Open Mental Tabs' },
+      { time: 6, label: 'The Zeigarnik Effect' },
+      { time: 14, label: 'Closing the Loop' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/mind-glitch-zeigarnik-effect.mp4',
+        vtt: '/videos/elevate/mind-glitch-zeigarnik-effect.vtt',
+        duration: '0:25'
+      }
+    }
+  },
+  {
+    slug: 'mind-glitch-bamboo-principle',
+    series: 'mind-glitch',
+    title: 'The Bamboo Tree Principle',
+    dek: 'For four straight years a Chinese bamboo seed shows nothing above ground while building an invisible root network — then shoots up 90 feet in six weeks.',
+    poster: '/videos/elevate/mind-glitch-bamboo-principle-poster.jpg',
+    chapters: [
+      { time: 0, label: 'Four Silent Years' },
+      { time: 8, label: 'Invisible Roots' },
+      { time: 17, label: 'The 90-Foot Surge' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/mind-glitch-bamboo-principle.mp4',
+        vtt: '/videos/elevate/mind-glitch-bamboo-principle.vtt',
+        duration: '0:29'
+      }
+    }
+  },
+  {
+    slug: 'mind-glitch-dunning-kruger',
+    series: 'mind-glitch',
+    title: 'The Dunning-Kruger Effect',
+    dek: 'Why learning a little makes you feel like an expert on a tiny hill of confidence — until you step over the ridge and see the real mountain ahead.',
+    poster: '/videos/elevate/mind-glitch-dunning-kruger-poster.jpg',
+    chapters: [
+      { time: 0, label: 'The Instant Expert' },
+      { time: 7, label: 'Hill of Confidence' },
+      { time: 15, label: 'The Real Mountain' },
+      { time: 22, label: 'Where Growth Begins' }
+    ],
+    tracks: {
+      en: {
+        label: 'English',
+        nativeLabel: 'EN',
+        video: '/videos/elevate/mind-glitch-dunning-kruger.mp4',
+        vtt: '/videos/elevate/mind-glitch-dunning-kruger.vtt',
+        duration: '0:32'
+      }
+    }
+  },
   {
     slug: 'skeetch-sharks-older-than-trees',
     series: 'skeetch-explains',
@@ -285,6 +349,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
   }
 ]
 
+export const MIND_GLITCH_VIDEOS = ELEVATE_VIDEOS.filter((v) => v.series === 'mind-glitch')
 export const SKEETCH_EXPLAINS_VIDEOS = ELEVATE_VIDEOS.filter((v) => v.series === 'skeetch-explains')
 export const ELEVATE_ORIGINALS_VIDEOS = ELEVATE_VIDEOS.filter((v) => v.series === 'elevate-originals')
 

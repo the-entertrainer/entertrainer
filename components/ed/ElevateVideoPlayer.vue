@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { getElevateVideo, type VideoLang } from '~/content/elevate-videos'
+import { getElevateVideo, type ElevateVideo, type VideoLang } from '~/content/elevate-videos'
 
-const props = withDefaults(defineProps<{ slug?: string; autoplay?: boolean }>(), { autoplay: false })
-const episode = computed(() => getElevateVideo(props.slug))
+const props = withDefaults(defineProps<{ video?: ElevateVideo; slug?: string; autoplay?: boolean }>(), { autoplay: false })
+const episode = computed(() => props.video ?? getElevateVideo(props.slug))
 
 const lang = ref<VideoLang>('en')
 const videoEl = ref<HTMLVideoElement | null>(null)
@@ -58,7 +58,7 @@ onMounted(() => {
   }
 })
 
-watch(() => props.slug, async () => {
+watch(() => episode.value.slug, async () => {
   if (!hasHindi.value) lang.value = 'en'
   await nextTick()
   const v = videoEl.value

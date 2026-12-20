@@ -152,7 +152,7 @@ watch([topic, total, start, beats], () => localStorage.setItem('et-cue', JSON.st
 .cue__does { margin: 0; color: var(--gray-500); max-width: 60ch; }
 .cue__ctl { display: flex; gap: 14px; align-items: center; }
 .cue__min { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; }
-.cue__min button, .cue__order button { width: 40px; height: 40px; border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--ink); border-radius: 50%; }
+.cue__min button, .cue__order button { width: 44px; height: 44px; border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--ink); border-radius: 50%; }
 .cue__min button:hover, .cue__order button:hover { background: var(--br-sun); }
 .cue__min button:disabled, .cue__order button:disabled { opacity: .3; pointer-events: none; }
 .cue__min output { min-width: 56px; text-align: center; font: 400 22px/1 var(--font-display); }

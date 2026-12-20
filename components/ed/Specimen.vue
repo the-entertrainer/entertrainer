@@ -8,7 +8,7 @@ interface Axis { tag: string; label: string; min: number; max: number; step: num
 interface Face { id: string; name: string; job: string; family: string; sample: string; axes: Axis[]; size: string }
 
 const faces = reactive<Face[]>([
-  { id: 'fraunces', name: 'Fraunces', job: 'Display', family: 'var(--font-display)', sample: 'Entertrainer', size: 'clamp(48px, 7vw, 104px)',
+  { id: 'fraunces', name: 'Fraunces', job: 'Display', family: "'Fraunces', serif", sample: 'Entertrainer', size: 'clamp(48px, 7vw, 104px)',
     axes: [
       { tag: 'opsz', label: 'Optical size', min: 9, max: 144, step: 1, value: 144 },
       { tag: 'wght', label: 'Weight', min: 100, max: 900, step: 1, value: 400 },
@@ -20,7 +20,7 @@ const faces = reactive<Face[]>([
       { tag: 'wght', label: 'Weight', min: 100, max: 900, step: 1, value: 700 },
       { tag: 'wdth', label: 'Width', min: 62, max: 125, step: 1, value: 100 }
     ] },
-  { id: 'serif', name: 'Source Serif 4', job: 'Reading', family: 'var(--font-reading)', sample: 'A paragraph meant to be read.', size: 'clamp(24px, 2.6vw, 36px)',
+  { id: 'serif', name: 'Source Serif 4', job: 'Reading', family: "'Source Serif 4', serif", sample: 'A paragraph meant to be read.', size: 'clamp(24px, 2.6vw, 36px)',
     axes: [
       { tag: 'opsz', label: 'Optical size', min: 8, max: 60, step: 1, value: 20 },
       { tag: 'wght', label: 'Weight', min: 200, max: 900, step: 1, value: 400 }

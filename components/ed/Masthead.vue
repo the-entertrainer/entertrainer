@@ -166,6 +166,7 @@ onMounted(() => {
 @media (hover: hover) { .mh__search:hover { background: var(--signal-field); } }
 .mh__search:active { transform: scale(.96); }
 @media (max-width: 860px) {
+  .mh { --icon: 44px; }
   .mh__kbd { display: none; }
   .mh__search { padding: 0; width: var(--icon); }
 }

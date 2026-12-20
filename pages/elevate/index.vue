@@ -145,11 +145,11 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   min-height: 100svh;
   background: #0D0D10;
   color: #F7F1E4;
-  padding: clamp(16px, 2.6vw, 32px) clamp(14px, 3vw, 28px) 84px;
+  padding: clamp(16px, 2.6vw, 32px) var(--shell-gutter) 84px;
 }
 
 .stream__wrap {
-  max-width: 1020px;
+  max-width: var(--shell-max);
   margin: 0 auto;
   display: grid;
   gap: 34px;

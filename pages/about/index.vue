@@ -319,10 +319,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.ab-hero { margin-inline: calc(50% - 50vw); padding: 0 var(--hub-gutter) clamp(40px, 6vw, 80px); border-bottom: 3px solid var(--ink); }
+.ab-hero { margin-inline: calc(50% - 50vw); padding: 0 var(--shell-gutter) clamp(40px, 6vw, 80px); border-bottom: 3px solid var(--ink); }
 .ab-hero__k { display: flex; justify-content: space-between; gap: 16px; border-top: 3px solid var(--ink); padding-top: 10px; margin: 0; }
 .ab-hero__stage { position: relative; margin-top: clamp(20px, 4vw, 48px); }
-.ab-hero__name { margin: 0; font-size: clamp(88px, 23vw, 420px); line-height: .8; letter-spacing: -.06em; position: relative; z-index: 2; mix-blend-mode: multiply; }
+.ab-hero__name { margin: 0; font-size: clamp(72px, 17vw, 300px); line-height: .8; letter-spacing: -.06em; position: relative; z-index: 2; mix-blend-mode: multiply; }
 .ab-hero__name-2 { text-align: right; }
 .ab-hero__sun.about-story__hero-art { position: absolute; z-index: 1; right: 22%; top: 50%; translate: 0 -50%; width: clamp(180px, 30vw, 520px); max-width: none; aspect-ratio: 1; border-radius: 50%; background: var(--br-sun); box-shadow: 0 0 0 clamp(8px, 1.2vw, 18px) var(--br-sun); margin: 0; }
 .ab-hero__sun.about-story__hero-art :deep(img), .ab-hero__sun.about-story__hero-art :deep(.ed-editorial-image) { border-radius: 50%; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }

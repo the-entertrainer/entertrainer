@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
       <footer>{{ shown.src }}</footer>
     </blockquote>
     <button type="button" class="sq__pause" :aria-pressed="paused" :aria-label="paused ? 'Resume changing verses' : 'Pause changing verses'" data-cursor="" @click="toggle">
-      <i :class="paused ? 'is-play' : 'is-pause'" aria-hidden="true" />
+      <EdSignalIcon :name="paused ? 'play' : 'pause'" />
     </button>
   </figure>
 </template>
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   width: 100%;
   text-align: center;
-  color: var(--ink, var(--br-ink));
+  color: var(--br-ink);
   padding-bottom: 34px;
 }
 .sq__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
   font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
   letter-spacing: -0.028em;
   text-wrap: balance;
-  color: var(--ink, var(--br-ink));
+  color: var(--br-ink);
   text-shadow:
     0 0 18px var(--paper, var(--br-paper)),
     0 0 42px color-mix(in srgb, var(--paper, var(--br-paper)) 85%, transparent);
@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
   margin: 14px 0 0;
   font: italic 400 clamp(13px, 1.1vw, 15.5px)/1.45 var(--font-ui);
   letter-spacing: 0.01em;
-  color: var(--ink, var(--br-ink));
+  color: var(--br-ink);
   opacity: 0.72;
   text-shadow: 0 0 16px var(--paper, var(--br-paper));
 }
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink, var(--br-ink));
+  color: var(--br-ink);
   opacity: 0.68;
   text-shadow: 0 0 14px var(--paper, var(--br-paper));
 }
@@ -273,15 +273,15 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   background: none;
   padding: 0;
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: var(--ink, var(--br-ink));
+  color: var(--br-ink);
   opacity: 0.42;
   transition: opacity 0.25s ease;
   translate: -50% 0;

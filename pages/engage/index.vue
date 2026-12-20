@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { GAMES } from '~/content/family'
+const CARDS = [
+  { id: 'steps', name: 'Stack', href: '/engage/stack', meta: '3D Arcade', line: 'Tap to drop. Only the overlap stays.' },
+  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Optical Illusion', line: 'Stare at the dot. See colours that are not there.' }
+]
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Games about how we learn: Ladder, Pairs, Steps, Afterimage and Word of the Day.',
+  description: 'Play Stack, Word of the Day and Afterimage.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Games about how we learn: Ladder, Pairs, Steps, Afterimage and Word of the Day.'
+  ogDescription: 'Play Stack, Word of the Day and Afterimage.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -19,10 +22,9 @@ onMounted(() => {
   <div class="eng">
     <div class="eng__wrap">
       <h1 class="eng__title br-display">Engage</h1>
-      <p class="eng__intro">Games about how we learn.</p>
 
       <div class="eng__grid">
-        <NuxtLink v-for="game in GAMES" :key="game.id" :to="game.href" class="eng__card">
+        <NuxtLink v-for="game in CARDS" :key="game.id" :to="game.href" class="eng__card">
           <div class="eng__visual" aria-hidden="true">
             <BrandMark :id="game.id" :size="96" />
           </div>

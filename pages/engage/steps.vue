@@ -141,7 +141,7 @@ onMounted(() => {
 .st__n { font-size: 14px; }
 .st__text { font-size: 18px; }
 .st__ctl { display: flex; align-items: center; }
-.st__ctl button { width: 40px; height: 40px; border: 0; background: none; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--ink); }
+.st__ctl button { width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--ink); }
 .st__ctl button:hover { background: var(--br-ink); color: var(--br-paper); }
 .st__ctl button:disabled { opacity: .25; pointer-events: none; }
 .st__grip { width: 40px; height: 48px; display: grid; place-items: center; cursor: grab; color: var(--gray-500); letter-spacing: -3px; touch-action: none; user-select: none; }

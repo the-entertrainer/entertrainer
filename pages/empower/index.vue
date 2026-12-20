@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LLM_SKILLS } from '~/content/skills'
-import { APPS } from '~/content/family'
 
 useSeoMeta({
   title: 'Empower · Entertrainer',
@@ -17,13 +16,6 @@ useSeoMeta({
         <h1 class="emp__title br-display">Empower</h1>
       </header>
 
-      <nav class="emp__apps" aria-label="Empower apps">
-        <NuxtLink v-for="app in APPS" :key="app.id" :to="app.href" class="emp__app">
-          <BrandMark :id="app.id" :size="44" />
-          <span class="emp__app-name">{{ app.name }}</span>
-          <span class="emp__app-line">{{ app.line }}</span>
-        </NuxtLink>
-      </nav>
 
       <div class="emp__grid">
         <NuxtLink
@@ -69,10 +61,10 @@ useSeoMeta({
 
 .emp__apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 700px) { .emp__apps { grid-template-columns: 1fr; } }
-.emp__app { display: grid; gap: 8px; padding: 18px; border: 1.5px solid var(--ink); border-radius: 16px; color: var(--ink); text-decoration: none; background: var(--paper); }
+.emp__app { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line-strong); border-radius: 15px; color: #FFFFFF; text-decoration: none; background: var(--br-ink); }
 .emp__app:hover { box-shadow: 5px 5px 0 var(--ink); }
 .emp__app-name { font: 800 22px/1 var(--font-ui); }
-.emp__app-line { font-size: 14px; color: var(--muted); }
+.emp__app-line { font-size: 14px; color: rgba(255,255,255,.72); }
 .emp__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

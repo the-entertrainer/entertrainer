@@ -77,6 +77,8 @@ const grey = computed(() => phase.value === 'reveal' || phase.value === 'done')
 const running = computed(() => phase.value !== 'idle' && phase.value !== 'done')
 
 let clips: Record<string, string> = {}
+const printSrc = ref('')
+const printGrey = ref('')
 let audio: HTMLAudioElement | null = null
 let token = 0
 let startedAt = 0
@@ -101,10 +103,20 @@ function wait(ms: number, my: number): Promise<void> {
   })
 }
 
+const preloaded: HTMLAudioElement[] = []
+function preloadCountdown() {
+  for (let n = 1; n <= 10; n++) {
+    const a = new Audio(clips[`count-${n}.mp3`])
+    a.preload = 'auto'
+    preloaded.push(a)
+  }
+}
+
 function playClip(file: string, my: number): Promise<void> {
   return new Promise((resolve) => {
-    audio?.pause()
-    audio = new Audio(clips[file])
+    if (!audio) audio = new Audio()
+    audio.pause()
+    audio.src = clips[file]!
     audio.muted = muted.value
     audio.preload = 'auto'
     let settled = false
@@ -138,8 +150,8 @@ async function runCountdown(my: number) {
     if (my !== token) return
     countdown.value = n
     caption.value = ['', undefined]
-    void playClip(`count-${n}.mp3`, my)
-    await wait(1000, my)
+    await Promise.race([playClip(`count-${n}.mp3`, my), wait(1100, my)])
+    await wait(120, my)
     if (n === 5) {
       countdown.value = null
       caption.value = ['Just keep looking', 'looking']
@@ -166,8 +178,14 @@ async function start() {
   countdown.value = null
   loading.value = true
   try {
-    const mod = await import('~/composables/afterimageAudio')
+    const [mod, print] = await Promise.all([
+      import('~/composables/afterimageAudio'),
+      import('~/composables/afterimagePrint')
+    ])
     clips = mod.AFTERIMAGE_AUDIO
+    printSrc.value = print.AFTERIMAGE_INVERTED
+    printGrey.value = print.AFTERIMAGE_GREY
+    preloadCountdown()
   } finally {
     loading.value = false
   }
@@ -260,58 +278,8 @@ const captionParts = computed(() => {
       <!-- The print: colour misbehaves only inside this frame. -->
       <figure class="ai__print">
         <div class="ai__frame">
-          <svg class="ai__scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A park print: trees, grass and a cloudy sky, shown in inverted colours">
-            <defs>
-              <pattern id="ai-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="0" y2="9" stroke="var(--ai-hatch)" stroke-width="1.4" opacity="0.09" />
-              </pattern>
-            </defs>
-            <rect width="1200" height="430" fill="var(--ai-sky)" />
-            <g fill="var(--ai-cloud)">
-              <ellipse cx="190" cy="95" rx="135" ry="34" />
-              <ellipse cx="275" cy="72" rx="88" ry="28" />
-              <ellipse cx="885" cy="70" rx="152" ry="36" />
-              <ellipse cx="990" cy="96" rx="94" ry="27" />
-              <ellipse cx="565" cy="54" rx="104" ry="25" />
-              <ellipse cx="425" cy="150" rx="80" ry="19" opacity="0.75" />
-              <ellipse cx="1080" cy="164" rx="84" ry="19" opacity="0.75" />
-            </g>
-            <rect y="420" width="1200" height="280" fill="var(--ai-grass)" />
-            <g fill="var(--ai-shadow)" opacity="0.55">
-              <polygon points="120,700 335,700 215,455 163,455" />
-              <polygon points="430,700 665,700 545,450 488,450" />
-              <polygon points="760,700 1015,700 880,452 813,452" />
-              <polygon points="1020,700 1200,700 1120,460 1073,460" />
-            </g>
-            <g fill="var(--ai-trunk)">
-              <rect x="178" y="330" width="20" height="140" rx="8" />
-              <rect x="505" y="300" width="26" height="165" rx="9" />
-              <rect x="838" y="320" width="22" height="148" rx="8" />
-              <rect x="1088" y="350" width="16" height="118" rx="7" />
-              <rect x="52" y="365" width="14" height="105" rx="6" />
-            </g>
-            <g fill="var(--ai-canopy)">
-              <circle cx="188" cy="285" r="105" />
-              <circle cx="120" cy="330" r="72" />
-              <circle cx="258" cy="330" r="76" />
-              <circle cx="518" cy="240" r="128" />
-              <circle cx="425" cy="300" r="86" />
-              <circle cx="612" cy="300" r="90" />
-              <circle cx="849" cy="272" r="112" />
-              <circle cx="770" cy="325" r="78" />
-              <circle cx="932" cy="325" r="80" />
-              <circle cx="1096" cy="315" r="82" />
-              <circle cx="59" cy="330" r="64" />
-            </g>
-            <g fill="var(--ai-leaf)" opacity="0.8">
-              <circle cx="150" cy="245" r="42" />
-              <circle cx="465" cy="195" r="52" />
-              <circle cx="800" cy="230" r="45" />
-              <circle cx="1062" cy="282" r="34" />
-              <circle cx="575" cy="268" r="36" />
-            </g>
-            <rect width="1200" height="700" fill="url(#ai-hatch)" />
-          </svg>
+          <div v-if="printSrc" class="ai__scene" role="img" aria-label="A realistic park photograph shown in inverted colours" :style="{ backgroundImage: `url(${grey ? printGrey : printSrc})` }" />
+          <div v-else class="ai__scene ai__scene--empty" aria-hidden="true" />
           <span v-if="running" class="ai__dot" aria-hidden="true" />
           <span v-if="countdown !== null" class="ai__count" aria-live="polite">{{ countdown }}</span>
         </div>
@@ -404,7 +372,11 @@ const captionParts = computed(() => {
   width: 100%;
   height: 100%;
   display: block;
+  background-size: cover;
+  background-position: center;
+  user-select: none;
 }
+.ai__scene--empty { background: var(--br-ink); }
 .ai__dot {
   position: absolute;
   left: 50%;
@@ -555,5 +527,10 @@ const captionParts = computed(() => {
 <style>
 /* During fixation the sun cursor must not cover captions or controls. */
 html.ai-playing .br-cursor { display: none !important; }
+/* Clean screen during fixation: shell header, kin and pager step away. */
+html.ai-playing .as__head,
+html.ai-playing .as__kin,
+html.ai-playing .as__pager { display: none !important; }
+html.ai-playing .as { padding-top: 18px; }
 html.ai-playing, html.ai-playing button { cursor: auto; }
 </style>

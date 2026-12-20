@@ -69,6 +69,7 @@ const paused = ref(false)
 const muted = ref(false)
 const captionsOn = ref(true)
 const caption = ref<[string, string?]>(['', undefined])
+const activeWord = ref(-1)
 const countdown = ref<number | null>(null)
 const progress = ref(0)
 const loading = ref(false)
@@ -139,7 +140,15 @@ async function playSegment(seg: Segment, my: number) {
   if (my !== token) return
   const slice = (duration * 1000) / seg.captions.length
   seg.captions.forEach((cap, i) => {
-    void wait(i * slice, my).then(() => { if (my === token) caption.value = cap })
+    const words = cap[0].split(' ').length
+    void wait(i * slice, my).then(() => {
+      if (my !== token) return
+      caption.value = cap
+      activeWord.value = 0
+      for (let w = 1; w < words; w++) {
+        void wait((slice / words) * w, my).then(() => { if (my === token) activeWord.value = w })
+      }
+    })
   })
   await playClip(seg.clip, my)
 }
@@ -265,15 +274,9 @@ onBeforeUnmount(() => {
 })
 
 const captionParts = computed(() => {
-  const [text, highlight] = caption.value
-  if (!text || !highlight) return [{ text, hot: false }]
-  const i = text.toLowerCase().indexOf(highlight.toLowerCase())
-  if (i < 0) return [{ text, hot: false }]
-  return [
-    { text: text.slice(0, i), hot: false },
-    { text: text.slice(i, i + highlight.length), hot: true },
-    { text: text.slice(i + highlight.length), hot: false },
-  ]
+  const [text] = caption.value
+  if (!text) return []
+  return text.split(' ').map((word, i) => ({ text: word, hot: i === activeWord.value, done: i < activeWord.value }))
 })
 </script>
 
@@ -297,9 +300,7 @@ const captionParts = computed(() => {
 
       <!-- Captions sit on paper, under the print, never over the scene. -->
       <p v-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
-        <template v-for="(part, i) in captionParts" :key="i">
-          <span :class="{ hot: part.hot }">{{ part.text }}</span>
-        </template>
+        <template v-for="(part, i) in captionParts" :key="i"><span :class="{ hot: part.hot, done: part.done }">{{ part.text }}</span>{{ i < captionParts.length - 1 ? ' ' : '' }}</template>
       </p>
       <p v-else-if="running && paused" class="ai__caption">Paused. Your eyes get a rest.</p>
 
@@ -309,10 +310,10 @@ const captionParts = computed(() => {
         </button>
         <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start"><EdSignalIcon name="restart" /> Play again</button>
         <template v-else>
-          <button type="button" class="ai__ctl" @click="setPaused(!paused)"><EdSignalIcon :name="paused ? 'play' : 'pause'" /> {{ paused ? 'Resume' : 'Pause' }}</button>
-          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute"><EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /> {{ muted ? 'Voice off' : 'Voice on' }}</button>
-          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn"><EdSignalIcon name="captions" /> Captions</button>
-          <button type="button" class="ai__ctl" @click="restart"><EdSignalIcon name="restart" /> Restart</button>
+          <button type="button" class="ai__ctl" :aria-label="paused ? 'Resume' : 'Pause'" @click="setPaused(!paused)"><EdSignalIcon :name="paused ? 'play' : 'pause'" /></button>
+          <button type="button" class="ai__ctl" :aria-pressed="muted" :aria-label="muted ? 'Voice off' : 'Voice on'" @click="toggleMute"><EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /></button>
+          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" aria-label="Captions" @click="captionsOn = !captionsOn"><EdSignalIcon name="captions" /></button>
+          <button type="button" class="ai__ctl" aria-label="Restart" @click="restart"><EdSignalIcon name="restart" /></button>
         </template>
         <span class="ai__note br-meta">Sound on · about a minute · keep still</span>
       </div>
@@ -437,6 +438,8 @@ const captionParts = computed(() => {
   font: 400 clamp(21px, 3vw, 28px)/1.3 var(--font-display);
   color: var(--ink);
 }
+.ai__caption span { transition: background-color .18s ease, color .18s ease; border-radius: 4px; }
+.ai__caption .done { opacity: .55; }
 .ai__caption .hot {
   background: var(--br-sun);
   color: var(--br-ink);
@@ -480,9 +483,10 @@ const captionParts = computed(() => {
 .ai__ctl {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: transparent;
@@ -511,9 +515,9 @@ const captionParts = computed(() => {
   .ai__print { width: 100%; padding: 8px; box-shadow: 5px 5px 0 var(--ink); }
   .ai__cap { padding-top: 8px; font-size: 9px; }
   .ai__caption { font-size: 19px; line-height: 1.35; min-height: 2.7em; width: 100%; padding: 0 6px; }
-  .ai__controls { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .ai__controls { display: flex; justify-content: center; width: 100%; gap: 10px; }
   .ai__play { grid-column: 1 / -1; justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
-  .ai__ctl { justify-content: center; min-height: 48px; padding: 0 10px; font-size: 13px; }
+  .ai__ctl { width: 44px; height: 44px; }
   .ai__note { grid-column: 1 / -1; text-align: center; }
   .ai__count { font-size: 64px; }
   .ai__dot { width: 16px; height: 16px; margin: -8px 0 0 -8px; }

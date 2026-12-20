@@ -34,7 +34,7 @@ const LAB_INDEX = SLIDES.findIndex(s => s.id === 'lab')
 
 const BG_COLORS = ['#182533', '#1E2E3E', '#22384A', '#35D0C4', '#1A2836', '#2A4258', '#284A5A', '#58A6FF']
 
-definePageMeta({ layout: false, pageTransition: { name: 'st-fade', mode: 'out-in' } })
+definePageMeta({ pageTransition: { name: 'st-fade', mode: 'out-in' } })
 useHead({
   // Space Grotesk and IBM Plex Mono are self-hosted by the site now (see
   // assets/css/fonts.css), so this module only fetches the one face the

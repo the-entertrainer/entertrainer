@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LAB_NAV } from '~/utils/labNav'
-definePageMeta({ layout: false })
 useSeoMeta({ title: 'G05 — Primary', robots: 'noindex' })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;600&display=swap' }] })
 const K = 'ENTERTRAINER'

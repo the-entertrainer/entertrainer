@@ -5,7 +5,6 @@ useSeoMeta({ title: 'Glass lab', robots: 'noindex, nofollow' })
 // Navigate to /glass-lab directly. Colours stay random (Shuffle); the "Copy
 // config" button emits the non-colour settings to paste back so the live
 // Backdrop can be tuned to match. Matches the arkon.digital demo's controls.
-definePageMeta({ layout: false })
 useHead({ title: 'Glass Lab' })
 
 const canvas = ref<HTMLCanvasElement | null>(null)

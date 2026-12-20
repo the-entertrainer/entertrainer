@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LAB_NAV } from '~/utils/labNav'
-definePageMeta({ layout: false })
 useSeoMeta({ title: 'G01 — Prism', robots: 'noindex' })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;700&display=swap' }] })
 </script>

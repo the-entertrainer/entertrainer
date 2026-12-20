@@ -5,7 +5,6 @@
  */
 import '~/assets/css/whatto.css'
 
-definePageMeta({ layout: false })
 
 useSeoMeta({
   title: 'Whatto · Engage',

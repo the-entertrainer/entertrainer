@@ -1,5 +1,4 @@
 <script setup lang="ts">
-definePageMeta({ layout: false })
 /**
  * THE MIND READER — Engage parlor trick.
  * Visual DNA shared with Stack: cream/ink/yellow, floating chrome, soft CTAs.

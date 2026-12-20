@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { GAMES } from '~/content/family'
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Play Stack, Word of the Day and Afterimage.',
+  description: 'Games about how we learn: Ladder, Pairs, Steps, Afterimage and Word of the Day.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Play Stack, Word of the Day and Afterimage.'
+  ogDescription: 'Games about how we learn: Ladder, Pairs, Steps, Afterimage and Word of the Day.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -18,27 +19,21 @@ onMounted(() => {
   <div class="eng">
     <div class="eng__wrap">
       <h1 class="eng__title br-display">Engage</h1>
+      <p class="eng__intro">Games about how we learn.</p>
 
       <div class="eng__grid">
-        <!-- 01 · Stack -->
-        <NuxtLink to="/engage/stack" class="eng__card">
+        <NuxtLink v-for="game in GAMES" :key="game.id" :to="game.href" class="eng__card">
           <div class="eng__visual" aria-hidden="true">
-            <svg viewBox="0 0 320 150" class="eng__svg">
-              <rect x="64" y="108" width="192" height="22" rx="5" fill="#161618" />
-              <rect x="78" y="82" width="164" height="22" rx="5" fill="#2A2823" />
-              <rect x="94" y="56" width="132" height="22" rx="5" fill="#FFD43B" />
-              <rect x="118" y="30" width="106" height="22" rx="5" fill="#E8542A" />
-            </svg>
+            <BrandMark :id="game.id" :size="96" />
           </div>
           <div class="eng__body">
-            <span class="br-meta eng__tag">3D Arcade</span>
-            <h2 class="eng__name">Stack</h2>
-            <p class="eng__line">Tap to drop. Only the overlap stays.</p>
-            <span class="eng__cta">Play Stack</span>
+            <span class="br-meta eng__tag">{{ game.meta }}</span>
+            <h2 class="eng__name">{{ game.name }}</h2>
+            <p class="eng__line">{{ game.line }}</p>
+            <span class="eng__cta">Play {{ game.name }}</span>
           </div>
         </NuxtLink>
 
-        <!-- 02 · Word of the Day -->
         <NuxtLink to="/engage/word-of-the-day" class="eng__card">
           <div class="eng__visual eng__visual--wotd" aria-hidden="true">
             <div class="eng__tiles">
@@ -54,36 +49,6 @@ onMounted(() => {
             <span class="eng__cta">{{ hydrated && solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
           </div>
         </NuxtLink>
-
-        <!-- 03 · Afterimage -->
-        <NuxtLink to="/engage/afterimage" class="eng__card">
-          <div class="eng__visual eng__visual--after" aria-hidden="true">
-            <svg viewBox="0 0 320 150" class="eng__svg">
-              <rect width="320" height="150" fill="#F7F1E4" />
-              <rect width="320" height="86" fill="#2F5BD8" />
-              <circle cx="272" cy="34" r="17" fill="#FFD43B" />
-              <g fill="#12110F">
-                <circle cx="72" cy="74" r="34" />
-                <circle cx="160" cy="62" r="42" />
-                <circle cx="248" cy="74" r="34" />
-                <rect x="68" y="96" width="8" height="30" />
-                <rect x="156" y="96" width="8" height="30" />
-                <rect x="244" y="96" width="8" height="30" />
-              </g>
-              <g stroke="#F7F1E4" stroke-width="1.6" opacity="0.5">
-                <path d="M48 58 L84 92 M62 50 L98 86 M128 42 L172 88 M146 36 L190 82 M224 58 L260 92 M238 50 L274 86" />
-              </g>
-              <rect y="122" width="320" height="4" fill="#12110F" />
-              <circle cx="160" cy="75" r="6" fill="#E8112D" stroke="#F7F1E4" stroke-width="2" />
-            </svg>
-          </div>
-          <div class="eng__body">
-            <span class="br-meta eng__tag">Optical Illusion</span>
-            <h2 class="eng__name">Afterimage</h2>
-            <p class="eng__line">Stare at the dot. See colours that are not there.</p>
-            <span class="eng__cta">Play Afterimage</span>
-          </div>
-        </NuxtLink>
       </div>
     </div>
   </div>
@@ -92,6 +57,7 @@ onMounted(() => {
 <style scoped>
 .eng { background: var(--paper); color: var(--ink); padding: 20px var(--shell-gutter) 92px; max-width: var(--shell-max); margin: 0 auto; }
 .eng__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+.eng__intro { margin: 0; color: var(--muted); font-size: 17px; }
 .eng__title { font-size: clamp(32px, 5vw, 52px); margin: 0; line-height: 0.96; }
 .eng__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1020px) { .eng__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

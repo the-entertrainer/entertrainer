@@ -1,7 +1,7 @@
 <template>
   <div class="screen active" style="display:flex;flex-direction:column;min-height:100dvh">
     <div class="topbar">
-      <button type="button" class="icon-btn" aria-label="Back" @click="goBack">←</button>
+      <button type="button" class="icon-btn" aria-label="Back" @click="goBack"><EdSignalIcon name="arrow-left" /></button>
       <button type="button" class="title" @click="rename">{{ title }}</button>
       <button type="button" class="icon-btn" aria-label="Undo" @click="ed()?.undo()">↶</button>
       <button type="button" class="icon-btn" aria-label="Redo" @click="ed()?.redo()">↷</button>

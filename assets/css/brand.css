@@ -108,7 +108,7 @@ html[data-reduce-motion="on"].dp-turning .dp-wipe::after { animation: none; }
   opacity: 0;
   transition: opacity .2s;
 }
-.br-cursor.is-link .br-cursor__ring { width: 64px; height: 64px; }
+.br-cursor.is-link .br-cursor__ring { width: 40px; height: 40px; }
 .br-cursor.is-label .br-cursor__ring { width: 96px; height: 96px; mix-blend-mode: normal; }
 .br-cursor.is-label .br-cursor__label { opacity: 1; }
 .br-cursor.is-label .br-cursor__dot { opacity: 0; }

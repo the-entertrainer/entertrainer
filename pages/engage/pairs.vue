@@ -115,7 +115,7 @@ onBeforeUnmount(() => clearInterval(timer))
 .pr__inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s var(--br-ease); }
 .pr__card.up .pr__inner { transform: rotateY(180deg); }
 .pr__back, .pr__face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; display: flex; }
-.pr__back { background: var(--br-ink); align-items: center; justify-content: center; background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--br-sun) 18%, transparent) 0 30%, transparent 31%); transition: transform .3s var(--br-ease); }
+.pr__back { background: var(--br-ink); align-items: center; justify-content: center; transition: transform .3s var(--br-ease); }
 .pr__card:hover:not(.up) .pr__back { transform: translateY(-4px); }
 .pr__face { transform: rotateY(180deg); flex-direction: column; justify-content: space-between; text-align: left; padding: clamp(10px, 1.4vw, 18px); background: var(--br-paper); border: 1px solid var(--ink); font: 400 clamp(15px, 1.7vw, 24px)/1.12 var(--font-display); letter-spacing: -.01em; }
 .pr__card.meaning .pr__face { font: 400 clamp(12px, 1.15vw, 16px)/1.3 var(--font-ui); }

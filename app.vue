@@ -135,6 +135,7 @@ onBeforeUnmount(() => theme.dispose())
           <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
         </main>
                 <EdFooter />
+        <BrandTabBar />
       </template>
 
       <div class="u-grain" aria-hidden="true" />

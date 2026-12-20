@@ -1,5 +1,4 @@
 <script setup lang="ts">
-definePageMeta({ layout: false })
 /**
  * STACK — portrait WebGL arcade for Engage.
  * Real Three.js orthographic stacker (Ketchapp-class): alternating X/Z,

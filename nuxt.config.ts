@@ -206,7 +206,7 @@ export default defineNuxtConfig({
     '/tools/better-emails': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/tools/cadence': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/tools/storygen': { headers: { 'X-Robots-Tag': 'noindex' } },
-    '/tools/compose': { headers: { 'X-Robots-Tag': 'noindex' } },
+    '/compose': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/engage/stack': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/engage/read-my-mind': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/engage/astroclock': { headers: { 'X-Robots-Tag': 'noindex' } },

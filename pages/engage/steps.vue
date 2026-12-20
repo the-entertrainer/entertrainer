@@ -99,8 +99,8 @@ onMounted(() => {
             <span class="st__n br-meta">{{ i + 1 }}</span>
             <span class="st__text">{{ puzzle.steps[s] }}</span>
             <span class="st__ctl">
-              <button type="button" :disabled="i === 0 || solved" :aria-label="`Move “${puzzle.steps[s]}” up`" @click="swap(i, i - 1)">↑</button>
-              <button type="button" :disabled="i === order.length - 1 || solved" :aria-label="`Move “${puzzle.steps[s]}” down`" @click="swap(i, i + 1)">↓</button>
+              <button type="button" :disabled="i === 0 || solved" :aria-label="`Move “${puzzle.steps[s]}” up`" @click="swap(i, i - 1)"><EdSignalIcon name="chevron-up" /></button>
+              <button type="button" :disabled="i === order.length - 1 || solved" :aria-label="`Move “${puzzle.steps[s]}” down`" @click="swap(i, i + 1)"><EdSignalIcon name="chevron-down" /></button>
               <span class="st__grip" aria-hidden="true" data-cursor="Drag" @pointerdown="down($event, i)">⋮⋮</span>
             </span>
           </li>
@@ -113,7 +113,7 @@ onMounted(() => {
           </template>
           <template v-else>
             <span class="st__win">In order. {{ scores[idx] }} points.</span>
-            <button v-if="idx < PUZZLES.length - 1" type="button" class="fx-btn fx-btn--sun" data-cursor="Next" @click="load(idx + 1)">Next puzzle →</button>
+            <button v-if="idx < PUZZLES.length - 1" type="button" class="fx-btn fx-btn--sun" data-cursor="Next" @click="load(idx + 1)">Next puzzle <EdSignalIcon name="arrow" /></button>
             <button v-else type="button" class="fx-btn fx-btn--sun" @click="load(0)">Back to the first</button>
           </template>
         </div>

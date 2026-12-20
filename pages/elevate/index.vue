@@ -124,7 +124,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
               </div>
             </button>
             <div class="stream__card-foot">
-              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__card-link br-meta">Open page →</NuxtLink>
+              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__card-link br-meta">Open page <EdSignalIcon name="arrow" /></NuxtLink>
               <button
                 type="button"
                 class="stream__card-share br-meta"

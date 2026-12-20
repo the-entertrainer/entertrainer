@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LAB_NAV } from '~/utils/labNav'
-definePageMeta({ layout: false })
 useSeoMeta({ title: 'G10 — Graphite', robots: 'noindex' })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap' }] })
 const K = 'NAVEEN JOSE'

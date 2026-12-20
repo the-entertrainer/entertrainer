@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LAB_NAV } from '~/utils/labNav'
-definePageMeta({ layout: false })
 useSeoMeta({ title: 'G08 — Dune', robots: 'noindex' })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap' }] })
 const K = 'Since the hotel floor'

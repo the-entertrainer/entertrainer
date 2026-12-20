@@ -1,7 +1,7 @@
 <template>
   <div class="reader" :class="{ open }">
     <div class="bar">
-      <button type="button" class="icon-btn" aria-label="Close" @click="$emit('close')">←</button>
+      <button type="button" class="icon-btn" aria-label="Close" @click="$emit('close')"><EdSignalIcon name="arrow-left" /></button>
       <strong style="flex:1">Preview</strong>
     </div>
     <div class="scroll">

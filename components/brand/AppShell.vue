@@ -34,6 +34,9 @@ useSeoMeta({
   title: () => `${me.value.name} · Entertrainer`,
   description: () => me.value.dek,
   ogTitle: () => `${me.value.name} · Entertrainer`,
+  ogDescription: () => me.value.dek,
+  description: () => me.value.dek,
+  ogTitle: () => `${me.value.name} · Entertrainer`,
   ogDescription: () => me.value.line
 })
 
@@ -95,7 +98,7 @@ onMounted(() => {
 .as__back:hover { text-decoration: underline; }
 .as__title { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); margin-top: clamp(28px, 5vw, 64px); }
 .as__sun { width: clamp(64px, 9vw, 128px); height: auto; }
-.as__name { font-size: clamp(48px, 7vw, 110px); margin: 0; min-width: 0; }
+.as__name { font-size: clamp(44px, 5.8vw, 88px); margin: 0; min-width: 0; }
 .as__line { font: 400 clamp(20px, 2.2vw, 30px)/1.25 var(--font-display); max-width: 30ch; margin: 24px 0 0; }
 .as__steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 28px; color: var(--ink); }
 .as__steps b { color: var(--br-sun-deep); font-weight: 600; margin-right: 4px; }

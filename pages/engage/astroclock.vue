@@ -2,7 +2,6 @@
 import type { Root } from 'react-dom/client'
 import '@astroclock/styles/astroclock.css'
 
-definePageMeta({ layout: false })
 
 useSeoMeta({
   title: 'AstroClock · Engage',

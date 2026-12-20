@@ -161,6 +161,9 @@ function trackProgress(my: number) {
 
 async function start() {
   const my = ++token
+  phase.value = 'adapt'
+  caption.value = ['', undefined]
+  countdown.value = null
   loading.value = true
   try {
     const mod = await import('~/composables/afterimageAudio')
@@ -421,7 +424,9 @@ const captionParts = computed(() => {
   font: 800 clamp(56px, 10vw, 104px)/1 var(--font-display);
   letter-spacing: -0.04em;
   color: var(--br-sun);
-  text-shadow: 3px 3px 0 var(--ink);
+  background: var(--br-ink);
+  padding: 0 0.22em;
+  border-radius: 12px;
   pointer-events: none;
 }
 .ai__cap {

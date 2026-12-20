@@ -6,7 +6,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: false })
 const route = useRoute()
 const src = computed(() => {
   const slug = Array.isArray(route.params.slug) ? route.params.slug.join('/') : route.params.slug

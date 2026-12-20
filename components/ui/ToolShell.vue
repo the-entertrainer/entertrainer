@@ -15,7 +15,7 @@ defineProps<{
     <div class="ts__inner">
       <header class="ts__head">
         <div class="ts__top">
-          <NuxtLink to="/empower" class="t-mono ts__back u-underline">← Empower</NuxtLink>
+          <NuxtLink to="/empower" class="t-mono ts__back u-underline"><EdSignalIcon name="arrow-left" /> Empower</NuxtLink>
         </div>
         <h1 class="ts__title">
           <slot name="title">{{ title }}</slot>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { LAB_NAV } from '~/utils/labNav'
-definePageMeta({ layout: false })
 useSeoMeta({ title: 'G07 — Neon Grid', robots: 'noindex' })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap' }] })
 const K = '// NAVEEN JOSE'

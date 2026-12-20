@@ -1,7 +1,7 @@
 <!-- Paper Signal line icon: use named geometric icons instead of emoji or miscellaneous glyphs. -->
 <script setup lang="ts">
 /** Design reminder — one-weight black line geometry, cobalt colour supplied by the parent when active. */
-withDefaults(defineProps<{ name: 'arrow' | 'arrow-left' | 'external' | 'check' | 'menu' | 'close' | 'sun' | 'moon' | 'settings' | 'word' | 'search' | 'play' | 'pause' | 'volume' | 'volume-off' | 'captions' | 'restart' }>(), {})
+withDefaults(defineProps<{ name: 'arrow' | 'arrow-left' | 'external' | 'check' | 'menu' | 'close' | 'sun' | 'moon' | 'settings' | 'word' | 'search' | 'play' | 'pause' | 'volume' | 'volume-off' | 'captions' | 'restart' | 'chevron-up' | 'chevron-down' | 'star' }>(), {})
 </script>
 
 <template>
@@ -26,6 +26,9 @@ withDefaults(defineProps<{ name: 'arrow' | 'arrow-left' | 'external' | 'check' |
     <svg v-else-if="name === 'volume-off'" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" /><path d="m16 9.5 5 5m0-5-5 5" /></svg>
     <svg v-else-if="name === 'captions'" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M7 12h4M7 15.5h7M14 12h3" /></svg>
     <svg v-else-if="name === 'restart'" viewBox="0 0 24 24"><path d="M4.5 9a8 8 0 1 1-.6 6" /><path d="M4 4.5V9h4.5" /></svg>
+    <svg v-else-if="name === 'chevron-up'" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></svg>
+    <svg v-else-if="name === 'chevron-down'" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+    <svg v-else-if="name === 'star'" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" /></svg>
     <svg v-else viewBox="0 0 24 24"><path d="M20 15.2A8.4 8.4 0 0 1 8.8 4 8.4 8.4 0 1 0 20 15.2Z" /></svg>
   </span>
 </template>

@@ -45,7 +45,7 @@ const sections: {
     key: 'engage',
     num: '03',
     title: 'Engage',
-    hint: 'Stack · Word of the Day',
+    hint: 'Stack · Word of the Day · Afterimage',
     to: '/engage',
     cta: 'Open Engage'
   }

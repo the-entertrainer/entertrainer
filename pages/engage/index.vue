@@ -1,9 +1,9 @@
 <script setup lang="ts">
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Play Stack and Word of the Day.',
+  description: 'Play Stack, Word of the Day and Afterimage.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Play Stack and Word of the Day.'
+  ogDescription: 'Play Stack, Word of the Day and Afterimage.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -54,6 +54,29 @@ onMounted(() => {
             <span class="eng__cta">{{ hydrated && solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
           </div>
         </NuxtLink>
+
+        <!-- 03 · Afterimage -->
+        <NuxtLink to="/engage/afterimage" class="eng__card">
+          <div class="eng__visual eng__visual--after" aria-hidden="true">
+            <svg viewBox="0 0 320 150" class="eng__svg">
+              <rect width="320" height="82" fill="#E8641C" />
+              <rect y="82" width="320" height="68" fill="#A03D8F" />
+              <circle cx="70" cy="72" r="34" fill="#5B2A86" />
+              <circle cx="160" cy="62" r="42" fill="#6D35A0" />
+              <circle cx="252" cy="72" r="34" fill="#5B2A86" />
+              <rect x="66" y="92" width="8" height="26" fill="#E8DCC8" />
+              <rect x="156" y="92" width="8" height="26" fill="#E8DCC8" />
+              <rect x="248" y="92" width="8" height="26" fill="#E8DCC8" />
+              <circle cx="160" cy="75" r="6" fill="#E8112D" stroke="#FFFFFF" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="eng__body">
+            <span class="br-meta eng__tag">Optical Illusion</span>
+            <h2 class="eng__name">Afterimage</h2>
+            <p class="eng__line">Stare at the dot. See colours that are not there.</p>
+            <span class="eng__cta">Play Afterimage</span>
+          </div>
+        </NuxtLink>
       </div>
     </div>
   </div>
@@ -91,6 +114,8 @@ onMounted(() => {
   padding: 10px;
 }
 .eng__svg { width: 100%; height: auto; display: block; }
+.eng__visual--after { padding: 0; overflow: hidden; }
+.eng__visual--after .eng__svg { height: 100%; }
 .eng__tiles { display: flex; gap: 10px; }
 .eng__tile {
   width: 50px;

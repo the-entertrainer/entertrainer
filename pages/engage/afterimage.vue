@@ -258,11 +258,11 @@ const captionParts = computed(() => {
           <svg class="ai__scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A park print: trees, grass and a cloudy sky, shown in inverted colours">
             <defs>
               <pattern id="ai-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="0" y2="9" stroke="#12110F" stroke-width="1.4" opacity="0.16" />
+                <line x1="0" y1="0" x2="0" y2="9" stroke="var(--ai-hatch)" stroke-width="1.4" opacity="0.16" />
               </pattern>
             </defs>
-            <rect width="1200" height="430" fill="#3E7FC4" />
-            <g fill="#F7F1E4">
+            <rect width="1200" height="430" fill="var(--ai-sky)" />
+            <g fill="var(--ai-cloud)">
               <ellipse cx="190" cy="95" rx="135" ry="34" />
               <ellipse cx="275" cy="72" rx="88" ry="28" />
               <ellipse cx="885" cy="70" rx="152" ry="36" />
@@ -271,21 +271,21 @@ const captionParts = computed(() => {
               <ellipse cx="425" cy="150" rx="80" ry="19" opacity="0.75" />
               <ellipse cx="1080" cy="164" rx="84" ry="19" opacity="0.75" />
             </g>
-            <rect y="420" width="1200" height="280" fill="#3F8F2E" />
-            <g fill="#256B1B" opacity="0.55">
+            <rect y="420" width="1200" height="280" fill="var(--ai-grass)" />
+            <g fill="var(--ai-shadow)" opacity="0.55">
               <polygon points="120,700 335,700 215,455 163,455" />
               <polygon points="430,700 665,700 545,450 488,450" />
               <polygon points="760,700 1015,700 880,452 813,452" />
               <polygon points="1020,700 1200,700 1120,460 1073,460" />
             </g>
-            <g fill="#4A3423">
+            <g fill="var(--ai-trunk)">
               <rect x="178" y="330" width="20" height="140" rx="8" />
               <rect x="505" y="300" width="26" height="165" rx="9" />
               <rect x="838" y="320" width="22" height="148" rx="8" />
               <rect x="1088" y="350" width="16" height="118" rx="7" />
               <rect x="52" y="365" width="14" height="105" rx="6" />
             </g>
-            <g fill="#2E6B21">
+            <g fill="var(--ai-canopy)">
               <circle cx="188" cy="285" r="105" />
               <circle cx="120" cy="330" r="72" />
               <circle cx="258" cy="330" r="76" />
@@ -298,7 +298,7 @@ const captionParts = computed(() => {
               <circle cx="1096" cy="315" r="82" />
               <circle cx="59" cy="330" r="64" />
             </g>
-            <g fill="#5DA244" opacity="0.8">
+            <g fill="var(--ai-leaf)" opacity="0.8">
               <circle cx="150" cy="245" r="42" />
               <circle cx="465" cy="195" r="52" />
               <circle cx="800" cy="230" r="45" />
@@ -348,7 +348,34 @@ const captionParts = computed(() => {
 </template>
 
 <style scoped>
-.ai { display: grid; gap: 20px; justify-items: center; }
+.ai {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  /* Authored inverted palette. CSS filter on the SVG did not apply
+     reliably in the site shell, so the print carries its own colours:
+     orange sky, violet trees, magenta grass. */
+  --ai-sky: #E07B2A;
+  --ai-cloud: #2A3A4A;
+  --ai-grass: #A03D8F;
+  --ai-shadow: #C45AA8;
+  --ai-trunk: #C8D4DE;
+  --ai-canopy: #5B2A86;
+  --ai-leaf: #8A5AB8;
+  --ai-hatch: #F7F1E4;
+}
+.ai.is-grey {
+  --ai-sky: #B4B4B4;
+  --ai-cloud: #F0F0F0;
+  --ai-grass: #8A8A8A;
+  --ai-shadow: #6E6E6E;
+  --ai-trunk: #666666;
+  --ai-canopy: #484848;
+  --ai-leaf: #767676;
+  --ai-hatch: #222222;
+}
+/* Long one-word name: keep the shell title inside a phone viewport. */
+:deep(.as__name) { font-size: clamp(42px, 12.5vw, var(--br-giant)); }
 .ai__print {
   position: relative;
   width: min(100%, 920px);
@@ -369,12 +396,6 @@ const captionParts = computed(() => {
   width: 100%;
   height: 100%;
   display: block;
-  /* Inverted park: orange sky, violet trees, magenta grass. */
-  filter: invert(1) hue-rotate(180deg) saturate(1.3);
-}
-.is-grey .ai__scene {
-  /* The reveal. No transition — the cut is the illusion. */
-  filter: grayscale(1) contrast(1.05);
 }
 .ai__dot {
   position: absolute;

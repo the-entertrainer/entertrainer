@@ -1,95 +1,183 @@
 <script setup lang="ts">
 /**
- * Realistic sun for the home hero: granulated photosphere (SVG turbulence),
- * limb darkening, irregular corona streamers and prominences.
- * Pure SVG/CSS, no images, respects reduced motion.
+ * Photorealistic burning sun — real 3D (Three.js WebGL).
+ * A sphere with a custom GLSL photosphere: animated fbm granulation,
+ * sunspots, limb darkening, fresnel corona shell, ember particles.
+ * Falls back to a CSS disc if WebGL is unavailable.
  */
+const host = ref<HTMLElement | null>(null)
+const failed = ref(false)
+let cleanup: (() => void) | null = null
+
+onMounted(async () => {
+  if (!host.value) return
+  try {
+    const THREE = await import('three')
+    const el = host.value
+    const size = () => Math.min(el.clientWidth || 420, 560)
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setSize(size(), size())
+    el.appendChild(renderer.domElement)
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
+    camera.position.z = 4.6
+
+    const uniforms = { uTime: { value: 0 } }
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: `
+        varying vec3 vPos; varying vec3 vNormal; varying vec3 vView;
+        void main() {
+          vPos = position;
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying vec3 vPos; varying vec3 vNormal; varying vec3 vView;
+        uniform float uTime;
+        float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.1,0.17,0.13)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+        float noise(vec3 x){
+          vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
+          return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),
+                         mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                     mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),
+                         mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+        }
+        float fbm(vec3 p){
+          float v = 0.0; float a = 0.55;
+          for(int i=0;i<6;i++){ v += a*noise(p); p = p*2.03 + vec3(1.7); a *= 0.55; }
+          return v;
+        }
+        void main(){
+          vec3 p = normalize(vPos);
+          float t = uTime * 0.035;
+          float gran = fbm(p*7.0 + vec3(t, t*0.6, -t));
+          float cells = fbm(p*22.0 - vec3(t*1.6));
+          float spot = smoothstep(0.68, 0.8, fbm(p*3.2 + vec3(4.7)));
+          float heat = clamp(gran*0.85 + cells*0.55, 0.0, 1.35);
+          vec3 deep = vec3(0.72, 0.24, 0.015);
+          vec3 mid = vec3(1.0, 0.55, 0.05);
+          vec3 hot = vec3(1.0, 0.86, 0.38);
+          vec3 white = vec3(1.0, 0.98, 0.88);
+          vec3 col = mix(deep, mid, smoothstep(0.15, 0.62, heat));
+          col = mix(col, hot, smoothstep(0.62, 0.95, heat));
+          col = mix(col, white, smoothstep(0.98, 1.25, heat));
+          col = mix(col, vec3(0.35,0.12,0.02), spot*0.55);
+          float mu = clamp(dot(normalize(vNormal), normalize(vView)), 0.0, 1.0);
+          float limb = pow(mu, 0.55);
+          col *= mix(0.42, 1.12, limb);
+          col += vec3(1.0, 0.45, 0.05) * pow(1.0-mu, 3.0) * 0.55;
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    })
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.32, 96, 96), sunMat)
+    scene.add(sun)
+
+    const coronaMat = new THREE.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      vertexShader: `
+        varying vec3 vNormal; varying vec3 vView; varying vec3 vPos;
+        void main(){
+          vPos = position;
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying vec3 vNormal; varying vec3 vView; varying vec3 vPos;
+        uniform float uTime;
+        float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.1,0.17,0.13)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+        float noise(vec3 x){
+          vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
+          return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                     mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+        }
+        void main(){
+          float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.6);
+          float flicker = 0.75 + 0.45 * noise(normalize(vPos)*5.0 + uTime*0.12);
+          vec3 col = mix(vec3(1.0,0.42,0.04), vec3(1.0,0.72,0.16), rim);
+          gl_FragColor = vec4(col, rim * flicker * 0.95);
+        }`
+    })
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.62, 64, 64), coronaMat))
+
+    const count = 420
+    const pos = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      const r = 1.45 + Math.random() * 0.85
+      const th = Math.random() * Math.PI * 2
+      const ph = Math.acos(2 * Math.random() - 1)
+      pos[i*3] = r * Math.sin(ph) * Math.cos(th)
+      pos[i*3+1] = r * Math.cos(ph)
+      pos[i*3+2] = r * Math.sin(ph) * Math.sin(th)
+    }
+    const pgeo = new THREE.BufferGeometry()
+    pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    const embers = new THREE.Points(pgeo, new THREE.PointsMaterial({
+      color: 0xffa028, size: 0.022, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }))
+    scene.add(embers)
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    const clock = new THREE.Clock()
+    const tick = () => {
+      const t = clock.getElapsedTime()
+      uniforms.uTime.value = t
+      if (!reduced) {
+        sun.rotation.y = t * 0.018
+        embers.rotation.y = t * 0.03
+        embers.rotation.x = Math.sin(t * 0.1) * 0.08
+      }
+      renderer.render(scene, camera)
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    const onResize = () => renderer.setSize(size(), size())
+    window.addEventListener('resize', onResize)
+    cleanup = () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
+      renderer.dispose()
+      el.innerHTML = ''
+    }
+  } catch {
+    failed.value = true
+  }
+})
+onBeforeUnmount(() => cleanup?.())
 </script>
 
 <template>
-  <div class="sun" aria-hidden="true">
-    <svg class="sun__svg" viewBox="0 0 600 600">
-      <defs>
-        <radialGradient id="sun-disc" cx="46%" cy="44%" r="58%">
-          <stop offset="0%" stop-color="#FFF3C4" />
-          <stop offset="34%" stop-color="#FFD94D" />
-          <stop offset="62%" stop-color="#FFAA1E" />
-          <stop offset="86%" stop-color="#F0760A" />
-          <stop offset="100%" stop-color="#D95404" />
-        </radialGradient>
-        <radialGradient id="sun-limb" cx="50%" cy="50%" r="50%">
-          <stop offset="72%" stop-color="#7A2E00" stop-opacity="0" />
-          <stop offset="94%" stop-color="#7A2E00" stop-opacity="0.34" />
-          <stop offset="100%" stop-color="#5C1E00" stop-opacity="0.55" />
-        </radialGradient>
-        <radialGradient id="sun-corona" cx="50%" cy="50%" r="50%">
-          <stop offset="58%" stop-color="#FFC233" stop-opacity="0.55" />
-          <stop offset="74%" stop-color="#FF9A1F" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#FF8A00" stop-opacity="0" />
-        </radialGradient>
-        <filter id="sun-granule" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.055 0.07" numOctaves="4" seed="7" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.22  0 0 0 0 0.02  0.9 0.9 0.9 0 -0.85" />
-          <feComposite operator="in" in2="SourceGraphic" />
-        </filter>
-        <filter id="sun-granule2" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.11 0.13" numOctaves="3" seed="19" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.86  0 0 0 0 0.45  0.8 0.8 0.8 0 -0.95" />
-          <feComposite operator="in" in2="SourceGraphic" />
-        </filter>
-        <filter id="sun-soft"><feGaussianBlur stdDeviation="7" /></filter>
-        <filter id="sun-soft2"><feGaussianBlur stdDeviation="16" /></filter>
-        <clipPath id="sun-clip"><circle cx="300" cy="300" r="196" /></clipPath>
-      </defs>
-
-      <circle class="sun__glow" cx="300" cy="300" r="298" fill="url(#sun-corona)" />
-      <g class="sun__streamers" filter="url(#sun-soft2)" fill="#FFB52E" opacity="0.5">
-        <path d="M300 96 L322 300 L278 300 Z" />
-        <path d="M492 168 L330 322 L292 282 Z" />
-        <path d="M508 408 L318 330 L306 288 Z" />
-        <path d="M300 508 L282 300 L326 300 Z" />
-        <path d="M104 430 L286 326 L312 292 Z" />
-        <path d="M96 176 L284 284 L318 318 Z" />
-      </g>
-      <g class="sun__prom" fill="none" stroke="#FF7A08" stroke-linecap="round">
-        <path d="M150 178 Q104 128 138 84" stroke-width="7" opacity="0.75" />
-        <path d="M468 196 Q522 160 508 104" stroke-width="6" opacity="0.65" />
-        <path d="M452 438 Q512 472 492 528" stroke-width="7" opacity="0.7" />
-        <path d="M142 442 Q92 478 118 532" stroke-width="5" opacity="0.55" />
-      </g>
-
-      <circle cx="300" cy="300" r="196" fill="url(#sun-disc)" />
-      <g clip-path="url(#sun-clip)">
-        <circle class="sun__gran sun__gran--a" cx="300" cy="300" r="196" fill="#F0760A" filter="url(#sun-granule)" opacity="0.5" />
-        <circle class="sun__gran sun__gran--b" cx="300" cy="300" r="196" fill="#FFE9A3" filter="url(#sun-granule2)" opacity="0.55" />
-        <ellipse cx="238" cy="238" rx="118" ry="86" fill="#FFF8DC" opacity="0.5" filter="url(#sun-soft2)" />
-        <circle cx="300" cy="300" r="196" fill="url(#sun-limb)" />
-      </g>
-      <circle cx="300" cy="300" r="196" fill="none" stroke="#FFC94D" stroke-width="2.5" opacity="0.8" />
-    </svg>
+  <div ref="host" class="sun3d" aria-hidden="true">
+    <div v-if="failed" class="sun3d__fallback" />
   </div>
 </template>
 
 <style scoped>
-.sun {
+.sun3d {
   position: relative;
-  width: clamp(300px, 44vw, 480px);
+  width: clamp(320px, 46vw, 520px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.sun__svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.sun__glow { animation: sun-breathe 9s ease-in-out infinite; transform-origin: 300px 300px; }
-.sun__streamers { animation: sun-spin 140s linear infinite; transform-origin: 300px 300px; }
-.sun__prom { animation: sun-prom 7s ease-in-out infinite alternate; }
-.sun__gran--a { animation: sun-gran 11s ease-in-out infinite alternate; }
-.sun__gran--b { animation: sun-gran 8s ease-in-out infinite alternate-reverse; }
-@keyframes sun-breathe { 0%,100% { opacity: .82; transform: scale(1); } 50% { opacity: 1; transform: scale(1.035); } }
-@keyframes sun-spin { to { transform: rotate(360deg); } }
-@keyframes sun-prom { from { opacity: .55; } to { opacity: 1; } }
-@keyframes sun-gran { from { opacity: .34; } to { opacity: .62; } }
-@media (prefers-reduced-motion: reduce) {
-  .sun__glow, .sun__streamers, .sun__prom, .sun__gran { animation: none; }
+.sun3d :deep(canvas) { display: block; }
+.sun3d__fallback {
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #FFF3C4, #FFD94D 38%, #FFAA1E 68%, #D95404 100%);
+  box-shadow: 0 0 80px rgba(255, 170, 30, 0.55);
 }
 </style>

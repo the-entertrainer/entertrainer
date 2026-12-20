@@ -178,6 +178,17 @@ const sections: {
                     <span class="hm__gm-sub">Daily Puzzle</span>
                   </div>
                 </NuxtLink>
+                <NuxtLink to="/engage/afterimage" class="hm__gm" style="--i: 2">
+                  <div class="hm__gm-vis hm__gm-vis--after" aria-hidden="true">
+                    <span class="hm__ring" />
+                    <span class="hm__ring hm__ring--in" />
+                    <span class="hm__dot" />
+                  </div>
+                  <div class="hm__gm-info">
+                    <span class="hm__gm-name">Afterimage</span>
+                    <span class="hm__gm-sub">Optical Illusion</span>
+                  </div>
+                </NuxtLink>
               </div>
               <div class="hm__bar">
                 <span class="br-meta hm__bar-note">Instant browser play</span>
@@ -457,8 +468,11 @@ const sections: {
 /* Engage Games Preview Grid */
 .hm__gm-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+@media (max-width: 1020px) {
+  .hm__gm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .hm__gm {
   display: flex;
@@ -506,6 +520,22 @@ const sections: {
 .hm__blk--3 { width: 40px; background: #161618; }
 
 .hm__gm-vis--wotd { gap: 3px; }
+.hm__gm-vis--after { position: relative; }
+.hm__ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid #161618;
+  border-radius: 50%;
+}
+.hm__ring--in { width: 19px; height: 19px; }
+.hm__dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #E8112D;
+}
 .hm__tile {
   width: 15px;
   height: 18px;

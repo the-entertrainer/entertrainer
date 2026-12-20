@@ -82,7 +82,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'engage',
     label: 'Engage',
     title: 'Engage · Entertrainer',
-    description: 'Play Stack and Word of the Day.',
+    description: 'Play Stack, Word of the Day and Afterimage.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Entertrainer Engage.'
   },
@@ -93,6 +93,14 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     description: 'Tap to drop. Only the overlap stays.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Stack 3D arcade game on Entertrainer.'
+  },
+  '/engage/afterimage': {
+    key: 'afterimage',
+    label: 'Afterimage · Engage',
+    title: 'Afterimage · Engage · Entertrainer',
+    description: 'Stare at the dot. See colours that are not there.',
+    image: `${SITE_URL}/og-card-2026d.png`,
+    imageAlt: 'Afterimage optical illusion on Entertrainer.'
   },
   '/colophon': {
     key: 'colophon',

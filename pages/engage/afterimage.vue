@@ -1,97 +1,67 @@
 <script setup lang="ts">
 /**
- * Afterimage — Engage app
- * Colour-afterimage optical illusion with recorded voice guidance.
- * Immersive full-bleed pattern, following /engage/stack:
- * no site header/footer, back chevron top-left, title overlay,
- * signal-yellow PLAY pill. Tokens mirror assets/css/main.css.
+ * Afterimage — Engage game.
+ * A colour-afterimage illusion inside the family shell: the print on
+ * paper is the only place colour is allowed to misbehave. Everything
+ * around it follows DESIGN.md (cream paper, ink, one sun yellow,
+ * Fraunces display, mono meta) and the cover look in AGENTS.md.
  *
- * Recorded voice clips are embedded in composables/afterimageAudio.ts
- * (one per phase + one per countdown number for exact sync).
+ * Voice clips are recorded narration, one per phase and one per
+ * countdown number. They are embedded as data URIs in
+ * composables/afterimageAudio.ts because the GitHub connector push
+ * route is text-only; the module is loaded lazily on Play so the
+ * clips never weigh down the page for anyone who does not start.
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { AFTERIMAGE_AUDIO } from '~/composables/afterimageAudio'
-
-useSeoMeta({
-  title: 'Afterimage · Engage',
-  description: 'Stare at the red dot, then see colours that are not there. A one-minute colour-afterimage illusion, guided by voice.',
-  ogTitle: 'Afterimage · Engage',
-  ogDescription: 'Stare at the red dot, then see colours that are not there.',
-  ogUrl: 'https://entertrainer.in/engage/afterimage',
-})
-
-// Immersive page: opt out of the publication layout, like Stack.
-// If the layout is named differently in this repo, adjust here.
-definePageMeta({ layout: false })
+definePageMeta({ pageTransition: { name: 'fade', mode: 'out-in' } })
 
 type Phase = 'idle' | 'adapt' | 'countdown' | 'reveal' | 'done'
 
-
 interface Segment {
   clip: string
-  /** caption chunks shown across the clip, [text, highlightWord] */
   captions: Array<[string, string?]>
 }
 
-const ADAPT_SEGMENTS: Segment[] = [
-  {
-    clip: '01-intro.mp3',
-    captions: [
-      ['I am going to make you see', 'see'],
-      ['colours that are not really there', 'colours'],
-      ['Every colour in this picture is wrong', 'wrong'],
-      ['The sky is orange. The trees are purple.', 'orange'],
-      ['Your own brain is going to fix it', 'brain'],
-    ],
-  },
-  {
-    clip: '02-rules.mp3',
-    captions: [
-      ['Stare at the red dot', 'red dot'],
-      ['in the middle of the picture', 'middle'],
-      ['Try not to blink', 'blink'],
-      ['Keep your phone as still as you can', 'still'],
-      ['The steadier your eyes, the stronger this gets', 'stronger'],
-    ],
-  },
-  {
-    clip: '03-preview.mp3',
-    captions: [
-      ['In a few seconds, I will take', 'seconds'],
-      ['all the colour away', 'colour'],
-      ['The picture will turn black and white', 'black and white'],
-      ['But you will still see a blue sky', 'blue sky'],
-      ['dark green leaves, bright green grass', 'green'],
-      ['None of it will really be there', 'None'],
-      ['Just keep staring at the dot', 'staring'],
-    ],
-  },
-  {
-    clip: '04-countdown-intro.mp3',
-    captions: [['Almost there. Keep staring', 'staring']],
-  },
+const ADAPT: Segment[] = [
+  { clip: '01-intro.mp3', captions: [
+    ['I am going to make you see', 'see'],
+    ['colours that are not really there', 'colours'],
+    ['Every colour in this picture is wrong', 'wrong'],
+    ['The sky is orange. The trees are purple.', 'orange'],
+    ['Your own brain is going to fix it', 'brain'],
+  ] },
+  { clip: '02-rules.mp3', captions: [
+    ['Stare at the red dot', 'red dot'],
+    ['in the middle of the picture', 'middle'],
+    ['Try not to blink', 'blink'],
+    ['Keep your phone as still as you can', 'still'],
+    ['The steadier your eyes, the stronger this gets', 'stronger'],
+  ] },
+  { clip: '03-preview.mp3', captions: [
+    ['In a few seconds, I will take', 'seconds'],
+    ['all the colour away', 'colour'],
+    ['The picture will turn black and white', 'black and white'],
+    ['But you will still see a blue sky', 'blue sky'],
+    ['dark green leaves, bright green grass', 'green'],
+    ['None of it will really be there', 'None'],
+    ['Just keep staring at the dot', 'staring'],
+  ] },
+  { clip: '04-countdown-intro.mp3', captions: [['Almost there. Keep staring', 'staring']] },
 ]
 
-const REVEAL_SEGMENTS: Segment[] = [
-  {
-    clip: '06-reveal.mp3',
-    captions: [
-      ['Now. The colour is gone.', 'gone'],
-      ['This is a black and white picture', 'black and white'],
-      ['But look at that blue sky', 'blue sky'],
-      ['The green leaves. The bright grass.', 'green'],
-      ['Your brain painted all of it', 'brain'],
-    ],
-  },
-  {
-    clip: '07-closing.mp3',
-    captions: [
-      ['Blink a few times, and watch it fade', 'fade'],
-      ['That is a colour afterimage', 'afterimage'],
-      ['Your eyes adapted to the wrong colours', 'adapted'],
-      ['so for a moment, grey looked alive', 'alive'],
-    ],
-  },
+const REVEAL: Segment[] = [
+  { clip: '06-reveal.mp3', captions: [
+    ['Now. The colour is gone.', 'gone'],
+    ['This is a black and white picture', 'black and white'],
+    ['But look at that blue sky', 'blue sky'],
+    ['The green leaves. The bright grass.', 'green'],
+    ['Your brain painted all of it', 'brain'],
+  ] },
+  { clip: '07-closing.mp3', captions: [
+    ['Blink a few times, and watch it fade', 'fade'],
+    ['That is a colour afterimage', 'afterimage'],
+    ['Your eyes adapted to the wrong colours', 'adapted'],
+    ['so for a moment, grey looked alive', 'alive'],
+  ] },
 ]
 
 const phase = ref<Phase>('idle')
@@ -101,152 +71,147 @@ const captionsOn = ref(true)
 const caption = ref<[string, string?]>(['', undefined])
 const countdown = ref<number | null>(null)
 const progress = ref(0)
+const loading = ref(false)
 
 const grey = computed(() => phase.value === 'reveal' || phase.value === 'done')
 const running = computed(() => phase.value !== 'idle' && phase.value !== 'done')
 
+let clips: Record<string, string> = {}
 let audio: HTMLAudioElement | null = null
-let timers: ReturnType<typeof setTimeout>[] = []
-let raf = 0
-let runToken = 0
-let pausedAt = 0
-let phaseStartedAt = 0
-let phaseDuration = 0
+let token = 0
+let startedAt = 0
+let pausedTotal = 0
+let pauseBegan = 0
+const TOTAL_MS = 72000
 
-function clearTimers() {
-  timers.forEach(clearTimeout)
-  timers = []
-  cancelAnimationFrame(raf)
-}
-
-function later(fn: () => void, ms: number) {
-  const id = setTimeout(fn, ms)
-  timers.push(id)
-  return id
-}
-
-function playClip(file: string): Promise<void> {
+/** Pause-aware wait: time only counts while running and visible. */
+function wait(ms: number, my: number): Promise<void> {
   return new Promise((resolve) => {
-    const token = runToken
-    audio?.pause()
-    audio = new Audio(AFTERIMAGE_AUDIO[file])
-    audio.muted = muted.value
-    audio.preload = 'auto'
-    const done = () => resolve()
-    audio.addEventListener('ended', done, { once: true })
-    audio.addEventListener('error', done, { once: true })
-    // Safety net: never let a stalled clip hang the activity.
-    later(() => { if (token === runToken) done() }, 30000)
-    audio.play().catch(done)
-  })
-}
-
-async function playSegment(seg: Segment) {
-  const token = runToken
-  const probe = new Audio(AFTERIMAGE_AUDIO[seg.clip])
-  const duration = await new Promise<number>((resolve) => {
-    probe.addEventListener('loadedmetadata', () => resolve(probe.duration || 10), { once: true })
-    probe.addEventListener('error', () => resolve(10), { once: true })
-    later(() => resolve(10), 3000)
-  })
-  if (token !== runToken) return
-  const slice = (duration * 1000) / seg.captions.length
-  seg.captions.forEach((cap, i) => {
-    later(() => { if (token === runToken) caption.value = cap }, i * slice)
-  })
-  await playClip(seg.clip)
-}
-
-async function runCountdown() {
-  const token = runToken
-  phase.value = 'countdown'
-  for (let n = 10; n >= 1; n--) {
-    if (token !== runToken) return
-    countdown.value = n
-    caption.value = ['', undefined]
-    playClip(`count-${n}.mp3`)
-    await waitWhileRunning(1000)
-    if (n === 5) {
-      countdown.value = null
-      caption.value = ['Just keep looking', 'looking']
-      await playClip('05-reminder.mp3')
-    }
-  }
-  countdown.value = null
-}
-
-function waitWhileRunning(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    const started = performance.now()
+    let left = ms
+    let last = performance.now()
     const tick = () => {
-      if (!paused.value && performance.now() - started >= ms) return resolve()
-      if (paused.value) {
-        // Freeze the countdown clock while paused.
-        const shift = performance.now() - started
-        return later(() => waitWhileRunning(ms - shift).then(resolve), 120)
-      }
-      raf = requestAnimationFrame(tick)
+      if (my !== token) return resolve()
+      const now = performance.now()
+      if (!paused.value) left -= now - last
+      last = now
+      if (left <= 0) return resolve()
+      setTimeout(tick, 50)
     }
     tick()
   })
 }
 
+function playClip(file: string, my: number): Promise<void> {
+  return new Promise((resolve) => {
+    audio?.pause()
+    audio = new Audio(clips[file])
+    audio.muted = muted.value
+    audio.preload = 'auto'
+    let settled = false
+    const done = () => { if (!settled) { settled = true; resolve() } }
+    audio.addEventListener('ended', done, { once: true })
+    audio.addEventListener('error', done, { once: true })
+    // A stalled clip must never hang the activity.
+    void wait(30000, my).then(done)
+    audio.play().catch(done)
+  })
+}
+
+async function playSegment(seg: Segment, my: number) {
+  const probe = new Audio(clips[seg.clip])
+  const duration = await new Promise<number>((resolve) => {
+    probe.addEventListener('loadedmetadata', () => resolve(probe.duration || 10), { once: true })
+    probe.addEventListener('error', () => resolve(10), { once: true })
+    setTimeout(() => resolve(10), 3000)
+  })
+  if (my !== token) return
+  const slice = (duration * 1000) / seg.captions.length
+  seg.captions.forEach((cap, i) => {
+    void wait(i * slice, my).then(() => { if (my === token) caption.value = cap })
+  })
+  await playClip(seg.clip, my)
+}
+
+async function runCountdown(my: number) {
+  phase.value = 'countdown'
+  for (let n = 10; n >= 1; n--) {
+    if (my !== token) return
+    countdown.value = n
+    caption.value = ['', undefined]
+    void playClip(`count-${n}.mp3`, my)
+    await wait(1000, my)
+    if (n === 5) {
+      countdown.value = null
+      caption.value = ['Just keep looking', 'looking']
+      await playClip('05-reminder.mp3', my)
+    }
+  }
+  countdown.value = null
+}
+
+function trackProgress(my: number) {
+  const tick = () => {
+    if (my !== token || !running.value) return
+    const elapsed = performance.now() - startedAt - pausedTotal - (paused.value ? performance.now() - pauseBegan : 0)
+    progress.value = Math.min(0.99, Math.max(0, elapsed / TOTAL_MS))
+    requestAnimationFrame(tick)
+  }
+  tick()
+}
+
 async function start() {
-  runToken++
-  const token = runToken
-  clearTimers()
+  const my = ++token
+  loading.value = true
+  try {
+    const mod = await import('~/composables/afterimageAudio')
+    clips = mod.AFTERIMAGE_AUDIO
+  } finally {
+    loading.value = false
+  }
+  if (my !== token) return
   paused.value = false
+  pausedTotal = 0
   progress.value = 0
+  startedAt = performance.now()
   phase.value = 'adapt'
-  phaseStartedAt = performance.now()
-  // ~40s adaptation + ~12s countdown + ~20s reveal, for the progress hairline.
-  phaseDuration = 72000
-  trackProgress(token)
-
-  for (const seg of ADAPT_SEGMENTS) {
-    if (token !== runToken) return
-    await playSegment(seg)
-    await waitWhileRunning(350)
+  trackProgress(my)
+  for (const seg of ADAPT) {
+    if (my !== token) return
+    await playSegment(seg, my)
+    await wait(350, my)
   }
-  if (token !== runToken) return
-  await runCountdown()
-  if (token !== runToken) return
-
-  // The reveal: instant cut, no fade. Same scene, greyscale only.
+  if (my !== token) return
+  await runCountdown(my)
+  if (my !== token) return
+  // The reveal: instant cut, no fade. Same print, greyscale only.
   phase.value = 'reveal'
-  for (const seg of REVEAL_SEGMENTS) {
-    if (token !== runToken) return
-    await playSegment(seg)
-    await waitWhileRunning(300)
+  for (const seg of REVEAL) {
+    if (my !== token) return
+    await playSegment(seg, my)
+    await wait(300, my)
   }
-  if (token !== runToken) return
+  if (my !== token) return
   phase.value = 'done'
   caption.value = ['', undefined]
   progress.value = 1
 }
 
-function trackProgress(token: number) {
-  const tick = () => {
-    if (token !== runToken || phase.value === 'done' || phase.value === 'idle') return
-    if (!paused.value) {
-      progress.value = Math.min(0.99, (performance.now() - phaseStartedAt) / phaseDuration)
-    } else {
-      phaseStartedAt += 50
-    }
-    raf = requestAnimationFrame(tick)
-  }
-  tick()
-}
-
-function togglePause() {
-  if (!running.value) return
-  paused.value = !paused.value
-  if (paused.value) {
-    pausedAt = performance.now()
+function setPaused(next: boolean) {
+  if (!running.value || paused.value === next) return
+  paused.value = next
+  if (next) {
+    pauseBegan = performance.now()
     audio?.pause()
   } else {
+    pausedTotal += performance.now() - pauseBegan
     audio?.play().catch(() => {})
   }
+}
+
+function onVisibility() {
+  // Fixation cannot survive a hidden tab; pause honestly instead of
+  // letting the clock run and quietly ruining the illusion.
+  if (document.hidden) setPaused(true)
 }
 
 function toggleMute() {
@@ -255,8 +220,7 @@ function toggleMute() {
 }
 
 function restart() {
-  runToken++
-  clearTimers()
+  token++
   audio?.pause()
   countdown.value = null
   caption.value = ['', undefined]
@@ -265,10 +229,11 @@ function restart() {
   phase.value = 'idle'
 }
 
+onMounted(() => document.addEventListener('visibilitychange', onVisibility))
 onBeforeUnmount(() => {
-  runToken++
-  clearTimers()
+  token++
   audio?.pause()
+  document.removeEventListener('visibilitychange', onVisibility)
 })
 
 const captionParts = computed(() => {
@@ -285,193 +250,133 @@ const captionParts = computed(() => {
 </script>
 
 <template>
-  <main class="afterimage" :class="{ 'is-grey': grey }">
-    <!-- Back to Engage, same chrome as Stack -->
-    <NuxtLink to="/engage" class="back" aria-label="Back to Engage">‹</NuxtLink>
+  <BrandAppShell id="afterimage">
+    <div class="ai" :class="{ 'is-grey': grey }">
+      <!-- The print: colour misbehaves only inside this frame. -->
+      <figure class="ai__print">
+        <div class="ai__frame">
+          <svg class="ai__scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A park print: trees, grass and a cloudy sky, shown in inverted colours">
+            <defs>
+              <pattern id="ai-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#12110F" stroke-width="1.4" opacity="0.16" />
+              </pattern>
+            </defs>
+            <rect width="1200" height="430" fill="#3E7FC4" />
+            <g fill="#F7F1E4">
+              <ellipse cx="190" cy="95" rx="135" ry="34" />
+              <ellipse cx="275" cy="72" rx="88" ry="28" />
+              <ellipse cx="885" cy="70" rx="152" ry="36" />
+              <ellipse cx="990" cy="96" rx="94" ry="27" />
+              <ellipse cx="565" cy="54" rx="104" ry="25" />
+              <ellipse cx="425" cy="150" rx="80" ry="19" opacity="0.75" />
+              <ellipse cx="1080" cy="164" rx="84" ry="19" opacity="0.75" />
+            </g>
+            <rect y="420" width="1200" height="280" fill="#3F8F2E" />
+            <g fill="#256B1B" opacity="0.55">
+              <polygon points="120,700 335,700 215,455 163,455" />
+              <polygon points="430,700 665,700 545,450 488,450" />
+              <polygon points="760,700 1015,700 880,452 813,452" />
+              <polygon points="1020,700 1200,700 1120,460 1073,460" />
+            </g>
+            <g fill="#4A3423">
+              <rect x="178" y="330" width="20" height="140" rx="8" />
+              <rect x="505" y="300" width="26" height="165" rx="9" />
+              <rect x="838" y="320" width="22" height="148" rx="8" />
+              <rect x="1088" y="350" width="16" height="118" rx="7" />
+              <rect x="52" y="365" width="14" height="105" rx="6" />
+            </g>
+            <g fill="#2E6B21">
+              <circle cx="188" cy="285" r="105" />
+              <circle cx="120" cy="330" r="72" />
+              <circle cx="258" cy="330" r="76" />
+              <circle cx="518" cy="240" r="128" />
+              <circle cx="425" cy="300" r="86" />
+              <circle cx="612" cy="300" r="90" />
+              <circle cx="849" cy="272" r="112" />
+              <circle cx="770" cy="325" r="78" />
+              <circle cx="932" cy="325" r="80" />
+              <circle cx="1096" cy="315" r="82" />
+              <circle cx="59" cy="330" r="64" />
+            </g>
+            <g fill="#5DA244" opacity="0.8">
+              <circle cx="150" cy="245" r="42" />
+              <circle cx="465" cy="195" r="52" />
+              <circle cx="800" cy="230" r="45" />
+              <circle cx="1062" cy="282" r="34" />
+              <circle cx="575" cy="268" r="36" />
+            </g>
+            <rect width="1200" height="700" fill="url(#ai-hatch)" />
+          </svg>
+          <span v-if="running" class="ai__dot" aria-hidden="true" />
+          <span v-if="countdown !== null" class="ai__count" aria-live="polite">{{ countdown }}</span>
+        </div>
+        <figcaption class="ai__cap br-meta">
+          <span>{{ grey ? 'The same print, in grey' : 'The print, in the wrong colours' }}</span>
+          <span>Fig. 01</span>
+        </figcaption>
+        <span v-if="running" class="ai__progress" aria-hidden="true"><i :style="{ transform: `scaleX(${progress})` }" /></span>
+      </figure>
 
-    <!-- Controls -->
-    <div v-if="running" class="controls">
-      <button type="button" class="ctl" :aria-label="paused ? 'Resume' : 'Pause'" @click="togglePause">
-        {{ paused ? '▶' : '❚❚' }}
-      </button>
-      <button type="button" class="ctl ctl--text ctl--wide" :aria-label="muted ? 'Unmute voice' : 'Mute voice'" @click="toggleMute">
-        {{ muted ? 'MUTED' : 'SOUND' }}
-      </button>
-      <button
-        type="button"
-        class="ctl ctl--text"
-        :aria-pressed="captionsOn"
-        aria-label="Toggle captions"
-        @click="captionsOn = !captionsOn"
-      >
-        CC
-      </button>
-      <button type="button" class="ctl" aria-label="Restart" @click="restart">↺</button>
-    </div>
-
-    <!-- The scene: one SVG, colour-inverted, then greyscale. Pixel-aligned. -->
-    <div class="stage" aria-hidden="true">
-      <svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A park with trees, grass and a cloudy sky">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2f7fd0" />
-            <stop offset="0.7" stop-color="#8ec9ee" />
-            <stop offset="1" stop-color="#cfe9f7" />
-          </linearGradient>
-          <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#57a83c" />
-            <stop offset="1" stop-color="#2e7d24" />
-          </linearGradient>
-          <radialGradient id="canopy" cx="0.4" cy="0.35" r="0.8">
-            <stop offset="0" stop-color="#4d9b3a" />
-            <stop offset="0.6" stop-color="#2f7023" />
-            <stop offset="1" stop-color="#1d4d16" />
-          </radialGradient>
-        </defs>
-
-        <rect width="1200" height="430" fill="url(#sky)" />
-        <!-- clouds -->
-        <g fill="#ffffff" opacity="0.92">
-          <ellipse cx="180" cy="95" rx="130" ry="34" />
-          <ellipse cx="260" cy="75" rx="90" ry="30" />
-          <ellipse cx="880" cy="70" rx="150" ry="36" />
-          <ellipse cx="985" cy="95" rx="95" ry="28" />
-          <ellipse cx="560" cy="55" rx="105" ry="26" />
-          <ellipse cx="420" cy="150" rx="80" ry="20" opacity="0.7" />
-          <ellipse cx="1080" cy="165" rx="85" ry="20" opacity="0.7" />
-        </g>
-
-        <rect y="420" width="1200" height="280" fill="url(#grass)" />
-        <!-- long shadows on the grass -->
-        <g fill="#1e5c18" opacity="0.45">
-          <polygon points="120,700 330,700 215,455 165,455" />
-          <polygon points="430,700 660,700 545,450 490,450" />
-          <polygon points="760,700 1010,700 880,452 815,452" />
-          <polygon points="1020,700 1200,700 1120,460 1075,460" />
-        </g>
-        <g fill="#7cc65a" opacity="0.5">
-          <ellipse cx="300" cy="600" rx="220" ry="26" />
-          <ellipse cx="900" cy="640" rx="260" ry="30" />
-          <ellipse cx="620" cy="540" rx="180" ry="18" />
-        </g>
-
-        <!-- trees: trunks, then layered canopies -->
-        <g fill="#5a4030">
-          <rect x="178" y="330" width="20" height="140" rx="8" />
-          <rect x="505" y="300" width="26" height="165" rx="9" />
-          <rect x="838" y="320" width="22" height="148" rx="8" />
-          <rect x="1088" y="350" width="16" height="118" rx="7" />
-          <rect x="52" y="365" width="14" height="105" rx="6" />
-        </g>
-        <g fill="url(#canopy)">
-          <circle cx="188" cy="285" r="105" />
-          <circle cx="120" cy="330" r="72" />
-          <circle cx="258" cy="330" r="76" />
-          <circle cx="518" cy="240" r="128" />
-          <circle cx="425" cy="300" r="86" />
-          <circle cx="612" cy="300" r="90" />
-          <circle cx="849" cy="272" r="112" />
-          <circle cx="770" cy="325" r="78" />
-          <circle cx="932" cy="325" r="80" />
-          <circle cx="1096" cy="315" r="82" />
-          <circle cx="59" cy="330" r="64" />
-        </g>
-        <!-- canopy highlights -->
-        <g fill="#79c455" opacity="0.55">
-          <circle cx="150" cy="245" r="42" />
-          <circle cx="465" cy="195" r="52" />
-          <circle cx="800" cy="230" r="45" />
-          <circle cx="1062" cy="282" r="34" />
-          <circle cx="575" cy="268" r="36" />
-        </g>
-      </svg>
-
-      <!-- Fixation dot: exact centre, stays red in both states -->
-      <span v-if="running" class="dot" />
-    </div>
-
-    <!-- Countdown numeral -->
-    <div v-if="countdown !== null" class="countdown" aria-live="polite">{{ countdown }}</div>
-
-    <!-- Captions -->
-    <p v-if="captionsOn && caption[0] && running" class="caption" aria-live="polite">
-      <template v-for="(part, i) in captionParts" :key="i">
-        <span :class="{ hot: part.hot }">{{ part.text }}</span>
-      </template>
-    </p>
-
-    <!-- Idle / title overlay, following Stack -->
-    <section v-if="phase === 'idle'" class="overlay">
-      <p class="eyebrow">Engage · Optical illusion</p>
-      <h1>AFTERIMAGE</h1>
-      <p class="standfirst">
-        Stare at the red dot. Then see colours that are not there.
-        Sound on — a voice will guide you.
+      <!-- Captions sit on paper, under the print, never over the scene. -->
+      <p v-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
+        <template v-for="(part, i) in captionParts" :key="i">
+          <span :class="{ hot: part.hot }">{{ part.text }}</span>
+        </template>
       </p>
-      <button type="button" class="play" @click="start">▶ PLAY</button>
-      <p class="hint">ABOUT A MINUTE · KEEP THE PHONE STILL</p>
-    </section>
+      <p v-else-if="running && paused" class="ai__caption">Paused. Your eyes get a rest.</p>
 
-    <!-- End overlay -->
-    <section v-if="phase === 'done'" class="overlay">
-      <p class="eyebrow">Engage · Optical illusion</p>
-      <h1>GREY, ALIVE.</h1>
-      <p class="standfirst">
+      <div class="ai__controls">
+        <button v-if="phase === 'idle'" type="button" class="ai__play" :disabled="loading" @click="start">
+          {{ loading ? 'Loading voice…' : '▶ Play' }}
+        </button>
+        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start">▶ Play again</button>
+        <template v-else>
+          <button type="button" class="ai__ctl" @click="setPaused(!paused)">{{ paused ? 'Resume' : 'Pause' }}</button>
+          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute">{{ muted ? 'Voice off' : 'Voice on' }}</button>
+          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn">Captions</button>
+          <button type="button" class="ai__ctl" @click="restart">Restart</button>
+        </template>
+        <span class="ai__note br-meta">Sound on · about a minute · keep the phone still</span>
+      </div>
+
+      <p v-if="phase === 'done'" class="ai__after">
         That blue sky was your brain, repainting the world from memory.
-        It fades as your eyes readapt.
+        Blink a few times and it fades, as your eyes readapt.
       </p>
-      <button type="button" class="play" @click="start">▶ PLAY AGAIN</button>
-      <p class="hint"><NuxtLink to="/engage" class="hint-link">BACK TO ENGAGE</NuxtLink></p>
-    </section>
-
-    <!-- Progress hairline -->
-    <div v-if="running" class="progress" aria-hidden="true">
-      <span :style="{ transform: `scaleX(${progress})` }" />
     </div>
-  </main>
+  </BrandAppShell>
 </template>
 
 <style scoped>
-/* Tokens mirror the publication stylesheet (see /colophon):
-   paper, ink, signal yellow — yellow is a fill, never text on paper. */
-.afterimage {
-  --ink: #161618;
-  --paper: #ffffff;
-  --accent: #ffd43b;
-  --muted: #a7a7ae;
-  position: fixed;
-  inset: 0;
-  background: #101012;
-  color: var(--paper);
-  font-family: var(--font-ui, Archivo, system-ui, sans-serif);
+.ai { display: grid; gap: 20px; justify-items: center; }
+.ai__print {
+  position: relative;
+  width: min(100%, 920px);
+  margin: 0;
+  padding: clamp(10px, 2vw, 18px);
+  background: var(--br-paper);
+  border: 1.5px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.ai__frame {
+  position: relative;
+  aspect-ratio: 12 / 7;
   overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  border: 1px solid var(--ink);
+  background: var(--br-ink);
 }
-
-.stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
-.scene {
+.ai__scene {
   width: 100%;
   height: 100%;
   display: block;
-  /* Colour-inverted park: orange sky, violet trees, magenta grass. */
-  filter: invert(1) hue-rotate(180deg) saturate(1.35);
+  /* Inverted park: orange sky, violet trees, magenta grass. */
+  filter: invert(1) hue-rotate(180deg) saturate(1.3);
 }
-
-.is-grey .scene {
+.is-grey .ai__scene {
   /* The reveal. No transition — the cut is the illusion. */
   filter: grayscale(1) contrast(1.05);
 }
-
-.dot {
+.ai__dot {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -479,206 +384,110 @@ const captionParts = computed(() => {
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  background: #e8112d;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+  background: #E8112D;
+  box-shadow: 0 0 0 2px rgba(247, 241, 228, 0.8);
   pointer-events: none;
 }
-
-.back {
+.ai__count {
   position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  left: 16px;
-  z-index: 5;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(16, 16, 18, 0.55);
-  color: var(--paper);
-  font-size: 24px;
-  line-height: 1;
-  text-decoration: none;
-  backdrop-filter: blur(6px);
+  right: clamp(14px, 3vw, 30px);
+  bottom: clamp(6px, 2vw, 18px);
+  font: 800 clamp(56px, 10vw, 104px)/1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--br-sun);
+  text-shadow: 3px 3px 0 var(--ink);
+  pointer-events: none;
 }
-
-.controls {
-  position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  right: 16px;
-  z-index: 5;
+.ai__cap {
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  color: var(--gray-500);
 }
-
-.ctl {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(16, 16, 18, 0.55);
-  color: var(--paper);
-  font-size: 15px;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-}
-
-.ctl--wide { width: auto; padding: 0 12px; }
-.ctl--text {
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
-
-.countdown {
+.ai__progress {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 12vh;
-  z-index: 4;
-  text-align: center;
-  font-size: clamp(72px, 18vw, 150px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--accent);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-}
-
-.caption {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: max(28px, env(safe-area-inset-bottom));
-  z-index: 4;
-  width: min(92vw, 760px);
-  margin: 0;
-  text-align: center;
-  font-size: clamp(22px, 4.6vw, 38px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  color: var(--paper);
-  text-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.85),
-    0 0 22px rgba(0, 0, 0, 0.65);
-  pointer-events: none;
-}
-
-.caption .hot {
-  color: var(--accent);
-}
-
-.overlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 48px 24px max(40px, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, rgba(10, 10, 12, 0.88) 38%);
-}
-
-.eyebrow {
-  margin: 0 0 10px;
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.overlay h1 {
-  margin: 0;
-  font-size: clamp(44px, 11vw, 92px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
-}
-
-.standfirst {
-  margin: 16px 0 26px;
-  max-width: 520px;
-  font-family: 'Source Serif 4', Georgia, serif;
-  font-size: clamp(17px, 2.6vw, 20px);
-  line-height: 1.45;
-  color: #d8d8de;
-}
-
-.play {
-  border: 0;
-  border-radius: 999px;
-  padding: 16px 38px;
-  background: var(--accent);
-  color: var(--ink);
-  font-family: var(--font-ui, Archivo, system-ui, sans-serif);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.85);
-  transition: transform 140ms ease, box-shadow 140ms ease;
-}
-
-.play:hover,
-.play:focus-visible {
-  transform: translate(-1px, -1px);
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
-}
-
-.play:active {
-  transform: translate(3px, 3px);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.85);
-}
-
-.hint {
-  margin: 20px 0 0;
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.hint-link {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-}
-
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  bottom: -1.5px;
   height: 3px;
-  background: rgba(255, 255, 255, 0.14);
-  z-index: 7;
+  background: var(--line);
 }
-
-.progress span {
+.ai__progress i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--br-sun);
   transform-origin: left;
 }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.ai__caption {
+  margin: 0;
+  min-height: 1.3em;
+  max-width: 34ch;
+  text-align: center;
+  font: 400 clamp(21px, 3vw, 28px)/1.3 var(--font-display);
+  color: var(--ink);
 }
-
+.ai__caption .hot {
+  background: var(--br-sun);
+  color: var(--br-ink);
+  padding: 0 0.18em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ai__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.ai__play {
+  min-height: 52px;
+  padding: 0 34px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--br-sun);
+  color: var(--br-ink);
+  font: 800 16px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 0.15s var(--br-ease), box-shadow 0.15s var(--br-ease);
+}
+.ai__play:hover:not(:disabled),
+.ai__play:focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.ai__play:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.ai__play:disabled { opacity: 0.6; cursor: wait; }
+.ai__ctl {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+.ai__ctl[aria-pressed="true"] {
+  background: var(--br-ink);
+  color: var(--br-paper);
+}
+.ai__note { color: var(--gray-500); }
+.ai__after {
+  margin: 0;
+  max-width: 46ch;
+  text-align: center;
+  font: 400 clamp(17px, 2.2vw, 20px)/1.5 var(--font-body);
+  color: var(--ink);
+}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .play {
-    transition: none;
-  }
+  .ai__play { transition: none; }
 }
 </style>

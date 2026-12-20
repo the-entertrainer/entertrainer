@@ -78,6 +78,7 @@ Every app and game has: a one-word name, a one-line promise, three steps, a meta
 | Game | Ladder | Put each verb on the right rung of Bloom's ladder | /engage/ladder |
 | Game | Pairs | A memory game where the cards are ideas | /engage/pairs |
 | Game | Steps | Shuffled steps. Put them back in order | /engage/steps |
+| Game | Afterimage | Stare at the dot. See colours that are not there | /engage/afterimage |
 
 All run in the browser with no account; anything saved stays in localStorage. Shared shell:
 `components/brand/AppShell.vue`; data: `content/family.ts`.

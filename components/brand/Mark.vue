@@ -46,6 +46,12 @@ const stroke = computed(() => props.tone === 'ink' ? 'var(--br-sun)' : 'var(--br
         <path d="M11 35 H19 V27 H27 V19 H35 V12" />
         <circle cx="35" cy="12" r="2" :fill="stroke" stroke="none" />
       </template>
+      <!-- Afterimage: rings around the fixation dot -->
+      <template v-else-if="id === 'afterimage'">
+        <circle cx="24" cy="24" r="12" />
+        <circle cx="24" cy="24" r="6.5" />
+        <circle cx="24" cy="24" r="2.4" :fill="stroke" stroke="none" />
+      </template>
       <!-- The house mark: an e for Entertrainer -->
       <template v-else>
         <path d="M14.5 24 H33 c0 -5.5 -4 -10 -9 -10 s-9.5 4.5 -9.5 10 4.3 10 9.5 10 c3.2 0 5.8 -1.4 7.5 -3.6" />

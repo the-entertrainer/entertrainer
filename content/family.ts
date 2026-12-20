@@ -32,6 +32,16 @@ export const GAMES: FamilyMember[] = [
     kind: 'game',
     steps: ['Watch the block slide', 'Tap to drop dead-center', 'Build the highest tower'],
     meta: '3D Arcade'
+  },
+  {
+    id: 'afterimage',
+    name: 'Afterimage',
+    line: 'Stare at the dot. See colours that are not there.',
+    dek: 'A voice-guided colour-afterimage illusion. One minute, no sign-up.',
+    href: '/engage/afterimage',
+    kind: 'game',
+    steps: ['Stare at the red dot', 'Hold still through the countdown', 'See colour in a grey print'],
+    meta: 'Optical Illusion · Voice Guided'
   }
 ]
 

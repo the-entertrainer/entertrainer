@@ -59,15 +59,22 @@ onMounted(() => {
         <NuxtLink to="/engage/afterimage" class="eng__card">
           <div class="eng__visual eng__visual--after" aria-hidden="true">
             <svg viewBox="0 0 320 150" class="eng__svg">
-              <rect width="320" height="82" fill="#E8641C" />
-              <rect y="82" width="320" height="68" fill="#A03D8F" />
-              <circle cx="70" cy="72" r="34" fill="#5B2A86" />
-              <circle cx="160" cy="62" r="42" fill="#6D35A0" />
-              <circle cx="252" cy="72" r="34" fill="#5B2A86" />
-              <rect x="66" y="92" width="8" height="26" fill="#E8DCC8" />
-              <rect x="156" y="92" width="8" height="26" fill="#E8DCC8" />
-              <rect x="248" y="92" width="8" height="26" fill="#E8DCC8" />
-              <circle cx="160" cy="75" r="6" fill="#E8112D" stroke="#FFFFFF" stroke-width="2" />
+              <rect width="320" height="150" fill="#F7F1E4" />
+              <rect width="320" height="86" fill="#2F5BD8" />
+              <circle cx="272" cy="34" r="17" fill="#FFD43B" />
+              <g fill="#12110F">
+                <circle cx="72" cy="74" r="34" />
+                <circle cx="160" cy="62" r="42" />
+                <circle cx="248" cy="74" r="34" />
+                <rect x="68" y="96" width="8" height="30" />
+                <rect x="156" y="96" width="8" height="30" />
+                <rect x="244" y="96" width="8" height="30" />
+              </g>
+              <g stroke="#F7F1E4" stroke-width="1.6" opacity="0.5">
+                <path d="M48 58 L84 92 M62 50 L98 86 M128 42 L172 88 M146 36 L190 82 M224 58 L260 92 M238 50 L274 86" />
+              </g>
+              <rect y="122" width="320" height="4" fill="#12110F" />
+              <circle cx="160" cy="75" r="6" fill="#E8112D" stroke="#F7F1E4" stroke-width="2" />
             </svg>
           </div>
           <div class="eng__body">
@@ -84,9 +91,10 @@ onMounted(() => {
 
 <style scoped>
 .eng { background: var(--paper); color: var(--ink); padding: 20px var(--hub-gutter, 16px) 92px; }
-.eng__wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
+.eng__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
 .eng__title { font-size: clamp(32px, 5vw, 52px); margin: 0; line-height: 0.96; }
-.eng__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.eng__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1020px) { .eng__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .eng__grid { grid-template-columns: 1fr; } }
 
 .eng__card {
@@ -114,7 +122,7 @@ onMounted(() => {
   padding: 10px;
 }
 .eng__svg { width: 100%; height: auto; display: block; }
-.eng__visual--after { padding: 0; overflow: hidden; }
+.eng__visual--after { padding: 0; overflow: hidden; background: #F7F1E4; }
 .eng__visual--after .eng__svg { height: 100%; }
 .eng__tiles { display: flex; gap: 10px; }
 .eng__tile {

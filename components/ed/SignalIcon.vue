@@ -1,7 +1,7 @@
 <!-- Paper Signal line icon: use named geometric icons instead of emoji or miscellaneous glyphs. -->
 <script setup lang="ts">
 /** Design reminder — one-weight black line geometry, cobalt colour supplied by the parent when active. */
-withDefaults(defineProps<{ name: 'arrow' | 'external' | 'check' | 'menu' | 'close' | 'sun' | 'moon' | 'settings' | 'word' | 'search' }>(), {})
+withDefaults(defineProps<{ name: 'arrow' | 'arrow-left' | 'external' | 'check' | 'menu' | 'close' | 'sun' | 'moon' | 'settings' | 'word' | 'search' | 'play' | 'pause' | 'volume' | 'volume-off' | 'captions' | 'restart' }>(), {})
 </script>
 
 <template>
@@ -19,6 +19,13 @@ withDefaults(defineProps<{ name: 'arrow' | 'external' | 'check' | 'menu' | 'clos
     <svg v-else-if="name === 'settings'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6" /><circle cx="12" cy="12" r="7.2" /></svg>
     <svg v-else-if="name === 'search'" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
     <svg v-else-if="name === 'word'" viewBox="0 0 24 24"><path d="M5 5.5h6.5M5 12h14M5 18.5h10M14 5.5h5v4.2l-2.5-1.6-2.5 1.6V5.5Z" /></svg>
+    <svg v-else-if="name === 'arrow-left'" viewBox="0 0 24 24"><path d="M20 12H5M10 6l-6 6 6 6" /></svg>
+    <svg v-else-if="name === 'play'" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5Z" /></svg>
+    <svg v-else-if="name === 'pause'" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+    <svg v-else-if="name === 'volume'" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" /><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" /></svg>
+    <svg v-else-if="name === 'volume-off'" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" /><path d="m16 9.5 5 5m0-5-5 5" /></svg>
+    <svg v-else-if="name === 'captions'" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M7 12h4M7 15.5h7M14 12h3" /></svg>
+    <svg v-else-if="name === 'restart'" viewBox="0 0 24 24"><path d="M4.5 9a8 8 0 1 1-.6 6" /><path d="M4 4.5V9h4.5" /></svg>
     <svg v-else viewBox="0 0 24 24"><path d="M20 15.2A8.4 8.4 0 0 1 8.8 4 8.4 8.4 0 1 0 20 15.2Z" /></svg>
   </span>
 </template>

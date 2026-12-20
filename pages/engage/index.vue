@@ -90,7 +90,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.eng { background: var(--paper); color: var(--ink); padding: 20px var(--hub-gutter, 16px) 92px; }
+.eng { background: var(--paper); color: var(--ink); padding: 20px var(--shell-gutter) 92px; max-width: var(--shell-max); margin: 0 auto; }
 .eng__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
 .eng__title { font-size: clamp(32px, 5vw, 52px); margin: 0; line-height: 0.96; }
 .eng__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

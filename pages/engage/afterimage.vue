@@ -229,11 +229,13 @@ function restart() {
   phase.value = 'idle'
 }
 
+watch(running, (on) => document.documentElement.classList.toggle('ai-playing', on))
 onMounted(() => document.addEventListener('visibilitychange', onVisibility))
 onBeforeUnmount(() => {
   token++
   audio?.pause()
   document.removeEventListener('visibilitychange', onVisibility)
+  document.documentElement.classList.remove('ai-playing')
 })
 
 const captionParts = computed(() => {
@@ -258,7 +260,7 @@ const captionParts = computed(() => {
           <svg class="ai__scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A park print: trees, grass and a cloudy sky, shown in inverted colours">
             <defs>
               <pattern id="ai-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="0" y2="9" stroke="var(--ai-hatch)" stroke-width="1.4" opacity="0.16" />
+                <line x1="0" y1="0" x2="0" y2="9" stroke="var(--ai-hatch)" stroke-width="1.4" opacity="0.09" />
               </pattern>
             </defs>
             <rect width="1200" height="430" fill="var(--ai-sky)" />
@@ -327,16 +329,16 @@ const captionParts = computed(() => {
 
       <div class="ai__controls">
         <button v-if="phase === 'idle'" type="button" class="ai__play" :disabled="loading" @click="start">
-          {{ loading ? 'Loading voice…' : '▶ Play' }}
+          <EdSignalIcon name="play" /> {{ loading ? 'Loading voice…' : 'Play' }}
         </button>
-        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start">▶ Play again</button>
+        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start"><EdSignalIcon name="restart" /> Play again</button>
         <template v-else>
-          <button type="button" class="ai__ctl" @click="setPaused(!paused)">{{ paused ? 'Resume' : 'Pause' }}</button>
-          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute">{{ muted ? 'Voice off' : 'Voice on' }}</button>
-          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn">Captions</button>
-          <button type="button" class="ai__ctl" @click="restart">Restart</button>
+          <button type="button" class="ai__ctl" @click="setPaused(!paused)"><EdSignalIcon :name="paused ? 'play' : 'pause'" /> {{ paused ? 'Resume' : 'Pause' }}</button>
+          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute"><EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /> {{ muted ? 'Voice off' : 'Voice on' }}</button>
+          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn"><EdSignalIcon name="captions" /> Captions</button>
+          <button type="button" class="ai__ctl" @click="restart"><EdSignalIcon name="restart" /> Restart</button>
         </template>
-        <span class="ai__note br-meta">Sound on · about a minute · keep the phone still</span>
+        <span class="ai__note br-meta">Sound on · about a minute · keep still</span>
       </div>
 
       <p v-if="phase === 'done'" class="ai__after">
@@ -359,8 +361,8 @@ const captionParts = computed(() => {
   --ai-cloud: #2A3A4A;
   --ai-grass: #A03D8F;
   --ai-shadow: #C45AA8;
-  --ai-trunk: #C8D4DE;
-  --ai-canopy: #5B2A86;
+  --ai-trunk: #7E93A8;
+  --ai-canopy: #4A1E7A;
   --ai-leaf: #8A5AB8;
   --ai-hatch: #F7F1E4;
 }
@@ -381,7 +383,7 @@ const captionParts = computed(() => {
   /* Above the site grain veil: the stimulus colours must not be
      dimmed by page texture, in either theme. */
   z-index: 9991;
-  width: min(100%, 920px);
+  width: min(100%, 920px, 118svh);
   margin: 0;
   padding: clamp(10px, 2vw, 18px);
   background: var(--br-paper);
@@ -404,9 +406,9 @@ const captionParts = computed(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
   border-radius: 50%;
   background: #E8112D;
   box-shadow: 0 0 0 2px rgba(247, 241, 228, 0.8);
@@ -435,7 +437,7 @@ const captionParts = computed(() => {
   right: 0;
   bottom: -1.5px;
   height: 3px;
-  background: var(--line);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
 }
 .ai__progress i {
   display: block;
@@ -445,7 +447,9 @@ const captionParts = computed(() => {
 }
 .ai__caption {
   margin: 0;
-  min-height: 1.3em;
+  min-height: 2.6em;
+  display: grid;
+  place-items: center;
   max-width: 34ch;
   text-align: center;
   font: 400 clamp(21px, 3vw, 28px)/1.3 var(--font-display);
@@ -466,6 +470,9 @@ const captionParts = computed(() => {
   gap: 10px 14px;
 }
 .ai__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   min-height: 52px;
   padding: 0 34px;
   border: 1.5px solid var(--ink);
@@ -489,6 +496,9 @@ const captionParts = computed(() => {
 }
 .ai__play:disabled { opacity: 0.6; cursor: wait; }
 .ai__ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   padding: 0 18px;
   border: 1.5px solid var(--ink);
@@ -511,7 +521,15 @@ const captionParts = computed(() => {
   color: var(--ink);
 }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ai__play :deep(.ps-icon), .ai__ctl :deep(.ps-icon) { width: 18px; height: 18px; }
+.ai__play :deep(.ps-icon svg), .ai__ctl :deep(.ps-icon svg) { width: 18px; height: 18px; stroke-width: 1.8; }
 @media (prefers-reduced-motion: reduce) {
   .ai__play { transition: none; }
 }
+</style>
+
+<style>
+/* During fixation the sun cursor must not cover captions or controls. */
+html.ai-playing .br-cursor { display: none !important; }
+html.ai-playing, html.ai-playing button { cursor: auto; }
 </style>

@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
   <div class="wd">
     <div class="wd__wrap">
       <div class="wd__top">
-        <NuxtLink to="/engage" class="wd__back br-meta">← Engage</NuxtLink>
+        <NuxtLink to="/engage" class="wd__back br-meta"><EdSignalIcon name="arrow-left" /> Engage</NuxtLink>
         <span class="wd__date br-meta">{{ isBonus ? 'Bonus Word' : formattedDate }}</span>
       </div>
 
@@ -392,7 +392,9 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 12px;
 }
-.wd__back {
+.wd__back { display: inline-flex; align-items: center; gap: 7px; }
+.wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
+.wd__back-old {
   color: var(--ink);
   text-decoration: none;
   padding: 6px 0;

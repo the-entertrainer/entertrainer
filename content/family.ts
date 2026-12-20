@@ -12,26 +12,66 @@ export interface FamilyMember {
 export const APPS: FamilyMember[] = [
   {
     id: 'aim',
-    name: 'master-chief',
-    line: 'Microsoft Writing Style Guide editorial skill for any LLM.',
-    dek: 'Clear prompting, everyday workflows, and advanced reusable LLM skills.',
-    href: '/empower',
+    name: 'Aim',
+    line: 'Write a learning objective you can actually measure.',
+    dek: 'Write a learning objective you can measure.',
+    href: '/empower/aim',
     kind: 'app',
-    steps: ['Pick your level', 'Copy or install the skill', 'Use in any LLM'],
-    meta: 'Any LLM · Skills'
+    steps: ['Pick a Bloom level', 'Choose the verb', 'Copy the objective'],
+    meta: 'Objectives · Bloom'
+  },
+  {
+    id: 'plain',
+    name: 'Plain',
+    line: 'Paste an instruction. See where people will trip.',
+    dek: 'See where an instruction will trip people.',
+    href: '/empower/plain',
+    kind: 'app',
+    steps: ['Paste the instruction', 'Read the trip points', 'Rewrite it plain'],
+    meta: 'Clarity · Readability'
+  },
+  {
+    id: 'cue',
+    name: 'Cue',
+    line: 'Plan a training session minute by minute.',
+    dek: 'Plan a session minute by minute.',
+    href: '/empower/cue',
+    kind: 'app',
+    steps: ['Add your segments', 'Set the timings', 'Run the session'],
+    meta: 'Session Plan · Timing'
   }
 ]
 
 export const GAMES: FamilyMember[] = [
   {
-    id: 'steps',
-    name: 'Stack',
-    line: 'Tap to drop. Only the overlap stays.',
-    dek: 'A real-time 3D WebGL stacking arcade built for rhythm, timing, and focus.',
-    href: '/engage/stack',
+    id: 'ladder',
+    name: 'Ladder',
+    line: "Put each verb on the right rung of Bloom's ladder.",
+    dek: "Put each verb on the right rung of Bloom's ladder.",
+    href: '/engage/ladder',
     kind: 'game',
-    steps: ['Watch the block slide', 'Tap to drop dead-center', 'Build the highest tower'],
-    meta: '3D Arcade'
+    steps: ['Read the verb', 'Pick its rung', 'Beat the clock'],
+    meta: 'Bloom · Verbs'
+  },
+  {
+    id: 'pairs',
+    name: 'Pairs',
+    line: 'A memory game where the cards are ideas.',
+    dek: 'A memory game where the cards are ideas.',
+    href: '/engage/pairs',
+    kind: 'game',
+    steps: ['Flip a card', 'Find its pair', 'Clear the board'],
+    meta: 'Memory · Learning Science'
+  },
+  {
+    id: 'steps',
+    name: 'Steps',
+    line: 'Shuffled steps. Put them back in order.',
+    dek: 'Shuffled steps. Put them back in order.',
+    href: '/engage/steps',
+    kind: 'game',
+    steps: ['Read the steps', 'Drag them in order', 'Check the sequence'],
+    meta: 'Sequence · Procedure'
   },
   {
     id: 'afterimage',
@@ -45,4 +85,4 @@ export const GAMES: FamilyMember[] = [
   }
 ]
 
-export const FAMILY = [...APPS, ...GAMES]
+export const FAMILY: FamilyMember[] = [...APPS, ...GAMES]

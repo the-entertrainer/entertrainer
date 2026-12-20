@@ -52,7 +52,7 @@ onMounted(() => {
   <div ref="root" class="as" :class="`as--${me.kind}`">
     <header class="as__head" @touchstart.passive="ts" @touchend.passive="te">
       <div class="as__top br-meta">
-        <NuxtLink :to="hub.href" class="as__back">← {{ hub.label }}</NuxtLink>
+        <NuxtLink :to="hub.href" class="as__back"><EdSignalIcon name="arrow-left" /> {{ hub.label }}</NuxtLink>
         <span>Entertrainer {{ me.kind === 'app' ? 'app' : 'game' }} · {{ me.meta }}</span>
       </div>
       <div class="as__title">
@@ -81,16 +81,17 @@ onMounted(() => {
         <BrandMark :id="k.id" :size="44" />
         <span class="as__kin-name br-display">{{ k.name }}</span>
         <span class="as__kin-line">{{ k.line }}</span>
-        <span aria-hidden="true" class="as__kin-arrow">→</span>
+        <EdSignalIcon name="arrow" class="as__kin-arrow" />
       </NuxtLink>
     </aside>
   </div>
 </template>
 
 <style scoped>
-.as { padding: var(--space-34) var(--hub-gutter) var(--space-55); max-width: 1440px; margin: 0 auto; }
+.as { padding: var(--space-34) var(--shell-gutter) var(--space-55); max-width: var(--shell-max); margin: 0 auto; }
 .as__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--gray-500); border-top: 3px solid var(--ink); padding-top: 10px; }
-.as__back { color: var(--ink); text-decoration: none; }
+.as__back { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.as__back :deep(.ps-icon) { width: 15px; height: 15px; }
 .as__back:hover { text-decoration: underline; }
 .as__title { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); margin-top: clamp(28px, 5vw, 64px); }
 .as__sun { width: clamp(64px, 9vw, 128px); height: auto; }
@@ -104,7 +105,7 @@ onMounted(() => {
 .as__kin-row { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .as__kin-name { font-size: clamp(36px, 5vw, 72px); }
 .as__kin-line { color: var(--gray-500); max-width: 40ch; }
-.as__kin-arrow { font-size: 28px; transition: transform .4s var(--br-ease); }
+.as__kin-arrow { width: 26px; height: 26px; transition: transform .4s var(--br-ease); }
 .as__kin-row:hover .as__kin-arrow { transform: translateX(8px); }
 .as__pager { display: none; }
 @media (max-width: 860px) {

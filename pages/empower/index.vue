@@ -40,11 +40,13 @@ useSeoMeta({
 .emp {
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 28px) 84px;
+  padding: clamp(20px, 3vw, 36px) var(--shell-gutter) 84px;
+  max-width: var(--shell-max);
+  margin: 0 auto;
 }
 
 .emp__wrap {
-  max-width: 880px;
+  max-width: 100%;
   margin: 0 auto;
   display: grid;
   gap: 20px;

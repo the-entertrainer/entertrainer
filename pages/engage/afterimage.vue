@@ -430,10 +430,10 @@ const captionParts = computed(() => {
 .ai__caption {
   margin: 0;
   min-height: 2.6em;
-  display: grid;
-  place-items: center;
-  max-width: 34ch;
+  width: min(100%, 34ch);
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   font: 400 clamp(21px, 3vw, 28px)/1.3 var(--font-display);
   color: var(--ink);
 }
@@ -510,7 +510,7 @@ const captionParts = computed(() => {
   .ai { gap: 14px; }
   .ai__print { width: 100%; padding: 8px; box-shadow: 5px 5px 0 var(--ink); }
   .ai__cap { padding-top: 8px; font-size: 9px; }
-  .ai__caption { font-size: 20px; min-height: 2.6em; max-width: 30ch; }
+  .ai__caption { font-size: 19px; line-height: 1.35; min-height: 2.7em; width: 100%; padding: 0 6px; }
   .ai__controls { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
   .ai__play { grid-column: 1 / -1; justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
   .ai__ctl { justify-content: center; min-height: 48px; padding: 0 10px; font-size: 13px; }

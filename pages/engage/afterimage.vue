@@ -378,6 +378,9 @@ const captionParts = computed(() => {
 :deep(.as__name) { font-size: clamp(42px, 12.5vw, var(--br-giant)); }
 .ai__print {
   position: relative;
+  /* Above the site grain veil: the stimulus colours must not be
+     dimmed by page texture, in either theme. */
+  z-index: 9991;
   width: min(100%, 920px);
   margin: 0;
   padding: clamp(10px, 2vw, 18px);

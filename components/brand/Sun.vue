@@ -53,11 +53,11 @@ onMounted(async () => {
         }
         void main(){
           vec3 p = normalize(vPos);
-          float t = uTime * 0.035;
+          float t = uTime * 0.11;
           float gran = fbm(p*7.0 + vec3(t, t*0.6, -t));
           float cells = fbm(p*22.0 - vec3(t*1.6));
           float spot = smoothstep(0.68, 0.8, fbm(p*3.2 + vec3(4.7)));
-          float heat = clamp(gran*0.85 + cells*0.55, 0.0, 1.35);
+          float heat = clamp(gran*1.0 + cells*0.7 - 0.12, 0.0, 1.4);
           vec3 deep = vec3(0.72, 0.24, 0.015);
           vec3 mid = vec3(1.0, 0.55, 0.05);
           vec3 hot = vec3(1.0, 0.86, 0.38);
@@ -122,7 +122,7 @@ onMounted(async () => {
     const pgeo = new THREE.BufferGeometry()
     pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     const embers = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      color: 0xffa028, size: 0.022, transparent: true, opacity: 0.85,
+      color: 0xffb03a, size: 0.05, transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false
     }))
     scene.add(embers)
@@ -134,7 +134,7 @@ onMounted(async () => {
       const t = clock.getElapsedTime()
       uniforms.uTime.value = t
       if (!reduced) {
-        sun.rotation.y = t * 0.018
+        sun.rotation.y = t * 0.045
         embers.rotation.y = t * 0.03
         embers.rotation.x = Math.sin(t * 0.1) * 0.08
       }

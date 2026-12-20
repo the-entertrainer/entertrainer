@@ -24,9 +24,9 @@ const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'li
   margin-top: 32px;
 }
 .ft__in {
-  max-width: 860px;
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: 20px var(--hub-gutter, 20px) calc(84px + var(--safe-bottom, 0px));
+  padding: 20px var(--shell-gutter) calc(84px + var(--safe-bottom, 0px));
   display: flex;
   flex-wrap: wrap;
   align-items: center;

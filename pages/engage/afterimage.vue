@@ -528,6 +528,25 @@ const captionParts = computed(() => {
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ai__play :deep(.ps-icon), .ai__ctl :deep(.ps-icon) { width: 18px; height: 18px; }
 .ai__play :deep(.ps-icon svg), .ai__ctl :deep(.ps-icon svg) { width: 18px; height: 18px; stroke-width: 1.8; }
+
+@media (max-width: 860px) {
+  .ai { gap: 14px; }
+  .ai__print { width: 100%; padding: 8px; box-shadow: 5px 5px 0 var(--ink); }
+  .ai__cap { padding-top: 8px; font-size: 9px; }
+  .ai__caption { font-size: 20px; min-height: 2.6em; max-width: 30ch; }
+  .ai__controls { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .ai__play { grid-column: 1 / -1; justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
+  .ai__ctl { justify-content: center; min-height: 48px; padding: 0 10px; font-size: 13px; }
+  .ai__note { grid-column: 1 / -1; text-align: center; }
+  .ai__count { font-size: 64px; }
+  .ai__dot { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+  :deep(.as__title) { margin-top: 14px; gap: 14px; }
+  :deep(.as__sun) { width: 52px; }
+  :deep(.as__name) { font-size: clamp(38px, 11.5vw, 56px); }
+  :deep(.as__line) { font-size: 17px; margin-top: 10px; }
+  :deep(.as__steps) { grid-template-columns: 1fr; gap: 4px; margin-top: 12px; font-size: 10px; }
+  :deep(.as__body) { margin-top: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ai__play { transition: none; }
 }

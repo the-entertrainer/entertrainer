@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   width: 100%;
   text-align: center;
-  color: var(--br-ink);
+  color: #FFFFFF;
   padding-bottom: 34px;
 }
 .sq__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -229,14 +229,15 @@ onBeforeUnmount(() => {
 
 .sq__t {
   margin: 0;
-  font: 400 clamp(26px, 3.8vw, 52px)/1.12 var(--font-display);
+  font: 560 clamp(28px, 4vw, 56px)/1.1 'Fraunces', Georgia, serif;
   font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
   letter-spacing: -0.028em;
   text-wrap: balance;
-  color: var(--br-ink);
+  color: #FFFFFF;
   text-shadow:
-    0 0 18px var(--paper, var(--br-paper)),
-    0 0 42px color-mix(in srgb, var(--paper, var(--br-paper)) 85%, transparent);
+    0 1px 2px rgba(92, 30, 0, 0.55),
+    0 2px 18px rgba(160, 62, 0, 0.55),
+    0 0 46px rgba(217, 84, 4, 0.45);
 }
 .sq__w { display: inline-block; margin-right: 0.22em; }
 .sq__w:last-child { margin-right: 0; }
@@ -244,9 +245,9 @@ onBeforeUnmount(() => {
   margin: 14px 0 0;
   font: italic 400 clamp(13px, 1.1vw, 15.5px)/1.45 var(--font-ui);
   letter-spacing: 0.01em;
-  color: var(--br-ink);
-  opacity: 0.72;
-  text-shadow: 0 0 16px var(--paper, var(--br-paper));
+  color: #FFFFFF;
+  opacity: 0.92;
+  text-shadow: 0 1px 10px rgba(120, 44, 0, 0.65);
 }
 .sq__meta {
   margin-top: 10px;
@@ -258,16 +259,16 @@ onBeforeUnmount(() => {
 .sq__rule {
   width: 22px;
   height: 1px;
-  background: color-mix(in srgb, var(--ink, var(--br-ink)) 28%, transparent);
+  background: rgba(255,255,255,.65);
 }
 .sq__src {
   margin: 0;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--br-ink);
-  opacity: 0.68;
-  text-shadow: 0 0 14px var(--paper, var(--br-paper));
+  color: #FFFFFF;
+  opacity: 0.9;
+  text-shadow: 0 1px 10px rgba(120, 44, 0, 0.65);
 }
 .sq__pause {
   position: absolute;
@@ -281,7 +282,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: var(--br-ink);
+  color: #FFFFFF;
   opacity: 0.42;
   transition: opacity 0.25s ease;
   translate: -50% 0;

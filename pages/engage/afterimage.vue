@@ -251,7 +251,12 @@ function restart() {
 }
 
 watch(running, (on) => document.documentElement.classList.toggle('ai-playing', on))
-onMounted(() => document.addEventListener('visibilitychange', onVisibility))
+onMounted(async () => {
+  document.addEventListener('visibilitychange', onVisibility)
+  const print = await import('~/composables/afterimagePrint')
+  printSrc.value = print.AFTERIMAGE_INVERTED
+  printGrey.value = print.AFTERIMAGE_GREY
+})
 onBeforeUnmount(() => {
   token++
   audio?.pause()

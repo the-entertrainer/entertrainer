@@ -235,9 +235,9 @@ onBeforeUnmount(() => {
   text-wrap: balance;
   color: #FFFFFF;
   text-shadow:
-    0 1px 2px rgba(92, 30, 0, 0.55),
-    0 2px 18px rgba(160, 62, 0, 0.55),
-    0 0 46px rgba(217, 84, 4, 0.45);
+    0 1px 3px rgba(60, 18, 0, 0.9),
+    0 2px 14px rgba(120, 40, 0, 0.85),
+    0 0 34px rgba(160, 55, 0, 0.75);
 }
 .sq__w { display: inline-block; margin-right: 0.22em; }
 .sq__w:last-child { margin-right: 0; }
@@ -296,5 +296,6 @@ onBeforeUnmount(() => {
   .sq__t { font-size: clamp(23px, 6.8vw, 32px); letter-spacing: -0.024em; line-height: 1.14; }
   .sq__sa { font-size: 12.5px; margin-top: 10px; }
 }
+@media (max-width: 860px) { .sq__t { font-size: clamp(19px, 5.4vw, 26px); } }
 @media (prefers-reduced-motion: reduce) { .sq__layer { transition: opacity 0.8s ease; } }
 </style>

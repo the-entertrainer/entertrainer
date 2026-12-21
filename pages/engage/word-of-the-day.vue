@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 12px;
 }
-.wd__back { display: inline-flex; align-items: center; gap: 7px; }
+.wd__back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
 .wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
 .wd__back-old {
   color: var(--ink);
@@ -602,7 +602,7 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 .wd__btn {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);

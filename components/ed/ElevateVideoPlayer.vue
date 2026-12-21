@@ -127,6 +127,6 @@ defineExpose({ seekTo })
 .evp__lang-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .evp__lang-label { font: 600 11px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(247, 241, 228, 0.55); }
 .evp__lang-pills { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
-.evp__lang-btn { padding: 5px 12px; border-radius: 999px; border: none; background: transparent; color: rgba(247, 241, 228, 0.78); font: 700 12px/1 var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.evp__lang-btn { padding: 5px 12px; min-height: 44px; min-width: 44px; border-radius: 999px; border: none; background: transparent; color: rgba(247, 241, 228, 0.78); font: 700 12px/1 var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
 .evp__lang-btn.is-active { background: #ffd43b; color: #121110; }
 </style>

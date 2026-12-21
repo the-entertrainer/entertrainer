@@ -21,7 +21,7 @@ onMounted(async () => {
     el.appendChild(renderer.domElement)
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
-    camera.position.z = 4.6
+    camera.position.z = 6.4
 
     const uniforms = { uTime: { value: 0 } }
     const sunMat = new THREE.ShaderMaterial({
@@ -166,13 +166,15 @@ onBeforeUnmount(() => cleanup?.())
 <style scoped>
 .sun3d {
   position: relative;
-  width: clamp(320px, 46vw, 520px);
+  width: clamp(230px, 68vw, 520px);
+  margin-inline: auto;
+  justify-self: center;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.sun3d :deep(canvas) { display: block; }
+.sun3d :deep(canvas) { display: block; margin-inline: auto; width: 100% !important; height: auto !important; aspect-ratio: 1; }
 .sun3d__fallback {
   width: 72%;
   aspect-ratio: 1;

@@ -13,7 +13,7 @@ function finish() {
 onMounted(() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
-  t1 = setTimeout(finish, reduced ? 240 : 1850)
+  t1 = setTimeout(finish, reduced ? 200 : 1150)
 })
 onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
 </script>
@@ -21,12 +21,13 @@ onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
 <template>
   <div class="preloader" :class="{ 'is-leaving': leaving }" aria-hidden="true">
     <div class="pl__stage">
+      <span class="pl__ring" aria-hidden="true" />
       <img
         class="pl__snake"
         src="/brand/snake-preloader.webp"
         alt=""
-        width="168"
-        height="168"
+        width="120"
+        height="120"
         decoding="async"
       >
     </div>
@@ -51,10 +52,24 @@ onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
 .pl__stage {
   display: grid;
   place-items: center;
+  position: relative;
+}
+.pl__ring {
+  position: absolute;
+  width: clamp(128px, 30vw, 168px);
+  height: clamp(128px, 30vw, 168px);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 212, 59, 0.16);
+  border-top-color: #FFD43B;
+  animation: pl-ring 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pl-ring {
+  from { transform: rotate(-90deg) scale(0.94); opacity: 0; }
+  to { transform: rotate(270deg) scale(1); opacity: 1; }
 }
 .pl__snake {
-  width: clamp(132px, 28vw, 180px);
-  height: clamp(132px, 28vw, 180px);
+  width: clamp(96px, 22vw, 128px);
+  height: clamp(96px, 22vw, 128px);
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 0 28px rgba(255, 212, 59, 0.18));
@@ -65,6 +80,6 @@ onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
   to { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pl__snake { animation: none !important; }
+  .pl__snake, .pl__ring { animation: none !important; }
 }
 </style>

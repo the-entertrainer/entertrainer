@@ -52,6 +52,8 @@ onMounted(() => {
           </div>
         </NuxtLink>
       </div>
+
+      <BrandEngage title="Engage · Entertrainer" prompt="Which one got you? Say your score, your streak, or the colour you saw." />
     </div>
   </div>
 </template>

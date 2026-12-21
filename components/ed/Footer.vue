@@ -26,13 +26,14 @@ const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'li
 .ft__in {
   max-width: var(--shell-max);
   margin: 0 auto;
-  padding: 20px var(--shell-gutter) calc(84px + var(--safe-bottom, 0px));
+  padding: 8px var(--shell-gutter) calc(20px + var(--safe-bottom, 0px));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 24px;
 }
 .ft__in a {
+  display: inline-flex; align-items: center; min-height: 44px;
   color: var(--ink);
   text-decoration: none;
 }

@@ -238,14 +238,19 @@ const sections: {
 
 .hm__sun {
   grid-area: 1 / 1;
+  justify-self: center;
+  margin-inline: auto;
 }
 
 .hm__quote {
   grid-area: 1 / 1;
   position: relative;
   z-index: 2;
-  width: min(100%, 660px);
+  width: min(64vw, 660px);
+  margin-inline: auto;
+  justify-self: center;
   padding: 0 10px;
+  box-sizing: border-box;
 }
 
 /* Single-Home Interactive Hub */
@@ -570,7 +575,7 @@ const sections: {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
   background: #FFD43B;

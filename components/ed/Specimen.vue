@@ -147,7 +147,7 @@ onBeforeUnmount(() => { mo?.disconnect(); clearTimeout(t) })
 .sp__axis { display: grid; gap: 6rem; }
 .sp__axis span { display: flex; justify-content: space-between; color: var(--muted); }
 .sp__axis output { color: var(--ink); }
-.sp__axis input { width: 100%; accent-color: var(--ink); }
+.sp__axis input { width: 100%; height: 44px; accent-color: var(--ink); }
 
 .sp__swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200rem, 1fr)); gap: var(--space-13); }
 .sp__swatch { display: grid; grid-template-columns: 44rem 1fr; grid-template-rows: auto auto auto; column-gap: var(--space-13); align-items: center; padding: var(--space-13); border: var(--stroke) solid var(--line); border-radius: var(--radius-m, 10rem); background: var(--paper); }

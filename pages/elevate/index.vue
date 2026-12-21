@@ -198,7 +198,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -366,6 +366,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .stream__card-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
   color: #FFD43B;
   text-decoration: none;
   font-size: 11px;
@@ -376,7 +377,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   background: transparent;
   color: rgba(247, 241, 228, 0.65);
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 2px 4px; min-height: 44px; min-width: 44px;
   font-size: 11px;
 }
 .stream__card-share:hover { color: #FFFFFF; }

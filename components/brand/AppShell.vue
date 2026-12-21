@@ -72,6 +72,8 @@ onMounted(() => {
       <slot />
     </section>
 
+    <BrandEngage :title="`${me.name} · Entertrainer`" :prompt="me.kind === 'game' ? 'Played it? Say what happened.' : 'Used it? Say what it made for you.'" />
+
     <nav class="as__pager" :aria-label="`More ${me.kind === 'app' ? 'apps' : 'games'}`">
       <NuxtLink :to="prev.href" class="as__pg" @click="haptic(6)"><span class="br-meta">Previous</span><span class="as__pg-n"><BrandMark :id="prev.id" :size="28" />{{ prev.name }}</span></NuxtLink>
       <span class="as__dots" aria-hidden="true"><i v-for="(s, i) in siblings" :key="s.id" :class="{ on: i === idx }" /></span>
@@ -91,22 +93,22 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.as { padding: var(--space-34) var(--shell-gutter) var(--space-55); max-width: var(--shell-max); margin: 0 auto; }
+.as { padding: 22px var(--shell-gutter) 40px; max-width: var(--shell-max); margin: 0 auto; }
 .as__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--gray-500); border-top: 3px solid var(--ink); padding-top: 10px; }
 .as__back { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
 .as__back :deep(.ps-icon) { width: 15px; height: 15px; }
 .as__back:hover { text-decoration: underline; }
-.as__title { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); margin-top: clamp(28px, 5vw, 64px); }
+.as__title { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); margin-top: clamp(20px, 3.5vw, 44px); }
 .as__sun { width: clamp(64px, 9vw, 128px); height: auto; }
-.as__name { font-size: clamp(44px, 5.8vw, 88px); margin: 0; min-width: 0; }
-.as__line { font: 400 clamp(20px, 2.2vw, 30px)/1.25 var(--font-display); max-width: 30ch; margin: 24px 0 0; }
-.as__steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 28px; color: var(--ink); }
+.as__name { font-size: clamp(40px, 5vw, 76px); margin: 0; min-width: 0; }
+.as__line { font: 400 clamp(20px, 2.2vw, 30px)/1.25 var(--font-display); max-width: 30ch; margin: 16px 0 0; }
+.as__steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 28px; color: var(--ink); }
 .as__steps b { color: var(--br-sun-deep); font-weight: 600; margin-right: 4px; }
-.as__body { margin-top: clamp(32px, 5vw, 64px); }
-.as__kin { margin-top: clamp(48px, 8vw, 120px); border-top: 1px solid var(--ink); padding-top: 14px; }
+.as__body { margin-top: clamp(24px, 4vw, 48px); }
+.as__kin { margin-top: clamp(36px, 6vw, 84px); border-top: 1px solid var(--ink); padding-top: 14px; }
 .as__kin h2 { margin: 0 0 8px; color: var(--gray-500); }
-.as__kin-row { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-.as__kin-name { font-size: clamp(36px, 5vw, 72px); }
+.as__kin-row { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.as__kin-name { font-size: clamp(30px, 4vw, 56px); }
 .as__kin-line { color: var(--gray-500); max-width: 40ch; }
 .as__kin-arrow { width: 26px; height: 26px; transition: transform .4s var(--br-ease); }
 .as__kin-row:hover .as__kin-arrow { transform: translateX(8px); }

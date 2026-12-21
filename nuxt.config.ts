@@ -70,7 +70,13 @@ export default defineNuxtConfig({
     composeGithubRepo: process.env.COMPOSE_GITHUB_REPO || 'the-entertrainer/entertrainer',
     composeGithubBranch: process.env.COMPOSE_GITHUB_BRANCH || 'main',
     // Optional stronger compose API gate (defaults to client gate keyword if unset)
-    composeApiSecret: process.env.COMPOSE_API_SECRET || ''
+    composeApiSecret: process.env.COMPOSE_API_SECRET || '',
+    public: {
+      // Giscus comments/reactions (GitHub Discussions). Set after enabling
+      // Discussions + installing the giscus app; see components/brand/Engage.vue.
+      giscusRepoId: process.env.NUXT_PUBLIC_GISCUS_REPO_ID || '',
+      giscusCategoryId: process.env.NUXT_PUBLIC_GISCUS_CATEGORY_ID || ''
+    }
   },
   app: {
     head: {

@@ -92,6 +92,8 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
           </NuxtLink>
         </div>
       </section>
+
+      <BrandEngage :title="video.title" prompt="Watched it? Say what it changed for you." class="ep__engage" />
     </div>
   </div>
 </template>
@@ -222,4 +224,5 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   color: rgba(247, 241, 228, 0.58);
   font-size: 10.5px;
 }
+.ep__engage { --ink: #F7F1E4; --gray-500: rgba(247,241,228,.62); --line-strong: rgba(255,255,255,.22); color: #F7F1E4; }
 </style>

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 /**
- * THE MIND READER — Engage parlor trick.
+ * THE MIND READER — Engage parlour trick.
  * Visual DNA shared with Stack: cream/ink/yellow, floating chrome, soft CTAs.
- * Game logic (digit-sum force) stays intact.
+ * Nothing on this page hints at how it works until the player asks, after the reveal.
  */
 import { useThemeStore } from '~/stores/theme'
 
 useSeoMeta({
   title: 'The Mind Reader · Engage',
-  description: 'Example: 42. Add 4 + 2, subtract to get 36, and note the mark beside it.',
+  description: 'Think of a two-digit number, follow four quiet moves, and we will know the mark you are looking at.',
+  ogTitle: 'Mind Reader · Engage',
+  ogDescription: 'Think of a number. We will know your mark.',
   ogUrl: 'https://entertrainer.in/engage/read-my-mind',
 })
 
@@ -131,7 +133,7 @@ const SYMBOLS: SymbolDef[] = [
   {
     id: 'crescent',
     label: 'crescent',
-    color: '#18181A',
+    color: '#7A6A3A',
     svg: [
       '<path d="M30.8 8.4A16.4 16.4 0 1 0 30.8 39.6 12.6 12.6 0 1 1 30.8 8.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
       '<path d="M28.4 13.2A10.4 10.4 0 1 0 28.4 34.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>',
@@ -283,7 +285,7 @@ onMounted(() => {
         <h1 class="mr__title mr__anim" style="--i:1">Mind<br />Reader</h1>
         <p class="mr__lede mr__anim" style="--i:2">Two digits. Two moves. One mark.</p>
         <button
-          class="mr__cta mr__anim mr__cta--pulse"
+          class="mr__cta mr__anim"
           style="--i:3"
           type="button"
           @click="startGame"
@@ -353,8 +355,8 @@ onMounted(() => {
             <p class="mr__copy">Keep the result. That is the second move.</p>
             <p class="mr__example">
               <span>Example</span>
-              <strong>42 − 6 = 36</strong>
-              <em>Second move: take the sum off the number you picked.</em>
+              <strong>42 − 6 = ?</strong>
+              <em>Second move: take the sum off the number you picked. Keep your result to yourself.</em>
             </p>
             <div class="mr__actions">
               <button class="mr__ghost" type="button" @click="previousStep">Back</button>
@@ -367,14 +369,10 @@ onMounted(() => {
               <div class="mr__badge">04</div>
               <div>
                 <h2>Find your number. Note the mark.</h2>
-                <p class="mr__example mr__example--board">
-                  <span>Example</span>
-                  <strong>36</strong>
-                  <em>Find 36. The symbol beside it is the mark.</em>
-                </p>
+                <p class="mr__copy">Find the number you ended with. Note the mark beside it, and hold it in mind.</p>
               </div>
             </div>
-            <div class="mr__grid" role="grid" aria-label="Number board">
+            <div class="mr__grid" role="grid" aria-label="Number board. Each number has a mark beside it. Find your number and note its mark.">
               <div
                 v-for="card in cards"
                 :key="`${roundNumber}-${card.number}`"
@@ -394,12 +392,14 @@ onMounted(() => {
             </div>
             <div class="mr__actions mr__actions--spread">
               <button class="mr__ghost" type="button" @click="previousStep">Back</button>
-              <button class="mr__cta" type="button" @click="revealed = true">Reveal</button>
+              <button class="mr__cta" type="button" @click="revealed = true">I am concentrating — reveal</button>
             </div>
 
             <div v-if="revealed" class="mr__reveal" role="status" aria-live="polite">
               <p class="mr__reveal-label mr__anim" style="--i:0">Your mark</p>
+              <p class="mr__sr">Your mark is the {{ targetSymbol.label }}.</p>
               <svg
+                aria-hidden="true"
                 class="mr__reveal-symbol mr__anim mr__score-pop"
                 viewBox="0 0 48 48"
                 :style="{ color: targetSymbol.color, '--i': 1 }"
@@ -422,8 +422,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.mr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mr__how summary:focus-visible { outline: 2rem solid var(--mr-ink); outline-offset: 3rem; border-radius: 4rem; }
 .mr__how { margin-top: 18rem; max-width: 46ch; text-align: left; font: 400 15rem/1.55 var(--font-reading, Georgia, serif); }
-.mr__how summary { cursor: pointer; font: 700 13rem/1.2 var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3rem; }
+.mr__how summary { cursor: pointer; min-height: 44rem; display: flex; align-items: center; font: 700 13rem/1.2 var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3rem; }
 .mr__how p { margin: 10rem 0 0; }
 .mr__cell--forced { outline: 2.5px solid var(--mr-ink); outline-offset: -3px; background: color-mix(in srgb, var(--mr-yellow) 45%, transparent) !important; }
 
@@ -606,6 +608,7 @@ onMounted(() => {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 12rem 18rem;
+  min-height: 44rem;
   border-radius: 999px;
   cursor: pointer;
   backdrop-filter: blur(4px);
@@ -676,6 +679,7 @@ onMounted(() => {
   margin-bottom: 18rem;
 }
 .mr__steps button {
+  min-height: 44rem;
   display: flex;
   align-items: center;
   gap: 8rem;
@@ -683,7 +687,7 @@ onMounted(() => {
   border: none;
   border-radius: 999px;
   background: color-mix(in srgb, var(--mr-ink) 4%, transparent);
-  color: color-mix(in srgb, var(--mr-ink) 50%, transparent);
+  color: color-mix(in srgb, var(--mr-ink) 74%, transparent);
   cursor: pointer;
   text-align: left;
   transition: color 160ms ease, background 160ms ease, transform 120ms ease;
@@ -848,7 +852,7 @@ onMounted(() => {
   border-radius: 6rem;
   background: color-mix(in srgb, var(--mr-paper) 70%, transparent);
   font: 800 10rem/1 var(--font-mono);
-  color: color-mix(in srgb, var(--mr-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--mr-ink) 80%, transparent);
 }
 .mr__cell svg {
   width: 18rem;

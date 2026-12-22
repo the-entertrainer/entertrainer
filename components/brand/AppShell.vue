@@ -94,8 +94,8 @@ onMounted(() => {
 
 <style scoped>
 .as { padding: 22px var(--shell-gutter) 40px; max-width: var(--shell-max); margin: 0 auto; }
-.as__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--gray-500); border-top: 3px solid var(--ink); padding-top: 10px; }
-.as__back { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.as__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--gray-500); border-top: 3px solid var(--ink); padding-top: 2px; }
+.as__back { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-right: 8px; }
 .as__back :deep(.ps-icon) { width: 15px; height: 15px; }
 .as__back:hover { text-decoration: underline; }
 .as__title { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 40px); margin-top: clamp(20px, 3.5vw, 44px); }
@@ -103,7 +103,7 @@ onMounted(() => {
 .as__name { font-size: clamp(40px, 5vw, 76px); margin: 0; min-width: 0; }
 .as__line { font: 400 clamp(20px, 2.2vw, 30px)/1.25 var(--font-display); max-width: 30ch; margin: 16px 0 0; }
 .as__steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 28px; color: var(--ink); }
-.as__steps b { color: var(--br-sun-deep); font-weight: 600; margin-right: 4px; }
+.as__steps b { color: var(--accent-text); font-weight: 600; margin-right: 4px; }
 .as__body { margin-top: clamp(24px, 4vw, 48px); }
 .as__kin { margin-top: clamp(36px, 6vw, 84px); border-top: 1px solid var(--ink); padding-top: 14px; }
 .as__kin h2 { margin: 0 0 8px; color: var(--gray-500); }

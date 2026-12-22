@@ -412,7 +412,7 @@ const captionParts = computed(() => {
   justify-content: space-between;
   gap: 16px;
   padding-top: 12px;
-  color: var(--gray-500);
+  color: #55555C; /* caption sits on the white print strip in both themes */
 }
 .ai__progress {
   position: absolute;

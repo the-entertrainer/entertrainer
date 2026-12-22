@@ -173,7 +173,7 @@ onMounted(() => { try { saved.value = JSON.parse(localStorage.getItem('et-aim') 
 .aim__rung.is-on { background: color-mix(in srgb, var(--br-sun) 45%, transparent); }
 .aim__rung-name { padding-top: 10px; color: var(--gray-500); }
 .aim__rung.is-on .aim__rung-name { color: var(--ink); }
-.fx-chip--s { font-size: 13px; padding: 7px 10px; min-height: 32px; }
+.fx-chip--s { font-size: 13px; padding: 7px 12px; min-height: 44px; }
 @media (max-width: 860px) { .fx-chip--s { min-height: 44px; font-size: 14px; } }
 @media (max-width: 560px) { .aim__rung { grid-template-columns: 1fr; gap: 4px; } .aim__rung-name { padding-top: 0; } }
 .aim__out { min-height: 420px; transition: background-color .6s var(--br-ease), color .6s; }

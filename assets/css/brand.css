@@ -165,13 +165,13 @@ html[data-reduce-motion="on"] .br-marquee__track { animation: none; }
 .fx-btn--ghost { background: transparent; color: var(--ink); }
 .fx-btn--sun { background: var(--br-sun); color: var(--br-ink); border-color: var(--br-sun); }
 .fx-btn--sun::before { background: var(--br-paper); }
-.fx-btn--sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.fx-btn--sm { min-height: 44px; padding: 0 14px; font-size: 13px; }
 .fx-stage .fx-btn--ghost { color: var(--br-paper); border-color: color-mix(in srgb, var(--br-paper) 40%, transparent); }
 .fx-stage .fx-btn--ghost:hover { color: var(--br-ink); }
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fx-chip {
   font: 500 14px/1 var(--font-ui);
-  padding: 9px 13px; min-height: 36px;
+  padding: 9px 13px; min-height: 44px;
   border-radius: 999px; border: 1px solid var(--line-strong);
   background: transparent; color: var(--ink); cursor: pointer;
   transition: background-color .2s, border-color .2s, color .2s;
@@ -316,3 +316,21 @@ html[data-reduce-motion="on"] .br-sunload::before { animation: none; }
 html, body { overflow-x: clip; max-width: 100%; }
 img, canvas, video, svg { max-width: 100%; }
 @media (max-width: 860px) { input, select, textarea { font-size: 16px; } }
+
+/* ── Accessibility + taste polish (UI identity unchanged) ─────────────── */
+/* Focus you can see on paper, ink cards and the sun alike: ink ring + sun halo. */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--br-sun) 65%, transparent); }
+html[data-theme="dark"] :focus-visible { outline-color: var(--br-sun); box-shadow: 0 0 0 5px color-mix(in srgb, var(--br-sun) 35%, transparent); }
+/* Interactive chips meet the 44px target at every width, not only on phones. */
+button.chip, a.chip, button.glass-chip, a.glass-chip { min-height: 44px; }
+/* Quiet press feedback, taste-skill style: step on hover, settle on press. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ticket:hover, .px-btn:hover, .glass-btn:hover, .fx-btn:hover { transform: translateY(-1px); }
+}
+.ticket:active, .px-btn:active, .glass-btn:active { transform: translateY(0) scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .ticket, .px-btn, .glass-btn, .fx-btn, .fx-chip { transition: none; }
+  .ticket:active, .px-btn:active, .glass-btn:active { transform: none; }
+}
+html[data-reduce-motion="on"] .ticket, html[data-reduce-motion="on"] .fx-btn { transition: none; }
+::selection { background: var(--br-sun); color: #161618; }

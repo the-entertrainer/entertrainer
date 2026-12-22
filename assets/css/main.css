@@ -646,7 +646,7 @@ html[data-reduce-motion="on"] .u-icon-btn--idle:not(:has(.ps-icon)):not(:has(svg
 .ticket, .px-btn, .glass-btn {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 8rem;
-  min-height: var(--space-34); padding: var(--space-8) var(--btn-pad-x);
+  min-height: 44rem; padding: var(--space-8) var(--btn-pad-x);
   border: var(--stroke) solid var(--ink);
   border-radius: var(--radius-full);
   background: var(--accent); color: var(--accent-ink); border-color: var(--ink);
@@ -676,7 +676,7 @@ html[data-reduce-motion="on"] .u-icon-btn--idle:not(:has(.ps-icon)):not(:has(svg
     background: var(--accent-soft); border-color: var(--accent); color: var(--ink);
   }
 }
-.ticket--sm { min-height: var(--space-34); padding: var(--space-8) var(--space-13); font-size: var(--type-meta); }
+.ticket--sm { min-height: 44rem; padding: var(--space-8) var(--space-13); font-size: var(--type-meta); }
 
 /* Chip — category labels, filters, small toggles. */
 .chip, .glass-chip {

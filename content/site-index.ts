@@ -40,7 +40,8 @@ const GAMES: IndexEntry[] = [
   { id: 'g-ladder', kind: 'Game', title: 'Ladder', hint: 'Put each verb on the right rung of Bloom’s ladder', href: '/engage/ladder', keywords: 'bloom game verbs' },
   { id: 'g-pairs', kind: 'Game', title: 'Pairs', hint: 'A memory game where the cards are ideas', href: '/engage/pairs', keywords: 'memory match learning science' },
   { id: 'g-steps', kind: 'Game', title: 'Steps', hint: 'Shuffled steps. Put them back in order.', href: '/engage/steps', keywords: 'sequence order procedure puzzle' },
-  { id: 'g-afterimage', kind: 'Game', title: 'Afterimage', hint: 'Stare at the dot. See colours that are not there.', href: '/engage/afterimage', keywords: 'optical illusion colour afterimage voice dot' }
+  { id: 'g-afterimage', kind: 'Game', title: 'Afterimage', hint: 'Stare at the dot. See colours that are not there.', href: '/engage/afterimage', keywords: 'optical illusion colour afterimage voice dot' },
+  { id: 'g-mind-reader', kind: 'Game', title: 'Mind Reader', hint: 'Think of a number. We will know your mark.', href: '/engage/read-my-mind', keywords: 'mind reader number trick parlour symbol game' }
 ]
 
 const COURSES: IndexEntry[] = [

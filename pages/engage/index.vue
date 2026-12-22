@@ -1,13 +1,14 @@
 <script setup lang="ts">
 const CARDS = [
   { id: 'steps', name: 'Stack', href: '/engage/stack', meta: '3D Arcade', line: 'Tap to drop. Only the overlap stays.' },
-  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Optical Illusion', line: 'Stare at the dot. See colours that are not there.' }
+  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Optical Illusion', line: 'Stare at the dot. See colours that are not there.' },
+  { id: 'mind-reader', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'Parlour Trick', line: 'Think of a number. We will know your mark.' }
 ]
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Play Stack, Word of the Day and Afterimage.',
+  description: 'Play Stack, Word of the Day, Afterimage and Mind Reader.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Play Stack, Word of the Day and Afterimage.'
+  ogDescription: 'Play Stack, Word of the Day, Afterimage and Mind Reader.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -66,6 +67,7 @@ onMounted(() => {
 .eng__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1020px) { .eng__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .eng__grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .eng__card { transition: none; } .eng__card:hover { transform: none; } }
 
 .eng__card {
   display: grid;
@@ -82,6 +84,8 @@ onMounted(() => {
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
 .eng__card:hover { transform: translateY(-2px); border-color: #FFD43B; }
+.eng__card:focus-visible { outline: 3px solid #FFD43B; outline-offset: 3px; border-color: #FFD43B; }
+.eng__card:active { transform: translateY(0); }
 
 .eng__visual {
   aspect-ratio: 16 / 9;
@@ -115,7 +119,7 @@ onMounted(() => {
 .eng__cta {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   background: #FFD43B;

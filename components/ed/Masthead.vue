@@ -81,6 +81,7 @@ onMounted(() => {
   padding-top: var(--safe-top);
 }
 
+.mh { --icon: 44px; }
 .mh__skip {
   position: absolute;
   left: 12rem;
@@ -89,7 +90,7 @@ onMounted(() => {
   transform: translateY(-200%);
   background: var(--ink);
   color: var(--paper);
-  padding: 10rem 16rem;
+  padding: 13rem 16rem; min-height: 44px; display: inline-flex; align-items: center;
   border-radius: var(--radius-s);
   font-size: 14rem;
   font-weight: 700;
@@ -107,7 +108,7 @@ onMounted(() => {
   gap: 12px;
 }
 
-.mh__brand { display: inline-flex; flex: none; }
+.mh__brand { display: inline-flex; flex: none; align-items: center; min-height: 44px; }
 .mh__brand :deep(svg) { transition: transform var(--dur-mid) var(--ease-spring); }
 @media (hover: hover) { .mh__brand:hover :deep(svg) { transform: translateY(-1px); } }
 

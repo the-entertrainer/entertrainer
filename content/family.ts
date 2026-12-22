@@ -82,6 +82,16 @@ export const GAMES: FamilyMember[] = [
     kind: 'game',
     steps: ['Stare at the red dot', 'Hold still through the countdown', 'See colour in a grey print'],
     meta: 'Optical Illusion · Voice Guided'
+  },
+  {
+    id: 'mind-reader',
+    name: 'Mind Reader',
+    line: 'Think of a number. We will know your mark.',
+    dek: 'A parlour trick in four moves. Think of a number, find your mark.',
+    href: '/engage/read-my-mind',
+    kind: 'game',
+    steps: ['Hold a two-digit number', 'Add, then subtract', 'Find your mark'],
+    meta: 'Parlour Trick · Number Game'
   }
 ]
 

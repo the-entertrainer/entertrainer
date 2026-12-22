@@ -111,7 +111,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'engage',
     label: 'Engage',
     title: 'Engage · Entertrainer',
-    description: 'Play Stack, Word of the Day and Afterimage.',
+    description: 'Play Stack, Word of the Day, Afterimage and Mind Reader.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Entertrainer Engage.'
   },

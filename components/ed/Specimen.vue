@@ -102,7 +102,7 @@ onBeforeUnmount(() => { mo?.disconnect(); clearTimeout(t) })
         <div class="sp__axes">
           <label v-for="a in f.axes" :key="a.tag" class="sp__axis">
             <span class="t-mono">{{ a.label }} <output>{{ a.value }}</output></span>
-            <input v-model.number="a.value" type="range" :min="a.min" :max="a.max" :step="a.step">
+            <input v-model.number="a.value" type="range" :min="a.min" :max="a.max" :step="a.step" :aria-label="`${f.name} ${a.label}`">
           </label>
         </div>
       </div>

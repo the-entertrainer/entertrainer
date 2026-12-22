@@ -45,7 +45,7 @@ const sections: {
     key: 'engage',
     num: '03',
     title: 'Engage',
-    hint: 'Stack · Word of the Day · Afterimage',
+    hint: 'Stack · Word of the Day · Afterimage · Mind Reader',
     to: '/engage',
     cta: 'Open Engage'
   }
@@ -56,6 +56,7 @@ const sections: {
   <div class="hm">
     <!-- Hero: Perfected Sun + Hazy Rotating Verse -->
     <section class="hm__hero" aria-label="Entertrainer">
+      <h1 class="hm__sr">Entertrainer — Mind Glitch shorts, AI skills, and daily games</h1>
       <div class="hm__sun-stage">
         <BrandSun class="hm__sun" />
         <div class="hm__quote">
@@ -208,6 +209,7 @@ const sections: {
 </template>
 
 <style scoped>
+.hm__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hm {
   min-height: calc(100svh - 60px);
   background: var(--paper);

@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
   place-items: center;
   cursor: pointer;
   color: #FFFFFF;
-  opacity: 0.42;
+  opacity: 0.78; filter: drop-shadow(0 1px 4px rgba(60,18,0,.8));
   transition: opacity 0.25s ease;
   translate: -50% 0;
 }

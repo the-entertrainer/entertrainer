@@ -52,6 +52,12 @@ const stroke = computed(() => props.tone === 'ink' ? 'var(--br-sun)' : 'var(--br
         <circle cx="24" cy="24" r="6.5" />
         <circle cx="24" cy="24" r="2.4" :fill="stroke" stroke="none" />
       </template>
+      <!-- Mind Reader: an eye that already knows -->
+      <template v-else-if="id === 'mind-reader'">
+        <path d="M9 24 C14 15.5 19 12 24 12 C29 12 34 15.5 39 24 C34 32.5 29 36 24 36 C19 36 14 32.5 9 24 Z" />
+        <circle cx="24" cy="24" r="5" />
+        <circle cx="24" cy="24" r="1.8" :fill="stroke" stroke="none" />
+      </template>
       <!-- The house mark: an e for Entertrainer -->
       <template v-else>
         <path d="M14.5 24 H33 c0 -5.5 -4 -10 -9 -10 s-9.5 4.5 -9.5 10 4.3 10 9.5 10 c3.2 0 5.8 -1.4 7.5 -3.6" />

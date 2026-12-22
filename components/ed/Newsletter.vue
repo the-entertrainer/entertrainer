@@ -123,8 +123,8 @@ onBeforeUnmount(() => {
       <span class="nl-inline__label">Friday newsletter</span>
       <span class="nl-inline__bell" aria-hidden="true">
         <svg class="nl-inline__bell-svg" viewBox="0 0 24 24" width="15" height="15" fill="none">
-          <path d="M12 3.2c-2.4 0-4.3 1.9-4.3 4.2v1.6c0 1.2-.4 2.3-1.1 3.2l-.7.9c-.35.45-.03 1.1.55 1.1h11.1c.58 0 .9-.65.55-1.1l-.7-.9c-.7-.9-1.1-2-1.1-3.2V7.4c0-2.3-1.9-4.2-4.3-4.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-          <path d="M9.6 17.2a2.5 2.5 0 0 0 4.8 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M12 3.2c-2.4 0-4.3 1.9-4.3 4.2v1.6c0 1.2-.4 2.3-1.1 3.2l-.7.9c-.35.45-.03 1.1.55 1.1h11.1c.58 0 .9-.65.55-1.1l-.7-.9c-.7-.9-1.1-2-1.1-3.2V7.4c0-2.3-1.9-4.2-4.3-4.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M9.6 17.2a2.5 2.5 0 0 0 4.8 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
         </svg>
       </span>
     </button>

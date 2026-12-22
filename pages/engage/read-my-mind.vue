@@ -45,113 +45,113 @@ const SYMBOLS: SymbolDef[] = [
   {
     id: 'ouroboros',
     label: 'snake in a circle',
-    color: '#B77A00',
+    color: 'currentColor',
     svg: [
-      '<circle cx="24" cy="24" r="16.5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-      '<path d="M24 7.2c9.4 0 16.8 6.6 16.8 14.8S33.4 36.8 24 36.8 7.2 30.2 7.2 22 14.6 7.2 24 7.2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-      '<path d="M33.2 11.4c1.8 1.2 3.2 2.8 4.2 4.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
-      '<path d="M37.6 16.2c.4 1.6.6 3.2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
-      '<ellipse cx="34.8" cy="12.6" rx="3.4" ry="2.6" transform="rotate(35 34.8 12.6)" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+      '<circle cx="24" cy="24" r="16.5" fill="none" stroke="currentColor" stroke-width="1.25"/>',
+      '<path d="M24 7.2c9.4 0 16.8 6.6 16.8 14.8S33.4 36.8 24 36.8 7.2 30.2 7.2 22 14.6 7.2 24 7.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M33.2 11.4c1.8 1.2 3.2 2.8 4.2 4.6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+      '<path d="M37.6 16.2c.4 1.6.6 3.2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+      '<ellipse cx="34.8" cy="12.6" rx="3.4" ry="2.6" transform="rotate(35 34.8 12.6)" fill="none" stroke="currentColor" stroke-width="2"/>',
       '<circle cx="35.6" cy="11.8" r="1.1" fill="currentColor"/>',
-      '<path d="M32.4 14.8 30.8 16.4M31.2 13.2l-2 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-      '<path d="M10.4 27.6c1.2 2.8 3.4 5.2 6.2 6.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-      '<path d="M14 18.4c1.6-1.2 3.4-1.8 5.4-1.8M29 16.6c1.8.2 3.4.8 4.8 1.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>'
+      '<path d="M32.4 14.8 30.8 16.4M31.2 13.2l-2 1" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+      '<path d="M10.4 27.6c1.2 2.8 3.4 5.2 6.2 6.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+      '<path d="M14 18.4c1.6-1.2 3.4-1.8 5.4-1.8M29 16.6c1.8.2 3.4.8 4.8 1.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity=".75"/>'
     ].join('')
   },
   {
     id: 'eye',
     label: 'eye in a triangle',
-    color: '#6D45B5',
+    color: 'currentColor',
     svg: [
-      '<path d="M24 6.5 40 36.5H8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
-      '<path d="M24 11.2 35.6 33.2H12.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".55"/>',
-      '<ellipse cx="24" cy="25.2" rx="9.2" ry="5.4" fill="none" stroke="currentColor" stroke-width="1.7"/>',
-      '<circle cx="24" cy="25.2" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      '<path d="M24 6.5 40 36.5H8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      '<path d="M24 11.2 35.6 33.2H12.4Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" opacity=".55"/>',
+      '<ellipse cx="24" cy="25.2" rx="9.2" ry="5.4" fill="none" stroke="currentColor" stroke-width="2"/>',
+      '<circle cx="24" cy="25.2" r="3.2" fill="none" stroke="currentColor" stroke-width="1.25"/>',
       '<circle cx="24" cy="25.2" r="1.35" fill="currentColor"/>',
-      '<path d="M24 6.5v4.2M8 36.5h32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
-      '<path d="M16.2 25.2h2.2M29.6 25.2h2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>'
+      '<path d="M24 6.5v4.2M8 36.5h32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+      '<path d="M16.2 25.2h2.2M29.6 25.2h2.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>'
     ].join('')
   },
   {
     id: 'pentacle',
     label: 'star in a circle',
-    color: '#D84A27',
+    color: 'currentColor',
     svg: [
-      '<circle cx="24" cy="24" r="17.2" fill="none" stroke="currentColor" stroke-width="1.7"/>',
-      '<circle cx="24" cy="24" r="14.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".55"/>',
-      '<path d="M24 9.4 33.8 38.2 8.8 20.4h30.4L14.2 38.2Z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>',
+      '<circle cx="24" cy="24" r="17.2" fill="none" stroke="currentColor" stroke-width="2"/>',
+      '<circle cx="24" cy="24" r="14.6" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".55"/>',
+      '<path d="M24 9.4 33.8 38.2 8.8 20.4h30.4L14.2 38.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
       '<circle cx="24" cy="24" r="1.2" fill="currentColor"/>'
     ].join('')
   },
   {
     id: 'mercury',
     label: 'circle with a cross under it',
-    color: '#178C78',
+    color: 'currentColor',
     svg: [
       '<circle cx="24" cy="22" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/>',
       '<path d="M24 30.2v9.4M19.2 35.4h9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      '<path d="M15.2 10.6c2.4-3.2 5.4-4.8 8.8-4.8s6.4 1.6 8.8 4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
-      '<path d="M17.6 13.4c1.8-2.2 3.9-3.3 6.4-3.3s4.6 1.1 6.4 3.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>',
+      '<path d="M15.2 10.6c2.4-3.2 5.4-4.8 8.8-4.8s6.4 1.6 8.8 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M17.6 13.4c1.8-2.2 3.9-3.3 6.4-3.3s4.6 1.1 6.4 3.3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity=".65"/>',
       '<circle cx="24" cy="22" r="2.1" fill="currentColor"/>'
     ].join('')
   },
   {
     id: 'ankh',
     label: 'cross with a loop on top',
-    color: '#B93465',
+    color: 'currentColor',
     svg: [
       '<path d="M24 18.8c-4.6 0-7.8-3.2-7.8-7.2S19.4 4.4 24 4.4s7.8 3.2 7.8 7.2-3.2 7.2-7.8 7.2Z" fill="none" stroke="currentColor" stroke-width="2"/>',
-      '<path d="M24 18.8v24.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-      '<path d="M13.6 27.6h20.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-      '<path d="M24 11.6c-2.2 0-3.8 1.5-3.8 3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>',
+      '<path d="M24 18.8v24.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M13.6 27.6h20.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M24 11.6c-2.2 0-3.8 1.5-3.8 3.4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity=".55"/>',
       '<circle cx="24" cy="11.2" r="1.1" fill="currentColor"/>'
     ].join('')
   },
   {
     id: 'triquetra',
     label: 'three joined loops',
-    color: '#9B5A2E',
+    color: 'currentColor',
     svg: [
-      '<path d="M24 8.2c6.4 0 11.2 4.2 11.2 9.4 0 3.4-1.9 6.4-4.8 8.2 2.9 1.8 4.8 4.8 4.8 8.2 0 5.2-4.8 9.4-11.2 9.4S12.8 39.2 12.8 34c0-3.4 1.9-6.4 4.8-8.2-2.9-1.8-4.8-4.8-4.8-8.2 0-5.2 4.8-9.4 11.2-9.4Z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>',
-      '<path d="M24 17.4c3.6 0 6.2 2.2 6.2 4.9S27.6 27.2 24 27.2s-6.2-2.2-6.2-4.9 2.6-4.9 6.2-4.9Z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+      '<path d="M24 8.2c6.4 0 11.2 4.2 11.2 9.4 0 3.4-1.9 6.4-4.8 8.2 2.9 1.8 4.8 4.8 4.8 8.2 0 5.2-4.8 9.4-11.2 9.4S12.8 39.2 12.8 34c0-3.4 1.9-6.4 4.8-8.2-2.9-1.8-4.8-4.8-4.8-8.2 0-5.2 4.8-9.4 11.2-9.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      '<path d="M24 17.4c3.6 0 6.2 2.2 6.2 4.9S27.6 27.2 24 27.2s-6.2-2.2-6.2-4.9 2.6-4.9 6.2-4.9Z" fill="none" stroke="currentColor" stroke-width="1.25"/>',
       '<circle cx="24" cy="22.3" r="1.4" fill="currentColor"/>'
     ].join('')
   },
   {
     id: 'sun',
     label: 'sun',
-    color: '#B77A00',
+    color: 'currentColor',
     svg: [
       '<circle cx="24" cy="24" r="7.6" fill="none" stroke="currentColor" stroke-width="2"/>',
-      '<circle cx="24" cy="24" r="3.4" fill="none" stroke="currentColor" stroke-width="1.35"/>',
+      '<circle cx="24" cy="24" r="3.4" fill="none" stroke="currentColor" stroke-width="1.25"/>',
       '<circle cx="24" cy="24" r="1.35" fill="currentColor"/>',
       '<path d="M24 4.4v5.2M24 38.4v5.2M4.4 24h5.2M38.4 24h5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      '<path d="M10 10l3.7 3.7M34.3 34.3 38 38M38 10l-3.7 3.7M13.7 34.3 10 38" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>',
+      '<path d="M10 10l3.7 3.7M34.3 34.3 38 38M38 10l-3.7 3.7M13.7 34.3 10 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
       '<path d="M24 12.2l.55 1.7h1.8l-1.45 1.05.55 1.7L24 15.55l-1.45 1.1.55-1.7-1.45-1.05h1.8Z" fill="currentColor" opacity=".9"/>'
     ].join('')
   },
   {
     id: 'crescent',
     label: 'moon',
-    color: '#7A6A3A',
+    color: 'currentColor',
     svg: [
       '<path d="M30.8 8.4A16.4 16.4 0 1 0 30.8 39.6 12.6 12.6 0 1 1 30.8 8.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-      '<path d="M28.4 13.2A10.4 10.4 0 1 0 28.4 34.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>',
+      '<path d="M28.4 13.2A10.4 10.4 0 1 0 28.4 34.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity=".55"/>',
       '<circle cx="33.6" cy="16.4" r="1.1" fill="currentColor"/>',
       '<circle cx="36.2" cy="22.8" r=".8" fill="currentColor" opacity=".8"/>',
       '<circle cx="34.4" cy="28.6" r=".95" fill="currentColor" opacity=".7"/>',
-      '<path d="M19.2 18.4c1.4-1 3-1.5 4.6-1.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>'
+      '<path d="M19.2 18.4c1.4-1 3-1.5 4.6-1.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity=".45"/>'
     ].join('')
   },
   {
     id: 'solomon',
     label: 'two triangles, one over the other',
-    color: '#178C78',
+    color: 'currentColor',
     svg: [
-      '<circle cx="24" cy="24" r="17.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-      '<path d="M24 8.6 36.6 32.4H11.4Z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>',
-      '<path d="M24 39.4 11.4 15.6h25.2Z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>',
-      '<circle cx="24" cy="24" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      '<circle cx="24" cy="24" r="17.4" fill="none" stroke="currentColor" stroke-width="1.25"/>',
+      '<path d="M24 8.6 36.6 32.4H11.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      '<path d="M24 39.4 11.4 15.6h25.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      '<circle cx="24" cy="24" r="3.6" fill="none" stroke="currentColor" stroke-width="1.25"/>',
       '<circle cx="24" cy="24" r="1.15" fill="currentColor"/>'
     ].join('')
   }
@@ -478,7 +478,7 @@ onMounted(() => {
 }
 .mr__pill svg {
   width: 18px; height: 18px; fill: none; stroke: currentColor;
-  stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
 .mr__pill :deep(svg) { width: 18px; height: 18px; }
 .mr__pill:hover { background: var(--mr-yellow); color: #161618; }

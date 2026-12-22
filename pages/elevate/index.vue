@@ -80,7 +80,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
             <NuxtLink :to="`/elevate/${featured.slug}`" class="stream__btn stream__btn--gold">
               <span>Episode Page</span>
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </NuxtLink>
           </div>

@@ -12,6 +12,12 @@ useSeoMeta({
 type SectionKey = 'elevate' | 'empower' | 'engage'
 
 const activeSection = ref<SectionKey | null>(null)
+/* Elevate orbit: one episode in the sun at a time, the rest on its ring. */
+const activeEp = ref(0)
+function stepEp(dir: number) {
+  const n = MIND_GLITCH_VIDEOS.length
+  activeEp.value = (activeEp.value + dir + n) % n
+}
 
 function toggleSection(key: SectionKey) {
   activeSection.value = activeSection.value === key ? null : key
@@ -89,7 +95,7 @@ const sections: {
           <span class="hm__hint br-meta">{{ sec.hint }}</span>
           <span class="hm__chev" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18">
-              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </span>
         </button>
@@ -102,34 +108,63 @@ const sections: {
           :aria-hidden="activeSection !== sec.key"
         >
           <div class="hm__drawer-inner">
-            <!-- ELEVATE: Flashy Mind Glitch Episode Strip -->
+            <!-- ELEVATE: episodes in orbit around the sun. One sits in
+                 the light, the rest wait on the ring. Tap a point on
+                 the ring (or use arrow keys) to bring the next one in. -->
             <div v-if="sec.key === 'elevate'" class="hm__preview hm__preview--elevate">
-              <div class="hm__ep-strip">
+              <div class="hm__orbit">
                 <NuxtLink
-                  v-for="(ep, idx) in MIND_GLITCH_VIDEOS"
-                  :key="ep.slug"
-                  :to="`/elevate/${ep.slug}`"
-                  class="hm__ep"
-                  :style="{ '--i': idx }"
+                  :key="MIND_GLITCH_VIDEOS[activeEp].slug"
+                  :to="`/elevate/${MIND_GLITCH_VIDEOS[activeEp].slug}`"
+                  class="hm__sun-ep"
+                  :aria-label="`Watch: ${MIND_GLITCH_VIDEOS[activeEp].title}`"
                 >
-                  <div class="hm__ep-media">
-                    <img :src="ep.poster" :alt="ep.title" loading="lazy" />
-                    <span class="hm__ep-badge br-meta">EP {{ String(idx + 1).padStart(2, '0') }}</span>
-                    <span class="hm__ep-play" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="16" height="16">
-                        <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                      </svg>
-                    </span>
-                  </div>
-                  <span class="hm__ep-title">{{ ep.title }}</span>
+                  <span class="hm__sun-disc" aria-hidden="true" />
+                  <img :src="MIND_GLITCH_VIDEOS[activeEp].poster" :alt="MIND_GLITCH_VIDEOS[activeEp].title" loading="lazy" />
+                  <span class="hm__ep-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                    </svg>
+                  </span>
                 </NuxtLink>
+                <div class="hm__sun-copy" :key="`copy-${activeEp}`">
+                  <span class="br-meta hm__sun-meta">Mind Glitch · Episode {{ activeEp + 1 }} of {{ MIND_GLITCH_VIDEOS.length }} · {{ MIND_GLITCH_VIDEOS[activeEp].tracks.en.duration }} · EN &amp; हिन्दी</span>
+                  <span class="hm__sun-title">{{ MIND_GLITCH_VIDEOS[activeEp].title }}</span>
+                  <span class="hm__sun-dek">{{ MIND_GLITCH_VIDEOS[activeEp].dek }}</span>
+                </div>
+                <div
+                  class="hm__orbit-ring"
+                  role="tablist"
+                  aria-label="Choose an episode"
+                  @keydown.left.prevent="stepEp(-1)"
+                  @keydown.right.prevent="stepEp(1)"
+                >
+                  <svg class="hm__orbit-arc" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M6 40 Q160 -26 314 40" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="0.1 7" />
+                  </svg>
+                  <button
+                    v-for="(ep, idx) in MIND_GLITCH_VIDEOS"
+                    :key="ep.slug"
+                    type="button"
+                    role="tab"
+                    class="hm__planet"
+                    :class="{ 'is-active': idx === activeEp }"
+                    :style="{ '--x': `${(idx / (MIND_GLITCH_VIDEOS.length - 1)) * 100}%`, '--y': `${Math.sin((idx / (MIND_GLITCH_VIDEOS.length - 1)) * Math.PI) * -22}px` }"
+                    :aria-selected="idx === activeEp"
+                    :aria-label="`Episode ${idx + 1}: ${ep.title}`"
+                    @click="activeEp = idx"
+                  >
+                    <span class="hm__planet-dot" aria-hidden="true" />
+                    <span class="hm__planet-num br-meta" aria-hidden="true">{{ String(idx + 1).padStart(2, '0') }}</span>
+                  </button>
+                </div>
               </div>
               <div class="hm__bar">
-                <span class="br-meta hm__bar-note">Mind Glitch · EN &amp; हिन्दी</span>
+                <span class="br-meta hm__bar-note">Tap a point on the ring for the next one</span>
                 <NuxtLink :to="sec.to" class="hm__cta">
                   <span>{{ sec.cta }}</span>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </NuxtLink>
               </div>
@@ -154,7 +189,7 @@ const sections: {
                 <NuxtLink :to="sec.to" class="hm__cta">
                   <span>{{ sec.cta }}</span>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </NuxtLink>
               </div>
@@ -211,7 +246,7 @@ const sections: {
                 <NuxtLink :to="sec.to" class="hm__cta">
                   <span>{{ sec.cta }}</span>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </NuxtLink>
               </div>
@@ -382,75 +417,111 @@ const sections: {
   gap: 16px;
 }
 
-/* Elevate Episode Preview Cards */
-.hm__ep-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.hm__ep {
-  display: grid;
-  gap: 7px;
-  text-decoration: none;
-  color: #F7F1E4;
-  opacity: 0;
-  transform: translateY(14px) scale(0.97);
-  transition: transform 0.22s ease;
-}
-.hm__drawer.is-open .hm__ep {
-  animation: hm-pop 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: calc(var(--i) * 75ms + 60ms);
-}
-.hm__ep:hover {
-  transform: translateY(-3px);
-}
-
-.hm__ep-media {
+/* Elevate orbit: one episode in the sun, the rest on its ring */
+.hm__orbit { display: grid; gap: 14px; }
+.hm__sun-ep {
   position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: 11px;
+  display: block;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: #070709;
+  animation: hm-sunrise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hm__ep-media img {
+.hm__sun-ep img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
+  transition: transform 0.4s ease;
 }
-.hm__ep:hover .hm__ep-media img {
-  transform: scale(1.06);
-}
-.hm__ep-badge {
+.hm__sun-ep:hover img { transform: scale(1.03); }
+.hm__sun-disc {
   position: absolute;
-  top: 7px;
-  left: 7px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: rgba(14, 14, 18, 0.82);
-  color: #FFD43B;
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
+  inset: auto auto -46% -8%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #FFD43B;
+  opacity: 0.9;
+  pointer-events: none;
 }
 .hm__ep-play {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 30px;
-  height: 30px;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   background: #FFD43B;
   color: #141416;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
-.hm__ep-title {
-  font: 600 13px/1.25 var(--font-ui);
-  color: #FFFFFF;
+.hm__sun-copy { display: grid; gap: 5px; animation: hm-sunrise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+.hm__sun-meta { color: #FFD43B; font-size: 10.5px; letter-spacing: 0.1em; }
+.hm__sun-title {
+  font-family: var(--font-display, Fraunces, serif);
+  font-size: clamp(24px, 4.6vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #F7F1E4;
+  text-wrap: balance;
+}
+.hm__sun-dek { font: 400 14px/1.45 var(--font-ui); color: rgba(247, 241, 228, 0.78); max-width: 52ch; text-wrap: pretty; }
+@keyframes hm-sunrise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+/* The ring: a dotted orbit arc, episodes as points of light on it */
+.hm__orbit-ring {
+  position: relative;
+  height: 64px;
+  margin-top: 2px;
+  color: rgba(247, 241, 228, 0.45);
+}
+.hm__orbit-arc { position: absolute; inset: 0; width: 100%; height: 44px; }
+.hm__planet {
+  position: absolute;
+  left: var(--x);
+  top: 34px;
+  translate: -50% var(--y);
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  padding: 4px 2px;
+  color: rgba(247, 241, 228, 0.62);
+}
+.hm__planet:first-of-type { translate: -8px var(--y); }
+.hm__planet:last-of-type { translate: calc(-100% + 8px) var(--y); }
+.hm__planet-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.9px solid currentColor;
+  background: transparent;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.hm__planet:hover .hm__planet-dot { transform: scale(1.25); }
+.hm__planet.is-active { color: #FFD43B; }
+.hm__planet.is-active .hm__planet-dot {
+  background: #FFD43B;
+  border-color: #FFD43B;
+  transform: scale(1.45);
+  box-shadow: 0 0 0 6px rgba(255, 212, 59, 0.18);
+}
+.hm__planet-num { font-size: 10px; letter-spacing: 0.1em; }
+.hm__planet:focus-visible, .hm__sun-ep:focus-visible {
+  outline: 3px solid #FFD43B;
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
 /* Empower Skills Preview Grid */
@@ -536,7 +607,7 @@ const sections: {
   border-radius: 2px;
   display: block;
 }
-.hm__blk--1 { width: 22px; background: #E8542A; }
+.hm__blk--1 { width: 22px; background: transparent; border: 1.9px solid #161618; box-sizing: border-box; }
 .hm__blk--2 { width: 32px; background: #FFD43B; }
 .hm__blk--3 { width: 40px; background: #161618; }
 
@@ -626,10 +697,6 @@ const sections: {
   .hm__hint { display: none; }
   .hm__trigger { grid-template-columns: auto 1fr auto; min-height: 76px; padding: 16px; }
   .hm__name { font-size: clamp(25px, 7.4vw, 32px); }
-  /* Episodes become a thumb-swipe strip, not a tall stack. */
-  .hm__ep-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-bottom: 4px; }
-  .hm__ep-strip::-webkit-scrollbar { display: none; }
-  .hm__ep { flex: 0 0 min(78%, 300px); scroll-snap-align: start; }
   .hm__sk-grid, .hm__gm-grid { grid-template-columns: 1fr; }
   .hm__bar { flex-direction: column; align-items: stretch; }
   .hm__bar-note { text-align: center; }
@@ -644,9 +711,10 @@ const sections: {
 @media (prefers-reduced-motion: reduce) {
   .hm__drawer,
   .hm__chev,
-  .hm__ep,
   .hm__sk,
-  .hm__gm {
+  .hm__gm,
+  .hm__sun-ep,
+  .hm__sun-copy {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

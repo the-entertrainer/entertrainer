@@ -65,8 +65,8 @@ onBeforeUnmount(() => clearTimeout(timer))
       </a>
       <a :href="chatgptUrl" target="_blank" rel="noopener noreferrer" class="slb__llm">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M8.5 12h7M12 8.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9" />
+          <path d="M8.5 12h7M12 8.5v7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
         </svg>
         <span>Open in ChatGPT</span>
       </a>
@@ -78,8 +78,8 @@ onBeforeUnmount(() => clearTimeout(timer))
       </a>
       <a :href="perplexityUrl" target="_blank" rel="noopener noreferrer" class="slb__llm">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9" />
+          <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
         </svg>
         <span>Perplexity</span>
       </a>
@@ -88,20 +88,20 @@ onBeforeUnmount(() => clearTimeout(timer))
     <div class="slb__utils">
       <button type="button" class="slb__util br-meta" @click="copyStarterPrompt">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
         </svg>
         <span>Copy Prompt</span>
       </button>
       <button type="button" class="slb__util br-meta" @click="copyFullSkill">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.9" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.9" />
         </svg>
         <span>Copy SKILL.md</span>
       </button>
       <a :href="skill.skillPath" :download="`${skill.slug}-SKILL.md`" class="slb__util br-meta">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span>Download SKILL.md</span>
       </a>

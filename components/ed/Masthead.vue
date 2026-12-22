@@ -26,7 +26,7 @@ onMounted(() => {
       <div class="mh__end">
         <NuxtLink v-if="isSubpage" to="/" class="mh__home" aria-label="Back to Home">
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>Home</span>
         </NuxtLink>

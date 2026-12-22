@@ -17,7 +17,7 @@ useSeoMeta({
     <div class="sk__wrap">
       <NuxtLink to="/empower" class="sk__back br-meta">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span>Empower</span>
       </NuxtLink>

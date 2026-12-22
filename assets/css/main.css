@@ -554,7 +554,10 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .ps-dot { display: block; width: 34rem; height: 34rem; border-radius: 50%; background: var(--signal-cobalt); }
 .ps-offset { position: absolute; inset: 14rem -14rem -14rem 14rem; z-index: -1; background: var(--signal-sheet); }
 .ps-icon { display: inline-flex; width: var(--icon); height: var(--icon); flex: none; align-items: center; justify-content: center; color: currentColor; }
-.ps-icon svg { display: block; width: var(--icon-division); height: var(--icon-division); fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: square; stroke-linejoin: miter; }
+/* House drawing language (one hand everywhere): 24 grid, 1.9 stroke,
+   round caps and joins, no fill except a play triangle, a dot, or the
+   sun disc. Family marks scale it up (48 grid, 3 stroke, same hand). */
+.ps-icon svg { display: block; width: var(--icon-division); height: var(--icon-division); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ============================================================
    Icon-as-button motion (quiet family — matches masthead idle spirit)

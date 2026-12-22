@@ -17,11 +17,11 @@ withDefaults(defineProps<{ name: StoryIconName; size?: number }>(), { size: 16 }
     class="story-icon" :class="`story-icon--${name}`"
     aria-hidden="true" focusable="false"
   >
-    <g v-if="name === 'close'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <g v-if="name === 'close'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
       <path d="M18 6 6 18M6 6l12 12" />
     </g>
 
-    <g v-else-if="name === 'trash'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g v-else-if="name === 'trash'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M4 7h16" />
       <path d="M9 7V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V7" />
       <path d="M18.3 7 17.5 19.2A2 2 0 0 1 15.5 21h-7a2 2 0 0 1-2-1.8L5.7 7" />
@@ -45,19 +45,19 @@ withDefaults(defineProps<{ name: StoryIconName; size?: number }>(), { size: 16 }
       d="M12 2.4c.55 3.1 1.15 4.72 2.32 5.9 1.18 1.17 2.8 1.77 5.9 2.32-3.1.55-4.72 1.15-5.9 2.32-1.17 1.18-1.77 2.8-2.32 5.9-.55-3.1-1.15-4.72-2.32-5.9-1.18-1.17-2.8-1.77-5.9-2.32 3.1-.55 4.72-1.15 5.9-2.32C10.85 7.12 11.45 5.5 12 2.4Z"
     />
 
-    <g v-else-if="name === 'undo'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g v-else-if="name === 'undo'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M8.5 15 4 10.5 8.5 6" />
       <path d="M4 10.5h10.5a5.5 5.5 0 0 1 0 11H11" />
     </g>
 
-    <g v-else-if="name === 'redo'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g v-else-if="name === 'redo'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M15.5 15 20 10.5 15.5 6" />
       <path d="M20 10.5H9.5a5.5 5.5 0 0 0 0 11H13" />
     </g>
 
-    <path v-else-if="name === 'check'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 6.5 9.5 17 4 11.5" />
+    <path v-else-if="name === 'check'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M20 6.5 9.5 17 4 11.5" />
 
-    <path v-else-if="name === 'chevron-down'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9.5 12 15.5 18 9.5" />
+    <path v-else-if="name === 'chevron-down'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M6 9.5 12 15.5 18 9.5" />
 
     <g v-else-if="name === 'more-horizontal'" fill="currentColor" stroke="none">
       <circle cx="5" cy="12" r="1.9" />
@@ -65,9 +65,9 @@ withDefaults(defineProps<{ name: StoryIconName; size?: number }>(), { size: 16 }
       <circle cx="19" cy="12" r="1.9" />
     </g>
 
-    <path v-else-if="name === 'plus'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14" />
+    <path v-else-if="name === 'plus'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 5v14M5 12h14" />
 
-    <g v-else-if="name === 'spinner'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+    <g v-else-if="name === 'spinner'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
       <path d="M12 3v4" opacity="1" />
       <path d="M12 17v4" opacity=".25" />
       <path d="M4.9 4.9l2.8 2.8" opacity=".4" />
@@ -93,7 +93,7 @@ withDefaults(defineProps<{ name: StoryIconName; size?: number }>(), { size: 16 }
       <path d="M6 10v8.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V10" />
     </g>
 
-    <g v-else-if="name === 'grid'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g v-else-if="name === 'grid'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" />
       <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" />
       <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" />

@@ -37,9 +37,9 @@ withDefaults(defineProps<{
   flex: none;
   overflow: visible;
 }
-.wm__mark :deep(.sn-body) { fill: currentColor; }
-.wm__mark :deep(.sn-scale) { fill: var(--accent, #FFD43B); opacity: 0.95; }
-.wm__mark :deep(.sn-eye) { fill: var(--accent, #FFD43B); }
+.wm__mark .sn-body { fill: currentColor; }
+.wm__mark .sn-scale { fill: var(--accent, #FFD43B); opacity: 0.95; }
+.wm__mark .sn-eye { fill: var(--accent, #FFD43B); }
 .wm__word {
   font-family: var(--font-ui);
   font-size: var(--wm-size);
@@ -48,7 +48,11 @@ withDefaults(defineProps<{
   text-transform: lowercase;
 }
 .wm--mark { gap: 0; }
-:global(html[data-theme="dark"]) .wm__mark :deep(.sn-body) { fill: #FFD43B; }
-:global(html[data-theme="dark"]) .wm__mark :deep(.sn-scale) { fill: #161618; opacity: 0.82; }
-:global(html[data-theme="dark"]) .wm__mark :deep(.sn-eye) { fill: #161618; }
+/* Dark: yellow snake, ink scales/eye — same as favicon.svg. Plain descendant
+   selectors on purpose: :global() + :deep() together compiled to a bare
+   `html[data-theme=dark] { fill: ... }` rule, so the dark mark rendered
+   light-grey (currentColor) instead of yellow. */
+:global(html[data-theme="dark"] .wm__mark .sn-body) { fill: #FFD43B; }
+:global(html[data-theme="dark"] .wm__mark .sn-scale) { fill: #161618; opacity: 0.82; }
+:global(html[data-theme="dark"] .wm__mark .sn-eye) { fill: #161618; }
 </style>

@@ -1,10 +1,11 @@
 /**
  * Renders public/og-card.png / og-card-2026*.png — 1200×630 share cards.
- * Right: e-mark only (3 yellow rings + ink e), optically centered in the rings.
+ * Right: the spiral-e snake logo (art read from public/favicon.svg), ink on
+ * cream with yellow scales, matching the light-theme wordmark.
  *   node scripts/build-og-card.mjs /path/to/ttf-dir
  */
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync, existsSync } from 'node:fs'
+import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 
 const FONT_DIR = process.argv[2]
 if (!FONT_DIR || !existsSync(FONT_DIR)) {
@@ -18,23 +19,20 @@ const YELLOW = '#FFD43B'
 const W = 1200
 const H = 630
 
-const faintRings = Array.from({ length: 10 }, (_, i) => {
-  const r = 90 + i * 46
-  return `<circle cx="980" cy="315" r="${r}" fill="none" stroke="${INK}" stroke-opacity="${i % 2 ? 0.06 : 0.1}" stroke-width="2"/>`
-}).join('\n  ')
 
-/* Mark centered at (980,315). SVG text y tuned for Archivo optical center (~dy -6). */
-const logoMark = `
-  <g transform="translate(810 145)">
-    <circle cx="170" cy="170" r="133" fill="none" stroke="${YELLOW}" stroke-width="25"/>
-    <circle cx="170" cy="170" r="88" fill="none" stroke="${YELLOW}" stroke-width="25"/>
-    <circle cx="170" cy="170" r="42" fill="none" stroke="${YELLOW}" stroke-width="25"/>
-    <text x="170" y="170" dy="0.28em" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="168" fill="${INK}" letter-spacing="-0.08em">e</text>
-  </g>`
+/* Snake art verbatim from the favicon, recoloured ink/yellow for cream.
+   Art bounds in the 240 box are roughly x 24–198, y 28–214 (centre ~111,121);
+   scaled 1.9x and centred on (980, 315). */
+const favicon = readFileSync('public/favicon.svg', 'utf8')
+const snake = favicon.split('</style>')[1].replace('</svg>', '')
+  .replace(/<rect[^/]*\/>/, '')
+  .replaceAll('class="sn-body"', `fill="${INK}"`)
+  .replaceAll('class="sn-scale"', `fill="${YELLOW}"`)
+  .replaceAll('class="sn-eye"', `fill="${YELLOW}"`)
+const logoMark = `<g transform="translate(769 85) scale(1.9)">${snake}</g>`
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${PAPER}"/>
-  ${faintRings}
   ${logoMark}
   <rect x="68" y="52" width="72" height="6" fill="${YELLOW}"/>
   <text x="68" y="118" font-family="Fraunces" font-weight="700" font-size="48" fill="${INK}">entertrainer</text>
@@ -51,7 +49,7 @@ const png = new Resvg(svg, {
   font: { fontDirs: [FONT_DIR], loadSystemFonts: false, defaultFontFamily: 'Archivo' }
 }).render().asPng()
 
-writeFileSync('public/og-card.png', png)
-writeFileSync('public/og-card-2026.png', png)
-writeFileSync('public/og-card-2026c.png', png)
+for (const name of ['og-card.png', 'og-card-2026.png', 'og-card-2026b.png', 'og-card-2026c.png', 'og-card-2026d.png']) {
+  writeFileSync(`public/${name}`, png)
+}
 console.log('wrote og cards', png.length)

@@ -46,52 +46,52 @@ export const GAMES: FamilyMember[] = [
   {
     id: 'ladder',
     name: 'Ladder',
-    line: "Put each verb on the right rung of Bloom's ladder.",
-    dek: "Put each verb on the right rung of Bloom's ladder.",
+    line: 'Put each word in the group where it belongs.',
+    dek: 'Put each word in the group where it belongs. You get a word, and you pick its group.', 
     href: '/engage/ladder',
     kind: 'game',
-    steps: ['Read the verb', 'Pick its rung', 'Beat the clock'],
-    meta: 'Bloom · Verbs'
+    steps: ['Read the word', 'Pick the group it belongs in', 'Finish before the time runs out'],
+    meta: 'Word groups'
   },
   {
     id: 'pairs',
     name: 'Pairs',
-    line: 'A memory game where the cards are ideas.',
-    dek: 'A memory game where the cards are ideas.',
+    line: 'Turn over two cards at a time and find the pairs that match.',
+    dek: 'Turn over two cards at a time and find the pairs that match.',
     href: '/engage/pairs',
     kind: 'game',
-    steps: ['Flip a card', 'Find its pair', 'Clear the board'],
-    meta: 'Memory · Learning Science'
+    steps: ['Turn over a card', 'Find the card that matches it', 'Match every pair to finish'],
+    meta: 'Memory game'
   },
   {
     id: 'steps',
     name: 'Steps',
-    line: 'Shuffled steps. Put them back in order.',
-    dek: 'Shuffled steps. Put them back in order.',
+    line: 'The steps are mixed up. Put them back in the right order.',
+    dek: 'The steps are mixed up. Put them back in the right order.',
     href: '/engage/steps',
     kind: 'game',
-    steps: ['Read the steps', 'Drag them in order', 'Check the sequence'],
-    meta: 'Sequence · Procedure'
+    steps: ['Read all the steps', 'Drag them into the right order', 'Check if you got it right'],
+    meta: 'Put things in order'
   },
   {
     id: 'afterimage',
     name: 'Afterimage',
-    line: 'Stare at the dot. See colours that are not there.',
-    dek: 'A voice-guided colour-afterimage illusion. One minute, no sign-up.',
+    line: 'See colours that are not really there.',
+    dek: 'Stare at the red dot for one minute. A voice tells you what to do, and then you see colours that are not really there.',
     href: '/engage/afterimage',
     kind: 'game',
-    steps: ['Stare at the red dot', 'Hold still through the countdown', 'See colour in a grey print'],
-    meta: 'Optical Illusion · Voice Guided'
+    steps: ['Stare at the red dot in the middle', 'Keep looking until the voice says stop', 'See colours in a black and white picture'],
+    meta: 'An eye trick with colour'
   },
   {
     id: 'mind-reader',
     name: 'Mind Reader',
-    line: 'Think of a number. We will know your mark.',
-    dek: 'A parlour trick in four moves. Think of a number, find your mark.',
+    line: 'Think of a number from 10 to 99. We will show you the picture you are looking at.',
+    dek: 'Think of a number from 10 to 99, do two easy sums, and we will show you the picture you picked.',
     href: '/engage/read-my-mind',
     kind: 'game',
-    steps: ['Hold a two-digit number', 'Add, then subtract', 'Find your mark'],
-    meta: 'Parlour Trick · Number Game'
+    steps: ['Pick a number from 10 to 99', 'Add its two digits, then take that away', 'Find your answer and look at its picture'],
+    meta: 'A number trick'
   }
 ]
 

@@ -166,7 +166,7 @@ onBeforeUnmount(() => cleanup?.())
 <style scoped>
 .sun3d {
   position: relative;
-  width: clamp(230px, 68vw, 520px);
+  width: min(clamp(216px, 68vw, 520px), 58svh);
   margin-inline: auto;
   justify-self: center;
   aspect-ratio: 1;

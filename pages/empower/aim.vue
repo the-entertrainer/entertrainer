@@ -58,9 +58,13 @@ function drop(i: number) { saved.value.splice(i, 1); localStorage.setItem('et-ai
 /* Phones: a dock above the tab bar keeps the score in reach while you fill the form. */
 const outEl = ref<HTMLElement | null>(null)
 const outSeen = ref(true)
+const scrolled = ref(false)
 let io: IntersectionObserver | null = null
 function toOut() { haptic(6); outEl.value?.scrollIntoView({ behavior: motionLevel() === 'off' ? 'auto' : 'smooth', block: 'center' }) }
 onMounted(() => {
+  const onScroll = () => { scrolled.value = window.scrollY > 240 }
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
+  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   if (!outEl.value) return
   io = new IntersectionObserver(([e]) => { outSeen.value = !!e?.isIntersecting })
   io.observe(outEl.value)
@@ -139,7 +143,7 @@ onMounted(() => { try { saved.value = JSON.parse(localStorage.getItem('et-aim') 
         </div>
       </div>
     </div>
-    <button type="button" class="aim__dock" :class="{ show: !outSeen, ready }" :aria-hidden="outSeen" :tabindex="outSeen ? -1 : 0" @click="toOut">
+    <button type="button" class="aim__dock" :class="{ show: scrolled && !outSeen, ready }" :aria-hidden="!scrolled || outSeen" :tabindex="scrolled && !outSeen ? 0 : -1" @click="toOut">
       <span class="aim__dock-bar"><i v-for="n in 5" :key="n" :class="{ on: n <= score }" /></span>
       <span class="aim__dock-t">{{ score }}/5 · {{ ready ? 'Ready to copy' : 'See your objective' }}</span>
       <span aria-hidden="true">↓</span>
@@ -157,7 +161,7 @@ onMounted(() => { try { saved.value = JSON.parse(localStorage.getItem('et-aim') 
     min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px;
     background: var(--br-ink); color: var(--br-paper); font: 600 15px/1 var(--font-ui);
     box-shadow: 0 12px 30px -12px rgba(0,0,0,.5);
-    transform: translateY(160%); transition: transform .45s var(--br-ease), background-color .3s, color .3s;
+    transform: translateY(calc(100% + 110px)); transition: transform .45s var(--br-ease), background-color .3s, color .3s;
   }
   .aim__dock.show { transform: none; }
   .aim__dock.ready { background: var(--br-sun); color: var(--br-ink); }
@@ -197,6 +201,7 @@ onMounted(() => { try { saved.value = JSON.parse(localStorage.getItem('et-aim') 
 .aim__saved ol { padding: 0; margin: 0; list-style: none; counter-reset: k; }
 .aim__saved li { counter-increment: k; display: grid; grid-template-columns: 32px 1fr auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 18px; line-height: 1.35; }
 .aim__saved li::before { content: counter(k, decimal-leading-zero); font: 500 11px/2 var(--font-mono); color: var(--gray-500); }
-.aim__drop { background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--gray-500); width: 36px; height: 36px; }
+.aim__drop { background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--gray-500); width: 44px; height: 44px; }
 .aim__drop:hover { color: var(--ink); }
+@media (max-width: 860px) { .fx-grid { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); } }
 </style>

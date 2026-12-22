@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Afterimage — Engage game.
- * A colour-afterimage illusion inside the family shell: the print on
- * paper is the only place colour is allowed to misbehave. Everything
- * around it follows DESIGN.md (cream paper, ink, one sun yellow,
- * Fraunces display, mono meta) and the cover look in AGENTS.md.
+ * Afterimage, an Engage eye trick with colour.
+ * Stare at the red dot for one minute. Then the picture turns black and
+ * white, and you see colours that are not really there.
+ * The words around the picture are plain. The recorded voice and its
+ * captions are exact and must not be reworded here.
  *
  * Voice clips are recorded narration, one per phase and one per
  * countdown number. They are embedded as data URIs in
@@ -283,44 +283,75 @@ const captionParts = computed(() => {
 <template>
   <BrandAppShell id="afterimage">
     <div class="ai" :class="{ 'is-grey': grey }">
-      <!-- The print: colour misbehaves only inside this frame. -->
+      <div v-if="phase === 'idle'" class="ai__intro">
+        <h2>Stare at the red dot for one minute.</h2>
+        <p>
+          A voice will tell you what to do. Then the picture turns black and white.
+        </p>
+      </div>
+      <div v-else-if="phase === 'done'" class="ai__intro">
+        <h2>You saw colours that were not there.</h2>
+      </div>
+
+      <!-- The picture. Its colours are wrong on purpose. -->
       <figure class="ai__print">
         <div class="ai__frame">
-          <div v-if="printSrc" class="ai__scene" role="img" aria-label="A realistic park photograph shown in inverted colours" :style="{ backgroundImage: `url(${grey ? printGrey : printSrc})` }" />
+          <div
+            v-if="printSrc"
+            class="ai__scene"
+            role="img"
+            :aria-label="grey
+              ? 'The same park picture, now in black and white'
+              : 'A park picture with the wrong colours. The sky is orange and the trees are purple.'"
+            :style="{ backgroundImage: `url(${grey ? printGrey : printSrc})` }"
+          />
           <div v-else class="ai__scene ai__scene--empty" aria-hidden="true" />
           <span v-if="running" class="ai__dot" aria-hidden="true" />
           <span v-if="countdown !== null" class="ai__count" aria-live="polite">{{ countdown }}</span>
         </div>
-        <figcaption class="ai__cap br-meta">
-          <span>{{ grey ? 'The same print, in grey' : 'The print, in the wrong colours' }}</span>
-          <span>Fig. 01</span>
+        <figcaption class="ai__cap">
+          {{ grey
+            ? 'This picture is now black and white.'
+            : 'This picture has the wrong colours on purpose. The red dot appears when you start.' }}
         </figcaption>
         <span v-if="running" class="ai__progress" aria-hidden="true"><i :style="{ transform: `scaleX(${progress})` }" /></span>
       </figure>
 
-      <!-- Captions sit on paper, under the print, never over the scene. -->
-      <p v-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
+      <!-- Captions sit under the picture, never over it. The words are the
+           exact words the voice says. -->
+      <p v-if="running && paused" class="ai__caption">Paused. Press Resume when you are ready.</p>
+      <p v-else-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
         <template v-for="(part, i) in captionParts" :key="i"><span :class="{ hot: part.hot, done: part.done }">{{ part.text }}</span>{{ i < captionParts.length - 1 ? ' ' : '' }}</template>
       </p>
-      <p v-else-if="running && paused" class="ai__caption">Paused. Your eyes get a rest.</p>
 
       <div class="ai__controls">
         <button v-if="phase === 'idle'" type="button" class="ai__play" :disabled="loading" @click="start">
-          <EdSignalIcon name="play" /> {{ loading ? 'Loading voice…' : 'Play' }}
+          <EdSignalIcon name="play" /> {{ loading ? 'Loading the voice. Please wait.' : 'Start the eye trick' }}
         </button>
-        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start"><EdSignalIcon name="restart" /> Play again</button>
+        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start">
+          <EdSignalIcon name="restart" /> Do it again
+        </button>
         <template v-else>
-          <button type="button" class="ai__ctl" :aria-label="paused ? 'Resume' : 'Pause'" @click="setPaused(!paused)"><EdSignalIcon :name="paused ? 'play' : 'pause'" /></button>
-          <button type="button" class="ai__ctl" :aria-pressed="muted" :aria-label="muted ? 'Voice off' : 'Voice on'" @click="toggleMute"><EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /></button>
-          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" aria-label="Captions" @click="captionsOn = !captionsOn"><EdSignalIcon name="captions" /></button>
-          <button type="button" class="ai__ctl" aria-label="Restart" @click="restart"><EdSignalIcon name="restart" /></button>
+          <button type="button" class="ai__ctl" @click="setPaused(!paused)">
+            <EdSignalIcon :name="paused ? 'play' : 'pause'" /> {{ paused ? 'Resume' : 'Pause' }}
+          </button>
+          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute">
+            <EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /> Sound: {{ muted ? 'off' : 'on' }}
+          </button>
+          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn">
+            <EdSignalIcon name="captions" /> Captions: {{ captionsOn ? 'on' : 'off' }}
+          </button>
+          <button type="button" class="ai__ctl" @click="restart">
+            <EdSignalIcon name="restart" /> Start again
+          </button>
         </template>
-        <span class="ai__note br-meta">Sound on · about a minute · keep still</span>
+        <span class="ai__note">Turn your sound on. It takes about one minute. Keep your phone still.</span>
       </div>
 
       <p v-if="phase === 'done'" class="ai__after">
-        That blue sky was your brain, repainting the world from memory.
-        Blink a few times and it fades, as your eyes readapt.
+        The picture was black and white. Your eyes had got used to the wrong
+        colours, so your brain filled in colours that were not on the screen.
+        Blink a few times and the colours fade away.
       </p>
     </div>
   </BrandAppShell>
@@ -353,8 +384,32 @@ const captionParts = computed(() => {
   --ai-leaf: #767676;
   --ai-hatch: #222222;
 }
-/* Long one-word name: keep the shell title inside a phone viewport. */
-:deep(.as__name) { font-size: clamp(42px, 12.5vw, var(--br-giant)); }
+/* The shell header around this game, in plain readable words. */
+:deep(.as__name) { font-size: clamp(36px, 7vw, 56px); }
+:deep(.as__top) {
+  font: 400 14px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:deep(.as__line) { font: 400 clamp(19px, 2.4vw, 24px)/1.4 var(--font-ui); max-width: 42ch; }
+:deep(.as__steps) {
+  font: 400 16px/1.45 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:deep(.as__steps b) { display: none; }
+.ai__intro { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.ai__intro h2 {
+  margin: 0;
+  font: 700 clamp(28px, 5.5vw, 40px)/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ai__intro p {
+  margin: 0;
+  font: 400 17px/1.55 var(--font-ui);
+  max-width: 48ch;
+}
 .ai__print {
   position: relative;
   /* Above the site grain veil: the stimulus colours must not be
@@ -365,7 +420,7 @@ const captionParts = computed(() => {
   padding: clamp(10px, 2vw, 18px);
   background: var(--br-paper);
   border: 1.5px solid var(--ink);
-  box-shadow: 8px 8px 0 var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 .ai__frame {
   position: relative;
@@ -408,11 +463,9 @@ const captionParts = computed(() => {
   pointer-events: none;
 }
 .ai__cap {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
   padding-top: 12px;
-  color: #55555C; /* caption sits on the white print strip in both themes */
+  font: 400 15px/1.45 var(--font-ui);
+  color: #333338; /* caption sits on the white strip in both themes */
 }
 .ai__progress {
   position: absolute;
@@ -484,21 +537,21 @@ const captionParts = computed(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font: 700 13px/1 var(--font-ui);
+  font: 700 15px/1 var(--font-ui);
   cursor: pointer;
 }
 .ai__ctl[aria-pressed="true"] {
   background: var(--br-ink);
   color: var(--br-paper);
 }
-.ai__note { color: var(--gray-500); }
+.ai__note { font: 400 15px/1.45 var(--font-ui); color: var(--ink); text-align: center; }
 .ai__after {
   margin: 0;
   max-width: 46ch;
@@ -513,23 +566,24 @@ const captionParts = computed(() => {
 @media (max-width: 860px) {
   .ai { gap: 14px; }
   .ai__print { width: 100%; padding: 8px; box-shadow: 5px 5px 0 var(--ink); }
-  .ai__cap { padding-top: 8px; font-size: 9px; }
+  .ai__cap { padding-top: 8px; font-size: 14px; }
   .ai__caption { font-size: 19px; line-height: 1.35; min-height: 2.7em; width: 100%; padding: 0 6px; }
   .ai__controls { display: flex; justify-content: center; width: 100%; gap: 10px; }
   .ai__play { grid-column: 1 / -1; justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
-  .ai__ctl { width: 44px; height: 44px; }
+  .ai__ctl { min-height: 48px; }
   .ai__note { grid-column: 1 / -1; text-align: center; }
   .ai__count { font-size: 64px; }
   .ai__dot { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
   :deep(.as__title) { margin-top: 14px; gap: 14px; }
   :deep(.as__sun) { width: 52px; }
-  :deep(.as__name) { font-size: clamp(38px, 11.5vw, 56px); }
+  :deep(.as__name) { font-size: clamp(34px, 10vw, 44px); }
   :deep(.as__line) { font-size: 17px; margin-top: 10px; }
-  :deep(.as__steps) { grid-template-columns: 1fr; gap: 4px; margin-top: 12px; font-size: 10px; }
+  :deep(.as__steps) { grid-template-columns: 1fr; gap: 6px; margin-top: 12px; font-size: 15px; }
   :deep(.as__body) { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ai__play { transition: none; }
+  .ai__play,
+  .ai__caption span { transition: none; }
 }
 </style>
 

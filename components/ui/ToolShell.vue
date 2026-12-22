@@ -43,7 +43,7 @@ defineProps<{
   border-bottom: var(--stroke) solid var(--line);
 }
 .ts__top { display: flex; align-items: center; justify-content: flex-end; gap: 16rem; margin-bottom: 14rem; }
-.ts__back { color: var(--muted); font-family: var(--font-mono); font-size: var(--type-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; }
+.ts__back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 2px; color: var(--muted); font-family: var(--font-mono); font-size: var(--type-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; }
 .ts__title { font-size: var(--type-h1); line-height: 1.02; margin: 0; }
 .ts__deck {
   margin: 12rem 0 0; max-width: 56ch;

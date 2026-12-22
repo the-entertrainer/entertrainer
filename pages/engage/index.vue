@@ -1,14 +1,14 @@
 <script setup lang="ts">
 const CARDS = [
-  { id: 'steps', name: 'Stack', href: '/engage/stack', meta: '3D Arcade', line: 'Tap to drop. Only the overlap stays.' },
-  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Optical Illusion', line: 'Stare at the dot. See colours that are not there.' },
-  { id: 'mind-reader', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'Parlour Trick', line: 'Think of a number. We will know your mark.' }
+  { id: 'steps', name: 'Stack', href: '/engage/stack', meta: 'Tap and stack blocks', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
+  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'An eye trick with colour', line: 'Stare at the red dot for one minute. Then you will see colours that are not really there.' },
+  { id: 'mind-reader', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'A number trick', line: 'Think of a number from 10 to 99. We will show you the picture you are looking at.' }
 ]
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Play Stack, Word of the Day, Afterimage and Mind Reader.',
+  description: 'Pick a game to play. Stack blocks, find today’s word, try an eye trick, or let us read your mind.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Play Stack, Word of the Day, Afterimage and Mind Reader.'
+  ogDescription: 'Pick a game to play. Stack blocks, find today’s word, try an eye trick, or let us read your mind.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -22,7 +22,11 @@ onMounted(() => {
 <template>
   <div class="eng">
     <div class="eng__wrap">
-      <h1 class="eng__title br-display">Engage</h1>
+      <div class="eng__head">
+        <p class="eng__kicker">Engage</p>
+        <h1 class="eng__title br-display">Pick a game to play</h1>
+        <p class="eng__intro">Each game takes about a minute. Tap a game, and it will tell you what to do, one step at a time.</p>
+      </div>
 
       <div class="eng__grid">
         <NuxtLink v-for="game in CARDS" :key="game.id" :to="game.href" class="eng__card">
@@ -30,7 +34,7 @@ onMounted(() => {
             <BrandMark :id="game.id" :size="96" />
           </div>
           <div class="eng__body">
-            <span class="br-meta eng__tag">{{ game.meta }}</span>
+            <span class="eng__tag">{{ game.meta }}</span>
             <h2 class="eng__name">{{ game.name }}</h2>
             <p class="eng__line">{{ game.line }}</p>
             <span class="eng__cta">Play {{ game.name }}</span>
@@ -46,15 +50,15 @@ onMounted(() => {
             </div>
           </div>
           <div class="eng__body">
-            <span class="br-meta eng__tag">{{ hydrated && solvedToday ? 'Solved Today' : 'Daily Puzzle' }}</span>
+            <span class="eng__tag">{{ hydrated && solvedToday ? 'You solved today’s word' : 'A new word every day' }}</span>
             <h2 class="eng__name">Word of the Day</h2>
-            <p class="eng__line">Unscramble today’s word from one clue.</p>
-            <span class="eng__cta">{{ hydrated && solvedToday ? 'View Word' : 'Play Today’s Word' }}</span>
+            <p class="eng__line">Put the letters in the right order to make today’s word. Use the clue to help you.</p>
+            <span class="eng__cta">{{ hydrated && solvedToday ? 'See today’s word' : 'Play today’s word' }}</span>
           </div>
         </NuxtLink>
       </div>
 
-      <BrandEngage title="Engage · Entertrainer" prompt="Which one got you? Say your score, your streak, or the colour you saw." />
+      <BrandEngage title="Engage · Entertrainer" prompt="Which game did you play? Tell us your score, or tell us what you saw." />
     </div>
   </div>
 </template>
@@ -62,8 +66,10 @@ onMounted(() => {
 <style scoped>
 .eng { background: var(--paper); color: var(--ink); padding: 20px var(--shell-gutter) 92px; max-width: var(--shell-max); margin: 0 auto; }
 .eng__wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
-.eng__intro { margin: 0; color: var(--muted); font-size: 17px; }
-.eng__title { font-size: clamp(32px, 5vw, 52px); margin: 0; line-height: 0.96; }
+.eng__head { display: grid; gap: 8px; }
+.eng__kicker { margin: 0; font: 700 15px/1.3 var(--font-ui); color: var(--muted); }
+.eng__intro { margin: 0; color: var(--ink); font: 400 17px/1.5 var(--font-ui); max-width: 52ch; }
+.eng__title { font-size: clamp(32px, 5vw, 48px); margin: 0; line-height: 1.05; letter-spacing: -0.01em; }
 .eng__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1020px) { .eng__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .eng__grid { grid-template-columns: 1fr; } }
@@ -113,17 +119,17 @@ onMounted(() => {
 .eng__tile--y { background: #FFD43B; }
 
 .eng__body { display: grid; gap: 6px; justify-items: start; }
-.eng__tag { color: #FFD43B; }
-.eng__name { margin: 0; font: 800 24px/1.1 var(--font-ui); letter-spacing: -0.03em; color: #FFFFFF; }
-.eng__line { margin: 0 0 8px; font: 400 14px/1.45 var(--font-ui); color: rgba(255, 255, 255, 0.78); }
+.eng__tag { color: #FFD43B; font: 700 14px/1.35 var(--font-ui); }
+.eng__name { margin: 0; font: 700 27px/1.15 var(--font-display); letter-spacing: -0.01em; color: #FFFFFF; }
+.eng__line { margin: 0 0 8px; font: 400 16px/1.5 var(--font-ui); color: rgba(255, 255, 255, 0.92); }
 .eng__cta {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 18px;
   border-radius: 999px;
   background: #FFD43B;
   color: #161618;
-  font: 700 13px/1 var(--font-ui);
+  font: 700 15px/1 var(--font-ui);
 }
 </style>

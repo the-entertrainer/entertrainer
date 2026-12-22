@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
 
 .sq__t {
   margin: 0;
-  font: 560 clamp(28px, 4vw, 56px)/1.1 'Fraunces', Georgia, serif;
+  font: 560 clamp(21px, 3.2vw + 10px, 56px)/1.12 'Fraunces', Georgia, serif;
   font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
   letter-spacing: -0.028em;
   text-wrap: balance;
@@ -241,13 +241,13 @@ onBeforeUnmount(() => {
 }
 .sq__w { display: inline-block; margin-right: 0.22em; }
 .sq__w:last-child { margin-right: 0; }
-.sq__sa {
+.sq__sa { max-width: 34ch; margin-inline: auto;
   margin: 14px 0 0;
   font: italic 400 clamp(13px, 1.1vw, 15.5px)/1.45 var(--font-ui);
   letter-spacing: 0.01em;
   color: #FFFFFF;
   opacity: 0.92;
-  text-shadow: 0 1px 10px rgba(120, 44, 0, 0.65);
+  text-shadow: 0 1px 3px rgba(60,18,0,.9), 0 1px 12px rgba(110,36,0,.85);
 }
 .sq__meta {
   margin-top: 10px;
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   color: #FFFFFF;
   opacity: 0.9;
-  text-shadow: 0 1px 10px rgba(120, 44, 0, 0.65);
+  text-shadow: 0 1px 3px rgba(60,18,0,.9), 0 1px 12px rgba(110,36,0,.85);
 }
 .sq__pause {
   position: absolute;
@@ -293,9 +293,8 @@ onBeforeUnmount(() => {
 .sq__pause .is-play { width: 0; height: 0; border-block: 5.5px solid transparent; border-left: 9px solid currentColor; }
 
 @media (max-width: 760px) {
-  .sq__t { font-size: clamp(23px, 6.8vw, 32px); letter-spacing: -0.024em; line-height: 1.14; }
-  .sq__sa { font-size: 12.5px; margin-top: 10px; }
+  .sq__sa { max-width: 34ch; margin-inline: auto; font-size: 12.5px; margin-top: 10px; }
+  .sq__t { text-shadow: 0 1px 3px rgba(60,18,0,.95), 0 2px 16px rgba(110,36,0,.9), 0 0 38px rgba(150,50,0,.8); }
 }
-@media (max-width: 860px) { .sq__t { font-size: clamp(19px, 5.4vw, 26px); } }
 @media (prefers-reduced-motion: reduce) { .sq__layer { transition: opacity 0.8s ease; } }
 </style>

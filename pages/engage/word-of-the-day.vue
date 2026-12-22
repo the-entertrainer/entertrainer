@@ -10,9 +10,9 @@ import {
 
 useSeoMeta({
   title: 'Word of the Day · Engage · Entertrainer',
-  description: 'Unscramble today’s word from one clue and learn its meaning.',
+  description: 'Put the letters in the right order to make today’s word. Use the clue, then read what the word means.',
   ogTitle: 'Word of the Day · Entertrainer',
-  ogDescription: 'Unscramble today’s word from one clue.'
+  ogDescription: 'Put the letters in the right order to make today’s word. Use the clue to help you.'
 })
 
 interface LetterTile {
@@ -236,29 +236,29 @@ onBeforeUnmount(() => {
   <div class="wd">
     <div class="wd__wrap">
       <div class="wd__top">
-        <NuxtLink to="/engage" class="wd__back br-meta"><EdSignalIcon name="arrow-left" /> Engage</NuxtLink>
-        <span class="wd__date br-meta">{{ isBonus ? 'Bonus Word' : formattedDate }}</span>
+        <NuxtLink to="/engage" class="wd__back"><EdSignalIcon name="arrow-left" /> Back to all games</NuxtLink>
+        <span class="wd__date">{{ isBonus ? 'Extra word' : formattedDate }}</span>
       </div>
 
       <section class="wd__card" aria-labelledby="wd-heading">
         <header class="wd__head">
-          <div class="wd__badge" aria-hidden="true">
-            <span class="wd__badge-tile wd__badge-tile--y">W</span>
-            <span class="wd__badge-tile">O</span>
-            <span class="wd__badge-tile wd__badge-tile--y">D</span>
-          </div>
-          <div>
-            <p class="br-meta wd__kicker">
-              {{ isBonus ? 'Practice Round' : (solvedToday ? 'Solved Today' : 'Daily Puzzle') }}
-            </p>
-            <h1 id="wd-heading" class="wd__title">Word of the Day</h1>
-          </div>
+          <p class="wd__kicker">
+            {{ isBonus ? 'Extra word for practice' : (solvedToday ? 'You already solved today’s word' : 'A new word every day') }}
+          </p>
+          <h1 id="wd-heading" class="wd__title">Word of the Day</h1>
+          <p class="wd__how">
+            Put the letters in the right order to make today’s word. Use the clue to help you.
+          </p>
         </header>
 
         <ClientOnly>
           <p v-if="!showMeaning" class="wd__clue">
-            <span class="wd__clue-label br-meta">Clue</span>
-            <span>{{ clue }}</span>
+            <span><strong>Clue:</strong> {{ clue }}</span>
+          </p>
+
+          <p v-if="!showMeaning" class="wd__hint">
+            Tap a letter below to put it in the word. Tap a letter in the word to take it back out.
+            The yellow letters are already in the right place.
           </p>
 
           <div
@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
               'wd__slots--wrong': feedback === 'wrong'
             }"
             role="group"
-            :aria-label="showMeaning ? `Answer: ${word}` : `Answer slots, ${placedCount} of ${word.length} filled`"
+            :aria-label="showMeaning ? `The word is ${word}` : `Your word so far. ${placedCount} of ${word.length} letter boxes are filled.`"
           >
             <button
               v-for="(slot, i) in slots"
@@ -284,9 +284,9 @@ onBeforeUnmount(() => {
               :disabled="showMeaning || !slot || !!slot.locked"
               :aria-label="slot
                 ? (slot.locked
-                  ? `Slot ${i + 1}: ${slot.ch.toUpperCase()}, given`
-                  : `Slot ${i + 1}: ${slot.ch.toUpperCase()}. Click to remove.`)
-                : `Empty slot ${i + 1}`"
+                  ? `Letter box ${i + 1}: ${slot.ch.toUpperCase()}. This letter is already in the right place.`
+                  : `Letter box ${i + 1}: ${slot.ch.toUpperCase()}. Tap to take this letter back out.`)
+                : `Empty letter box ${i + 1}`"
               @click="returnSlot(i)"
             >
               <span v-if="slot" aria-hidden="true">{{ slot.ch }}</span>
@@ -297,14 +297,14 @@ onBeforeUnmount(() => {
             v-if="!showMeaning && tray.length"
             class="wd__tray"
             role="group"
-            aria-label="Scrambled letters"
+            aria-label="Letters you can use. Tap a letter to put it in the word."
           >
             <button
               v-for="tile in tray"
               :key="tile.id"
               type="button"
               class="wd__tile"
-              :aria-label="`Place letter ${tile.ch.toUpperCase()}`"
+              :aria-label="`Put the letter ${tile.ch.toUpperCase()} in the word`"
               @click="placeTile(tile)"
             >
               <span aria-hidden="true">{{ tile.ch }}</span>
@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
           </div>
 
           <p v-if="feedback === 'wrong'" class="wd__feedback" role="status">
-            Not quite — tap a placed letter to remove it, or try another arrangement.
+            That is not the word. Tap a letter in the word to take it out, then try again.
           </p>
 
           <div v-if="!showMeaning" class="wd__actions">
@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
               :disabled="tray.length < 2"
               @click="shuffleTray()"
             >
-              Shuffle
+              Mix up the letters
             </button>
             <button
               type="button"
@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
               :disabled="!hasRemovable"
               @click="clearPlaced()"
             >
-              Clear
+              Take my letters back
             </button>
             <button
               v-if="showReveal"
@@ -338,34 +338,34 @@ onBeforeUnmount(() => {
               class="wd__btn wd__btn--ghost"
               @click="revealAnswer()"
             >
-              Show answer
+              Show me the answer
             </button>
           </div>
 
           <div v-if="showMeaning" class="wd__meaning" aria-live="polite">
-            <p class="wd__result-tag br-meta">
-              {{ feedback === 'ok' ? 'Solved' : 'Answer' }}
+            <p class="wd__result-tag">
+              {{ feedback === 'ok' ? 'You got it right.' : 'Here is the answer.' }}
             </p>
             <p class="wd__word">{{ word }}</p>
-            <p v-if="meaningLoading" class="wd__loading">Loading definition…</p>
+            <p v-if="meaningLoading" class="wd__loading">Loading what the word means.</p>
             <template v-else-if="meaning">
-              <p v-if="meaning.pos" class="wd__pos br-meta">{{ meaning.pos }}</p>
-              <p class="wd__def">{{ meaning.definition }}</p>
-              <p v-if="meaning.example" class="wd__ex">“{{ meaning.example }}”</p>
+              <p class="wd__def"><strong>What it means:</strong> {{ meaning.definition }}</p>
+              <p v-if="meaning.pos" class="wd__pos">Word type: {{ meaning.pos }}</p>
+              <p v-if="meaning.example" class="wd__ex">Example: “{{ meaning.example }}”</p>
             </template>
 
             <div class="wd__done-row">
               <button type="button" class="wd__cta" @click="playBonusWord()">
-                Play another word
+                Play one more word
               </button>
               <button v-if="isBonus" type="button" class="wd__btn" @click="backToDaily()">
-                Today’s word
+                Back to today’s word
               </button>
             </div>
           </div>
 
           <template #fallback>
-            <p class="wd__loading">Loading today’s puzzle…</p>
+            <p class="wd__loading">Loading today’s word.</p>
           </template>
         </ClientOnly>
       </section>
@@ -392,7 +392,10 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 12px;
 }
-.wd__back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.wd__back {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  font: 700 15px/1.3 var(--font-ui); color: var(--ink); text-decoration: none;
+}
 .wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
 .wd__back-old {
   color: var(--ink);
@@ -404,7 +407,8 @@ onBeforeUnmount(() => {
   text-underline-offset: 4px;
 }
 .wd__date {
-  color: var(--muted);
+  font: 400 15px/1.3 var(--font-ui);
+  color: var(--ink);
 }
 
 .wd__card {
@@ -424,9 +428,20 @@ onBeforeUnmount(() => {
 }
 
 .wd__head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  display: grid;
+  gap: 6px;
+}
+.wd__how {
+  margin: 0;
+  font: 400 17px/1.55 var(--font-ui);
+  color: var(--ink);
+  max-width: 44ch;
+}
+.wd__hint {
+  margin: 0;
+  text-align: center;
+  font: 400 15px/1.5 var(--font-ui);
+  color: var(--ink);
 }
 .wd__badge {
   display: flex;
@@ -448,12 +463,13 @@ onBeforeUnmount(() => {
   background: #FFD43B;
 }
 .wd__kicker {
-  margin: 0 0 4px;
-  color: var(--accent-text);
+  margin: 0;
+  font: 700 15px/1.35 var(--font-ui);
+  color: var(--ink);
 }
 .wd__title {
   margin: 0;
-  font: 700 clamp(22px, 4.5vw, 28px)/1.08 var(--font-display);
+  font: 700 clamp(30px, 6vw, 40px)/1.12 var(--font-display);
   letter-spacing: -0.025em;
   color: var(--ink);
 }
@@ -466,7 +482,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line);
   display: grid;
   gap: 4px;
-  font: 500 16px/1.45 var(--font-ui);
+  font: 400 17px/1.55 var(--font-ui);
   color: var(--ink);
 }
 :global(html[data-theme="dark"]) .wd__clue {
@@ -510,7 +526,8 @@ onBeforeUnmount(() => {
   transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 @media (max-width: 480px) {
-  .wd__slot { width: 36px; height: 44px; font-size: 18px; }
+  .wd__slot { width: 44px; height: 52px; font-size: 20px; }
+  .wd__slots { gap: 6px; }
 }
 .wd__slot--empty {
   background: transparent;
@@ -575,7 +592,8 @@ onBeforeUnmount(() => {
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 140ms ease;
 }
 @media (max-width: 480px) {
-  .wd__tile { width: 40px; height: 46px; font-size: 19px; }
+  .wd__tile { width: 46px; height: 52px; font-size: 20px; }
+  .wd__tray { gap: 6px; }
 }
 .wd__tile:hover {
   background: #FFE38A;
@@ -591,7 +609,7 @@ onBeforeUnmount(() => {
 .wd__feedback {
   margin: 0;
   text-align: center;
-  font: 600 14px/1.4 var(--font-ui);
+  font: 600 16px/1.5 var(--font-ui);
   color: var(--danger);
 }
 
@@ -608,7 +626,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink);
-  font: 600 13px/1 var(--font-ui);
+  font: 700 15px/1.2 var(--font-ui);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -617,7 +635,8 @@ onBeforeUnmount(() => {
   background: var(--paper-2);
 }
 .wd__btn:disabled {
-  opacity: 0.4;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
   cursor: default;
 }
 .wd__btn--ghost {
@@ -640,7 +659,8 @@ onBeforeUnmount(() => {
 }
 .wd__result-tag {
   margin: 0;
-  color: var(--accent-text);
+  font: 700 17px/1.4 var(--font-ui);
+  color: var(--ink);
 }
 .wd__word {
   margin: 0;
@@ -651,25 +671,26 @@ onBeforeUnmount(() => {
 }
 .wd__pos {
   margin: 0;
-  color: var(--muted);
+  font: 400 15px/1.45 var(--font-ui);
+  color: var(--ink);
 }
 .wd__def {
   margin: 0 auto;
   max-width: 38ch;
-  font: 500 16px/1.5 var(--font-ui);
+  font: 400 17px/1.55 var(--font-ui);
   color: var(--ink);
 }
 .wd__ex {
   margin: 0 auto 6px;
   max-width: 38ch;
-  font: italic 400 14px/1.45 var(--font-ui);
-  color: var(--muted);
+  font: italic 400 15px/1.5 var(--font-ui);
+  color: var(--ink);
 }
 .wd__loading {
   margin: 12px 0;
   text-align: center;
-  font: 500 14px/1.4 var(--font-ui);
-  color: var(--muted);
+  font: 400 15px/1.45 var(--font-ui);
+  color: var(--ink);
 }
 .wd__done-row {
   margin-top: 8px;
@@ -685,7 +706,7 @@ onBeforeUnmount(() => {
   border: 1.5px solid #161618;
   background: #FFD43B;
   color: #161618;
-  font: 700 14px/1 var(--font-ui);
+  font: 700 16px/1.2 var(--font-ui);
   box-shadow: 2px 2px 0 #161618;
   cursor: pointer;
   transition: transform 120ms ease, background-color 140ms ease;
@@ -693,5 +714,12 @@ onBeforeUnmount(() => {
 .wd__cta:hover {
   background: #FFE38A;
   transform: translateY(-1px);
+}
+</style>
+
+<style scoped>
+@media (prefers-reduced-motion: reduce) {
+  .wd__slots--shake { animation: none; }
+  .wd__slot, .wd__tile, .wd__cta { transition: none; }
 }
 </style>

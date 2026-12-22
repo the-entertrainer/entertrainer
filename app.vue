@@ -44,24 +44,8 @@ function shouldRunPreloader(path: string) {
 // inline head script adds html.pl-skip before paint for returning visitors,
 // so the gate never flashes (see nuxt.config.ts and the style block below).
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
-/** Where the ident's rings and wordmark sat when it ended: the home hero
- *  Flips its own rings and the masthead wordmark from these rects. */
-const handoff = useState<{ rings: DOMRectLike | null; word: DOMRectLike | null } | null>('dp-handoff', () => null)
-type DOMRectLike = { x: number; y: number; width: number; height: number }
-
-function rectOf(sel: string): DOMRectLike | null {
-  const el = document.querySelector(sel)
-  if (!el) return null
-  const b = el.getBoundingClientRect()
-  if (!b.width || !b.height) return null
-  return { x: b.x, y: b.y, width: b.width, height: b.height }
-}
-
 function onPreloaderComplete() {
   markFreshStage()
-  if (import.meta.client) {
-    handoff.value = { rings: rectOf('.preloader__rings'), word: rectOf('.preloader__brand-shell') }
-  }
   showPreloader.value = false
   if (!import.meta.client) return
   try {
@@ -123,9 +107,11 @@ onBeforeUnmount(() => theme.dispose())
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
     <EdDailyWordSplash v-if="!bare" />
     <EdSettingsPanel />
-    <div v-show="!showPreloader" class="dp-site" :inert="showPreloader ? '' : undefined">
+    <div class="dp-site">
       <template v-if="bare">
-        <EdSeedMark class="bare-seed" :size="28" />
+        <NuxtLink v-if="!r.path.startsWith('/my-work/sewa-chronicles')" to="/" class="bare-logo" aria-label="Entertrainer home">
+          <EdWordmark variant="mark" :size="30" />
+        </NuxtLink>
         <NuxtPage />
       </template>
 
@@ -148,17 +134,29 @@ onBeforeUnmount(() => theme.dispose())
 
 <style>
 html.pl-skip .preloader { display: none !important; }
-html.pl-skip .dp-site { display: block !important; }
 #app-root { min-height: 100dvh; background: var(--paper); display: flex; flex-direction: column; }
 #main { flex: 1; }
-.bare-seed {
-  position: fixed;
+/* Bare routes (games, courses, artifacts) carry no masthead, so the spiral-e
+   mark alone signs the page and links home. It sits on its own paper chip:
+   bare routes paint their own grounds (dark games, light tools), and the
+   mark must stay legible on either, in either theme. 44px touch target. */
+.bare-logo {
+  position: absolute;
   z-index: 40;
-  top: max(12rem, env(safe-area-inset-top, 0px));
-  left: max(12rem, env(safe-area-inset-left, 0px));
-  opacity: 0.7;
-  pointer-events: none;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  color: var(--ink);
+  text-decoration: none;
 }
+.bare-logo:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* One page transition, and it is nearly nothing: a short fade with a few
    pixels of travel. A publication should feel like turning to a page, not like

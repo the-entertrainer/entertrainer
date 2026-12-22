@@ -22,6 +22,7 @@ const sections: {
   num: string
   title: string
   hint: string
+  plain: string
   to: string
   cta: string
 }[] = [
@@ -30,6 +31,7 @@ const sections: {
     num: '01',
     title: 'Elevate',
     hint: `Mind Glitch · ${MIND_GLITCH_VIDEOS.length} Shorts · EN / हिन्दी`,
+    plain: 'Watch short videos about how your mind works',
     to: '/elevate',
     cta: 'Open Elevate'
   },
@@ -38,6 +40,7 @@ const sections: {
     num: '02',
     title: 'Empower',
     hint: `${LLM_SKILLS.length} AI Skills`,
+    plain: 'Useful AI skills you can copy and use today',
     to: '/empower',
     cta: 'Open Empower'
   },
@@ -46,6 +49,7 @@ const sections: {
     num: '03',
     title: 'Engage',
     hint: 'Stack · Word of the Day · Afterimage · Mind Reader',
+    plain: 'Play a one-minute game, right here',
     to: '/engage',
     cta: 'Open Engage'
   }
@@ -81,7 +85,7 @@ const sections: {
           @click="toggleSection(sec.key)"
         >
           <span class="hm__num br-meta">{{ sec.num }}</span>
-          <span class="hm__name br-display">{{ sec.title }}</span>
+          <span class="hm__titles"><span class="hm__name br-display">{{ sec.title }}</span><span class="hm__plain">{{ sec.plain }}</span></span>
           <span class="hm__hint br-meta">{{ sec.hint }}</span>
           <span class="hm__chev" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18">
@@ -94,6 +98,8 @@ const sections: {
           :id="`preview-${sec.key}`"
           class="hm__drawer"
           :class="{ 'is-open': activeSection === sec.key }"
+          :inert="activeSection !== sec.key || undefined"
+          :aria-hidden="activeSection !== sec.key"
         >
           <div class="hm__drawer-inner">
             <!-- ELEVATE: Flashy Mind Glitch Episode Strip -->
@@ -190,6 +196,15 @@ const sections: {
                     <span class="hm__gm-sub">Optical Illusion</span>
                   </div>
                 </NuxtLink>
+                <NuxtLink to="/engage/read-my-mind" class="hm__gm" style="--i: 3">
+                  <div class="hm__gm-vis hm__gm-vis--mind" aria-hidden="true">
+                    <span class="hm__eye" />
+                  </div>
+                  <div class="hm__gm-info">
+                    <span class="hm__gm-name">Mind Reader</span>
+                    <span class="hm__gm-sub">Number Trick</span>
+                  </div>
+                </NuxtLink>
               </div>
               <div class="hm__bar">
                 <span class="br-meta hm__bar-note">Instant browser play</span>
@@ -211,13 +226,13 @@ const sections: {
 <style scoped>
 .hm__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hm {
-  min-height: calc(100svh - 60px);
+  min-height: calc(var(--fl-vh, 100dvh) - 60px);
   background: var(--paper);
   color: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(22px, 4vw, 48px) clamp(16px, 4vw, 32px) clamp(56px, 8vw, 96px);
+  padding: clamp(14px, 3vw, 40px) max(clamp(14px, 4vw, 32px), env(safe-area-inset-left, 0px)) calc(clamp(36px, 6vw, 72px) + env(safe-area-inset-bottom, 0px)) max(clamp(14px, 4vw, 32px), env(safe-area-inset-right, 0px));
   gap: clamp(24px, 4vw, 44px);
 }
 
@@ -235,7 +250,7 @@ const sections: {
   width: 100%;
   display: grid;
   place-items: center;
-  min-height: clamp(256px, 36vw, 396px);
+  min-height: min(clamp(240px, 38vw, 396px), 52svh);
 }
 
 .hm__sun {
@@ -248,7 +263,7 @@ const sections: {
   grid-area: 1 / 1;
   position: relative;
   z-index: 2;
-  width: min(64vw, 660px);
+  width: min(88vw, 660px);
   margin-inline: auto;
   justify-self: center;
   padding: 0 10px;
@@ -343,6 +358,7 @@ const sections: {
 
 /* Smooth Dynamic Drawer */
 .hm__drawer {
+  visibility: hidden;
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
@@ -351,6 +367,7 @@ const sections: {
     opacity 0.28s ease;
 }
 .hm__drawer.is-open {
+  visibility: visible;
   grid-template-rows: 1fr;
   opacity: 1;
 }
@@ -475,11 +492,8 @@ const sections: {
 /* Engage Games Preview Grid */
 .hm__gm-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
-}
-@media (max-width: 1020px) {
-  .hm__gm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .hm__gm {
   display: flex;
@@ -598,16 +612,33 @@ const sections: {
   }
 }
 
+
+
+.hm__titles { display: grid; gap: 3px; min-width: 0; }
+.hm__plain { font: 500 clamp(13px, 1.6vw, 14.5px)/1.35 var(--font-ui); color: var(--muted); text-wrap: pretty; }
+.hm__row.is-open .hm__plain { color: rgba(247, 241, 228, 0.72); }
+.hm__eye { width: 30px; height: 18px; border: 2.5px solid #161618; border-radius: 999px; position: relative; }
+.hm__eye::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 8px; height: 8px; border-radius: 50%; background: #161618; translate: -50% -50%; }
+.hm__trigger { min-height: 72px; }
+.hm__trigger:active { transform: scale(.995); }
 @media (max-width: 640px) {
-  .hm__trigger {
-    grid-template-columns: auto 1fr auto;
-    gap: 10px;
-  }
+  .hm { gap: clamp(14px, 3.5vw, 22px); }
   .hm__hint { display: none; }
-  .hm__ep-strip { grid-template-columns: 1fr; }
-  .hm__sk-grid { grid-template-columns: 1fr; }
-  .hm__gm-grid { grid-template-columns: 1fr; }
-  .hm__bar { flex-wrap: wrap; }
+  .hm__trigger { grid-template-columns: auto 1fr auto; min-height: 76px; padding: 16px; }
+  .hm__name { font-size: clamp(25px, 7.4vw, 32px); }
+  /* Episodes become a thumb-swipe strip, not a tall stack. */
+  .hm__ep-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-bottom: 4px; }
+  .hm__ep-strip::-webkit-scrollbar { display: none; }
+  .hm__ep { flex: 0 0 min(78%, 300px); scroll-snap-align: start; }
+  .hm__sk-grid, .hm__gm-grid { grid-template-columns: 1fr; }
+  .hm__bar { flex-direction: column; align-items: stretch; }
+  .hm__bar-note { text-align: center; }
+  .hm__cta { justify-content: center; min-height: 52px; font-size: 15px; }
+  .hm__quote { width: min(92vw, 660px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hm__sun-stage { min-height: min(300px, 62svh); }
+  .hm__hub { max-width: 860px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

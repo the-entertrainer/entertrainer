@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /**
- * STACK — portrait WebGL arcade for Engage.
- * Real Three.js orthographic stacker (Ketchapp-class): alternating X/Z,
- * overlap trim, falling overhangs, soft shadows, cream/ink/yellow DNA.
+ * Stack, an Engage game. Tap to drop each moving block onto the tower.
+ * Only the part that lands on the tower stays.
  */
 import { useThemeStore } from '~/stores/theme'
 import {
@@ -15,7 +14,8 @@ import {
 
 useSeoMeta({
   title: 'Stack · Engage',
-  description: 'Tap to drop. Only the overlap stays. A stacking arcade on Entertrainer.',
+  description: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.',
+  ogDescription: 'Tap to drop each block. Stack as high as you can.',
   ogUrl: 'https://entertrainer.in/engage/stack',
 })
 
@@ -296,53 +296,72 @@ function onThemeToggle(e: Event) {
 
 <template>
   <div class="st" :data-phase="phase" :data-st-theme="theme.theme">
-    <NuxtLink
-      to="/engage"
-      class="st__iconbtn st__back"
-      aria-label="Back to Engage"
-      @pointerdown.stop
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
-    </NuxtLink>
-
-    <button
-      type="button"
-      class="st__iconbtn st__theme"
-      :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} mode`"
-      @pointerdown.stop
-      @click.stop.prevent="onThemeToggle"
-    >
-      <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
-    </button>
+    <div class="st__topbar">
+      <NuxtLink to="/engage" class="st__pill" @pointerdown.stop>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
+        All games
+      </NuxtLink>
+      <button
+        type="button"
+        class="st__pill"
+        :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} colours`"
+        @pointerdown.stop
+        @click.stop.prevent="onThemeToggle"
+      >
+        <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
+        {{ theme.theme === 'dark' ? 'Light' : 'Dark' }}
+      </button>
+    </div>
 
     <div
       class="st__hud"
       :class="{ 'st__hud--on': phase === 'playing' }"
       aria-live="polite"
+      :aria-hidden="phase !== 'playing'"
     >
-      <strong class="st__score">{{ score }}</strong>
-      <span class="st__bestpill">Best · {{ best }}</span>
+      <strong class="st__score">Score: {{ score }}</strong>
+      <span class="st__bestpill">Your best score: {{ best }}</span>
+      <span class="st__hint">Tap anywhere to drop the block</span>
     </div>
 
     <div class="st__stage" @pointerdown.prevent="onPointer">
-      <canvas ref="canvasRef" class="st__canvas" role="img" aria-label="Stack game board" />
-      <div class="st__vignette" aria-hidden="true" />
+      <canvas ref="canvasRef" class="st__canvas" role="img" aria-label="Stack game. A block moves back and forth over a tower. Tap to drop it." />
 
-      <div v-if="phase === 'title'" class="st__overlay st__overlay--title">
-        <p class="st__eyebrow st__anim" style="--i:0">Engage</p>
-        <h1 class="st__title st__anim" style="--i:1">STACK</h1>
-        <p class="st__lede st__anim" style="--i:2">Tap to drop. Only the overlap stays.</p>
-        <button class="st__cta st__anim st__cta--pulse" style="--i:3" type="button">Play</button>
+      <div v-if="phase === 'title'" class="st__overlay">
+        <p class="st__kicker">Stack</p>
+        <h1 class="st__title">Tap to drop each block.</h1>
+        <p class="st__lede">
+          A block slides back and forth over the tower. Tap anywhere to drop it.
+          Only the part that lands on the tower stays, so a block gets smaller
+          when part of it misses. Stack as high as you can.
+        </p>
+        <button
+          class="st__cta"
+          type="button"
+          @pointerdown.stop
+          @click.stop="onPointer"
+        >
+          Start playing
+        </button>
       </div>
 
-      <div v-else-if="phase === 'over'" class="st__overlay st__overlay--over">
-        <p v-if="newBest" class="st__badge st__anim" style="--i:0">Best</p>
-        <h1 class="st__overscore st__anim st__score-pop" style="--i:1">{{ score }}</h1>
-        <p class="st__lede st__anim" style="--i:2">Best · {{ best }}</p>
-        <button class="st__cta st__anim" style="--i:3" type="button">Again</button>
+      <div v-else-if="phase === 'over'" class="st__overlay" role="status" aria-live="polite">
+        <h1 class="st__title">Game over</h1>
+        <p class="st__lede">
+          You stacked {{ score }} {{ score === 1 ? 'block' : 'blocks' }}.
+          {{ newBest ? 'That is your best score yet.' : `Your best score is ${best}.` }}
+        </p>
+        <button
+          class="st__cta"
+          type="button"
+          @pointerdown.stop
+          @click.stop="onPointer"
+        >
+          Play again
+        </button>
       </div>
 
-      <p v-else-if="lastPerfect" class="st__perfect" :key="perfectTick">PERFECT</p>
+      <p v-else-if="lastPerfect" class="st__perfect" :key="perfectTick">Perfect fit!</p>
     </div>
   </div>
 </template>
@@ -350,10 +369,9 @@ function onThemeToggle(e: Event) {
 <style scoped>
 .st {
   --st-paper: #fbf8ef;
+  --st-card: #ffffff;
   --st-ink: #161618;
   --st-yellow: #ffd43b;
-  --ink: var(--st-ink);
-  --accent: var(--st-yellow);
   position: relative;
   width: 100%;
   height: 100svh;
@@ -366,12 +384,11 @@ function onThemeToggle(e: Event) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 280ms ease, color 280ms ease;
 }
 .st[data-st-theme='dark'] {
   --st-paper: #121214;
-  --st-ink: #ede6d6;
-  --st-yellow: #e8c547;
+  --st-card: #1c1c1f;
+  --st-ink: #f2ecdc;
 }
 
 .st__stage {
@@ -380,7 +397,6 @@ function onThemeToggle(e: Event) {
   cursor: pointer;
   touch-action: none;
 }
-
 .st__canvas {
   display: block;
   width: 100%;
@@ -388,115 +404,75 @@ function onThemeToggle(e: Event) {
   touch-action: none;
 }
 
-.st__vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 80% 72% at 50% 42%,
-    transparent 58%,
-    color-mix(in srgb, var(--st-ink) 5%, transparent) 100%
-  );
-}
-.st[data-st-theme='dark'] .st__vignette {
-  background: radial-gradient(
-    ellipse 80% 72% at 50% 42%,
-    transparent 52%,
-    color-mix(in srgb, #000 22%, transparent) 100%
-  );
-}
-
-.st__iconbtn {
+.st__topbar {
   position: absolute;
   z-index: 20;
-  top: max(10rem, env(safe-area-inset-top));
-  width: 44rem;
-  height: 44rem;
+  top: max(12px, env(safe-area-inset-top));
+  /* Clear the fixed 44px site logo chip at the top left (12px in). */
+  left: max(68px, calc(env(safe-area-inset-left) + 56px));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.st__pill {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--st-ink);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--st-paper) 55%, transparent);
-  color: color-mix(in srgb, var(--st-ink) 70%, transparent);
+  background: var(--st-card);
+  color: var(--st-ink);
+  font: 700 15px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  appearance: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: color 160ms ease, background 160ms ease, transform 120ms ease;
 }
-.st__iconbtn:hover,
-.st__iconbtn:focus-visible {
-  color: var(--st-ink);
-  background: color-mix(in srgb, var(--st-paper) 82%, transparent);
+.st__pill svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
 }
-.st__iconbtn:active {
-  transform: scale(0.94);
-}
-
-.st__back {
-  left: max(10rem, env(safe-area-inset-left));
-}
-.st__back svg {
-  width: 20rem;
-  height: 20rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.st__theme {
-  right: max(10rem, env(safe-area-inset-right));
-}
-.st__theme :deep(svg) {
-  width: 18rem;
-  height: 18rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.st__pill :deep(svg) { width: 18px; height: 18px; }
+.st__pill:hover { background: var(--st-yellow); color: #161618; }
+.st__pill:focus-visible,
+.st__cta:focus-visible {
+  outline: 3px solid var(--st-ink);
+  outline-offset: 3px;
 }
 
 .st__hud {
   position: absolute;
-  top: max(64rem, calc(env(safe-area-inset-top) + 56rem));
-  left: 0;
-  right: 0;
+  top: max(72px, calc(env(safe-area-inset-top) + 64px));
+  left: 16px;
+  right: 16px;
   z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rem;
+  gap: 6px;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(-8rem);
-  transition: opacity 280ms ease, transform 280ms ease;
+  transition: opacity 240ms ease;
 }
-.st__hud--on {
-  opacity: 1;
-  transform: none;
-}
+.st__hud--on { opacity: 1; }
 .st__score {
-  font: 700 clamp(56rem, 16vw, 88rem)/0.9 var(--font-display);
-  letter-spacing: -0.06em;
+  font: 700 clamp(30px, 8vw, 42px)/1.1 var(--font-display);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1rem 0 color-mix(in srgb, var(--st-paper) 60%, transparent);
 }
-.st__bestpill {
-  font: 700 11rem/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 6rem 12rem;
+.st__bestpill,
+.st__hint {
+  font: 700 15px/1.35 var(--font-ui);
+  padding: 6px 14px;
   border-radius: 999px;
-  color: color-mix(in srgb, var(--st-ink) 62%, transparent);
-  background: color-mix(in srgb, var(--st-paper) 70%, transparent);
-  backdrop-filter: blur(4px);
+  background: var(--st-card);
+  border: 1.5px solid var(--st-ink);
 }
+.st__hint { font-weight: 400; }
 
 .st__overlay {
   position: absolute;
@@ -504,157 +480,76 @@ function onThemeToggle(e: Event) {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 12rem;
-  padding: 28rem 24rem;
-  padding-top: max(28rem, env(safe-area-inset-top));
-  padding-bottom: max(28rem, env(safe-area-inset-bottom));
+  gap: 14px;
+  padding: 76px 24px 40px;
+  box-sizing: border-box;
   text-align: center;
-  background: color-mix(in srgb, var(--st-paper) 55%, transparent);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  animation: st-overlay-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  background: color-mix(in srgb, var(--st-paper) 90%, transparent);
+  animation: st-overlay-in 320ms ease both;
   pointer-events: none;
 }
 .st__overlay .st__cta { pointer-events: auto; }
 
-.st__eyebrow {
-  margin: 0;
-  font: 800 11rem/1 var(--font-mono);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-
+.st__kicker { margin: 0; font: 700 16px/1.3 var(--font-ui); }
 .st__title {
   margin: 0;
-  font: 700 clamp(80rem, 24vw, 128rem)/0.82 var(--font-display);
-  letter-spacing: -0.07em;
-  text-transform: uppercase;
+  font: 700 clamp(36px, 9vw, 56px)/1.08 var(--font-display);
+  letter-spacing: -0.01em;
+  max-width: 13ch;
+  text-wrap: balance;
 }
-
-.st__overscore {
-  margin: 0;
-  font: 700 clamp(88rem, 26vw, 140rem)/0.82 var(--font-display);
-  letter-spacing: -0.07em;
-  font-variant-numeric: tabular-nums;
-}
-
 .st__lede {
-  margin: 0 0 6rem;
-  font-size: 15rem;
-  line-height: 1.4;
-  max-width: 24ch;
-  letter-spacing: 0.01em;
-  opacity: 0.82;
-}
-
-.st__badge {
-  margin: 0;
-  font: 800 10rem/1 var(--font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 6rem 10rem;
-  border-radius: 999px;
-  background: var(--st-ink);
-  color: var(--st-yellow);
+  margin: 0 0 6px;
+  font: 400 18px/1.55 var(--font-ui);
+  max-width: 42ch;
 }
 
 .st__cta {
   appearance: none;
-  border: none;
+  border: 1.5px solid #161618;
   background: var(--st-yellow);
   color: #161618;
-  font: 800 15rem/1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 18rem 36rem;
+  font: 700 17px/1.2 var(--font-ui);
+  padding: 14px 30px;
+  min-height: 54px;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow:
-    0 1rem 0 color-mix(in srgb, #161618 12%, transparent),
-    0 8rem 20rem color-mix(in srgb, var(--st-ink) 10%, transparent);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  box-shadow: 3px 3px 0 #161618;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
-.st__cta:active {
-  transform: translateY(2rem) scale(0.98);
-  box-shadow:
-    0 0 0 transparent,
-    0 2rem 8rem color-mix(in srgb, var(--st-ink) 8%, transparent);
-}
-
-.st__anim {
-  animation: st-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms);
-}
-
-.st__score-pop {
-  animation:
-    st-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    st-score-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms);
-}
-
-.st__cta--pulse {
-  animation:
-    st-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    st-cta-pulse 2.6s ease-in-out 650ms infinite;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms), 650ms;
-}
+.st__cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #161618; }
+.st__cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #161618; }
 
 .st__perfect {
   position: absolute;
   left: 50%;
-  top: 20%;
+  top: 24%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 7rem 14rem;
-  background: var(--st-ink);
+  padding: 8px 16px;
+  background: #161618;
   color: var(--st-yellow);
-  font: 800 12rem/1 var(--font-mono);
-  letter-spacing: 0.22em;
-  border-radius: 3rem;
+  font: 700 17px/1.2 var(--font-ui);
+  border-radius: 999px;
   pointer-events: none;
-  animation: st-pop 0.48s ease-out both;
+  white-space: nowrap;
+  animation: st-pop 0.52s ease-out both;
 }
 
 @keyframes st-overlay-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes st-rise {
-  from { opacity: 0; transform: translateY(12rem); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes st-score-pop {
-  0% { transform: scale(0.88); }
-  55% { transform: scale(1.03); }
-  100% { transform: scale(1); }
-}
-@keyframes st-cta-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.025); }
-}
 @keyframes st-pop {
-  0% { opacity: 0; transform: translateX(-50%) translateY(6rem) scale(0.94); }
-  22% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-10rem) scale(1); }
+  0% { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  22% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .st__overlay,
-  .st__anim,
-  .st__score-pop,
-  .st__cta--pulse,
-  .st__perfect,
-  .st__hud {
-    animation: none !important;
-    transition: none !important;
-  }
-  .st__hud { opacity: 0; transform: none; }
-  .st__hud--on { opacity: 1; }
-  .st__anim,
-  .st__score-pop,
-  .st__cta--pulse { opacity: 1; transform: none; }
-  .st { transition: none; }
+  .st__perfect { animation: none; }
+  .st__hud,
+  .st__cta { transition: none; }
 }
 </style>

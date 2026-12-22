@@ -60,7 +60,7 @@ const familyEntries: Record<string, SocialPreview> = Object.fromEntries(
 )
 
 const extraEntries: Record<string, SocialPreview> = {
-  '/engage/word-of-the-day': { key: 'word-of-the-day', label: 'Word of the Day · Engage', title: 'Word of the Day · Entertrainer', description: 'Unscramble today’s word from one clue.', image: `${SITE_URL}/og-card-2026d.png`, imageAlt: 'Word of the Day on Entertrainer.' },
+  '/engage/word-of-the-day': { key: 'word-of-the-day', label: 'Word of the Day · Engage', title: 'Word of the Day · Entertrainer', description: 'Put the letters in the right order to make today’s word. Use the clue to help you.', image: `${SITE_URL}/og-card-2026d.png`, imageAlt: 'Word of the Day on Entertrainer.' },
   '/lessons': { key: 'lessons', label: 'Lessons', title: 'Lessons · Entertrainer', description: 'Short lessons on learning, training and attention.', image: `${SITE_URL}/og-card-2026d.png`, imageAlt: 'Lessons on Entertrainer.' },
   '/courses/ai-atlas': { key: 'ai-atlas', label: 'Course', title: 'From No AI to Know AI · Entertrainer', description: 'Where AI came from and how prediction works.', image: `${SITE_URL}/og-card-2026d.png`, imageAlt: 'AI Atlas course on Entertrainer.' },
   '/instructional-design': { key: 'instructional-design', label: 'Course', title: 'How to make instructions people can actually follow', description: 'Instructional design, in four minutes.', image: `${SITE_URL}/og-card-2026d.png`, imageAlt: 'Instructional design course on Entertrainer.' },
@@ -111,7 +111,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'engage',
     label: 'Engage',
     title: 'Engage · Entertrainer',
-    description: 'Play Stack, Word of the Day, Afterimage and Mind Reader.',
+    description: 'Pick a game to play. Stack blocks, find today’s word, try an eye trick, or let us read your mind.',
     image: `${SITE_URL}/og-card-2026d.png`,
     imageAlt: 'Entertrainer Engage.'
   },
@@ -119,17 +119,17 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'stack',
     label: 'Stack · Engage',
     title: 'Stack · Engage · Entertrainer',
-    description: 'Tap to drop. Only the overlap stays.',
+    description: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.',
     image: `${SITE_URL}/og-card-2026d.png`,
-    imageAlt: 'Stack 3D arcade game on Entertrainer.'
+    imageAlt: 'Stack, a block stacking game on Entertrainer.'
   },
   '/engage/afterimage': {
     key: 'afterimage',
     label: 'Afterimage · Engage',
     title: 'Afterimage · Engage · Entertrainer',
-    description: 'Stare at the dot. See colours that are not there.',
+    description: 'Stare at the red dot for one minute. Then you will see colours that are not really there.',
     image: `${SITE_URL}/og-card-2026d.png`,
-    imageAlt: 'Afterimage optical illusion on Entertrainer.'
+    imageAlt: 'Afterimage, an eye trick with colour on Entertrainer.'
   },
   ...familyEntries,
   ...extraEntries,

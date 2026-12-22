@@ -1,16 +1,16 @@
 <script setup lang="ts">
 /**
- * THE MIND READER — Engage parlour trick.
- * Visual DNA shared with Stack: cream/ink/yellow, floating chrome, soft CTAs.
- * Nothing on this page hints at how it works until the player asks, after the reveal.
+ * Mind Reader, an Engage number trick.
+ * The page tells the player what to do in plain words, one step at a time.
+ * The secret is never explained on this page.
  */
 import { useThemeStore } from '~/stores/theme'
 
 useSeoMeta({
-  title: 'The Mind Reader · Engage',
-  description: 'Think of a two-digit number, follow four quiet moves, and we will know the mark you are looking at.',
+  title: 'Mind Reader · Engage',
+  description: 'Think of a number from 10 to 99, do two easy sums, and we will show you the picture you picked.',
   ogTitle: 'Mind Reader · Engage',
-  ogDescription: 'Think of a number. We will know your mark.',
+  ogDescription: 'Think of a number from 10 to 99. We will show you the picture you are looking at.',
   ogUrl: 'https://entertrainer.in/engage/read-my-mind',
 })
 
@@ -44,7 +44,7 @@ const LAST_TARGET_KEY = 'entertrainer-mind-last-target'
 const SYMBOLS: SymbolDef[] = [
   {
     id: 'ouroboros',
-    label: 'ouroboros',
+    label: 'snake in a circle',
     color: '#B77A00',
     svg: [
       '<circle cx="24" cy="24" r="16.5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
@@ -60,7 +60,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'eye',
-    label: 'all-seeing eye',
+    label: 'eye in a triangle',
     color: '#6D45B5',
     svg: [
       '<path d="M24 6.5 40 36.5H8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
@@ -74,7 +74,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'pentacle',
-    label: 'pentacle',
+    label: 'star in a circle',
     color: '#D84A27',
     svg: [
       '<circle cx="24" cy="24" r="17.2" fill="none" stroke="currentColor" stroke-width="1.7"/>',
@@ -85,7 +85,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'mercury',
-    label: 'mercury',
+    label: 'circle with a cross under it',
     color: '#178C78',
     svg: [
       '<circle cx="24" cy="22" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -97,7 +97,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'ankh',
-    label: 'ankh',
+    label: 'cross with a loop on top',
     color: '#B93465',
     svg: [
       '<path d="M24 18.8c-4.6 0-7.8-3.2-7.8-7.2S19.4 4.4 24 4.4s7.8 3.2 7.8 7.2-3.2 7.2-7.8 7.2Z" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -109,7 +109,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'triquetra',
-    label: 'triquetra',
+    label: 'three joined loops',
     color: '#9B5A2E',
     svg: [
       '<path d="M24 8.2c6.4 0 11.2 4.2 11.2 9.4 0 3.4-1.9 6.4-4.8 8.2 2.9 1.8 4.8 4.8 4.8 8.2 0 5.2-4.8 9.4-11.2 9.4S12.8 39.2 12.8 34c0-3.4 1.9-6.4 4.8-8.2-2.9-1.8-4.8-4.8-4.8-8.2 0-5.2 4.8-9.4 11.2-9.4Z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>',
@@ -119,7 +119,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'sun',
-    label: 'radiant sun',
+    label: 'sun',
     color: '#B77A00',
     svg: [
       '<circle cx="24" cy="24" r="7.6" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -132,7 +132,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'crescent',
-    label: 'crescent',
+    label: 'moon',
     color: '#7A6A3A',
     svg: [
       '<path d="M30.8 8.4A16.4 16.4 0 1 0 30.8 39.6 12.6 12.6 0 1 1 30.8 8.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -145,7 +145,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'solomon',
-    label: 'seal of solomon',
+    label: 'two triangles, one over the other',
     color: '#178C78',
     svg: [
       '<circle cx="24" cy="24" r="17.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
@@ -166,10 +166,10 @@ const targetSymbol = ref<SymbolDef>(SYMBOLS[0]!)
 const roundNumber = ref(0)
 
 const stepMeta: Record<GuideStep, { label: string; title: string }> = {
-  1: { label: 'Pick', title: 'Hold a number' },
-  2: { label: 'Add', title: 'Add the digits' },
-  3: { label: 'Cut', title: 'Subtract the sum' },
-  4: { label: 'Find', title: 'Find your mark' },
+  1: { label: 'Pick a number', title: 'Think of a number from 10 to 99' },
+  2: { label: 'Add the two digits', title: 'Add the two digits together' },
+  3: { label: 'Take the sum away', title: 'Take that sum away from your number' },
+  4: { label: 'Find your picture', title: 'Find your answer. Remember its picture.' },
 }
 
 function shuffle<T>(items: T[]) {
@@ -238,16 +238,22 @@ function previousStep() {
   if (step.value > 1) step.value = (step.value - 1) as GuideStep
 }
 
+const revealRef = ref<HTMLElement | null>(null)
+async function reveal() {
+  revealed.value = true
+  await nextTick()
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  revealRef.value?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' })
+  revealRef.value?.focus({ preventScroll: true })
+}
+
 function playAgain() {
   buildRound()
   step.value = 1
   revealed.value = false
-  howOpen.value = false
 }
 
-/* The honest bit: after the reveal, show the trick. */
-const howOpen = ref(false)
-const isForced = (n: number) => n > 0 && n % 9 === 0 && n <= 81
+/* The secret stays secret: no explanation is shown to the player. */
 
 function onThemeToggle(e: Event) {
   e.stopPropagation()
@@ -262,124 +268,107 @@ onMounted(() => {
 
 <template>
   <div class="mr" :data-phase="phase" :data-mr-theme="theme.theme">
-    <NuxtLink
-      to="/engage"
-      class="mr__iconbtn mr__back"
-      aria-label="Back to Engage"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
-    </NuxtLink>
-
-    <button
-      type="button"
-      class="mr__iconbtn mr__theme"
-      :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} mode`"
-      @click.stop.prevent="onThemeToggle"
-    >
-      <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
-    </button>
+    <div class="mr__topbar">
+      <NuxtLink to="/engage" class="mr__pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
+        All games
+      </NuxtLink>
+      <button
+        type="button"
+        class="mr__pill"
+        :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} colours`"
+        @click.stop.prevent="onThemeToggle"
+      >
+        <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
+        {{ theme.theme === 'dark' ? 'Light' : 'Dark' }}
+      </button>
+    </div>
 
     <div class="mr__stage">
-      <div v-if="phase === 'intro'" class="mr__overlay mr__overlay--title">
-        <p class="mr__eyebrow mr__anim" style="--i:0">Engage</p>
-        <h1 class="mr__title mr__anim" style="--i:1">Mind<br />Reader</h1>
-        <p class="mr__lede mr__anim" style="--i:2">Two digits. Two moves. One mark.</p>
-        <button
-          class="mr__cta mr__anim"
-          style="--i:3"
-          type="button"
-          @click="startGame"
-        >
-          Begin
-        </button>
+      <div v-if="phase === 'intro'" class="mr__intro">
+        <p class="mr__kicker">Mind Reader</p>
+        <h1 class="mr__title">Think of a number from 10 to 99.</h1>
+        <p class="mr__lede">
+          Keep your number secret. Do two easy sums, then find your answer on a
+          board of pictures. We will show you the picture you are looking at.
+        </p>
+        <button class="mr__cta" type="button" @click="startGame">Start the trick</button>
       </div>
 
-      <section v-else class="mr__guide">
-        <header class="mr__guide-top mr__anim" style="--i:0">
-          <div>
-            <p class="mr__eyebrow">Round {{ roundNumber }}</p>
-            <h1 class="mr__guide-title">{{ stepMeta[step].title }}</h1>
-          </div>
-          <button class="mr__ghost" type="button" @click="playAgain">Restart</button>
-        </header>
+      <section v-else class="mr__guide" aria-label="Mind Reader">
+        <p class="mr__kicker">Mind Reader</p>
+        <p class="mr__step-label" aria-live="polite">
+          Step {{ step }} of 4: {{ stepMeta[step].label }}
+        </p>
+        <div class="mr__progress" aria-hidden="true">
+          <i :style="{ width: `${step * 25}%` }" />
+        </div>
 
-        <nav class="mr__steps mr__anim" style="--i:1" aria-label="Steps">
-          <button
-            v-for="item in ([1, 2, 3, 4] as GuideStep[])"
-            :key="item"
-            type="button"
-            :class="{ active: step === item, complete: step > item }"
-            :aria-current="step === item ? 'step' : undefined"
-            @click="step = item"
-          >
-            <span>{{ String(item).padStart(2, '0') }}</span>
-            <strong>{{ stepMeta[item].label }}</strong>
-          </button>
-        </nav>
-
-        <article
-          class="mr__card mr__anim"
-          style="--i:2"
-          :class="{ 'mr__card--board': step === 4 }"
-        >
+        <article class="mr__card" :class="{ 'mr__card--board': step === 4 }">
           <div v-if="step === 1" class="mr__panel">
-            <div class="mr__badge">01</div>
-            <h2>Pick a <em>two-digit</em> number.</h2>
-            <p class="mr__copy">10 to 99. Just remember it.</p>
+            <h1>{{ stepMeta[1].title }}</h1>
+            <p class="mr__copy">
+              Pick any number from 10 to 99. Do not type it anywhere. Just remember it.
+            </p>
             <p class="mr__example">
               <span>Example</span>
-              <strong>42</strong>
-              <em>This is the number. Yours can be any other from 10 to 99.</em>
+              <strong>Say you pick 42</strong>
+              <em>That is only an example. Your number can be any number from 10 to 99.</em>
             </p>
-            <button class="mr__cta" type="button" @click="nextStep">Got it</button>
+            <div class="mr__actions">
+              <button class="mr__cta" type="button" @click="nextStep">I have my number</button>
+            </div>
           </div>
 
           <div v-else-if="step === 2" class="mr__panel">
-            <div class="mr__badge">02</div>
-            <h2>Add those <em>digits</em>.</h2>
-            <p class="mr__copy">Hold the sum. That is the first move.</p>
+            <h1>{{ stepMeta[2].title }}</h1>
+            <p class="mr__copy">
+              Your number has two digits. Add the first digit and the second digit together.
+            </p>
             <p class="mr__example">
               <span>Example</span>
               <strong>4 + 2 = 6</strong>
-              <em>First move: add the two digits of 42. Hold 6.</em>
+              <em>If your number was 42, you would add 4 and 2. Remember the sum you get.</em>
             </p>
             <div class="mr__actions">
-              <button class="mr__ghost" type="button" @click="previousStep">Back</button>
-              <button class="mr__cta" type="button" @click="nextStep">Sum ready</button>
+              <button class="mr__ghost" type="button" @click="previousStep">Back to step 1</button>
+              <button class="mr__cta" type="button" @click="nextStep">Next: take the sum away</button>
             </div>
           </div>
 
           <div v-else-if="step === 3" class="mr__panel">
-            <div class="mr__badge">03</div>
-            <h2>Subtract that sum from your <em>original</em>.</h2>
-            <p class="mr__copy">Keep the result. That is the second move.</p>
+            <h1>{{ stepMeta[3].title }}</h1>
+            <p class="mr__copy">
+              Take the sum away from the number you first picked. Keep your answer secret.
+            </p>
             <p class="mr__example">
               <span>Example</span>
-              <strong>42 − 6 = ?</strong>
-              <em>Second move: take the sum off the number you picked. Keep your result to yourself.</em>
+              <strong>42 take away 6</strong>
+              <em>Work out your own answer in your head. Do not tell us what it is.</em>
             </p>
             <div class="mr__actions">
-              <button class="mr__ghost" type="button" @click="previousStep">Back</button>
-              <button class="mr__cta" type="button" @click="nextStep">Ready</button>
+              <button class="mr__ghost" type="button" @click="previousStep">Back to step 2</button>
+              <button class="mr__cta" type="button" @click="nextStep">Next: find my answer</button>
             </div>
           </div>
 
           <div v-else class="mr__board">
-            <div class="mr__board-head">
-              <div class="mr__badge">04</div>
-              <div>
-                <h2>Find your number. Note the mark.</h2>
-                <p class="mr__copy">Find the number you ended with. Note the mark beside it, and hold it in mind.</p>
-              </div>
-            </div>
-            <div class="mr__grid" role="grid" aria-label="Number board. Each number has a mark beside it. Find your number and note its mark.">
+            <h1>{{ stepMeta[4].title }}</h1>
+            <p class="mr__copy">
+              Find your answer in the board below. Look at the small picture next to
+              your answer, and remember that picture. Then press the button.
+            </p>
+            <div
+              class="mr__grid"
+              role="grid"
+              aria-label="Board of numbers. Each number has a small picture next to it. Find your answer and remember its picture."
+            >
               <div
                 v-for="card in cards"
                 :key="`${roundNumber}-${card.number}`"
                 class="mr__cell"
-                :class="{ 'mr__cell--forced': howOpen && isForced(card.number) }"
                 role="gridcell"
-                :aria-label="`Number ${card.number}, ${card.symbol.label}`"
+                :aria-label="`Number ${card.number}, picture: ${card.symbol.label}`"
               >
                 <span>{{ card.number }}</span>
                 <svg
@@ -391,50 +380,54 @@ onMounted(() => {
               </div>
             </div>
             <div class="mr__actions mr__actions--spread">
-              <button class="mr__ghost" type="button" @click="previousStep">Back</button>
-              <button class="mr__cta" type="button" @click="revealed = true">I am concentrating — reveal</button>
+              <button class="mr__ghost" type="button" @click="previousStep">Back to step 3</button>
+              <button v-if="!revealed" class="mr__cta" type="button" @click="reveal">
+                Show me the picture
+              </button>
             </div>
 
-            <div v-if="revealed" class="mr__reveal" role="status" aria-live="polite">
-              <p class="mr__reveal-label mr__anim" style="--i:0">Your mark</p>
-              <p class="mr__sr">Your mark is the {{ targetSymbol.label }}.</p>
+            <div
+              v-if="revealed"
+              ref="revealRef"
+              class="mr__reveal"
+              tabindex="-1"
+              role="status"
+              aria-live="polite"
+            >
+              <p class="mr__reveal-title">This is the picture you were looking at.</p>
+              <p class="mr__sr">Your picture is the {{ targetSymbol.label }}.</p>
               <svg
                 aria-hidden="true"
-                class="mr__reveal-symbol mr__anim mr__score-pop"
+                class="mr__reveal-symbol"
                 viewBox="0 0 48 48"
-                :style="{ color: targetSymbol.color, '--i': 1 }"
+                :style="{ color: targetSymbol.color }"
                 v-html="targetSymbol.svg"
               />
-              <button class="mr__cta mr__anim" style="--i:2" type="button" @click="playAgain">
-                Again
+              <p class="mr__reveal-name">The {{ targetSymbol.label }}</p>
+              <button class="mr__cta" type="button" @click="playAgain">
+                Play again with new pictures
               </button>
-              <details class="mr__how mr__anim" style="--i:3" @toggle="howOpen = ($event.target as HTMLDetailsElement).open">
-                <summary>How did that work?</summary>
-                <p>Write any two-digit number as tens and ones: 42 is 4 tens and 2 ones. Taking away 4 + 2 leaves 4 × 9 = 36. That happens for every number from 10 to 99, so the answer is always 9, 18, 27, 36, 45, 54, 63, 72 or 81.</p>
-                <p>Every one of those squares carries the same mark. They are outlined on the board now. The other marks are decoration.</p>
-              </details>
+              <p class="mr__secret">How? That part stays secret.</p>
             </div>
           </div>
         </article>
+
+        <p class="mr__restart">
+          <button class="mr__ghost" type="button" @click="playAgain">
+            Start again with a new number
+          </button>
+        </p>
       </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.mr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mr__how summary:focus-visible { outline: 2rem solid var(--mr-ink); outline-offset: 3rem; border-radius: 4rem; }
-.mr__how { margin-top: 18rem; max-width: 46ch; text-align: left; font: 400 15rem/1.55 var(--font-reading, Georgia, serif); }
-.mr__how summary { cursor: pointer; min-height: 44rem; display: flex; align-items: center; font: 700 13rem/1.2 var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3rem; }
-.mr__how p { margin: 10rem 0 0; }
-.mr__cell--forced { outline: 2.5px solid var(--mr-ink); outline-offset: -3px; background: color-mix(in srgb, var(--mr-yellow) 45%, transparent) !important; }
-
 .mr {
   --mr-paper: #fbf8ef;
+  --mr-card: #ffffff;
   --mr-ink: #161618;
   --mr-yellow: #ffd43b;
-  --ink: var(--mr-ink);
-  --accent: var(--mr-yellow);
   position: relative;
   width: 100%;
   min-height: 100svh;
@@ -444,501 +437,257 @@ onMounted(() => {
   overflow-x: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background 280ms ease, color 280ms ease;
 }
-
 .mr[data-mr-theme='dark'] {
   --mr-paper: #121214;
-  --mr-ink: #ede6d6;
-  --mr-yellow: #e8c547;
+  --mr-card: #1c1c1f;
+  --mr-ink: #f2ecdc;
+  --mr-yellow: #ffd43b;
+}
+.mr__sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.mr[data-phase='intro'] {
-  height: 100svh;
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
+.mr__topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 920px);
+  margin: 0 auto;
+  /* Clear the fixed 44px site logo chip at the top left (12px in):
+     the back pill starts 56px further right, on the same row. */
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 0
+    max(clamp(16px, 3vw, 28px), calc(68px - max(0px, (100vw - 920px) / 2)));
+  box-sizing: border-box;
 }
-
-.mr__iconbtn {
-  position: absolute;
-  z-index: 20;
-  top: max(10rem, env(safe-area-inset-top));
-  width: 44rem;
-  height: 44rem;
+.mr__pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--mr-ink);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mr-paper) 55%, transparent);
-  color: color-mix(in srgb, var(--mr-ink) 70%, transparent);
+  background: var(--mr-card);
+  color: var(--mr-ink);
+  font: 700 15px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  appearance: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: color 160ms ease, background 160ms ease, transform 120ms ease;
 }
-.mr__iconbtn:hover,
-.mr__iconbtn:focus-visible {
-  color: var(--mr-ink);
-  background: color-mix(in srgb, var(--mr-paper) 82%, transparent);
+.mr__pill svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
 }
-.mr__iconbtn:focus-visible {
-  outline: 2rem solid var(--mr-yellow);
-  outline-offset: 2rem;
-}
-.mr__iconbtn:active {
-  transform: scale(0.94);
-}
+.mr__pill :deep(svg) { width: 18px; height: 18px; }
+.mr__pill:hover { background: var(--mr-yellow); color: #161618; }
+.mr__pill:focus-visible,
+.mr__cta:focus-visible,
+.mr__ghost:focus-visible,
 
-.mr__back {
-  left: max(10rem, env(safe-area-inset-left));
-}
-.mr__back svg {
-  width: 20rem;
-  height: 20rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mr__theme {
-  right: max(10rem, env(safe-area-inset-right));
-}
-.mr__theme :deep(svg) {
-  width: 18rem;
-  height: 18rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mr__stage {
-  position: relative;
-  width: 100%;
-  min-height: inherit;
-}
-
-.mr__overlay {
-  position: absolute;
-  inset: 0;
+.mr__stage { width: 100%; }
+.mr__intro {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) clamp(20px, 4vw, 32px) 48px;
+  box-sizing: border-box;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12rem;
-  padding: 28rem 24rem;
-  padding-top: max(28rem, env(safe-area-inset-top));
-  padding-bottom: max(28rem, env(safe-area-inset-bottom));
-  text-align: center;
-  background: color-mix(in srgb, var(--mr-paper) 55%, transparent);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  animation: mr-overlay-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 16px;
+  justify-items: start;
 }
-
-.mr__eyebrow {
+.mr__kicker {
   margin: 0;
-  font: 800 11rem/1 var(--font-mono);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  opacity: 0.72;
+  font: 700 16px/1.3 var(--font-ui);
+  color: var(--mr-ink);
 }
-
 .mr__title {
   margin: 0;
-  font: 700 clamp(64rem, 18vw, 112rem)/0.82 var(--font-display);
-  letter-spacing: -0.07em;
-  text-transform: uppercase;
+  font: 700 clamp(36px, 8vw, 58px)/1.08 var(--font-display);
+  letter-spacing: -0.01em;
+  max-width: 14ch;
+  text-wrap: balance;
 }
-
 .mr__lede,
 .mr__copy {
-  margin: 0 0 6rem;
-  font-size: 15rem;
-  line-height: 1.4;
-  max-width: 28ch;
-  letter-spacing: 0.01em;
-  opacity: 0.82;
+  margin: 0;
+  font: 400 18px/1.55 var(--font-ui);
+  max-width: 44ch;
 }
 
 .mr__cta {
   appearance: none;
-  border: none;
+  border: 1.5px solid #161618;
   background: var(--mr-yellow);
   color: #161618;
-  font: 800 15rem/1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 18rem 36rem;
+  font: 700 17px/1.2 var(--font-ui);
+  padding: 14px 26px;
+  min-height: 54px;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow:
-    0 1rem 0 color-mix(in srgb, #161618 12%, transparent),
-    0 8rem 20rem color-mix(in srgb, var(--mr-ink) 10%, transparent);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  box-shadow: 3px 3px 0 #161618;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
-.mr__cta:hover,
-.mr__cta:focus-visible {
-  transform: translateY(-1rem);
-}
-.mr__cta:focus-visible {
-  outline: 2rem solid var(--mr-ink);
-  outline-offset: 3rem;
-}
-.mr__cta:active {
-  transform: translateY(2rem) scale(0.98);
-  box-shadow:
-    0 0 0 transparent,
-    0 2rem 8rem color-mix(in srgb, var(--mr-ink) 8%, transparent);
-}
+.mr__cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #161618; }
+.mr__cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #161618; }
 
 .mr__ghost {
   appearance: none;
-  border: none;
-  background: color-mix(in srgb, var(--mr-paper) 70%, transparent);
-  color: color-mix(in srgb, var(--mr-ink) 72%, transparent);
-  font: 800 12rem/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 12rem 18rem;
-  min-height: 44rem;
+  border: 1.5px solid var(--mr-ink);
+  background: transparent;
+  color: var(--mr-ink);
+  font: 700 15px/1.2 var(--font-ui);
+  padding: 12px 20px;
+  min-height: 50px;
   border-radius: 999px;
   cursor: pointer;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  transition: color 160ms ease, background 160ms ease, transform 120ms ease;
 }
-.mr__ghost:hover,
-.mr__ghost:focus-visible {
-  color: var(--mr-ink);
-  background: color-mix(in srgb, var(--mr-paper) 90%, transparent);
-}
-.mr__ghost:focus-visible {
-  outline: 2rem solid var(--mr-yellow);
-  outline-offset: 2rem;
-}
-.mr__ghost:active {
-  transform: scale(0.96);
-}
+.mr__ghost:hover { background: var(--mr-yellow); color: #161618; }
 
-.mr__anim {
-  animation: mr-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms);
-}
-
-.mr__score-pop {
-  animation:
-    mr-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    mr-score-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms);
-}
-
-.mr__cta--pulse {
-  animation:
-    mr-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    mr-cta-pulse 2.6s ease-in-out 650ms infinite;
-  animation-delay: calc(var(--i, 0) * 65ms + 30ms), 650ms;
-}
-
-/* —— Guide flow —— */
 .mr__guide {
-  width: min(100%, 920rem);
+  width: min(100%, 920px);
   margin: 0 auto;
-  padding:
-    max(64rem, calc(env(safe-area-inset-top) + 56rem))
-    clamp(16rem, 3vw, 28rem)
-    max(40rem, env(safe-area-inset-bottom));
+  padding: 28px clamp(16px, 3vw, 28px) max(44px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
-
-.mr__guide-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16rem;
-  margin-bottom: 20rem;
+.mr__step-label {
+  margin: 6px 0 10px;
+  font: 700 19px/1.35 var(--font-ui);
 }
-
-.mr__guide-title {
-  margin: 6rem 0 0;
-  font: 700 clamp(36rem, 8vw, 64rem)/0.88 var(--font-display);
-  letter-spacing: -0.06em;
-  text-transform: uppercase;
-}
-
-.mr__steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6rem;
-  margin-bottom: 18rem;
-}
-.mr__steps button {
-  min-height: 44rem;
-  display: flex;
-  align-items: center;
-  gap: 8rem;
-  padding: 10rem 12rem;
-  border: none;
+.mr__progress {
+  height: 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mr-ink) 4%, transparent);
-  color: color-mix(in srgb, var(--mr-ink) 74%, transparent);
-  cursor: pointer;
-  text-align: left;
-  transition: color 160ms ease, background 160ms ease, transform 120ms ease;
+  background: color-mix(in srgb, var(--mr-ink) 16%, transparent);
+  overflow: hidden;
+  margin-bottom: 18px;
 }
-.mr__steps button:hover,
-.mr__steps button:focus-visible {
-  color: var(--mr-ink);
-  background: color-mix(in srgb, var(--mr-ink) 8%, transparent);
-}
-.mr__steps button:focus-visible {
-  outline: 2rem solid var(--mr-yellow);
-  outline-offset: 2rem;
-}
-.mr__steps button.active {
-  color: #161618;
+.mr__progress i {
+  display: block;
+  height: 100%;
   background: var(--mr-yellow);
-}
-.mr__steps button.complete:not(.active) {
-  color: color-mix(in srgb, var(--mr-ink) 78%, transparent);
-}
-.mr__steps button:active {
-  transform: scale(0.97);
-}
-.mr__steps span {
-  display: grid;
-  place-items: center;
-  width: 22rem;
-  height: 22rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  font: 800 9rem/1 var(--font-mono);
-}
-.mr__steps button.active span {
-  background: color-mix(in srgb, #161618 12%, transparent);
-}
-.mr__steps strong {
-  font: 800 10rem/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border-right: 1.5px solid #161618;
+  transition: width 300ms ease;
 }
 
 .mr__card {
-  position: relative;
-  min-height: 380rem;
-  padding: clamp(22rem, 4vw, 40rem);
-  background: color-mix(in srgb, var(--mr-paper) 88%, var(--mr-ink));
-  border-radius: 24rem;
-  box-shadow:
-    0 1rem 0 color-mix(in srgb, var(--mr-ink) 6%, transparent),
-    0 12rem 32rem color-mix(in srgb, var(--mr-ink) 8%, transparent);
-  overflow: hidden;
+  padding: clamp(22px, 4vw, 40px);
+  background: var(--mr-card);
+  border: 1.5px solid var(--mr-ink);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--mr-ink) 85%, transparent);
 }
-.mr[data-mr-theme='dark'] .mr__card {
-  background: color-mix(in srgb, var(--mr-paper) 92%, #fff);
-}
-.mr__card--board {
-  min-height: 0;
-  padding: clamp(16rem, 3vw, 24rem);
-}
+.mr__card--board { padding: clamp(18px, 3vw, 28px); }
 
-.mr__panel {
-  display: grid;
-  gap: 18rem;
-  max-width: 520rem;
-  align-content: center;
-  min-height: 280rem;
-}
-.mr__panel h2,
-.mr__board-head h2 {
+.mr__panel { display: grid; gap: 16px; max-width: 560px; }
+.mr__panel h1,
+.mr__board h1 {
   margin: 0;
-  font: 700 clamp(28rem, 5.5vw, 44rem)/0.92 var(--font-display);
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
+  font: 700 clamp(30px, 6vw, 44px)/1.12 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.mr__panel h2 em,
-.mr__board-head h2 em {
-  font-style: normal;
-  color: color-mix(in srgb, var(--mr-ink) 55%, var(--mr-yellow));
-  background: linear-gradient(
-    180deg,
-    transparent 62%,
-    color-mix(in srgb, var(--mr-yellow) 55%, transparent) 62%
-  );
-}
+.mr__board { display: grid; gap: 14px; }
 
-.mr__badge {
+.mr__example {
   display: grid;
-  place-items: center;
-  width: 40rem;
-  height: 40rem;
-  border-radius: 999px;
-  background: var(--mr-ink);
-  color: var(--mr-yellow);
-  font: 800 11rem/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  gap: 6px;
+  margin: 0;
+  max-width: 42ch;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1.5px solid #161618;
+  background: var(--mr-yellow);
+  color: #161618;
 }
+.mr__example span { font: 700 14px/1.3 var(--font-ui); }
+.mr__example strong {
+  font: 700 clamp(26px, 5vw, 36px)/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.mr__example em { font: 400 16px/1.5 var(--font-ui); font-style: normal; }
 
 .mr__actions {
   display: flex;
   align-items: center;
-  gap: 12rem;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 4rem;
+  margin-top: 6px;
 }
-.mr__actions--spread {
-  justify-content: space-between;
-  margin-top: 16rem;
-}
-
-
-.mr__example {
-  display: grid;
-  gap: 6rem;
-  margin: 0;
-  max-width: 36ch;
-  padding: 14rem 16rem;
-  border-radius: 16rem;
-  background: var(--mr-yellow);
-  color: #161618;
-}
-.mr__example span {
-  font: 800 10rem/1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.mr__example strong {
-  font: 700 clamp(28rem, 5vw, 40rem)/0.95 var(--font-display);
-  letter-spacing: -0.04em;
-}
-.mr__example em {
-  font: 500 14rem/1.35 var(--font-reading, inherit);
-  font-style: normal;
-}
-.mr__example--board {
-  margin-top: 8rem;
-  max-width: none;
-}
-.mr[data-mr-theme='dark'] .mr__example {
-  color: #161618;
-}
-
-.mr__board-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14rem;
-  margin-bottom: 14rem;
-}
+.mr__actions--spread { justify-content: space-between; }
+.mr__restart { margin: 18px 0 0; }
 
 .mr__grid {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 3rem;
-  padding: 8rem 0;
+  gap: 4px;
 }
 .mr__cell {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
-  min-height: 48rem;
-  border-radius: 6rem;
-  background: color-mix(in srgb, var(--mr-paper) 70%, transparent);
-  font: 800 10rem/1 var(--font-mono);
-  color: color-mix(in srgb, var(--mr-ink) 80%, transparent);
+  gap: 2px;
+  min-height: 54px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mr-ink) 6%, transparent);
+  font: 700 13px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-ink);
 }
-.mr__cell svg {
-  width: 18rem;
-  height: 18rem;
-}
+.mr__cell svg { width: 22px; height: 22px; }
 
 .mr__reveal {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
   display: grid;
-  place-content: center;
   justify-items: center;
-  gap: 20rem;
-  padding: 28rem 24rem;
-  background: color-mix(in srgb, var(--mr-paper) 72%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: mr-overlay-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 14px;
+  text-align: center;
+  padding: clamp(24px, 5vw, 40px) 20px;
+  border-radius: 16px;
+  background: #161618;
+  color: #f7f1e4;
+  animation: mr-reveal-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.mr__reveal-label {
+.mr__reveal-title {
   margin: 0;
-  font: 800 10rem/1 var(--font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 6rem 10rem;
-  border-radius: 999px;
-  background: var(--mr-ink);
-  color: var(--mr-yellow);
+  font: 700 clamp(24px, 5vw, 34px)/1.2 var(--font-display);
+  max-width: 22ch;
+  text-wrap: balance;
 }
 .mr__reveal-symbol {
-  width: min(160rem, 42vw);
-  height: min(160rem, 42vw);
-  filter: drop-shadow(0 8rem 18rem color-mix(in srgb, var(--mr-ink) 14%, transparent));
+  width: min(170px, 44vw);
+  height: min(170px, 44vw);
+  background: #f7f1e4;
+  border-radius: 50%;
+  padding: 18px;
+  box-sizing: border-box;
+  animation: mr-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.mr__reveal-name { margin: 0; font: 700 18px/1.35 var(--font-ui); }
 
-@keyframes mr-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes mr-rise {
-  from { opacity: 0; transform: translateY(12rem); }
+@keyframes mr-reveal-in {
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes mr-score-pop {
-  0% { transform: scale(0.88); }
-  55% { transform: scale(1.03); }
+@keyframes mr-pop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
-@keyframes mr-cta-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.025); }
-}
 
-@media (max-width: 720px) {
-  .mr__steps strong { display: none; }
-  .mr__steps button { justify-content: center; padding: 10rem; }
-  .mr__board-head { flex-direction: column; align-items: flex-start; gap: 10rem; }
-  .mr__grid { gap: 2rem; }
-  .mr__cell { min-height: 38rem; }
-  .mr__cell svg { width: 14rem; height: 14rem; }
-  .mr__guide-top { align-items: flex-start; }
+@media (max-width: 560px) {
+  .mr__actions .mr__cta,
+  .mr__actions .mr__ghost { flex: 1 1 auto; }
+  .mr__grid { gap: 3px; }
+  .mr__cell { min-height: 44px; font-size: 11px; border-radius: 6px; }
+  .mr__cell svg { width: 16px; height: 16px; }
+  .mr__card { box-shadow: 4px 4px 0 color-mix(in srgb, var(--mr-ink) 85%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mr__overlay,
-  .mr__anim,
-  .mr__score-pop,
-  .mr__cta--pulse,
-  .mr__reveal {
-    animation: none !important;
-    transition: none !important;
-  }
-  .mr__anim,
-  .mr__score-pop,
-  .mr__cta--pulse {
-    opacity: 1;
-    transform: none;
-  }
-  .mr,
-  .mr__iconbtn,
+  .mr__reveal,
+  .mr__reveal-symbol { animation: none; }
   .mr__cta,
-  .mr__ghost,
-  .mr__steps button {
-    transition: none;
-  }
-  .mr__reveal-symbol { filter: none; }
+  .mr__progress i { transition: none; }
 }
+.mr__secret { margin: 14px 0 0; text-align: center; color: inherit; opacity: .72; font-size: 14px; }
 </style>

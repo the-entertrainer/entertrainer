@@ -304,7 +304,7 @@ function loadExample(ex: typeof EXAMPLE_DRAFTS[number]) {
 
         <!-- Loading state -->
         <div v-if="phase === 'loading'" class="be-loading" role="status" aria-live="polite">
-          <EdSeedMark class="be-loading-spinner" :size="36" spin />
+          <EdWordmark variant="mark" :size="40" class="be-loading-spinner" />
           <p class="be-loading-title">Optimizing email.</p>
         </div>
 
@@ -817,7 +817,13 @@ function loadExample(ex: typeof EXAMPLE_DRAFTS[number]) {
 }
 .be-loading-spinner {
   margin-bottom: 16rem;
+  animation: be-spin 2.8s linear infinite;
 }
+@keyframes be-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .be-loading-spinner { animation: none; }
+}
+html[data-reduce-motion="on"] .be-loading-spinner { animation: none; }
 .be-loading-title {
   font-size: var(--text-body);
   font-weight: 600;

@@ -1,36 +1,48 @@
 <script setup lang="ts">
+/**
+ * Home ident, once per tab session (app.vue owns the gate).
+ *
+ * Deliberately boring, because the previous one hurt on phones:
+ * - It was a 773KB animated WebP plus a spinning ring (two motions fighting)
+ *   on a hardcoded #161618 ground, so a light-theme phone got a black flash
+ *   before a white site, and the image itself often arrived after the timer.
+ * - It held for 1150ms + a 420ms scale-out while app.vue kept the whole site
+ *   `v-show`-hidden and inert underneath.
+ *
+ * Now: the inline spiral-e mark (EdWordmark, a few KB of SVG already in the
+ * bundle) pops once on the site's own paper colour, in whichever theme the
+ * pre-paint script stamped, and fades out — no scale jump. Total ≤850ms.
+ * The site renders normally underneath (app.vue no longer hides/inerts it),
+ * so there is no layout shift when this lifts, and a pure-CSS failsafe fades
+ * the overlay away even if hydration never runs.
+ */
 const emit = defineEmits<{ complete: [] }>()
 const leaving = ref(false)
 let t1: ReturnType<typeof setTimeout> | undefined
 let t2: ReturnType<typeof setTimeout> | undefined
+let t3: ReturnType<typeof setTimeout> | undefined
 
 function finish() {
   if (leaving.value) return
   leaving.value = true
-  t2 = setTimeout(() => emit('complete'), 420)
+  t2 = setTimeout(() => emit('complete'), 240)
 }
 
 onMounted(() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
-  t1 = setTimeout(finish, reduced ? 200 : 1150)
+  // Reduced motion: no ident at all, lift on the next frame.
+  // Otherwise one short beat — long enough to read as a mark, not a wait.
+  t1 = setTimeout(finish, reduced ? 0 : 600)
+  // Safety: whatever else happens, never sit on the home page.
+  t3 = setTimeout(finish, 1200)
 })
-onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
+onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3) })
 </script>
 
 <template>
   <div class="preloader" :class="{ 'is-leaving': leaving }" aria-hidden="true">
-    <div class="pl__stage">
-      <span class="pl__ring" aria-hidden="true" />
-      <img
-        class="pl__snake"
-        src="/brand/snake-preloader.webp"
-        alt=""
-        width="120"
-        height="120"
-        decoding="async"
-      >
-    </div>
+    <EdWordmark variant="mark" :size="118" class="pl__mark" />
   </div>
 </template>
 
@@ -39,47 +51,34 @@ onBeforeUnmount(() => { clearTimeout(t1); clearTimeout(t2) })
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #161618;
+  /* The site's own ground, both themes — never a dark flash on a light phone. */
+  background: var(--paper);
   display: grid;
   place-items: center;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* No-JS / slow-hydration failsafe: starts at first paint, so the overlay
+     lifts by itself even if Vue never mounts. In the normal path the
+     component is removed (~840ms) before this delay elapses. */
+  animation: pl-failsafe 300ms ease 1400ms forwards;
 }
 .preloader.is-leaving {
   opacity: 0;
-  transform: scale(1.04);
   pointer-events: none;
 }
-.pl__stage {
-  display: grid;
-  place-items: center;
-  position: relative;
+@keyframes pl-failsafe {
+  to { opacity: 0; pointer-events: none; visibility: hidden; }
 }
-.pl__ring {
-  position: absolute;
-  width: clamp(128px, 30vw, 168px);
-  height: clamp(128px, 30vw, 168px);
-  border-radius: 50%;
-  border: 2px solid rgba(255, 212, 59, 0.16);
-  border-top-color: #FFD43B;
-  animation: pl-ring 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes pl-ring {
-  from { transform: rotate(-90deg) scale(0.94); opacity: 0; }
-  to { transform: rotate(270deg) scale(1); opacity: 1; }
-}
-.pl__snake {
-  width: clamp(96px, 22vw, 128px);
-  height: clamp(96px, 22vw, 128px);
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 0 28px rgba(255, 212, 59, 0.18));
-  animation: pl-pop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+.pl__mark {
+  animation: pl-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes pl-pop {
-  from { opacity: 0; transform: scale(0.92); }
+  from { opacity: 0; transform: scale(0.94); }
   to { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pl__snake, .pl__ring { animation: none !important; }
+  .pl__mark { animation: none; }
+  .preloader { transition-duration: 1ms; animation-delay: 0ms; }
 }
+html[data-reduce-motion="on"] .pl__mark { animation: none; }
+html[data-reduce-motion="on"] .preloader { transition-duration: 1ms; animation-delay: 0ms; }
 </style>

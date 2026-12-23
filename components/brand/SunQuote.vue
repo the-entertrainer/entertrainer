@@ -271,18 +271,21 @@ onBeforeUnmount(() => {
   bottom: 0;
   width: 44px;
   height: 44px;
-  border: 0;
-  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(22, 22, 24, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   padding: 0;
   display: grid;
   place-items: center;
   cursor: pointer;
   color: #FFFFFF;
-  opacity: 0.78; filter: drop-shadow(0 1px 4px rgba(60,18,0,.8));
-  transition: opacity 0.25s ease;
+  opacity: 0.92;
+  transition: opacity 0.25s ease, background-color 0.2s ease, transform 0.2s ease;
   translate: -50% 0;
 }
-.sq__pause:hover, .sq__pause:focus-visible { opacity: 0.95; }
+.sq__pause:hover, .sq__pause:focus-visible { opacity: 1; background: rgba(22, 22, 24, 0.72); }
 
 @media (max-width: 760px) {
   .sq__sa { max-width: 34ch; margin-inline: auto; font-size: 12.5px; margin-top: 10px; }

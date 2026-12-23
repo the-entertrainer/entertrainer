@@ -11,7 +11,7 @@ useSeoMeta({
   description: 'Think of a number from 10 to 99, do two easy sums, and we will show you the picture you picked.',
   ogTitle: 'Mind Reader · Engage',
   ogDescription: 'Think of a number from 10 to 99. We will show you the picture you are looking at.',
-  ogUrl: 'https://entertrainer.in/engage/read-my-mind',
+  ogUrl: 'https://www.entertrainer.in/engage/read-my-mind',
 })
 
 type SymbolKind =
@@ -424,10 +424,10 @@ onMounted(() => {
 
 <style scoped>
 .mr {
-  --mr-paper: #fbf8ef;
-  --mr-card: #ffffff;
-  --mr-ink: #161618;
-  --mr-yellow: #ffd43b;
+  --mr-paper: var(--paper);
+  --mr-card: var(--surface-elevated);
+  --mr-ink: var(--ink);
+  --mr-yellow: var(--accent);
   position: relative;
   width: 100%;
   min-height: 100svh;
@@ -437,12 +437,6 @@ onMounted(() => {
   overflow-x: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-.mr[data-mr-theme='dark'] {
-  --mr-paper: #121214;
-  --mr-card: #1c1c1f;
-  --mr-ink: #f2ecdc;
-  --mr-yellow: #ffd43b;
 }
 .mr__sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -456,8 +450,6 @@ onMounted(() => {
   gap: 12px;
   width: min(100%, 920px);
   margin: 0 auto;
-  /* Clear the fixed 44px site logo chip at the top left (12px in):
-     the back pill starts 56px further right, on the same row. */
   padding: max(12px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 0
     max(clamp(16px, 3vw, 28px), calc(68px - max(0px, (100vw - 920px) / 2)));
   box-sizing: border-box;
@@ -466,25 +458,30 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: var(--btn-h);
   padding: 0 16px;
-  border: 1.5px solid var(--mr-ink);
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
   background: var(--mr-card);
   color: var(--mr-ink);
-  font: 700 15px/1 var(--font-ui);
+  box-shadow: var(--shadow-card);
+  font: 700 13.5px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .mr__pill svg {
-  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  width: 17px; height: 17px; fill: none; stroke: currentColor;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
-.mr__pill :deep(svg) { width: 18px; height: 18px; }
-.mr__pill:hover { background: var(--mr-yellow); color: #161618; }
+.mr__pill :deep(svg) { width: 17px; height: 17px; }
+.mr__pill:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .mr__pill:focus-visible,
 .mr__cta:focus-visible,
-.mr__ghost:focus-visible,
+.mr__ghost:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 
 .mr__stage { width: 100%; }
 .mr__intro {
@@ -498,51 +495,60 @@ onMounted(() => {
 }
 .mr__kicker {
   margin: 0;
-  font: 700 16px/1.3 var(--font-ui);
-  color: var(--mr-ink);
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
 }
 .mr__title {
   margin: 0;
-  font: 700 clamp(36px, 8vw, 58px)/1.08 var(--font-display);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+  font-weight: 700;
+  font-size: clamp(36px, 8vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   max-width: 14ch;
   text-wrap: balance;
+  color: var(--ink);
 }
 .mr__lede,
 .mr__copy {
   margin: 0;
-  font: 400 18px/1.55 var(--font-ui);
+  font: 400 16.5px/1.55 var(--font-ui);
   max-width: 44ch;
+  color: var(--ink-soft);
 }
 
 .mr__cta {
   appearance: none;
-  border: 1.5px solid #161618;
-  background: var(--mr-yellow);
-  color: #161618;
-  font: 700 17px/1.2 var(--font-ui);
-  padding: 14px 26px;
-  min-height: 54px;
-  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 15.5px/1 var(--font-ui);
+  padding: 0 26px;
+  min-height: var(--btn-h-lg);
+  border-radius: var(--r-pill);
   cursor: pointer;
-  box-shadow: 3px 3px 0 #161618;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 140ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
-.mr__cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #161618; }
-.mr__cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #161618; }
+.mr__cta:hover { background: var(--accent-strong); border-color: var(--accent-strong); transform: translateY(-1px); box-shadow: var(--shadow-card-hover); }
+.mr__cta:active { transform: scale(.98); }
 
 .mr__ghost {
   appearance: none;
-  border: 1.5px solid var(--mr-ink);
+  border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--mr-ink);
-  font: 700 15px/1.2 var(--font-ui);
-  padding: 12px 20px;
-  min-height: 50px;
-  border-radius: 999px;
+  font: 600 14px/1 var(--font-ui);
+  padding: 0 18px;
+  min-height: var(--btn-h);
+  border-radius: var(--r-pill);
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-.mr__ghost:hover { background: var(--mr-yellow); color: #161618; }
+.mr__ghost:hover { background: var(--surface); border-color: var(--ink); }
 
 .mr__guide {
   width: min(100%, 920px);
@@ -552,29 +558,29 @@ onMounted(() => {
 }
 .mr__step-label {
   margin: 6px 0 10px;
-  font: 700 19px/1.35 var(--font-ui);
+  font: 600 17px/1.35 var(--font-ui);
+  color: var(--ink);
 }
 .mr__progress {
-  height: 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--mr-ink) 16%, transparent);
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
   overflow: hidden;
   margin-bottom: 18px;
 }
 .mr__progress i {
   display: block;
   height: 100%;
-  background: var(--mr-yellow);
-  border-right: 1.5px solid #161618;
+  background: var(--accent);
   transition: width 300ms ease;
 }
 
 .mr__card {
   padding: clamp(22px, 4vw, 40px);
   background: var(--mr-card);
-  border: 1.5px solid var(--mr-ink);
-  border-radius: 20px;
-  box-shadow: 6px 6px 0 color-mix(in srgb, var(--mr-ink) 85%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
 }
 .mr__card--board { padding: clamp(18px, 3vw, 28px); }
 
@@ -582,9 +588,14 @@ onMounted(() => {
 .mr__panel h1,
 .mr__board h1 {
   margin: 0;
-  font: 700 clamp(30px, 6vw, 44px)/1.12 var(--font-display);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+  font-weight: 700;
+  font-size: clamp(28px, 5.5vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  color: var(--ink);
 }
 .mr__board { display: grid; gap: 14px; }
 
@@ -594,17 +605,17 @@ onMounted(() => {
   margin: 0;
   max-width: 42ch;
   padding: 16px 18px;
-  border-radius: 14px;
-  border: 1.5px solid #161618;
-  background: var(--mr-yellow);
-  color: #161618;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-.mr__example span { font: 700 14px/1.3 var(--font-ui); }
+.mr__example span { font: 700 13px/1.3 var(--font-ui); }
 .mr__example strong {
-  font: 700 clamp(26px, 5vw, 36px)/1.15 var(--font-display);
-  letter-spacing: -0.01em;
+  font: 700 clamp(26px, 5vw, 36px)/1.12 var(--font-display);
+  letter-spacing: -0.02em;
 }
-.mr__example em { font: 400 16px/1.5 var(--font-ui); font-style: normal; }
+.mr__example em { font: 400 15.5px/1.5 var(--font-ui); font-style: normal; }
 
 .mr__actions {
   display: flex;
@@ -629,10 +640,11 @@ onMounted(() => {
   gap: 2px;
   min-height: 54px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--mr-ink) 6%, transparent);
+  background: var(--surface);
+  border: 1px solid var(--line);
   font: 700 13px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
-  color: var(--mr-ink);
+  color: var(--ink);
 }
 .mr__cell svg { width: 22px; height: 22px; }
 
@@ -642,27 +654,30 @@ onMounted(() => {
   gap: 14px;
   text-align: center;
   padding: clamp(24px, 5vw, 40px) 20px;
-  border-radius: 16px;
-  background: #161618;
-  color: #f7f1e4;
-  animation: mr-reveal-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  animation: mr-reveal-in 420ms var(--br-ease) both;
 }
 .mr__reveal-title {
   margin: 0;
-  font: 700 clamp(24px, 5vw, 34px)/1.2 var(--font-display);
+  font: 700 clamp(24px, 5vw, 34px)/1.16 var(--font-display);
   max-width: 22ch;
   text-wrap: balance;
+  color: var(--ink);
 }
 .mr__reveal-symbol {
   width: min(170px, 44vw);
   height: min(170px, 44vw);
-  background: #f7f1e4;
+  background: var(--accent);
+  color: var(--accent-ink);
   border-radius: 50%;
-  padding: 18px;
+  padding: 20px;
   box-sizing: border-box;
-  animation: mr-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mr-pop 520ms var(--br-ease) both;
 }
-.mr__reveal-name { margin: 0; font: 700 18px/1.35 var(--font-ui); }
+.mr__reveal-name { margin: 0; font: 700 18px/1.35 var(--font-ui); color: var(--ink); }
 
 @keyframes mr-reveal-in {
   from { opacity: 0; transform: translateY(14px); }
@@ -680,7 +695,6 @@ onMounted(() => {
   .mr__grid { gap: 3px; }
   .mr__cell { min-height: 44px; font-size: 11px; border-radius: 6px; }
   .mr__cell svg { width: 16px; height: 16px; }
-  .mr__card { box-shadow: 4px 4px 0 color-mix(in srgb, var(--mr-ink) 85%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -689,5 +703,5 @@ onMounted(() => {
   .mr__cta,
   .mr__progress i { transition: none; }
 }
-.mr__secret { margin: 14px 0 0; text-align: center; color: inherit; opacity: .72; font-size: 14px; }
+.mr__secret { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
 </style>

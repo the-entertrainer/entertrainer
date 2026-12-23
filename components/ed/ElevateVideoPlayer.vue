@@ -122,11 +122,12 @@ defineExpose({ seekTo })
 
 <style scoped>
 .evp { display: grid; gap: 10px; }
-.evp__stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
+.evp__stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r-card); border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow-card); }
 .evp__video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
 .evp__lang-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.evp__lang-label { font: 600 11px/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(247, 241, 228, 0.55); }
-.evp__lang-pills { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
-.evp__lang-btn { padding: 5px 12px; min-height: 44px; min-width: 44px; border-radius: 999px; border: none; background: transparent; color: rgba(247, 241, 228, 0.78); font: 700 12px/1 var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
-.evp__lang-btn.is-active { background: #ffd43b; color: #121110; }
+.evp__lang-label { font: 600 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.evp__lang-pills { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); }
+.evp__lang-btn { padding: 5px 14px; min-height: 44px; min-width: 44px; border-radius: var(--r-pill); border: none; background: transparent; color: var(--ink-soft); font: 700 12.5px/1 var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.evp__lang-btn:hover { color: var(--ink); }
+.evp__lang-btn.is-active { background: var(--accent); color: var(--accent-ink); }
 </style>

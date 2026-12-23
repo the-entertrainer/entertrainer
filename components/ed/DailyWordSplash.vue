@@ -360,13 +360,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   z-index: var(--z-overlay, 9200);
   display: grid;
   place-items: center;
-  padding: max(16rem, var(--safe-top)) 16rem max(16rem, var(--safe-bottom));
-  background: rgba(18, 17, 15, 0.72);
+  padding: max(16px, var(--safe-top)) 16px max(16px, var(--safe-bottom));
+  background: var(--backdrop);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-}
-@media (min-width: 560px) {
-  .wotd { place-items: center; }
 }
 .wotd__panel {
   position: relative;
@@ -375,23 +372,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 22px 20px 20px;
-  background: var(--paper);
+  background: var(--surface-elevated);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-overlay);
   animation: wotd-in 240ms var(--ease-out) both;
   opacity: 1;
 }
-:global(html[data-theme="dark"]) .wotd__panel {
-  background: #17171A;
-  border-color: rgba(242, 242, 244, 0.3);
-}
 @media (min-width: 560px) {
-  .wotd__panel { border-radius: 20rem; padding: 24rem 26rem 22rem; }
+  .wotd__panel { padding: 26px 26px 24px; }
 }
 @keyframes wotd-in {
-  from { opacity: 0; transform: translateY(14rem) scale(.98); }
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
   to { opacity: 1; transform: none; }
 }
 
@@ -399,53 +392,56 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10rem;
-  margin: 0 0 12rem;
+  gap: 10px;
+  margin: 0 0 14px;
 }
 .wotd__brand {
   position: relative;
-  width: 28rem;
-  height: 22rem;
+  width: 28px;
+  height: 22px;
 }
 .wotd__brand-tile {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 14rem;
-  height: 15rem;
-  border: 1.5rem solid var(--ink);
-  border-radius: 2.5rem;
+  width: 14px;
+  height: 15px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: 4px;
   background: var(--accent);
   color: var(--accent-ink);
-  font: 900 9rem/1 var(--font-mono);
-  box-shadow: 1rem 1rem 0 color-mix(in srgb, var(--ink) 22%, transparent);
+  font: 900 9px/1 var(--font-mono);
 }
 .wotd__brand-tile:nth-child(1) { left: 0; top: 0; }
-.wotd__brand-tile--paper { left: 7rem; top: 3rem; background: var(--paper); color: var(--ink); }
-.wotd__brand-tile:nth-child(3) { left: 14rem; top: 6rem; }
+.wotd__brand-tile--paper { left: 7px; top: 3px; background: var(--paper); color: var(--ink); border-color: var(--line-strong); }
+.wotd__brand-tile:nth-child(3) { left: 14px; top: 6px; }
 .wotd__title {
   margin: 0;
-  font: 600 clamp(18rem, 3.8vw, 22rem)/1.1 var(--font-display);
+  font: 700 clamp(20px, 3.8vw, 24px)/1.12 var(--font-display);
   letter-spacing: -.02em;
+  color: var(--ink);
 }
 .wotd__close {
   flex: none;
-  margin: -2rem -4rem 0 0;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  border-radius: var(--r-pill);
   color: var(--ink-soft);
   background: transparent;
-  border-color: transparent;
+  border: 1px solid transparent;
   box-shadow: none;
 }
 .wotd__close:hover {
   color: var(--ink);
-  background: transparent;
-  border-color: transparent;
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .wotd__clue {
-  margin: 0 0 14rem;
-  font: 500 15rem/1.4 var(--font-ui);
-  color: var(--ink);
+  margin: 0 0 16px;
+  font: 400 15px/1.5 var(--font-ui);
+  color: var(--ink-soft);
 }
 
 .wotd__slots {
@@ -453,8 +449,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: var(--slot-gap, 6rem);
-  margin: 0 0 12rem;
+  gap: var(--slot-gap, 6px);
+  margin: 0 0 14px;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -463,8 +459,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .wotd__slots--ok .wotd__slot {
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: var(--ink);
-  box-shadow: 2rem 2rem 0 var(--ink);
+  border-color: var(--accent-ink);
   animation: wotd-pop 320ms var(--ease-out) both;
 }
 .wotd__slots--ok .wotd__slot:nth-child(2) { animation-delay: 40ms; }
@@ -478,18 +473,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   to { transform: none; }
 }
 .wotd__slots--wrong .wotd__slot--filled {
-  border-color: var(--ink);
-  background: color-mix(in srgb, var(--paper) 88%, #c44);
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface-elevated));
 }
 .wotd__slots--shake {
   animation: wotd-shake 380ms var(--ease-out);
 }
 @keyframes wotd-shake {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5rem); }
-  40% { transform: translateX(5rem); }
-  60% { transform: translateX(-3rem); }
-  80% { transform: translateX(2rem); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 .wotd__slot {
   box-sizing: border-box;
@@ -497,51 +492,51 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   place-items: center;
   flex: 1 1 0;
   min-width: 0;
-  max-width: var(--slot-max, 48rem);
+  max-width: var(--slot-max, 48px);
   width: auto;
   aspect-ratio: 5 / 6;
   height: auto;
   padding: 0;
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--paper) 92%, var(--ink));
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--ink);
-  font: 700 clamp(10rem, calc(52cqw / var(--slot-count, 8)), var(--slot-fs-max, 22rem))/1 var(--font-ui);
+  font: 700 clamp(12px, calc(52cqw / var(--slot-count, 8)), var(--slot-fs-max, 22px))/1 var(--font-ui);
   letter-spacing: 0;
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 140ms ease, transform 120ms ease, box-shadow 120ms ease, color 140ms ease;
+  transition: background-color 140ms ease, transform 120ms ease, border-color 140ms ease, color 140ms ease;
 }
 .wotd__slot--empty {
-  background: var(--paper);
+  background: transparent;
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+  border-color: var(--line-strong);
   cursor: default;
 }
 .wotd__slot--given {
   background: var(--accent);
   color: var(--accent-ink);
   border-style: solid;
-  border-color: var(--ink);
-  box-shadow: 2rem 2rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  border-color: var(--accent-ink);
   cursor: default;
 }
 .wotd__slots--wrong .wotd__slot--given {
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: var(--ink);
+  border-color: var(--accent-ink);
 }
 .wotd__slot--filled:not(:disabled):hover {
-  transform: translateY(-1rem);
-  background: color-mix(in srgb, var(--accent) 28%, var(--paper));
+  transform: translateY(-1px);
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-elevated));
 }
 .wotd__slot--filled:not(:disabled):active {
-  transform: translateY(1rem);
+  transform: translateY(1px);
 }
 .wotd__slot:focus-visible {
-  outline: 3rem solid var(--ink);
-  outline-offset: 2rem;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .wotd__slot:disabled { cursor: default; }
 
@@ -550,13 +545,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: var(--tray-gap, 10rem);
-  margin: 0 0 10rem;
-  padding: 8rem 6rem;
+  gap: var(--tray-gap, 8px);
+  margin: 0 0 12px;
+  padding: 10px 8px;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
   container-type: inline-size;
 }
 .wotd__tile {
@@ -565,123 +561,123 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   place-items: center;
   flex: 1 1 0;
   min-width: 0;
-  max-width: var(--tray-max, 52rem);
+  max-width: var(--tray-max, 52px);
   width: auto;
   aspect-ratio: 5 / 6;
   height: auto;
   padding: 0;
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-s);
+  border: 1.5px solid var(--accent-ink);
+  border-radius: 10px;
   background: var(--accent);
   color: var(--accent-ink);
-  font: 700 clamp(11rem, calc(48cqw / var(--tray-count, 8)), var(--tray-fs-max, 24rem))/1 var(--font-ui);
+  font: 700 clamp(12px, calc(48cqw / var(--tray-count, 8)), var(--tray-fs-max, 24px))/1 var(--font-ui);
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 2rem 2rem 0 var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms var(--ease-out), box-shadow 120ms ease, background 140ms ease;
+  transition: transform 120ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
 }
 .wotd__tile:hover {
-  background: #FFE38A;
-  color: #161618;
-  transform: translate(-1rem, -1rem);
-  box-shadow: 3rem 3rem 0 var(--ink);
+  background: var(--accent-strong);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
 }
 .wotd__tile:active {
-  transform: translate(1rem, 1rem);
-  box-shadow: 1rem 1rem 0 var(--ink);
+  transform: translateY(0);
 }
 .wotd__tile:focus-visible {
-  outline: 3rem solid var(--ink);
-  outline-offset: 2rem;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .wotd__feedback {
-  margin: 0 0 8rem;
-  font: 650 13rem/1.3 var(--font-ui);
-  color: var(--ink);
+  margin: 0 0 10px;
+  font: 600 13px/1.35 var(--font-ui);
+  color: var(--danger);
   text-align: center;
 }
 
 .wotd__show-answer {
   display: block;
-  margin: 0 auto 2rem;
-  padding: 0;
+  margin: 4px auto 2px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--ink-soft);
-  font: 650 13rem/1 var(--font-ui);
+  font: 600 13px/1 var(--font-ui);
   text-decoration: underline;
-  text-underline-offset: 3rem;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 .wotd__show-answer:hover { color: var(--ink); }
 .wotd__show-answer:focus-visible {
-  outline: 3rem solid var(--ink);
-  outline-offset: 2rem;
-  border-radius: var(--radius-s);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .wotd__meaning {
-  margin: 4rem 0 0;
+  margin: 8px 0 0;
   padding: 0;
   text-align: center;
 }
 .wotd__word {
-  margin: 0 0 8rem;
-  font: 600 clamp(28rem, 6vw, 36rem)/1 var(--font-display);
+  margin: 0 0 8px;
+  font: 700 clamp(28px, 6vw, 36px)/1.05 var(--font-display);
   letter-spacing: -.03em;
   text-transform: lowercase;
+  color: var(--ink);
 }
 .wotd__meaning-pos {
-  margin: 0 0 4rem;
-  font: 700 10rem/1.2 var(--font-mono);
+  margin: 0 0 6px;
+  font: 600 11px/1.2 var(--font-mono);
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent-text);
 }
 .wotd__meaning-def {
-  margin: 0 auto 8rem;
+  margin: 0 auto 8px;
   max-width: 34ch;
-  font: 500 15rem/1.4 var(--font-ui);
+  font: 400 15px/1.5 var(--font-ui);
+  color: var(--ink);
 }
 .wotd__meaning-ex {
-  margin: 0 auto 14rem;
+  margin: 0 auto 16px;
   max-width: 34ch;
-  font: italic 400 13rem/1.35 var(--font-ui);
+  font: italic 400 13.5px/1.4 var(--font-ui);
   color: var(--ink-soft);
 }
 .wotd__meaning-loading {
-  margin: 0 0 12rem;
-  font: 400 13rem/1.3 var(--font-ui);
+  margin: 0 0 14px;
+  font: 400 13px/1.3 var(--font-ui);
   color: var(--muted);
 }
 .wotd__done {
   display: block;
   width: 100%;
-  min-height: 48rem;
-  margin-top: 2rem;
-  padding: 0 18rem;
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-s);
+  min-height: var(--btn-h-lg);
+  margin-top: 4px;
+  padding: 0 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-pill);
   background: var(--accent);
   color: var(--accent-ink);
-  font: 700 14rem/1 var(--font-ui);
-  box-shadow: 3rem 3rem 0 var(--ink);
+  font: 700 14.5px/1 var(--font-ui);
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, background 140ms ease;
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 .wotd__done:hover {
-  background: #FFE38A;
-  color: #161618;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
 }
 .wotd__done:active {
-  transform: translate(1rem, 1rem);
-  box-shadow: 2rem 2rem 0 var(--ink);
+  transform: scale(.98);
 }
 .wotd__done:focus-visible {
-  outline: 3rem solid var(--ink);
-  outline-offset: 2rem;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

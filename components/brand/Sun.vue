@@ -25,7 +25,7 @@ onMounted(async () => {
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
     camera.position.z = 6.4
 
-    const uniforms = { uTime: { value: 0 } }
+    const uniforms = { uTime: { value: 0 }, uScroll: { value: 0 } }
     const sunGeo = new THREE.SphereGeometry(1.32, 96, 96)
     const sunMat = new THREE.ShaderMaterial({
       uniforms,
@@ -41,6 +41,7 @@ onMounted(async () => {
       fragmentShader: `
         varying vec3 vPos; varying vec3 vNormal; varying vec3 vView;
         uniform float uTime;
+        uniform float uScroll;
         float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.1,0.17,0.13)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
         float noise(vec3 x){
           vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
@@ -56,11 +57,11 @@ onMounted(async () => {
         }
         void main(){
           vec3 p = normalize(vPos);
-          float t = uTime * 0.11;
-          float gran = fbm(p*7.0 + vec3(t, t*0.6, -t));
+          float t = uTime * 0.14 + uScroll * 1.4;
+          float gran = fbm(p*7.0 + vec3(t, t*0.65, -t*0.8));
           float cells = fbm(p*22.0 - vec3(t*1.6));
           float spot = smoothstep(0.68, 0.8, fbm(p*3.2 + vec3(4.7)));
-          float heat = clamp(gran*1.0 + cells*0.7 - 0.12, 0.0, 1.4);
+          float heat = clamp(gran*1.0 + cells*0.7 - 0.12 + uScroll*0.14, 0.0, 1.45);
           vec3 deep = vec3(0.72, 0.24, 0.015);
           vec3 mid = vec3(1.0, 0.55, 0.05);
           vec3 hot = vec3(1.0, 0.86, 0.38);
@@ -71,8 +72,8 @@ onMounted(async () => {
           col = mix(col, vec3(0.35,0.12,0.02), spot*0.55);
           float mu = clamp(dot(normalize(vNormal), normalize(vView)), 0.0, 1.0);
           float limb = pow(mu, 0.55);
-          col *= mix(0.42, 1.12, limb);
-          col += vec3(1.0, 0.45, 0.05) * pow(1.0-mu, 3.0) * 0.55;
+          col *= mix(0.42, 1.12 + uScroll*0.08, limb);
+          col += vec3(1.0, 0.45 + uScroll*0.12, 0.05) * pow(1.0-mu, 2.8) * (0.55 + uScroll*0.35);
           gl_FragColor = vec4(col, 1.0);
         }`
     })
@@ -98,6 +99,7 @@ onMounted(async () => {
       fragmentShader: `
         varying vec3 vNormal; varying vec3 vView; varying vec3 vPos;
         uniform float uTime;
+        uniform float uScroll;
         float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.1,0.17,0.13)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
         float noise(vec3 x){
           vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
@@ -106,12 +108,13 @@ onMounted(async () => {
         }
         void main(){
           float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.6);
-          float flicker = 0.75 + 0.45 * noise(normalize(vPos)*5.0 + uTime*0.12);
-          vec3 col = mix(vec3(1.0,0.42,0.04), vec3(1.0,0.72,0.16), rim);
-          gl_FragColor = vec4(col, rim * flicker * 0.95);
+          float flicker = 0.75 + 0.45 * noise(normalize(vPos)*5.0 + uTime*0.16 + uScroll*1.8);
+          vec3 col = mix(vec3(1.0,0.42,0.04), vec3(1.0,0.76,0.22), rim);
+          gl_FragColor = vec4(col, rim * flicker * (0.95 + uScroll * 0.25));
         }`
     })
-    scene.add(new THREE.Mesh(coronaGeo, coronaMat))
+    const corona = new THREE.Mesh(coronaGeo, coronaMat)
+    scene.add(corona)
 
     const count = 420
     const pos = new Float32Array(count * 3)
@@ -135,9 +138,34 @@ onMounted(async () => {
     const isReduced = () =>
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       document.documentElement.getAttribute('data-reduce-motion') === 'on'
+
+    const getTargetScroll = () => {
+      const max = Math.max(420, window.innerHeight * 0.85)
+      return Math.max(0, Math.min(1, window.scrollY / max))
+    }
+
+    let scrollSmooth = getTargetScroll()
     let raf = 0
     let inView = true
     const clock = new THREE.Clock()
+
+    const applyVisuals = (t: number, p: number) => {
+      uniforms.uTime.value = t
+      uniforms.uScroll.value = p
+      const breathe = 1 + Math.sin(t * 0.85) * 0.016
+      sun.scale.setScalar(breathe * (1 - p * 0.1))
+      corona.scale.setScalar(1 + Math.sin(t * 1.1) * 0.025 + p * 0.14)
+      sun.rotation.y = t * 0.06 + p * 1.35
+      sun.rotation.x = Math.sin(t * 0.18) * 0.08 + p * 0.32
+      embers.scale.setScalar(1 + p * 0.24)
+      embers.rotation.y = t * 0.04 - p * 0.9
+      embers.rotation.x = Math.sin(t * 0.14) * 0.1 + p * 0.22
+      embers.rotation.z = p * 0.35
+      pmat.opacity = 1 - p * 0.22
+      el.style.setProperty('--sun-y', `${(p * -42).toFixed(2)}px`)
+      el.style.setProperty('--sun-scale', `${(1 - p * 0.1).toFixed(4)}`)
+    }
+
     const renderOnce = () => renderer.render(scene, camera)
     const shouldAnimate = () => !disposed && inView && !document.hidden && !isReduced()
     const stopLoop = () => {
@@ -146,11 +174,10 @@ onMounted(async () => {
     const tick = () => {
       raf = 0
       if (!shouldAnimate()) return
+      const target = getTargetScroll()
+      scrollSmooth += (target - scrollSmooth) * 0.1
       const t = clock.getElapsedTime()
-      uniforms.uTime.value = t
-      sun.rotation.y = t * 0.045
-      embers.rotation.y = t * 0.03
-      embers.rotation.x = Math.sin(t * 0.1) * 0.08
+      applyVisuals(t, scrollSmooth)
       renderOnce()
       raf = requestAnimationFrame(tick)
     }
@@ -159,15 +186,26 @@ onMounted(async () => {
         if (!raf) raf = requestAnimationFrame(tick)
       } else {
         stopLoop()
+        if (isReduced()) {
+          applyVisuals(0, 0)
+          renderOnce()
+        }
       }
     }
+
+    const onScroll = () => {
+      if (isReduced()) return
+      if (!raf && inView && !document.hidden) raf = requestAnimationFrame(tick)
+    }
+
+    applyVisuals(0, isReduced() ? 0 : scrollSmooth)
     renderOnce()
     syncLoop()
 
     const io = new IntersectionObserver(([entry]) => {
       inView = !!entry?.isIntersecting
       syncLoop()
-    }, { threshold: 0.02 })
+    }, { threshold: 0.01 })
     io.observe(el)
 
     const ro = new ResizeObserver(() => {
@@ -181,6 +219,7 @@ onMounted(async () => {
 
     const onVis = () => syncLoop()
     document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('scroll', onScroll, { passive: true })
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     mq.addEventListener?.('change', onVis)
 
@@ -190,6 +229,7 @@ onMounted(async () => {
       ro.disconnect()
       mo.disconnect()
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('scroll', onScroll)
       mq.removeEventListener?.('change', onVis)
       sunGeo.dispose()
       sunMat.dispose()
@@ -216,13 +256,15 @@ onBeforeUnmount(() => { disposed = true; cleanup?.() })
 <style scoped>
 .sun3d {
   position: relative;
-  width: min(clamp(216px, 68vw, 520px), 58svh);
+  width: min(clamp(228px, 68vw, 520px), 58svh);
   margin-inline: auto;
   justify-self: center;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   pointer-events: none;
+  transform: translate3d(0, var(--sun-y, 0px), 0) scale(var(--sun-scale, 1));
+  will-change: transform;
 }
 .sun3d :deep(canvas) { display: block; margin-inline: auto; width: 100% !important; height: auto !important; aspect-ratio: 1; }
 .sun3d__fallback {
@@ -231,5 +273,16 @@ onBeforeUnmount(() => { disposed = true; cleanup?.() })
   border-radius: 50%;
   background: radial-gradient(circle at 42% 38%, #FFF3C4, #FFD94D 38%, #FFAA1E 68%, #D95404 100%);
   box-shadow: 0 0 80px rgba(255, 170, 30, 0.55);
+  animation: sun-breathe 5.5s ease-in-out infinite;
 }
+@keyframes sun-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun3d { transform: none; }
+  .sun3d__fallback { animation: none; }
+}
+html[data-reduce-motion="on"] .sun3d { transform: none; }
+html[data-reduce-motion="on"] .sun3d__fallback { animation: none; }
 </style>

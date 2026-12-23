@@ -111,29 +111,31 @@ onBeforeUnmount(() => clearTimeout(timer))
 </template>
 
 <style scoped>
-.slb { display: grid; gap: 10px; }
-.slb__label { color: var(--br-sun, #FFD43B); margin: 0; }
-.slb__llms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.slb { display: grid; gap: 12px; }
+.slb__label { color: var(--accent-text); margin: 0; }
+.slb__llms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .slb__llms { grid-template-columns: 1fr; } }
 .slb__llm {
-  display: inline-flex; align-items: center; gap: 8px;
-  min-height: 40px; padding: 0 14px; border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--btn-h); padding: 0 16px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink); text-decoration: none;
   font: 700 13.5px/1 var(--font-ui); cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
-.slb__llm:hover { background: rgba(255, 255, 255, 0.16); border-color: #FFD43B; transform: translateY(-1px); }
-.slb__llm--primary { background: #FFD43B; color: #161618; border-color: #FFD43B; }
-.slb__llm--primary:hover { background: #FFE066; color: #161618; }
-.slb__utils { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+.slb__llm:hover { background: var(--paper-3); border-color: var(--ink); transform: translateY(-1px); }
+.slb__llm--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.slb__llm--primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+.slb__utils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
 .slb__util {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: transparent; color: rgba(255, 255, 255, 0.86);
+  min-height: var(--btn-h); padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent; color: var(--ink-soft);
   text-decoration: none; cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
-.slb__util:hover { border-color: #FFD43B; color: #FFD43B; }
-.slb__toast { color: #FFD43B; }
+.slb__util:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+.slb__toast { color: var(--accent-text); }
 </style>

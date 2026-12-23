@@ -2,8 +2,8 @@
    Entertrainer brand layer.
    Loaded after main.css and dawn.css. See DESIGN.md → Brand guide.
 
-   Palette:  Ink #12110F · Paper #F7F1E4 · Sun #FFD43B · Sun-deep #8A6500
-             Dusk #1A1916 (dark stages) · Ember #E8542A (games only, sparingly)
+   Palette:  Ink #161618 · Paper #FFFFFF · Sun #FFD43B · Sun-deep #8A6500
+             Dusk #161618 (dark stages) · Ember #C23E1B (tongue / alerts)
    Type:     Fraunces (display, opsz 144) · Archivo (interface)
              Source Serif 4 (reading) · IBM Plex Mono (meta)
    Motion:   "Sunrise": things rise from under a horizon line; the sun
@@ -186,19 +186,16 @@ html[data-reduce-motion="on"] .br-marquee__track { animation: none; }
 html[data-theme="dark"] .fx-input, html[data-theme="dark"] .fx-text { background: color-mix(in srgb, var(--paper) 85%, black); }
 
 /* ==========================================================================
-   Phone: the site behaves like an app below 861px.
-   Tab bar (components/brand/TabBar.vue), compact top bar, native-style
-   route slides via the View Transitions API, sheets from the bottom.
+   Phone: compact top bar and bottom sheets below 861px.
    ========================================================================== */
 @media (max-width: 860px) {
   :root .ft { padding-bottom: env(safe-area-inset-bottom, 0px); }
   html { -webkit-tap-highlight-color: transparent; }
   a, button, [role="button"], input, select, textarea, label { touch-action: manipulation; }
 
-  /* Compact top bar: the tabs carry navigation, so the menu button goes. */
+  /* Compact top bar */
   :root .mh { view-transition-name: topbar; }
   :root .mh .mh__bar { min-height: 52px; }
-  :root .mh .mh__icon--menu, :root .mh .mh__sheet { display: none; }
   :root .mh .mh__search { display: inline-flex; }
   :root .mh .mh__icon, :root .mh .mh__search, :root .mh .mh__home { width: 44px; height: 44px; }
   :root .mh .mh__home { width: auto; min-height: 44px; }

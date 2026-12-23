@@ -1,28 +1,24 @@
-# Entertrainer — Elevate explain posts
+# Entertrainer — Contributor & agent guide
 
-**Writing order for every Elevate post:**
+Read [`DESIGN.md`](DESIGN.md) for the live Dec 2026 brand system and route map.
 
-1. [Naveen curiosity science blog](.agents/skills/naveen-curiosity-science-blog/SKILL.md) for the question, the sources, and the limits. Do not invent studies.
-2. [Plain writing](.agents/skills/plain-writing/SKILL.md) for the sentences. Use everyday words. Define a technical term once. No idioms, no jargon left unexplained, no slogans, no stacked metaphors.
-3. [Say it like Naveen](.agents/skills/say-it-like-naveen/SKILL.md) only for a caption or a note the user asks to sound like a personal message. It does not override plain writing on the essays.
+## Ground rules
+- Only keep what is visible on the live site: `/` (hero sun + 3 drawers), **Elevate** (*Mind Glitch* shorts), **Empower** (AI skills), and **Engage** (*Stack*, *Word of the Day*, *Afterimage*, *Mind Reader*).
+- Canonical origin: `https://www.entertrainer.in` (keep `nuxt.config.ts`, `vercel.json`, `public/sitemap.xml`, `public/robots.txt`, and `content/social-previews.ts` in sync).
+- Keep unknown slugs returning real 404s (`createError({ statusCode: 404, fatal: true })`) — never silently fall back to item 0.
+- Use one icon drawing style, plain second-person copy, `#FFFFFF` light paper (`#0B0B0C` dark), `#161618` ink, and `#FFD43B` strictly as a fill (never yellow text on light backgrounds).
+- Respect both OS `prefers-reduced-motion` and Settings → Motion (`data-reduce-motion="on"`).
+- Never precache videos or large media in Workbox.
 
-Humanize Elevate is retired for new prose.
+## Development
+```bash
+npm ci
+NUXT_TELEMETRY_DISABLED=1 npm run dev
+```
 
-## Sacred geometry
-
-When the user asks to explain, draw, or design from sacred geometry, the Flower of Life, or *The Sacred Geometry Movie*, use [Sacred geometry](.agents/skills/sacred-geometry/SKILL.md). Plain writing still owns the sentences.
-
-## Art direction (sitewide)
-
-Every illustration, mid-figure, Engage game visual, and editorial hero follows the **cover look** — same print as `public/blog/tajjalan/hero.jpg`, `breath.jpg`, `four-parts.jpg`.
-
-- Cream `#F7F1E4` · ink `#0B0B0C` · one cobalt `#2F5BD8`
-- Black hatching / stipple for form; cobalt only for the conceptual accent
-- Flat editorial, negative space, one clear metaphor
-- Ban: anime, glossy 3D, neon candy, multi-accent rainbows
-
-## Repository maintenance
-
-- **Develop:** `npm ci` then `NUXT_TELEMETRY_DISABLED=1 npm run dev` — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Before merge:** `npm run check` and `npm run build` (CI runs both on every PR).
-- **Backlog:** [`docs/BACKLOG.md`](docs/BACKLOG.md) (active); [`docs/archive/agent-todo-history.md`](docs/archive/agent-todo-history.md) (archived checklist).
+## Before merge
+CI runs both on every push and PR:
+```bash
+npm run check
+npm run build
+```

@@ -1,12 +1,12 @@
 /**
  * The site index for the command palette (Ctrl/Cmd+K or "/").
- * Built only from data that already exists: the Elevate posts, the editorial
- * items, and the fixed list of games, studios and pages below.
+ * Built strictly from the content visible on the live site:
+ * Mind Glitch shorts (Elevate), AI skills (Empower), and games (Engage).
  */
-import { BLOG_POSTS } from '~/content/blogs'
-import { normalizeElevateCategory } from '~/content/elevate-categories'
+import { MIND_GLITCH_VIDEOS } from '~/content/elevate-videos'
+import { LLM_SKILLS } from '~/content/skills'
 
-export type IndexKind = 'Essay' | 'Tool' | 'Game' | 'Course' | 'Studio' | 'Page'
+export type IndexKind = 'Page' | 'Video' | 'Skill' | 'Game'
 
 export interface IndexEntry {
   id: string
@@ -19,50 +19,37 @@ export interface IndexEntry {
 }
 
 const PAGES: IndexEntry[] = [
-  { id: 'p-home', kind: 'Page', title: 'Front page', hint: 'Elevate, Empower, Engage', href: '/' },
-  { id: 'p-elevate', kind: 'Page', title: 'Elevate', hint: 'Plain-language essays: Mind, Universe, Science, Technology', href: '/elevate', keywords: 'blog essays reading must' },
-  { id: 'p-empower', kind: 'Page', title: 'Empower', hint: 'Free apps for people who train people', href: '/empower', keywords: 'tools ai' },
-  { id: 'p-engage', kind: 'Page', title: 'Engage', hint: 'Games about how we learn', href: '/engage', keywords: 'games play' },
-  { id: 'p-about', kind: 'Page', title: 'About me', hint: 'Naveen Jose: the longer route behind Entertrainer', href: '/about', keywords: 'naveen story kerala marriott club mahindra concentrix' },
-  { id: 'p-colophon', kind: 'Page', title: 'Colophon', hint: 'How this site is built: type, colour, motion', href: '/colophon', keywords: 'design system fonts tokens' },
-  { id: 'p-lessons', kind: 'Page', title: 'Lessons', hint: 'Short lessons', href: '/lessons' }
-]
-
-// The current family (content/family.ts). Older tools and games stay at their
-// URLs but are unlisted, so they are not offered here.
-const TOOLS: IndexEntry[] = [
-  { id: 't-aim', kind: 'Tool', title: 'Aim', hint: 'Write a learning objective you can measure', href: '/empower/aim', keywords: 'objective bloom verb abcd outcome' },
-  { id: 't-plain', kind: 'Tool', title: 'Plain', hint: 'See where an instruction will trip people', href: '/empower/plain', keywords: 'clarity readability plain language sop' },
-  { id: 't-cue', kind: 'Tool', title: 'Cue', hint: 'Plan a session minute by minute', href: '/empower/cue', keywords: 'session plan gagne agenda run of show' }
+  { id: 'p-home', kind: 'Page', title: 'Home', hint: 'Mind Glitch shorts, AI skills, and daily games', href: '/' },
+  { id: 'p-elevate', kind: 'Page', title: 'Elevate', hint: `Mind Glitch · ${MIND_GLITCH_VIDEOS.length} Shorts · EN / हिन्दी`, href: '/elevate', keywords: 'videos shorts psychology mind glitch hindi english' },
+  { id: 'p-empower', kind: 'Page', title: 'Empower', hint: `${LLM_SKILLS.length} AI Skills for Claude, ChatGPT & Gemini`, href: '/empower', keywords: 'ai skills prompts claude chatgpt gemini tools' },
+  { id: 'p-engage', kind: 'Page', title: 'Engage', hint: 'Play a one-minute game, right here', href: '/engage', keywords: 'games play puzzle arcade' }
 ]
 
 const GAMES: IndexEntry[] = [
-  { id: 'g-ladder', kind: 'Game', title: 'Ladder', hint: 'Put each verb on the right rung of Bloom’s ladder', href: '/engage/ladder', keywords: 'bloom game verbs' },
-  { id: 'g-pairs', kind: 'Game', title: 'Pairs', hint: 'A memory game where the cards are ideas', href: '/engage/pairs', keywords: 'memory match learning science' },
-  { id: 'g-steps', kind: 'Game', title: 'Steps', hint: 'Shuffled steps. Put them back in order.', href: '/engage/steps', keywords: 'sequence order procedure puzzle' },
-  { id: 'g-afterimage', kind: 'Game', title: 'Afterimage', hint: 'Stare at the dot. See colours that are not there.', href: '/engage/afterimage', keywords: 'optical illusion colour afterimage voice dot' },
-  { id: 'g-mind-reader', kind: 'Game', title: 'Mind Reader', hint: 'Think of a number. We will know your mark.', href: '/engage/read-my-mind', keywords: 'mind reader number trick parlour symbol game' }
-]
-
-const COURSES: IndexEntry[] = [
-  { id: 'c-id', kind: 'Course', title: 'How to make instructions people can actually follow', hint: 'Instructional design, in four minutes', href: '/instructional-design', keywords: 'instructional design lesson' },
-  { id: 'c-atlas', kind: 'Course', title: 'From No AI to Know AI', hint: 'Where AI came from and how prediction works', href: '/courses/ai-atlas', keywords: 'ai atlas course machine learning' },
-  { id: 'c-strong', kind: 'Course', title: 'Strong', hint: 'A ten-minute module on password strength', href: '/my-work/strong', keywords: 'password entropy security' },
-  { id: 'c-sewa', kind: 'Course', title: 'The SEWA Chronicles', hint: 'Sixteen true stories from the resort floor, as comics', href: '/my-work/sewa-chronicles', keywords: 'comic club mahindra case study' }
+  { id: 'g-stack', kind: 'Game', title: 'Stack', hint: 'Tap to drop each block. Stack as high as you can.', href: '/engage/stack', keywords: '3d arcade tower blocks' },
+  { id: 'g-wotd', kind: 'Game', title: 'Word of the Day', hint: 'Put the letters in order to make today’s word.', href: '/engage/word-of-the-day', keywords: 'daily puzzle scramble vocabulary word' },
+  { id: 'g-afterimage', kind: 'Game', title: 'Afterimage', hint: 'Stare at the red dot. See colours that are not there.', href: '/engage/afterimage', keywords: 'optical illusion colour eye trick voice dot' },
+  { id: 'g-mind-reader', kind: 'Game', title: 'Mind Reader', hint: 'Think of a number from 10 to 99. We will know your picture.', href: '/engage/read-my-mind', keywords: 'number trick magic symbol game' }
 ]
 
 export function siteIndex(): IndexEntry[] {
-  const essays: IndexEntry[] = BLOG_POSTS
-    .filter(p => p.status === 'published')
-    .map(p => ({
-      id: `e-${p.slug}`,
-      kind: 'Essay' as const,
-      title: p.title,
-      hint: `${normalizeElevateCategory(p.category)} · ${p.minutes} min`,
-      href: `/elevate/${p.slug}`,
-      keywords: `${p.dek} ${(p.tags || []).join(' ')}`
-    }))
-  return [...PAGES, ...TOOLS, ...essays, ...GAMES, ...COURSES]
+  const videos: IndexEntry[] = MIND_GLITCH_VIDEOS.map((v, idx) => ({
+    id: `v-${v.slug}`,
+    kind: 'Video',
+    title: v.title,
+    hint: `Mind Glitch · EP ${String(idx + 1).padStart(2, '0')} · ${v.tracks.en.duration}`,
+    href: `/elevate/${v.slug}`,
+    keywords: `${v.dek} mind glitch video short hindi english`
+  }))
+  const skills: IndexEntry[] = LLM_SKILLS.map((s) => ({
+    id: `s-${s.slug}`,
+    kind: 'Skill',
+    title: s.name,
+    hint: s.tagline,
+    href: `/empower/${s.slug}`,
+    keywords: `ai skill prompt claude chatgpt gemini ${s.name}`
+  }))
+  return [...PAGES, ...videos, ...skills, ...GAMES]
 }
 
 /** Small fuzzy score: whole-word and prefix hits beat scattered letters. */

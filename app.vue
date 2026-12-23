@@ -78,20 +78,10 @@ useHead({
   link: () => [{ key: 'canonical', rel: 'canonical', href: `${SITE_URL}${r.path}` }]
 })
 
-// `/lab` itself is an index page and keeps the chrome; `/lab/g07` is an
-// artifact and does not.
+// Full-screen games render without the masthead/footer chrome.
 const bare = computed(() =>
-  r.path.startsWith('/lab/') ||
-  r.path.startsWith('/glass-lab') ||
-  r.path.startsWith('/my-work/strong') ||
-  r.path.startsWith('/my-work/sewa-chronicles') ||
-  r.path.startsWith('/courses/ai-atlas') ||
-  r.path.startsWith('/instructional-design') ||
   r.path.startsWith('/engage/read-my-mind') ||
-  r.path.startsWith('/engage/astroclock') ||
-  r.path.startsWith('/engage/whatto') ||
-  r.path.startsWith('/engage/stack') ||
-  r.path.startsWith('/engage/squash')
+  r.path.startsWith('/engage/stack')
 )
 
 onMounted(() => {
@@ -109,7 +99,7 @@ onBeforeUnmount(() => theme.dispose())
     <EdSettingsPanel />
     <div class="dp-site">
       <template v-if="bare">
-        <NuxtLink v-if="!r.path.startsWith('/my-work/sewa-chronicles')" to="/" class="bare-logo" aria-label="Entertrainer home">
+        <NuxtLink to="/" class="bare-logo" aria-label="Entertrainer home">
           <EdWordmark variant="mark" :size="30" />
         </NuxtLink>
         <NuxtPage />

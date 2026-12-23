@@ -140,7 +140,7 @@ const sections: {
                   @keydown.right.prevent="stepEp(1)"
                 >
                   <svg class="hm__orbit-arc" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M6 40 Q160 -26 314 40" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="0.1 7" />
+                    <path d="M6 40 Q160 -26 314 40" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="0.1 7" vector-effect="non-scaling-stroke" />
                   </svg>
                   <button
                     v-for="(ep, idx) in MIND_GLITCH_VIDEOS"
@@ -149,7 +149,7 @@ const sections: {
                     role="tab"
                     class="hm__planet"
                     :class="{ 'is-active': idx === activeEp }"
-                    :style="{ '--x': `${(idx / (MIND_GLITCH_VIDEOS.length - 1)) * 100}%`, '--y': `${Math.sin((idx / (MIND_GLITCH_VIDEOS.length - 1)) * Math.PI) * -22}px` }"
+                    :style="{ '--x': `${MIND_GLITCH_VIDEOS.length > 1 ? (idx / (MIND_GLITCH_VIDEOS.length - 1)) * 100 : 50}%`, '--y': `${MIND_GLITCH_VIDEOS.length > 1 ? Math.sin((idx / (MIND_GLITCH_VIDEOS.length - 1)) * Math.PI) * -22 : -12}px` }"
                     :aria-selected="idx === activeEp"
                     :aria-label="`Episode ${idx + 1}: ${ep.title}`"
                     @click="activeEp = idx"

@@ -142,11 +142,6 @@ function onVis() { document.hidden ? clearTimer() : schedule(Math.max(800, INTER
 onMounted(() => {
   lastStart = performance.now()
   void getMotionKit()
-  // Pick a random starting quote right after mount (so SSR stays deterministic, yet every visit feels fresh)
-  if (VEDIC_QUOTES.length > 1) {
-    const firstRand = nextIndex()
-    layers[0]!.q = VEDIC_QUOTES[firstRand]!
-  }
   io = new IntersectionObserver(([e]) => {
     inView = !!e?.isIntersecting
     inView ? schedule(Math.max(800, INTERVAL - (performance.now() - lastStart))) : clearTimer()
@@ -241,8 +236,8 @@ onBeforeUnmount(() => {
 }
 .sq__w { display: inline-block; margin-right: 0.22em; }
 .sq__w:last-child { margin-right: 0; }
-.sq__sa { max-width: 34ch; margin-inline: auto;
-  margin: 14px 0 0;
+.sq__sa { max-width: 34ch;
+  margin: 14px auto 0;
   font: italic 400 clamp(13px, 1.1vw, 15.5px)/1.45 var(--font-ui);
   letter-spacing: 0.01em;
   color: #FFFFFF;
@@ -288,9 +283,6 @@ onBeforeUnmount(() => {
   translate: -50% 0;
 }
 .sq__pause:hover, .sq__pause:focus-visible { opacity: 0.95; }
-.sq__pause i { width: 9px; height: 11px; display: block; }
-.sq__pause .is-pause { border-inline: 2.5px solid currentColor; }
-.sq__pause .is-play { width: 0; height: 0; border-block: 5.5px solid transparent; border-left: 9px solid currentColor; }
 
 @media (max-width: 760px) {
   .sq__sa { max-width: 34ch; margin-inline: auto; font-size: 12.5px; margin-top: 10px; }

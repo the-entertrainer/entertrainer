@@ -1,54 +1,60 @@
 <script setup lang="ts">
 import { useThemeStore } from '~/stores/theme'
-import { NAV } from '~/content/editorial'
 
-/**
- * Nuxt's app-wide error page. It replaces app.vue wholesale, so everything the
- * shell normally provides — the theme sync, the masthead, the footer — has to
- * be mounted again here or a 404 becomes the one page on the site with no way
- * out of it.
- */
 const props = defineProps<{ error: { statusCode?: number; statusMessage?: string; message?: string } }>()
 
 onMounted(() => useThemeStore().init())
 
 const isNotFound = computed(() => props.error?.statusCode === 404)
-const title = computed(() => isNotFound.value ? 'This page has not been built yet' : 'Something went sideways')
-const deck = computed(() => isNotFound.value
-  ? 'You found a corner of the site that does not exist. Nothing is broken — there is simply nothing here. Here is everything that does exist.'
-  : 'That was not supposed to happen. It has been quietly noted by nobody at all — this is a static site — so heading back is the whole recovery plan.'
-)
-
 const code = computed(() => String(props.error?.statusCode ?? 500))
+const title = computed(() => isNotFound.value ? 'Nothing here' : 'Something went wrong')
+const deck = computed(() => isNotFound.value
+  ? 'That page does not exist. Try one of the sections below, or head back home.'
+  : 'That did not load right. Head back home or try another page.'
+)
 const indexOpen = useState('dp-index-open', () => false)
 
-useHead({ title: isNotFound.value ? 'Page not found — Entertrainer' : 'Error — Entertrainer' })
+const LINKS = [
+  { label: 'Elevate — Mind Glitch shorts', href: '/elevate' },
+  { label: 'Empower — AI skills', href: '/empower' },
+  { label: 'Engage — Games', href: '/engage' }
+]
+
+useHead({ title: () => (isNotFound.value ? 'Page not found · Entertrainer' : 'Error · Entertrainer') })
 </script>
 
 <template>
   <div id="app-root">
     <EdMasthead />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <div class="err__art" aria-hidden="true">
         <span class="err__sun" />
         <span class="err__code">{{ code }}</span>
         <span class="err__horizon" />
       </div>
-      <UiContentShell :eyebrow="`Error ${error?.statusCode ?? ''}`" :title="title" :deck="deck">
+
+      <section class="err__body">
+        <p class="br-meta err__eyebrow">Error {{ code }}</p>
+        <h1 class="br-display err__title">{{ title }}</h1>
+        <p class="err__deck">{{ deck }}</p>
+
         <ul class="err__list">
-          <li v-for="it in NAV" :key="it.href">
+          <li v-for="it in LINKS" :key="it.href">
             <NuxtLink :to="it.href" class="err__row">
               <span class="err__t">{{ it.label }}</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
             </NuxtLink>
           </li>
         </ul>
+
         <div class="err__actions">
-          <NuxtLink to="/" class="ticket err__home">Back to the front page</NuxtLink>
-          <button type="button" class="err__search" @click="indexOpen = true"><EdSignalIcon name="search" /> Search the index</button>
+          <NuxtLink to="/" class="fx-btn err__home">Back home</NuxtLink>
+          <button type="button" class="fx-btn fx-btn--ghost err__search" @click="indexOpen = true">
+            <EdSignalIcon name="search" /> Search
+          </button>
         </div>
-      </UiContentShell>
+      </section>
     </main>
     <EdFooter />
     <EdIndexPalette />
@@ -60,27 +66,30 @@ useHead({ title: isNotFound.value ? 'Page not found — Entertrainer' : 'Error �
 #app-root { min-height: 100dvh; background: var(--paper); display: flex; flex-direction: column; }
 #main { flex: 1; }
 
-.err__list { list-style: none; margin: 0 0 30rem; padding: 0; }
-.err__row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 16rem;
-  align-items: center; gap: 14rem;
-  padding: 14rem 8rem;
-  border-bottom: var(--stroke) solid var(--line);
-  transition: background var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) { .err__row:hover { background: var(--yellow); color: var(--on-yellow); } }
-.err__t { font-size: 17rem; font-weight: 600; }
-.err__home { text-decoration: none; }
-.err__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14rem 22rem; }
-.err__search { display: inline-flex; align-items: center; gap: 8rem; padding: 10rem 14rem; border: var(--stroke) solid var(--ink); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 14rem/1.1 var(--font-body); cursor: pointer; }
-.err__search:hover { background: var(--paper-2); }
-
-/* The press has stopped: the status number set in display type, sitting on a horizon with the sun half down behind it. */
-.err__art { position: relative; display: grid; place-items: end center; height: clamp(150px, 24vw, 300px); margin: clamp(24px, 5vw, 56px) auto 0; max-width: var(--shell-max); overflow: hidden; }
-.err__code { position: relative; z-index: 1; font: 400 clamp(120px, 22vw, 280px)/.8 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1; letter-spacing: -.05em; color: var(--ink); transform: translateY(6%); }
-.err__sun { position: absolute; left: 50%; bottom: 0; width: clamp(150px, 26vw, 340px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); transform: translate(-50%, 50%); animation: err-set var(--dur-ident, 2400ms) var(--ease-sun, ease-out) both; }
+.err__art { position: relative; display: grid; place-items: end center; height: clamp(150px, 24vw, 280px); margin: clamp(20px, 4vw, 48px) auto 0; max-width: var(--shell-max); overflow: hidden; }
+.err__code { position: relative; z-index: 1; font: 400 clamp(112px, 20vw, 260px)/.8 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1; letter-spacing: -.05em; color: var(--ink); transform: translateY(6%); }
+.err__sun { position: absolute; left: 50%; bottom: 0; width: clamp(140px, 24vw, 320px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); transform: translate(-50%, 50%); animation: err-set 1.8s var(--br-ease, ease-out) both; }
 .err__horizon { position: absolute; left: var(--shell-gutter); right: var(--shell-gutter); bottom: 0; z-index: 2; border-top: 3px solid var(--ink); }
 @keyframes err-set { from { transform: translate(-50%, 10%); } to { transform: translate(-50%, 50%); } }
+
+.err__body { max-width: 720px; margin: 0 auto; padding: clamp(28px, 4vw, 48px) var(--shell-gutter) 72px; }
+.err__eyebrow { margin: 0 0 10px; color: var(--muted); }
+.err__title { margin: 0; font-size: clamp(32px, 5vw, 52px); color: var(--ink); }
+.err__deck { margin: 14px 0 28px; font: 400 17px/1.55 var(--font-ui); color: var(--muted); max-width: 52ch; }
+
+.err__list { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--line); }
+.err__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 52px; padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink); text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+@media (hover: hover) { .err__row:hover { background: var(--accent); color: var(--accent-ink); } }
+.err__t { font: 600 16px/1.3 var(--font-ui); }
+.err__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.err__home, .err__search { text-decoration: none; }
+
 @media (prefers-reduced-motion: reduce) { .err__sun { animation: none; } }
 html[data-reduce-motion="on"] .err__sun { animation: none; }
 </style>

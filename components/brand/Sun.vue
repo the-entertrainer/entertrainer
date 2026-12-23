@@ -8,13 +8,15 @@
 const host = ref<HTMLElement | null>(null)
 const failed = ref(false)
 let cleanup: (() => void) | null = null
+let disposed = false
 
 onMounted(async () => {
   if (!host.value) return
   try {
     const THREE = await import('three')
+    if (disposed || !host.value) return
     const el = host.value
-    const size = () => Math.min(el.clientWidth || 420, 560)
+    const size = () => Math.max(1, Math.min(el.clientWidth || 420, 560))
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(size(), size())
@@ -24,6 +26,7 @@ onMounted(async () => {
     camera.position.z = 6.4
 
     const uniforms = { uTime: { value: 0 } }
+    const sunGeo = new THREE.SphereGeometry(1.32, 96, 96)
     const sunMat = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: `
@@ -73,9 +76,10 @@ onMounted(async () => {
           gl_FragColor = vec4(col, 1.0);
         }`
     })
-    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.32, 96, 96), sunMat)
+    const sun = new THREE.Mesh(sunGeo, sunMat)
     scene.add(sun)
 
+    const coronaGeo = new THREE.SphereGeometry(1.62, 64, 64)
     const coronaMat = new THREE.ShaderMaterial({
       uniforms,
       transparent: true,
@@ -107,7 +111,7 @@ onMounted(async () => {
           gl_FragColor = vec4(col, rim * flicker * 0.95);
         }`
     })
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.62, 64, 64), coronaMat))
+    scene.add(new THREE.Mesh(coronaGeo, coronaMat))
 
     const count = 420
     const pos = new Float32Array(count * 3)
@@ -121,32 +125,78 @@ onMounted(async () => {
     }
     const pgeo = new THREE.BufferGeometry()
     pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    const embers = new THREE.Points(pgeo, new THREE.PointsMaterial({
+    const pmat = new THREE.PointsMaterial({
       color: 0xffb03a, size: 0.05, transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false
-    }))
+    })
+    const embers = new THREE.Points(pgeo, pmat)
     scene.add(embers)
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isReduced = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.getAttribute('data-reduce-motion') === 'on'
     let raf = 0
+    let inView = true
     const clock = new THREE.Clock()
+    const renderOnce = () => renderer.render(scene, camera)
+    const shouldAnimate = () => !disposed && inView && !document.hidden && !isReduced()
+    const stopLoop = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0 }
+    }
     const tick = () => {
+      raf = 0
+      if (!shouldAnimate()) return
       const t = clock.getElapsedTime()
       uniforms.uTime.value = t
-      if (!reduced) {
-        sun.rotation.y = t * 0.045
-        embers.rotation.y = t * 0.03
-        embers.rotation.x = Math.sin(t * 0.1) * 0.08
-      }
-      renderer.render(scene, camera)
+      sun.rotation.y = t * 0.045
+      embers.rotation.y = t * 0.03
+      embers.rotation.x = Math.sin(t * 0.1) * 0.08
+      renderOnce()
       raf = requestAnimationFrame(tick)
     }
-    tick()
-    const onResize = () => renderer.setSize(size(), size())
-    window.addEventListener('resize', onResize)
+    const syncLoop = () => {
+      if (shouldAnimate()) {
+        if (!raf) raf = requestAnimationFrame(tick)
+      } else {
+        stopLoop()
+      }
+    }
+    renderOnce()
+    syncLoop()
+
+    const io = new IntersectionObserver(([entry]) => {
+      inView = !!entry?.isIntersecting
+      syncLoop()
+    }, { threshold: 0.02 })
+    io.observe(el)
+
+    const ro = new ResizeObserver(() => {
+      renderer.setSize(size(), size())
+      renderOnce()
+    })
+    ro.observe(el)
+
+    const mo = new MutationObserver(() => syncLoop())
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] })
+
+    const onVis = () => syncLoop()
+    document.addEventListener('visibilitychange', onVis)
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    mq.addEventListener?.('change', onVis)
+
     cleanup = () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('resize', onResize)
+      stopLoop()
+      io.disconnect()
+      ro.disconnect()
+      mo.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+      mq.removeEventListener?.('change', onVis)
+      sunGeo.dispose()
+      sunMat.dispose()
+      coronaGeo.dispose()
+      coronaMat.dispose()
+      pgeo.dispose()
+      pmat.dispose()
       renderer.dispose()
       el.innerHTML = ''
     }
@@ -154,7 +204,7 @@ onMounted(async () => {
     failed.value = true
   }
 })
-onBeforeUnmount(() => cleanup?.())
+onBeforeUnmount(() => { disposed = true; cleanup?.() })
 </script>
 
 <template>

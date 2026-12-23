@@ -16,7 +16,7 @@ const activeSlug = ref<string>(
     : MIND_GLITCH_VIDEOS[0]!.slug
 )
 
-const featured = computed(() => getElevateVideo(activeSlug.value))
+const featured = computed(() => getElevateVideo(activeSlug.value) ?? MIND_GLITCH_VIDEOS[0]!)
 const activeIndex = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
 
 const shareMsg = ref('')

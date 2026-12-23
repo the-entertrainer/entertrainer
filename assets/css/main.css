@@ -41,15 +41,14 @@
   --gray-200:  #EAEAEC;
   --gray-300:  #DCDCE0;
   --gray-400:  #A9A9B1;
-  --gray-500:  #69696F;   /* the lightest grey that still clears 4.5:1 as text on cream */
+  --gray-500:  #69696F;   /* the lightest grey that still clears 4.5:1 as text on white/cream */
   --gray-600:  #55555C;
   --gray-700:  #3A3A40;
   --gray-800:  #26262A;
   --gray-900:  #161618;
   --gray-1000: #0A0A0B;
 
-  /* Dawn Press: the documented cream stock (DESIGN.md), with two warmer
-     folds for wells and panels. */
+  /* Light ground: white paper with two soft neutral folds for wells and panels. */
   --paper:   #FFFFFF;
   --paper-2: var(--gray-50);
   --paper-3: var(--gray-100);

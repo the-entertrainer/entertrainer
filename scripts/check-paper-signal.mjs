@@ -4,29 +4,17 @@ import { join, relative } from 'node:path'
 /**
  * Paper Signal guardrail.
  *
- * The approved visual system allows brand marks and controlled inline Paper
- * Signal SVGs. It rejects Unicode emoji in rendered source and ordinary `<img>`
- * elements everywhere else. The named exceptions use assets documented in the
- * provenance register: real instructional evidence, author-owned project work,
- * and image previews with a Paper Signal fallback.
+ * Rejects Unicode emoji in rendered source and uncontrolled `<img>` elements
+ * outside the explicitly approved pages/components.
  */
 const root = process.cwd()
 const sourceRoots = ['pages', 'components', 'app', 'content', 'assets']
 const allowedImageFiles = new Set([
-  'pages/courses/ai-atlas.vue',
-  'pages/instructional-design/index.vue',
   'pages/index.vue',
   'pages/empower/index.vue',
   'pages/elevate/index.vue',
   'pages/elevate/[slug].vue',
-  'components/ed/Preloader.vue',
-  'pages/dialogue/index.vue',
-  'components/ed/Card.vue',
-  'components/ed/EditorialImage.vue',
-  'components/ed/PhotoTiles.vue',
-  'components/ed/BookReader.vue',
-  'components/dialogue/DialogueReader.vue',
-  'components/dialogue/DialogueTray.vue',
+  'components/ed/Preloader.vue'
 ])
 const emoji = /[\u{1F000}-\u{1FAFF}]/u
 const issues = []

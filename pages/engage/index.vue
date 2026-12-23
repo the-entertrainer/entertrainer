@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const CARDS = [
-  { id: 'steps', name: 'Stack', href: '/engage/stack', meta: 'Tap and stack blocks', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
+  { id: 'stack', name: 'Stack', href: '/engage/stack', meta: 'Tap and stack blocks', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
   { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'An eye trick with colour', line: 'Stare at the red dot for one minute. Then you will see colours that are not really there.' },
   { id: 'mind-reader', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'A number trick', line: 'Think of a number from 10 to 99. We will show you the picture you are looking at.' }
 ]

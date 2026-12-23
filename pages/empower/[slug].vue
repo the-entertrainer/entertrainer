@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { getLlmSkill, LLM_SKILLS } from '~/content/skills'
+import { getLlmSkill } from '~/content/skills'
 
 const route = useRoute()
-const skill = computed(() => getLlmSkill(String(route.params.slug || '')) ?? LLM_SKILLS[0]!)
+const found = computed(() => getLlmSkill(String(route.params.slug || '')))
+if (!found.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Skill not found', fatal: true })
+}
+const skill = computed(() => found.value!)
 
 useSeoMeta({
   title: () => `${skill.value.name} · Empower · Entertrainer`,

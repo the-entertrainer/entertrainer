@@ -2,7 +2,11 @@
 import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
 
 const route = useRoute()
-const video = computed(() => getElevateVideo(String(route.params.slug || '')))
+const found = computed(() => getElevateVideo(String(route.params.slug || '')))
+if (!found.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Episode not found', fatal: true })
+}
+const video = computed(() => found.value!)
 const epNumber = computed(() => Math.max(1, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === video.value.slug) + 1))
 const others = computed(() => MIND_GLITCH_VIDEOS.filter((v) => v.slug !== video.value.slug))
 

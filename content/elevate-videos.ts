@@ -170,6 +170,6 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
 
 export const MIND_GLITCH_VIDEOS = ELEVATE_VIDEOS
 
-export function getElevateVideo(slug?: string): ElevateVideo {
-  return ELEVATE_VIDEOS.find((v) => v.slug === slug) ?? ELEVATE_VIDEOS[0]!
+export function getElevateVideo(slug?: string): ElevateVideo | undefined {
+  return ELEVATE_VIDEOS.find((v) => v.slug === slug)
 }

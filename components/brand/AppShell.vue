@@ -1,15 +1,52 @@
 <script setup lang="ts">
-import { FAMILY, type FamilyMember } from '~/content/family'
+interface LiveGame {
+  id: string
+  name: string
+  href: string
+  meta: string
+  dek: string
+  line: string
+  steps: string[]
+}
+
+const GAMES: LiveGame[] = [
+  {
+    id: 'stack',
+    name: 'Stack',
+    href: '/engage/stack',
+    meta: '3D arcade',
+    dek: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.',
+    line: 'Tap to drop each block. Only the part that lands on the tower stays.',
+    steps: ['Tap to drop', 'Match the edge', 'Stack higher']
+  },
+  {
+    id: 'afterimage',
+    name: 'Afterimage',
+    href: '/engage/afterimage',
+    meta: 'Eye trick · 1 min',
+    dek: 'Stare at the red dot for one minute. Then you will see colours that are not really there.',
+    line: 'Stare at the red dot. See colours that are not really there.',
+    steps: ['Turn sound on', 'Stare at the red dot', 'Blink at the white wall']
+  },
+  {
+    id: 'mind-reader',
+    name: 'Mind Reader',
+    href: '/engage/read-my-mind',
+    meta: 'Number trick',
+    dek: 'Think of a number from 10 to 99. We will show you the picture you are looking at.',
+    line: 'Think of a number from 10 to 99. We will know your picture.',
+    steps: ['Pick a two-digit number', 'Follow the math', 'Find your symbol']
+  }
+]
 
 const props = defineProps<{ id: string }>()
-const me = computed(() => FAMILY.find((m) => m.id === props.id) as FamilyMember)
-const kin = computed(() => FAMILY.filter((m) => m.kind === me.value.kind && m.id !== props.id))
-const siblings = computed(() => FAMILY.filter((m) => m.kind === me.value.kind))
-const idx = computed(() => siblings.value.findIndex((m) => m.id === props.id))
-const prev = computed(() => siblings.value[(idx.value - 1 + siblings.value.length) % siblings.value.length])
-const next = computed(() => siblings.value[(idx.value + 1) % siblings.value.length])
+const me = computed(() => GAMES.find((m) => m.id === props.id) ?? GAMES[1]!)
+const kin = computed(() => GAMES.filter((m) => m.id !== me.value.id))
+const idx = computed(() => GAMES.findIndex((m) => m.id === me.value.id))
+const prev = computed(() => GAMES[(idx.value - 1 + GAMES.length) % GAMES.length]!)
+const next = computed(() => GAMES[(idx.value + 1) % GAMES.length]!)
 
-/* Swipe the header sideways to move through the family. Touches that start
+/* Swipe the header sideways to move through the live games. Touches that start
    near a screen edge are left alone for the browser's own back gesture. */
 let sx = 0, sy = 0, live = false
 function ts(e: TouchEvent) {
@@ -28,13 +65,9 @@ function te(e: TouchEvent) {
   document.documentElement.dataset.navDir = dx < 0 ? 'right' : 'left'
   navigateTo(dx < 0 ? next.value.href : prev.value.href)
 }
-const hub = computed(() => me.value.kind === 'app' ? { label: 'Empower', href: '/empower' } : { label: 'Engage', href: '/engage' })
 
 useSeoMeta({
-  title: () => `${me.value.name} · Entertrainer`,
-  description: () => me.value.dek,
-  ogTitle: () => `${me.value.name} · Entertrainer`,
-  ogDescription: () => me.value.dek,
+  title: () => `${me.value.name} · Engage · Entertrainer`,
   description: () => me.value.dek,
   ogTitle: () => `${me.value.name} · Entertrainer`,
   ogDescription: () => me.value.line
@@ -52,11 +85,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="root" class="as" :class="`as--${me.kind}`">
+  <div ref="root" class="as as--game">
     <header class="as__head" @touchstart.passive="ts" @touchend.passive="te">
       <div class="as__top br-meta">
-        <NuxtLink :to="hub.href" class="as__back"><EdSignalIcon name="arrow-left" /> {{ hub.label }}</NuxtLink>
-        <span>Entertrainer {{ me.kind === 'app' ? 'app' : 'game' }} · {{ me.meta }}</span>
+        <NuxtLink to="/engage" class="as__back"><EdSignalIcon name="arrow-left" /> Engage</NuxtLink>
+        <span>Entertrainer game · {{ me.meta }}</span>
       </div>
       <div class="as__title">
         <BrandMark :id="me.id" :size="112" class="as__sun vt-mark" :style="{ '--vt': `mark-${me.id}` }" />
@@ -72,17 +105,17 @@ onMounted(() => {
       <slot />
     </section>
 
-    <BrandEngage :title="`${me.name} · Entertrainer`" :prompt="me.kind === 'game' ? 'Played it? Say what happened.' : 'Used it? Say what it made for you.'" />
+    <BrandEngage :title="`${me.name} · Entertrainer`" prompt="Played it? Say what happened." />
 
-    <nav class="as__pager" :aria-label="`More ${me.kind === 'app' ? 'apps' : 'games'}`">
+    <nav class="as__pager" aria-label="More games">
       <NuxtLink :to="prev.href" class="as__pg" @click="haptic(6)"><span class="br-meta">Previous</span><span class="as__pg-n"><BrandMark :id="prev.id" :size="28" />{{ prev.name }}</span></NuxtLink>
-      <span class="as__dots" aria-hidden="true"><i v-for="(s, i) in siblings" :key="s.id" :class="{ on: i === idx }" /></span>
+      <span class="as__dots" aria-hidden="true"><i v-for="(s, i) in GAMES" :key="s.id" :class="{ on: i === idx }" /></span>
       <NuxtLink :to="next.href" class="as__pg as__pg--next" @click="haptic(6)"><span class="br-meta">Next</span><span class="as__pg-n">{{ next.name }}<BrandMark :id="next.id" :size="28" /></span></NuxtLink>
     </nav>
 
     <aside class="as__kin" aria-labelledby="as-kin">
-      <h2 id="as-kin" class="br-meta">More from the family</h2>
-      <NuxtLink v-for="k in kin" :key="k.id" :to="k.href" class="as__kin-row" :data-cursor="k.kind === 'game' ? 'Play' : 'Open'">
+      <h2 id="as-kin" class="br-meta">More games</h2>
+      <NuxtLink v-for="k in kin" :key="k.id" :to="k.href" class="as__kin-row" data-cursor="Play">
         <BrandMark :id="k.id" :size="44" />
         <span class="as__kin-name br-display">{{ k.name }}</span>
         <span class="as__kin-line">{{ k.line }}</span>

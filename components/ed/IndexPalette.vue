@@ -20,7 +20,7 @@ let opener: HTMLElement | null = null
 const all = siteIndex()
 const results = computed<IndexEntry[]>(() => {
   const q = query.value
-  if (!q.trim()) return all.filter(e => e.kind !== 'Essay').concat(all.filter(e => e.kind === 'Essay').slice(0, 4))
+  if (!q.trim()) return all
   return all
     .map(e => ({ e, s: scoreEntry(e, q) }))
     .filter(x => x.s > 0)
@@ -31,10 +31,8 @@ const results = computed<IndexEntry[]>(() => {
 
 watch(results, () => { active.value = 0 })
 
-/** Routes whose own tools use Ctrl/Cmd+K or "/". */
-const ownsShortcut = computed(() =>
-  route.path.startsWith('/tools/storygen') || route.path.startsWith('/dialogue') || route.path.startsWith('/compose'))
-const isBare = computed(() => /^\/(lab\/|glass-lab|my-work\/(strong|sewa)|courses\/|instructional-design|engage\/(stack|read-my-mind|astroclock|whatto))/.test(route.path))
+const ownsShortcut = computed(() => false)
+const isBare = computed(() => /^\/engage\/(stack|read-my-mind)/.test(route.path))
 
 function isTyping(el: Element | null) {
   if (!el) return false

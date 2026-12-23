@@ -55,7 +55,13 @@ function hide(restore = true) {
 }
 
 function onGlobalKey(e: KeyboardEvent) {
-  if (open.value) return
+  if (open.value) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      hide()
+    }
+    return
+  }
   if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.altKey) {
     if (ownsShortcut.value) return
     e.preventDefault()
@@ -141,7 +147,7 @@ const optId = (e: IndexEntry) => `dp-index-opt-${e.id}`
             </li>
           </ul>
           <p v-if="!results.length" class="dpx__empty" role="status">
-            Nothing matches “{{ query }}”. Try a topic like <em>moon</em>, <em>quiz</em> or <em>game</em>.
+            Nothing matches “{{ query }}”. Try <em>mind</em>, <em>skill</em>, <em>stack</em>, or <em>word</em>.
           </p>
           <p class="dpx__foot" aria-hidden="true">
             <span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> or <kbd>/</kbd> anywhere</span>
@@ -161,82 +167,84 @@ const optId = (e: IndexEntry) => `dp-index-opt-${e.id}`
   display: grid;
   justify-items: center;
   align-items: start;
-  padding: max(10vh, 56rem) var(--space-13) var(--space-21);
-  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  padding: max(10vh, 56px) 16px 24px;
+  background: var(--backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .dpx__panel {
-  width: min(640rem, 100%);
-  max-height: min(560rem, 78dvh);
+  width: min(640px, 100%);
+  max-height: min(560px, 78dvh);
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: var(--surface-elevated);
   color: var(--ink);
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-m);
-  box-shadow: 8rem 8rem 0 var(--accent), 8rem 8rem 0 1px var(--ink), var(--shadow-overlay);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 .dpx__field {
   display: flex;
   align-items: center;
-  gap: var(--space-13);
-  padding: var(--space-13) var(--space-21);
-  border-bottom: var(--stroke) solid var(--ink);
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
 }
-.dpx__field :deep(.ps-icon) { width: 22rem; height: 22rem; flex: none; }
+.dpx__field :deep(.ps-icon) { width: 20px; height: 20px; flex: none; color: var(--muted); }
 .dpx__input {
   flex: 1;
   min-width: 0;
-  min-height: 44rem;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 500 22px/1.2 var(--font-display);
-  letter-spacing: -.01em;
+  font: 500 20px/1.2 var(--font-display);
+  letter-spacing: -.015em;
 }
 .dpx__input::placeholder { color: var(--muted); }
 .dpx__input:focus-visible { outline: none; box-shadow: none; }
 .dpx__esc, .dpx__foot kbd {
-  font: 500 var(--type-meta)/1 var(--font-mono);
-  padding: 4rem 6rem;
-  border: var(--stroke) solid var(--line-strong);
-  border-radius: 3rem;
+  font: 500 10.5px/1 var(--font-mono);
+  padding: 4px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   color: var(--muted);
-  background: var(--paper-2);
+  background: var(--surface);
 }
-.dpx__list { list-style: none; margin: 0; padding: var(--space-8); overflow-y: auto; }
+.dpx__list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
 .dpx__opt {
   display: grid;
-  grid-template-columns: 72rem minmax(0, 1fr) auto;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-13);
-  min-height: 52rem;
-  padding: var(--space-8) var(--space-13);
-  border-radius: var(--radius-s);
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: var(--r-media);
   cursor: pointer;
 }
 .dpx__opt[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .dpx__kind {
   justify-self: start;
-  font: 500 10px/1 var(--font-mono);
+  font: 600 10px/1 var(--font-mono);
   letter-spacing: .1em;
   text-transform: uppercase;
-  padding: 4rem 6rem;
-  border: var(--stroke) solid currentColor;
-  border-radius: 3rem;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
 }
-.dpx__text { display: grid; gap: 2rem; min-width: 0; }
-.dpx__title { font: 500 17px/1.2 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dpx__text { display: grid; gap: 2px; min-width: 0; }
+.dpx__title { font: 600 16px/1.2 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dpx__hint { font-size: 13px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dpx__opt[aria-selected="true"] .dpx__hint { color: color-mix(in srgb, var(--accent-ink) 80%, transparent); }
-.dpx__go { font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: 0; }
+.dpx__opt[aria-selected="true"] .dpx__hint { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+.dpx__go { font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: 0; }
 .dpx__opt[aria-selected="true"] .dpx__go { opacity: 1; }
-.dpx__empty { margin: 0; padding: var(--space-21); color: var(--muted); }
+.dpx__empty { margin: 0; padding: 20px; color: var(--muted); }
 .dpx__foot {
-  display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-21);
-  margin: 0; padding: var(--space-8) var(--space-21);
-  border-top: var(--stroke) solid var(--line);
-  font: 500 var(--type-meta)/1.6 var(--font-mono); color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  margin: 0; padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  font: 500 11px/1.6 var(--font-mono); color: var(--muted);
 }
 .dpx__foot kbd { padding: 2rem 5rem; margin-right: 3rem; }
 @media (max-width: 560px) {

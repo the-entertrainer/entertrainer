@@ -16,7 +16,7 @@ useSeoMeta({
   title: 'Stack · Engage',
   description: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.',
   ogDescription: 'Tap to drop each block. Stack as high as you can.',
-  ogUrl: 'https://entertrainer.in/engage/stack',
+  ogUrl: 'https://www.entertrainer.in/engage/stack',
 })
 
 const BEST_KEY = 'entertrainer-stack-best'
@@ -368,10 +368,10 @@ function onThemeToggle(e: Event) {
 
 <style scoped>
 .st {
-  --st-paper: #fbf8ef;
-  --st-card: #ffffff;
-  --st-ink: #161618;
-  --st-yellow: #ffd43b;
+  --st-paper: var(--paper);
+  --st-card: var(--surface-elevated);
+  --st-ink: var(--ink);
+  --st-yellow: var(--accent);
   position: relative;
   width: 100%;
   height: 100svh;
@@ -384,11 +384,6 @@ function onThemeToggle(e: Event) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-.st[data-st-theme='dark'] {
-  --st-paper: #121214;
-  --st-card: #1c1c1f;
-  --st-ink: #f2ecdc;
 }
 
 .st__stage {
@@ -408,7 +403,6 @@ function onThemeToggle(e: Event) {
   position: absolute;
   z-index: 20;
   top: max(12px, env(safe-area-inset-top));
-  /* Clear the fixed 44px site logo chip at the top left (12px in). */
   left: max(68px, calc(env(safe-area-inset-left) + 56px));
   right: max(12px, env(safe-area-inset-right));
   display: flex;
@@ -422,25 +416,27 @@ function onThemeToggle(e: Event) {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: var(--btn-h);
   padding: 0 16px;
-  border: 1.5px solid var(--st-ink);
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
   background: var(--st-card);
   color: var(--st-ink);
-  font: 700 15px/1 var(--font-ui);
+  box-shadow: var(--shadow-card);
+  font: 700 13.5px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .st__pill svg {
-  width: 18px; height: 18px; fill: none; stroke: currentColor;
-  stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
+  width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-.st__pill :deep(svg) { width: 18px; height: 18px; }
-.st__pill:hover { background: var(--st-yellow); color: #161618; }
+.st__pill :deep(svg) { width: 17px; height: 17px; }
+.st__pill:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .st__pill:focus-visible,
 .st__cta:focus-visible {
-  outline: 3px solid var(--st-ink);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -460,19 +456,22 @@ function onThemeToggle(e: Event) {
 }
 .st__hud--on { opacity: 1; }
 .st__score {
-  font: 700 clamp(30px, 8vw, 42px)/1.1 var(--font-display);
-  letter-spacing: -0.01em;
+  font: 700 clamp(30px, 8vw, 42px)/1.08 var(--font-display);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 .st__bestpill,
 .st__hint {
-  font: 700 15px/1.35 var(--font-ui);
+  font: 600 13px/1.35 var(--font-ui);
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--st-card);
-  border: 1.5px solid var(--st-ink);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-card);
 }
-.st__hint { font-weight: 400; }
+.st__hint { font-weight: 500; }
 
 .st__overlay {
   position: absolute;
@@ -484,41 +483,49 @@ function onThemeToggle(e: Event) {
   padding: 76px 24px 40px;
   box-sizing: border-box;
   text-align: center;
-  background: color-mix(in srgb, var(--st-paper) 90%, transparent);
+  background: color-mix(in srgb, var(--st-paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   animation: st-overlay-in 320ms ease both;
   pointer-events: none;
 }
 .st__overlay .st__cta { pointer-events: auto; }
 
-.st__kicker { margin: 0; font: 700 16px/1.3 var(--font-ui); }
+.st__kicker { margin: 0; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
 .st__title {
   margin: 0;
-  font: 700 clamp(36px, 9vw, 56px)/1.08 var(--font-display);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+  font-weight: 700;
+  font-size: clamp(36px, 9vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   max-width: 13ch;
   text-wrap: balance;
+  color: var(--ink);
 }
 .st__lede {
   margin: 0 0 6px;
-  font: 400 18px/1.55 var(--font-ui);
+  font: 400 16px/1.55 var(--font-ui);
   max-width: 42ch;
+  color: var(--ink-soft);
 }
 
 .st__cta {
   appearance: none;
-  border: 1.5px solid #161618;
-  background: var(--st-yellow);
-  color: #161618;
-  font: 700 17px/1.2 var(--font-ui);
-  padding: 14px 30px;
-  min-height: 54px;
-  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 15.5px/1 var(--font-ui);
+  padding: 0 28px;
+  min-height: var(--btn-h-lg);
+  border-radius: var(--r-pill);
   cursor: pointer;
-  box-shadow: 3px 3px 0 #161618;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 140ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
-.st__cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #161618; }
-.st__cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #161618; }
+.st__cta:hover { background: var(--accent-strong); border-color: var(--accent-strong); transform: translateY(-1px); box-shadow: var(--shadow-card-hover); }
+.st__cta:active { transform: scale(.98); }
 
 .st__perfect {
   position: absolute;
@@ -526,11 +533,12 @@ function onThemeToggle(e: Event) {
   top: 24%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 8px 16px;
-  background: #161618;
-  color: var(--st-yellow);
-  font: 700 17px/1.2 var(--font-ui);
-  border-radius: 999px;
+  padding: 8px 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 15px/1.2 var(--font-ui);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-card);
   pointer-events: none;
   white-space: nowrap;
   animation: st-pop 0.52s ease-out both;

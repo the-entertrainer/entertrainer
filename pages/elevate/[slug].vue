@@ -104,10 +104,10 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 
 <style scoped>
 .ep {
-  min-height: 100svh;
-  background: #0D0D10;
-  color: #F7F1E4;
-  padding: clamp(16px, 2.6vw, 30px) clamp(14px, 3vw, 28px) 84px;
+  min-height: calc(100dvh - 58px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(20px, 3vw, 34px) var(--shell-gutter) 84px;
 }
 
 .ep__wrap {
@@ -128,62 +128,73 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(247, 241, 228, 0.78);
+  min-height: var(--btn-h);
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
   text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
-.ep__back:hover { color: #FFD43B; }
+.ep__back:hover { border-color: var(--ink); background: var(--surface); }
 
 .ep__share {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
-  padding: 0 15px;
-  border-radius: 999px;
-  border: 1px solid #FFD43B;
-  background: #FFD43B;
-  color: #141416;
-  font: 700 13px/1 var(--font-ui);
+  min-height: var(--btn-h);
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 13.5px/1 var(--font-ui);
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.16s ease;
 }
 .ep__share:hover {
-  background: #FFE270;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   transform: translateY(-1px);
 }
 
 .ep__head {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 .ep__tag {
-  color: #FFD43B;
+  color: var(--accent-text);
   font-size: 11px;
   letter-spacing: 0.12em;
 }
 .ep__title {
   margin: 0;
-  font: 800 clamp(26px, 4vw, 42px)/1.06 var(--font-ui);
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+  font-weight: 700;
+  font-size: clamp(28px, 4.4vw, 46px);
+  line-height: 1.04;
   letter-spacing: -0.03em;
-  color: #FFFFFF;
+  color: var(--ink);
 }
 .ep__dek {
   margin: 0;
-  font: 400 15px/1.5 var(--font-ui);
-  color: rgba(247, 241, 228, 0.74);
+  font: 400 15.5px/1.52 var(--font-ui);
+  color: var(--ink-soft);
   max-width: 64ch;
 }
 
 .ep__more {
   margin-top: 14px;
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--line);
   display: grid;
   gap: 12px;
 }
 .ep__more-h {
   margin: 0;
-  color: rgba(247, 241, 228, 0.56);
+  color: var(--muted);
   font-size: 11px;
 }
 .ep__more-grid {
@@ -199,15 +210,17 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   align-items: center;
   gap: 12px;
   padding: 10px;
-  border-radius: 12px;
-  background: #16161B;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--r-panel);
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  color: #FFFFFF;
-  transition: border-color 0.18s ease, transform 0.18s ease;
+  color: var(--ink);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 .ep__card:hover {
-  border-color: #FFD43B;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
 }
 .ep__card img {
@@ -222,11 +235,11 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   gap: 4px;
 }
 .ep__card-t {
-  font: 700 14.5px/1.25 var(--font-ui);
+  font: 700 15px/1.2 var(--font-display);
+  color: var(--ink);
 }
 .ep__card-d {
-  color: rgba(247, 241, 228, 0.58);
+  color: var(--muted);
   font-size: 10.5px;
 }
-.ep__engage { --ink: #F7F1E4; --gray-500: rgba(247,241,228,.62); --line-strong: rgba(255,255,255,.22); color: #F7F1E4; }
 </style>

@@ -6,8 +6,8 @@
  * only the ink glyph inside changes. Drawn on a 48 grid, 3px strokes.
  */
 const props = withDefaults(defineProps<{ id: string; size?: number; tone?: 'sun' | 'ink' | 'paper' }>(), { size: 48, tone: 'sun' })
-const fill = computed(() => props.tone === 'ink' ? 'var(--br-ink)' : props.tone === 'paper' ? 'var(--br-paper)' : 'var(--br-sun)')
-const stroke = computed(() => props.tone === 'ink' ? 'var(--br-sun)' : 'var(--br-ink)')
+const fill = computed(() => props.tone === 'ink' ? 'var(--ink)' : props.tone === 'paper' ? 'var(--paper)' : 'var(--accent)')
+const stroke = computed(() => props.tone === 'ink' ? 'var(--paper)' : props.tone === 'paper' ? 'var(--ink)' : 'var(--accent-ink)')
 </script>
 
 <template>

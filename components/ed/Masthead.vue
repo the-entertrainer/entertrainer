@@ -124,18 +124,18 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   height: var(--icon);
-  padding: 0 11px 0 8px;
-  border: var(--stroke) solid color-mix(in srgb, var(--ink) 28%, transparent);
-  border-radius: 999px;
-  background: var(--paper);
+  padding: 0 13px 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
   color: var(--ink);
-  font: 600 12px/1 var(--font-ui);
+  font: 600 12.5px/1 var(--font-ui);
   text-decoration: none;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 @media (hover: hover) {
   .mh__home:hover {
-    background: var(--signal-field);
+    background: var(--surface);
     border-color: var(--ink);
   }
 }
@@ -147,24 +147,24 @@ onMounted(() => {
   gap: 6px;
   height: var(--icon);
   min-width: var(--icon);
-  padding: 0 9px;
-  border: var(--stroke) solid color-mix(in srgb, var(--ink) 26%, transparent);
-  border-radius: var(--radius-s);
-  background: var(--paper);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
   color: var(--ink);
   font: 500 11px/1 var(--font-mono);
-  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-tap) var(--ease-out);
+  transition: background var(--dur-fast) var(--ease-out), border-color 0.16s ease, transform var(--dur-tap) var(--ease-out);
 }
-.mh__search :deep(.ps-icon) { width: 16rem; height: 16rem; }
+.mh__search :deep(.ps-icon) { width: 16px; height: 16px; }
 .mh__kbd {
   font: 500 10px/1 var(--font-mono);
-  padding: 2px 5px;
+  padding: 2px 6px;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 5px;
   color: var(--muted);
   white-space: nowrap;
 }
-@media (hover: hover) { .mh__search:hover { background: var(--signal-field); } }
+@media (hover: hover) { .mh__search:hover { background: var(--surface); border-color: var(--ink); } }
 .mh__search:active { transform: scale(.96); }
 @media (max-width: 860px) {
   .mh { --icon: 44px; }
@@ -179,18 +179,18 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: var(--stroke) solid color-mix(in srgb, var(--ink) 26%, transparent);
-  border-radius: var(--radius-s);
-  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
   color: var(--ink);
-  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+  transition: background var(--dur-fast) var(--ease-out), border-color 0.16s ease, transform var(--dur-fast) var(--ease-spring);
 }
-@media (hover: hover) { .mh__icon:hover { background: var(--signal-field); } }
+@media (hover: hover) { .mh__icon:hover { background: var(--surface); border-color: var(--ink); } }
 .mh__icon:active { transform: scale(.94); }
-.mh__icon[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--ink); }
+.mh__icon[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 @media (max-width: 520px) {
-  .mh__brand :deep(.wm__word) { font-size: 23rem; }
-  .mh__brand :deep(.wm__mark) { width: 24rem; height: 24rem; }
+  .mh__brand :deep(.wm__word) { font-size: 22px; }
+  .mh__brand :deep(.wm__mark) { width: 24px; height: 24px; }
 }
 </style>

@@ -42,49 +42,59 @@ useSeoMeta({
 
 <style scoped>
 .sk {
+  min-height: calc(100dvh - 58px);
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(18px, 3vw, 32px) clamp(16px, 3vw, 28px) 84px;
+  padding: clamp(20px, 3vw, 34px) var(--shell-gutter) 84px;
 }
 
 .sk__wrap {
   max-width: 820px;
   margin: 0 auto;
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .sk__back {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--muted);
+  gap: 6px;
+  min-height: var(--btn-h);
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
   text-decoration: none;
   justify-self: start;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
-.sk__back:hover { color: var(--ink); }
+.sk__back:hover { border-color: var(--ink); background: var(--surface); }
 
 .sk__head {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .sk__title {
   margin: 0;
-  font: 800 clamp(28px, 4.5vw, 44px)/1.05 var(--font-mono);
+  font: 700 clamp(28px, 4.5vw, 44px)/1.06 var(--font-mono);
   letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .sk__tag {
   margin: 0;
-  font: 400 15px/1.45 var(--font-ui);
-  color: var(--muted);
+  font: 400 15.5px/1.5 var(--font-ui);
+  color: var(--ink-soft);
 }
 
 .sk__launch {
-  padding: 18px;
-  border-radius: 14px;
-  background: var(--br-ink);
-  color: var(--br-paper);
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
 }
 </style>

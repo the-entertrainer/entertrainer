@@ -48,118 +48,143 @@
   --gray-900:  #161618;
   --gray-1000: #0A0A0B;
 
-  /* Light ground: white paper with two soft neutral folds for wells and panels. */
-  --paper:   #FFFFFF;
-  --paper-2: var(--gray-50);
-  --paper-3: var(--gray-100);
-  --ink:     var(--gray-900);
-  --muted:   var(--gray-600);
-  --line:    var(--gray-200);
-  --line-strong: var(--gray-400);
+  /* Light ground: white paper with calm neutral surfaces. */
+  --paper:            #FFFFFF;
+  --paper-2:          #F6F6F7;
+  --paper-3:          #ECECEF;
+  --surface:          #F6F6F7;
+  --surface-elevated: #FFFFFF;
+  --surface-sunken:   #ECECEF;
+  --ink:              #161618;
+  --ink-soft:         #43434A;
+  --muted:            #5C5C64;
+  --line:             rgba(22, 22, 24, 0.11);
+  --line-strong:      rgba(22, 22, 24, 0.22);
+  --shadow-card:      0 10px 30px -18px rgba(22, 22, 24, 0.18);
+  --shadow-card-hover:0 18px 42px -18px rgba(22, 22, 24, 0.26);
+  --shadow-overlay:   0 24px 64px -20px rgba(22, 22, 24, 0.28);
+  --backdrop:         rgba(16, 16, 18, 0.48);
 
-  /* Six accents. Saturated enough to sort a page from across the room, dark
-     enough to carry white text where they need to. Each is paired below with
-     the one text colour that clears 4.5:1 on it — measured, not assumed. */
+  /* Brand accents. #FFD43B is always a fill paired with #161618 ink;
+     --accent-text is #8A6500 (5.3:1 on white) for yellow-family text. */
   --accent: #FFD43B;
   --accent-strong: #EAB900;
-  --accent-soft: #FFF3B8;
+  --accent-soft: #FFF4C2;
   --accent-ink: #161618;
-  --accent-text: #8A6500; /* 5.3:1 on white, 4.7:1 on cream. Bright #FFD43B is a fill only. */
+  --accent-text: #8A6500;
   --on-danger: #FFFFFF;
   --blue:   var(--accent);
-  --violet: var(--accent); /* Route Atlas companion: navigation traces and path transitions. */
+  --violet: var(--accent);
   --red:    #E02D18;
   --green:  #1FD07A;
   --purple: var(--accent);
   --yellow: var(--accent);
   --cyan:   #22B8D8;
 
-  /* Paper Signal / Elevate DNA: cream fields, ink rules, yellow signal (never blue). */
-  --cobalt: var(--accent); /* alias kept for legacy selectors; brand accent is yellow */
+  /* Paper Signal aliases */
+  --cobalt: var(--accent);
   --signal-field: #FFF3B8;
   --signal-sheet: #F0E08A;
   --signal-cobalt: var(--accent-text);
-  --signal-rule: #18181A;
-  --ink-soft: var(--muted);
+  --signal-rule: #161618;
 
-  /* Measured, not assumed. The three light accents carry ink and the three
-     dark ones carry white; picking per-accent is what let green and cyan stay
-     genuinely bright instead of being muddied down to hold white text. */
-  /* blue/purple alias to yellow accent — ink on yellow, never white */
-  --on-blue:   var(--accent-ink); /* yellow fill */
-  --on-red:    #FFFFFF;   /* 4.6:1  */
-  --on-green:  #161618;   /* 8.9:1  */
-  --on-purple: var(--accent-ink); /* yellow fill */
-  --on-yellow: var(--accent-ink); /* 13.0:1 */
-  --on-cyan:   #161618;   /* 7.7:1  */
+  --on-blue:   var(--accent-ink);
+  --on-red:    #FFFFFF;
+  --on-green:  #161618;
+  --on-purple: var(--accent-ink);
+  --on-yellow: var(--accent-ink);
+  --on-cyan:   #161618;
 
   --selection: var(--accent);
   --on-selection: #161618;
   --focus: #161618;
-  --danger: #C0392B; /* error text on cream/white — ≥4.5:1 */
+  --danger: #C0392B;
 
   color-scheme: light;
 }
 
-/* The same design inverted, not a second one. The ramp reverses and the
-   accents lift just enough to hold their contrast on a dark ground. */
+/* Dark ground: deep charcoal paper with lifted layered surfaces. */
 [data-theme="dark"] {
   --gray-50:   #101012;
-  --gray-100:  #17171A;
-  --gray-200:  #1F1F23;
+  --gray-100:  #141417;
+  --gray-200:  #1E1E23;
   --gray-300:  #2C2C31;
   --gray-400:  #4A4A52;
-  --gray-500:  #7E7E87;
-  --gray-600:  #A6A6AE;
-  --gray-700:  #C8C8CE;
-  --gray-800:  #E2E2E6;
-  --gray-900:  #F2F2F4;
+  --gray-500:  #9696A0;
+  --gray-600:  #B5B5BE;
+  --gray-700:  #CFCFD6;
+  --gray-800:  #E5E5EA;
+  --gray-900:  #F4F2EC;
   --gray-1000: #FFFFFF;
 
-  --paper:   #0B0B0C;
-  --paper-2: var(--gray-100);
-  --paper-3: var(--gray-200);
-  --ink:     var(--gray-900);
-  /* Lifted for WCAG AA body/muted; UI borders need ≥3:1 non-text contrast. */
-  --muted:   #B0B0B8;
-  --line:    #5A5A62;
-  --line-strong: #7E7E87;
+  --paper:            #0B0B0C;
+  --paper-2:          #141417;
+  --paper-3:          #1E1E23;
+  --surface:          #141417;
+  --surface-elevated: #1A1A1F;
+  --surface-sunken:   #070709;
+  --ink:              #F4F2EC;
+  --ink-soft:         #CCCAC2;
+  --muted:            #A1A1AA;
+  --line:             rgba(244, 242, 236, 0.13);
+  --line-strong:      rgba(244, 242, 236, 0.25);
+  --shadow-card:      0 14px 38px -18px rgba(0, 0, 0, 0.65);
+  --shadow-card-hover:0 22px 48px -18px rgba(0, 0, 0, 0.8);
+  --shadow-overlay:   0 28px 72px -18px rgba(0, 0, 0, 0.78);
+  --backdrop:         rgba(0, 0, 0, 0.68);
 
   --accent: #FFD43B;
-  --accent-strong: #FFE38A;
-  --accent-soft: #4E3C00;
-  --accent-ink: #0B0B0C;
-  --accent-text: #FFD43B; /* 13.8:1 on near-black. The light gold #8A6500 fails here. */
+  --accent-strong: #FFE270;
+  --accent-soft: #3B3008;
+  --accent-ink: #161618;
+  --accent-text: #FFD43B;
   --on-danger: #161618;
   --blue:   var(--accent);
-  --violet: var(--accent); /* Lifted for dark-paper contrast without adding a second palette. */
+  --violet: var(--accent);
   --red:    #FF6B55;
   --green:  #2AD98A;
   --purple: var(--accent);
   --yellow: var(--accent);
   --cyan:   #38C6E8;
 
-  /* Same paper signal system on dark stock — yellow signal, no blue field. */
   --cobalt: var(--accent);
-  --signal-field: #3A3210;
-  --signal-sheet: #5A4A14;
+  --signal-field: #2D260C;
+  --signal-sheet: #483B11;
   --signal-cobalt: var(--accent-text);
-  --signal-rule: #F2F2F4;
-  --ink-soft: var(--muted);
+  --signal-rule: #F4F2EC;
 
-  --on-blue:   #0B0B0C;
-  --on-red:    #0B0B0C;
-  --on-green:  #0B0B0C;
-  --on-purple: #0B0B0C;
-  --on-yellow: #0B0B0C;
-  --on-cyan:   #0B0B0C;
+  --on-blue:   #161618;
+  --on-red:    #161618;
+  --on-green:  #161618;
+  --on-purple: #161618;
+  --on-yellow: #161618;
+  --on-cyan:   #161618;
 
   --selection: var(--accent);
-  --on-selection: #0B0B0C;
+  --on-selection: #161618;
   --focus: var(--accent);
-  --danger: #FF8A7A; /* error text on near-black — ≥4.5:1 */
+  --danger: #FF8A7A;
 
   color-scheme: dark;
+}
+
+/* Smooth theme cross-fade when the user toggles light / dark. */
+html.theme-anim,
+html.theme-anim body,
+html.theme-anim #app-root,
+html.theme-anim .mh,
+html.theme-anim .ft,
+html.theme-anim .et-card,
+html.theme-anim .hm__row,
+html.theme-anim .stream__card,
+html.theme-anim .emp__card,
+html.theme-anim .eng__card,
+html.theme-anim .wd__card,
+html.theme-anim .mr__card,
+html.theme-anim .sp__panel,
+html.theme-anim .dpx__panel,
+html.theme-anim .wotd__panel {
+  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease;
 }
 
 :root {
@@ -182,22 +207,16 @@
 
 /* ============================================================
    2 · Type
-   ------------------------------------------------------------
-   Four families, four jobs. Three are variable, which is what makes a range
-   this wide affordable — see assets/css/fonts.css for the substitution notes.
    ============================================================ */
 
 :root {
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
   --font-ui:      "Archivo", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
-  --font-body:   var(--font-ui);
-  --font-reading: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    var(--font-ui);
+  --font-reading: "Archivo", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
   --font-mono:    "IBM Plex Mono", "Noto Sans Devanagari", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Fraunces axes. SOFT rounds the terminals; WONK swaps in the splayed
-     alternates. Set once here so a headline and the masthead are demonstrably
-     the same voice rather than two people's guesses. */
-  --display-soft: 24;
+  --display-soft: 30;
   --display-wonk: 1;
 
   /* The Measure. φ from the film (1.6180339…), spent as whole pixels.

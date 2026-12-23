@@ -13,9 +13,10 @@ useSeoMeta({
   <div class="emp">
     <div class="emp__wrap">
       <header class="emp__head">
-        <h1 class="emp__title br-display">Empower</h1>
+        <p class="br-meta emp__kicker">Empower · {{ LLM_SKILLS.length }} AI Skills</p>
+        <h1 class="emp__title br-display">Useful AI skills</h1>
+        <p class="emp__intro">Copy a skill into Claude, ChatGPT, or Gemini and start right away.</p>
       </header>
-
 
       <div class="emp__grid">
         <NuxtLink
@@ -30,6 +31,7 @@ useSeoMeta({
           <div class="emp__body">
             <h2 class="emp__name">{{ skill.name }}</h2>
             <p class="emp__tag">{{ skill.tagline }}</p>
+            <span class="emp__cta">Open skill</span>
           </div>
         </NuxtLink>
       </div>
@@ -39,36 +41,38 @@ useSeoMeta({
 
 <style scoped>
 .emp {
+  min-height: calc(100dvh - 58px);
   background: var(--paper);
   color: var(--ink);
   padding: clamp(20px, 3vw, 36px) var(--shell-gutter) 84px;
-  max-width: var(--shell-max);
-  margin: 0 auto;
 }
 
 .emp__wrap {
-  max-width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
   display: grid;
-  gap: 20px;
+  gap: 24px;
 }
 
+.emp__head { display: grid; gap: 8px; }
+.emp__kicker { margin: 0; color: var(--accent-text); }
 .emp__title {
   margin: 0;
   font-size: clamp(32px, 5vw, 50px);
-  line-height: 0.96;
+  line-height: 0.98;
+  color: var(--ink);
+}
+.emp__intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font: 400 16px/1.5 var(--font-ui);
+  max-width: 54ch;
 }
 
-.emp__apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 700px) { .emp__apps { grid-template-columns: 1fr; } }
-.emp__app { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line-strong); border-radius: 15px; color: #FFFFFF; text-decoration: none; background: var(--br-ink); }
-.emp__app:hover { box-shadow: 5px 5px 0 var(--ink); }
-.emp__app-name { font: 800 22px/1 var(--font-ui); }
-.emp__app-line { font-size: 14px; color: rgba(255,255,255,.72); }
 .emp__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 @media (max-width: 640px) {
   .emp__grid { grid-template-columns: 1fr; }
@@ -77,23 +81,26 @@ useSeoMeta({
 .emp__card {
   display: grid;
   align-content: start;
-  border-radius: 15px;
+  border-radius: var(--r-card);
   overflow: hidden;
-  background: var(--br-ink);
-  color: #FFFFFF;
-  border: 1px solid var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.2s var(--br-ease), border-color 0.2s ease, box-shadow 0.22s ease;
 }
 .emp__card:hover {
   transform: translateY(-2px);
-  border-color: #FFD43B;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .emp__thumb {
   aspect-ratio: 16 / 9;
-  background: #0D0D10;
+  background: var(--surface-sunken);
   overflow: hidden;
+  border-bottom: 1px solid var(--line);
 }
 .emp__thumb img {
   width: 100%;
@@ -103,18 +110,29 @@ useSeoMeta({
 }
 
 .emp__body {
-  padding: 14px 16px 16px;
+  padding: 16px 18px 18px;
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  justify-items: start;
 }
 .emp__name {
   margin: 0;
   font: 700 17px/1.2 var(--font-mono);
-  color: #FFD43B;
+  color: var(--accent-text);
 }
 .emp__tag {
-  margin: 0;
-  font: 400 13.5px/1.4 var(--font-ui);
-  color: rgba(255, 255, 255, 0.78);
+  margin: 0 0 8px;
+  font: 400 14.5px/1.45 var(--font-ui);
+  color: var(--ink-soft);
+}
+.emp__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-h);
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 13.5px/1 var(--font-ui);
 }
 </style>

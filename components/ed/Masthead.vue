@@ -1,5 +1,4 @@
 <script setup lang="ts">
-const menuOpen = ref(false)
 const { soundOn, toggleSound, pop, hover } = usePlayfulSfx()
 const route = useRoute()
 const isSub = computed(() => route.path !== '/')
@@ -30,21 +29,8 @@ const isSub = computed(() => route.path !== '/')
           <span class="sc-nav__dot" aria-hidden="true" />
           <span>{{ soundOn ? 'Sound on' : 'Sound' }}</span>
         </button>
-
-        <button
-          type="button"
-          class="sc-nav__menu"
-          :aria-expanded="menuOpen"
-          aria-label="Open menu"
-          @mouseenter="hover()"
-          @click="pop(); menuOpen = true"
-        >
-          Menu
-        </button>
       </nav>
     </div>
-
-    <ScMenuOverlay :open="menuOpen" @close="menuOpen = false" />
   </header>
 </template>
 
@@ -73,7 +59,7 @@ const isSub = computed(() => route.path !== '/')
 .sc-nav__in {
   max-width: 1120px;
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 28px) clamp(18px, 4vw, 40px) 8px;
+  padding: clamp(18px, 3vw, 28px) clamp(84px, 9vw, 112px) 8px clamp(18px, 4vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;

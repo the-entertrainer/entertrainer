@@ -11,6 +11,8 @@ const root = process.cwd()
 const sourceRoots = ['pages', 'components', 'app', 'content', 'assets']
 const allowedImageFiles = new Set([
   'pages/index.vue',
+  'pages/about.vue',
+  'pages/work.vue',
   'pages/empower/index.vue',
   'pages/elevate/index.vue',
   'pages/elevate/[slug].vue',

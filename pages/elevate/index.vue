@@ -41,10 +41,10 @@ function pick(slug: string) {
       </div>
       <div class="mg-head__art">
         <img
-          src="/art/art-films.jpg"
-          alt="Watercolor illustration of a vintage 16mm film projector casting rose light onto an open sketchbook"
-          width="480"
-          height="360"
+          src="/art/art-films.png"
+          alt="Illustration of a vintage 16mm film projector casting rose light onto an open sketchbook"
+          width="590"
+          height="500"
         />
       </div>
     </section>

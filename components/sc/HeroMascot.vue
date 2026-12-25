@@ -4,8 +4,8 @@ const props = withDefaults(defineProps<{
   activeAlt?: string
   activeCaption?: string
 }>(), {
-  activeArt: '/art/hero-mascot.jpg',
-  activeAlt: 'Watercolor illustration of a golden coiled Entertrainer snake in round glasses perched on pastel books',
+  activeArt: '/art/hero-mascot.png',
+  activeAlt: 'Illustration of a golden coiled Entertrainer snake in round glasses perched on pastel books',
   activeCaption: ''
 })
 
@@ -28,7 +28,7 @@ const specks = ref<{ id: number; x: number; y: number; color: string; r: number 
 let noteTimer: ReturnType<typeof setTimeout> | undefined
 let speckSeq = 0
 
-const isMascot = computed(() => props.activeArt === '/art/hero-mascot.jpg')
+const isMascot = computed(() => props.activeArt === '/art/hero-mascot.png')
 const visibleCaption = computed(() => {
   if (props.activeCaption) return props.activeCaption
   if (showNote.value) return NOTES[Math.max(0, noteIdx.value)] ?? NOTES[0]!

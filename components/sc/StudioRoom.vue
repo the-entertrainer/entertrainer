@@ -2,40 +2,24 @@
 import { MIND_GLITCH_VIDEOS } from '~/content/elevate-videos'
 import { LLM_SKILLS } from '~/content/skills'
 
-type Mood = 'day' | 'sunset' | 'night'
-type StationId = 'films' | 'rise' | 'labs' | 'skills' | 'about'
+type StationId = 'rise' | 'films' | 'labs' | 'skills' | 'about' | 'mascot' | 'window' | 'sound'
 
 const { hover, pop, boop, soundOn, toggleSound } = usePlayfulSfx()
 
-const mood = ref<Mood>('day')
-const lampOn = ref(true)
+const isNight = ref(false)
 const menuOpen = ref(false)
 const aboutOpen = ref(false)
-const hoveredId = ref<StationId | 'lamp' | 'window' | 'mascot' | null>(null)
+const hoveredId = ref<StationId | null>(null)
 const zooming = ref<{ active: boolean; x: number; y: number }>({ active: false, x: 50, y: 50 })
 
-// Clock hands (seeded neutral for SSR, synced on client mount)
-const clock = reactive({ hour: 300, minute: 60, second: 0 })
-let clockTimer: ReturnType<typeof setInterval> | undefined
-
-function syncClock() {
-  const now = new Date()
-  const s = now.getSeconds()
-  const m = now.getMinutes()
-  const h = now.getHours() % 12
-  clock.second = s * 6
-  clock.minute = m * 6 + s * 0.1
-  clock.hour = h * 30 + m * 0.5
-}
-
-// Mascot interaction
+// Mascot quips + gentle bursts
 const MASCOT_NOTES = [
-  'Tap the window to drift into night.',
-  'The 16mm projector plays Mind Glitch.',
-  'Open the vellum sheets for Rise Studio.',
+  'Click the trestle monitor to build Rise 360 blocks.',
+  'Click the moon window to switch day & night.',
   'Spacing beats cramming every time.',
   'Entertrainer is not a typo.',
-  'Check the right shelf for 4 lab games.'
+  'Tap the projector for bilingual Mind Glitch shorts.',
+  'Four quick cognitive games await on the right.'
 ]
 const noteIdx = ref(-1)
 const showMascotNote = ref(false)
@@ -51,117 +35,55 @@ function boopMascot() {
   mascotBounce.value = false
   requestAnimationFrame(() => { mascotBounce.value = true })
 
-  const palette = ['#F67499', '#9DC4DA', '#84A99C', '#E9B949', '#FFD43B']
+  const palette = ['#F67499', '#8FCAF0', '#34D1BF', '#FFD43B', '#EF99B1']
   sparkles.value = Array.from({ length: 10 }, (_, i) => {
     const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4
-    const d = 56 + Math.random() * 56
+    const d = 64 + Math.random() * 52
     return {
       id: ++sparkSeq,
       x: Math.cos(a) * d,
-      y: Math.sin(a) * d - 16,
+      y: Math.sin(a) * d - 18,
       c: palette[i % palette.length]!,
-      s: 6 + Math.random() * 6
+      s: 7 + Math.random() * 6
     }
   })
-  setTimeout(() => { sparkles.value = [] }, 760)
+  setTimeout(() => { sparkles.value = [] }, 720)
   clearTimeout(noteTimer)
-  noteTimer = setTimeout(() => { showMascotNote.value = false }, 3800)
+  noteTimer = setTimeout(() => { showMascotNote.value = false }, 3600)
 }
 
-function cycleMood() {
+function toggleNight() {
   pop()
-  const order: Mood[] = ['day', 'sunset', 'night']
-  mood.value = order[(order.indexOf(mood.value) + 1) % order.length]!
-  if (mood.value === 'night') lampOn.value = true
+  isNight.value = !isNight.value
 }
 
-function toggleLamp() {
-  pop()
-  lampOn.value = !lampOn.value
-}
-
-// Smooth pointer parallax + cursor tooltip
+// Smooth subtle pointer parallax + crisp cursor tooltip
 const roomEl = ref<HTMLElement | null>(null)
 const targetPx = reactive({ x: 0, y: 0 })
 const smoothPx = reactive({ x: 0, y: 0 })
 const cursorPos = reactive({ x: 0, y: 0 })
 let rafId: number | undefined
 
-const STATIONS = [
-  {
-    id: 'films' as StationId,
-    label: 'Mind Glitch',
-    meta: `${MIND_GLITCH_VIDEOS.length} bilingual films`,
-    to: '/elevate',
-    fx: 19,
-    fy: 66,
-    art: '/art/art-films.jpg',
-    alt: 'Vintage 16mm film projector casting flickering rose light onto a sketchbook'
-  },
-  {
-    id: 'rise' as StationId,
-    label: 'Rise Studio',
-    meta: 'Free visual block builder',
-    to: '/empower#rise-studio',
-    fx: 67,
-    fy: 72,
-    art: '/art/art-rise.jpg',
-    alt: 'Translucent vellum layout sheets, ruler, pencil, and golden snake'
-  },
-  {
-    id: 'labs' as StationId,
-    label: 'Cognitive Labs',
-    meta: '4 playable experiments',
-    to: '/engage',
-    fx: 82,
-    fy: 46,
-    art: '/art/art-labs.jpg',
-    alt: 'Pastel wooden stacking blocks, optical disc, magnifying glass, and blank tiles'
-  },
-  {
-    id: 'skills' as StationId,
-    label: 'AI Skills',
-    meta: `${LLM_SKILLS.length} portable playbooks`,
-    to: '/empower#portable-skills',
-    fx: 83,
-    fy: 21,
-    art: '/art/art-skills.jpg',
-    alt: 'Friendly pastel robot presenting portable AI skill scrolls'
-  },
-  {
-    id: 'about' as StationId,
-    label: 'About',
-    meta: 'Naveen Jose',
-    to: '',
-    fx: 42,
-    fy: 27,
-    art: '',
-    alt: 'Framed note reading Entertrainer is not a typo'
-  }
-]
+const TOOLTIPS: Record<StationId, { title: string; sub: string }> = {
+  rise: { title: 'Rise Code Block Studio', sub: 'Free Canva-like builder for Articulate Rise 360' },
+  films: { title: 'Mind Glitch Films', sub: `${MIND_GLITCH_VIDEOS.length} bilingual shorts · EN / हिन्दी` },
+  skills: { title: 'Portable AI Skills', sub: `${LLM_SKILLS.length} tool-agnostic SKILL.MD playbooks` },
+  labs: { title: 'Cognitive Labs', sub: '4 playable perception & memory games' },
+  about: { title: 'About Naveen Jose', sub: 'Read the studio note' },
+  mascot: { title: 'Entertrainer', sub: 'Tap for a cognitive note' },
+  window: { title: 'Studio Window', sub: 'Click to toggle Day / Night light' },
+  sound: { title: 'Room Audio', sub: 'Click speaker to toggle Web Audio SFX' }
+}
 
-const hoveredMeta = computed(() => {
-  if (!hoveredId.value) return null
-  if (hoveredId.value === 'lamp') return { title: 'Desk Lamp', sub: lampOn.value ? 'Click to switch off' : 'Click to switch on' }
-  if (hoveredId.value === 'window') return { title: `Sky · ${mood.value}`, sub: 'Click to shift light' }
-  if (hoveredId.value === 'mascot') return { title: 'Entertrainer', sub: 'Click for a studio note' }
-  const s = STATIONS.find((x) => x.id === hoveredId.value)
-  return s ? { title: s.label, sub: s.meta } : null
-})
+const hoveredTip = computed(() => (hoveredId.value ? TOOLTIPS[hoveredId.value] : null))
 
-function openStation(id: StationId) {
+function go(to: string, fx: number, fy: number) {
   pop()
-  if (id === 'about') {
-    aboutOpen.value = true
-    return
-  }
-  const s = STATIONS.find((x) => x.id === id)
-  if (!s) return
-  zooming.value = { active: true, x: s.fx, y: s.fy }
+  zooming.value = { active: true, x: fx, y: fy }
   setTimeout(() => {
-    void navigateTo(s.to)
-    setTimeout(() => { zooming.value = { active: false, x: 50, y: 50 } }, 450)
-  }, 300)
+    void navigateTo(to)
+    setTimeout(() => { zooming.value = { active: false, x: 50, y: 50 } }, 420)
+  }, 260)
 }
 
 function onPointerMove(e: PointerEvent) {
@@ -180,88 +102,17 @@ function onPointerLeave() {
   hoveredId.value = null
 }
 
-// Dust motes canvas
-const dustCanvas = ref<HTMLCanvasElement | null>(null)
-interface Mote { x: number; y: number; r: number; vx: number; vy: number; phase: number; alpha: number }
-let motes: Mote[] = []
-
 function isReducedMotion() {
   if (!import.meta.client) return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
     || document.documentElement.getAttribute('data-reduce-motion') === 'on'
 }
 
-function initDust(w: number, h: number) {
-  const count = w < 720 ? 20 : 44
-  motes = Array.from({ length: count }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: 1.2 + Math.random() * 2.4,
-    vx: 0.08 + Math.random() * 0.2,
-    vy: -0.06 - Math.random() * 0.14,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.28 + Math.random() * 0.55
-  }))
-}
-
-function resizeCanvas() {
-  const c = dustCanvas.value
-  if (!c) return
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const w = c.clientWidth
-  const h = c.clientHeight
-  c.width = Math.max(1, Math.floor(w * dpr))
-  c.height = Math.max(1, Math.floor(h * dpr))
-  const ctx = c.getContext('2d')
-  ctx?.setTransform(dpr, 0, 0, dpr, 0, 0)
-  initDust(w, h)
-}
-
-function tick(t: number) {
-  smoothPx.x += (targetPx.x - smoothPx.x) * 0.07
-  smoothPx.y += (targetPx.y - smoothPx.y) * 0.07
-
-  const c = dustCanvas.value
-  if (c && !isReducedMotion()) {
-    const ctx = c.getContext('2d')
-    const w = c.clientWidth
-    const h = c.clientHeight
-    if (ctx && w > 0 && h > 0) {
-      ctx.clearRect(0, 0, w, h)
-      const isNight = mood.value === 'night'
-      const isSunset = mood.value === 'sunset'
-      const rgb = isNight ? '255, 224, 150' : isSunset ? '255, 212, 160' : '255, 240, 200'
-      for (const m of motes) {
-        m.x += m.vx + Math.sin(t * 0.00055 + m.phase) * 0.14
-        m.y += m.vy + Math.cos(t * 0.00045 + m.phase) * 0.06
-        if (m.x > w + 10) m.x = -10
-        if (m.y < -10) m.y = h + 10
-        const pulse = 0.65 + 0.35 * Math.sin(t * 0.0018 + m.phase * 2)
-        const a = m.alpha * pulse * (isNight ? 0.95 : 0.72)
-        ctx.beginPath()
-        ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-  }
+function tick() {
+  smoothPx.x += (targetPx.x - smoothPx.x) * 0.08
+  smoothPx.y += (targetPx.y - smoothPx.y) * 0.08
   rafId = requestAnimationFrame(tick)
 }
-
-onMounted(() => {
-  syncClock()
-  clockTimer = setInterval(syncClock, 1000)
-  resizeCanvas()
-  window.addEventListener('resize', resizeCanvas)
-  if (!isReducedMotion()) rafId = requestAnimationFrame(tick)
-})
-
-onBeforeUnmount(() => {
-  clearInterval(clockTimer)
-  clearTimeout(noteTimer)
-  if (rafId) cancelAnimationFrame(rafId)
-  window.removeEventListener('resize', resizeCanvas)
-})
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
@@ -269,422 +120,413 @@ function onKey(e: KeyboardEvent) {
     menuOpen.value = false
   }
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
-const SKILLS_LIST = ['Articulate Rise 360', 'Cognitive Psychology', 'Visual Learning Systems', 'Bilingual Storytelling', 'AI Workflows', 'UX & Accessibility']
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  if (!isReducedMotion()) rafId = requestAnimationFrame(tick)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  clearTimeout(noteTimer)
+  if (rafId) cancelAnimationFrame(rafId)
+})
+
+const SKILLS_LIST = ['Articulate Rise 360', 'Cognitive Psychology', 'Visual Code Blocks', 'Bilingual Storytelling', 'AI Workflows', 'UX & Accessibility']
 </script>
 
 <template>
   <div
     ref="roomEl"
-    class="sr-root"
-    :class="[`mood-${mood}`, { 'lamp-on': lampOn, 'is-zooming': zooming.active }]"
+    class="room"
+    :class="{ 'is-night': isNight, 'is-zooming': zooming.active }"
     @pointermove="onPointerMove"
     @pointerleave="onPointerLeave"
   >
-    <!-- Whisper-Quiet Floating HUD (Top Corners) -->
-    <header class="sr-hud-top">
-      <button type="button" class="sr-brand-pill" aria-label="Entertrainer studio room" @click="boopMascot">
+    <!-- Top Bare Chrome: Only subtle wordmark left + single round white Menu button top-right (2024.sumatran.cat) -->
+    <div class="room-top">
+      <button type="button" class="room-mark" aria-label="Entertrainer studio room" @click="boopMascot">
         <EdWordmark variant="full" :size="22" />
-        <span class="sr-brand-sub">Naveen Jose</span>
       </button>
 
-      <div class="sr-controls">
-        <button
-          type="button"
-          class="sr-pill"
-          :aria-label="`Change room lighting (currently ${mood})`"
-          @mouseenter="hover()"
-          @click="cycleMood"
-        >
-          <!-- Sun / Sunset / Moon geometric SVG icons -->
-          <svg v-if="mood === 'day'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
-          </svg>
-          <svg v-else-if="mood === 'sunset'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M17 18a5 5 0 0 0-10 0M12 2v5M4.2 10.2l1.4 1.4M1 18h22M18.4 11.6l1.4-1.4" />
-          </svg>
-          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-          </svg>
-          <span class="sr-pill__lbl">{{ mood === 'day' ? 'Morning' : mood === 'sunset' ? 'Dusk' : 'Night' }}</span>
-        </button>
+      <button
+        type="button"
+        class="room-menu-btn"
+        :aria-expanded="menuOpen"
+        aria-label="Open full navigation menu"
+        @mouseenter="hover()"
+        @click="pop(); menuOpen = true"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h12M4 17h16" />
+        </svg>
+      </button>
+    </div>
 
-        <button
-          type="button"
-          class="sr-pill"
-          :class="{ 'is-on': soundOn }"
-          :aria-pressed="soundOn"
-          :aria-label="soundOn ? 'Mute sound' : 'Enable sound'"
-          @click="toggleSound"
-        >
-          <span class="sr-dot" aria-hidden="true" />
-          <span class="sr-pill__lbl">{{ soundOn ? 'Sound on' : 'Sound' }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="sr-pill sr-pill--strong"
-          aria-label="Open full studio menu"
-          @mouseenter="hover()"
-          @click="pop(); menuOpen = true"
-        >
-          Menu
-        </button>
-      </div>
-    </header>
-
-    <!-- DESKTOP: FULL-VIEWPORT LIVING ANIMATED ROOM SCENE -->
+    <!-- DESKTOP FULL-VIEWPORT ILLUSTRATED ATELIER -->
     <div
-      class="sr-stage"
+      class="room-stage"
       :style="{
         transformOrigin: `${zooming.x}% ${zooming.y}%`,
-        transform: zooming.active ? 'scale(1.18)' : 'scale(1)'
+        transform: zooming.active ? 'scale(1.16)' : 'scale(1)'
       }"
     >
-      <!-- Back wall + parallax container -->
+      <!-- Monumental Ghost Display Typography Behind the Room -->
       <div
-        class="sr-layer sr-layer--bg"
-        :style="{ transform: `translate3d(${smoothPx.x * -14}px, ${smoothPx.y * -8}px, 0)` }"
+        class="room-bg-type"
+        :style="{ transform: `translate3d(${smoothPx.x * -10}px, ${smoothPx.y * -6}px, 0)` }"
+        aria-hidden="true"
       >
-        <div class="sr-wall" />
-        <div class="sr-wainscot" />
-        <div class="sr-floor">
-          <div class="sr-planks" />
-          <div class="sr-rug" />
-        </div>
+        <span>COGNITIVE</span>
+        <span>DESIGNER</span>
+      </div>
 
-        <!-- Arched Studio Window (clickable to cycle time of day!) -->
+      <!-- Nighttime Ambient Stars -->
+      <div class="room-stars" aria-hidden="true">
+        <i style="top:12%;left:14%" /><i style="top:18%;left:38%" /><i style="top:10%;left:62%" />
+        <i style="top:24%;left:78%" /><i style="top:16%;left:90%" /><i style="top:30%;left:52%" />
+      </div>
+
+      <!-- Unified Crisp Horizon Baseline -->
+      <div class="room-floor-line" aria-hidden="true" />
+
+      <!-- Mid-Wall Layer -->
+      <div
+        class="room-layer room-layer--wall"
+        :style="{ transform: `translate3d(${smoothPx.x * -16}px, ${smoothPx.y * -8}px, 0)` }"
+      >
+        <!-- Framed Moon / Sun Window (Top-Left — Click toggles Day / Night lighting!) -->
         <button
           type="button"
-          class="sr-window"
-          aria-label="Studio window, click to cycle Morning, Dusk, and Night lighting"
+          class="r-window"
+          aria-label="Framed moon and sun window, click to switch Day and Night mode"
           @mouseenter="hoveredId = 'window'; hover()"
           @mouseleave="hoveredId = null"
-          @click="cycleMood"
+          @click="toggleNight"
         >
-          <span class="sr-sky">
-            <span class="sr-celestial" />
-            <span class="sr-stars" aria-hidden="true">
-              <i style="top:16%;left:22%" /><i style="top:28%;left:68%" /><i style="top:12%;left:54%" />
-              <i style="top:42%;left:32%" /><i style="top:34%;left:82%" /><i style="top:22%;left:14%" />
-            </span>
-            <span class="sr-cloud sr-cloud--1" aria-hidden="true" />
-            <span class="sr-cloud sr-cloud--2" aria-hidden="true" />
-          </span>
-          <span class="sr-muntin-v" aria-hidden="true" />
-          <span class="sr-muntin-h" aria-hidden="true" />
-          <span class="sr-muntin-h sr-muntin-h--2" aria-hidden="true" />
-          <span class="sr-sill" aria-hidden="true" />
-          <!-- Swaying hanging plant silhouette -->
-          <svg class="sr-plant" viewBox="0 0 120 150" aria-hidden="true">
-            <path d="M92 0 Q96 40 82 78 Q72 104 64 134" stroke="#5E8577" stroke-width="2.5" fill="none" />
-            <ellipse cx="86" cy="24" rx="13" ry="7" transform="rotate(-24 86 24)" fill="#84A99C" />
-            <ellipse cx="101" cy="44" rx="12" ry="6.5" transform="rotate(28 101 44)" fill="#6C9586" />
-            <ellipse cx="76" cy="60" rx="14" ry="7.5" transform="rotate(-32 76 60)" fill="#84A99C" />
-            <ellipse cx="88" cy="84" rx="12" ry="6.5" transform="rotate(22 88 84)" fill="#6C9586" />
-            <ellipse cx="64" cy="102" rx="13" ry="7" transform="rotate(-18 64 102)" fill="#84A99C" />
-            <ellipse cx="72" cy="126" rx="10" ry="6" transform="rotate(30 72 126)" fill="#5E8577" />
+          <svg viewBox="0 0 60 18" class="r-hanger" aria-hidden="true">
+            <line x1="30" y1="3" x2="10" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="30" y1="3" x2="50" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="30" cy="3.5" r="2.6" fill="currentColor" />
+          </svg>
+          <svg viewBox="0 0 110 112" class="r-window__svg" aria-hidden="true">
+            <rect x="6" y="4" width="98" height="102" rx="4" fill="#FDF8F9" stroke="#18141E" stroke-width="4" />
+            <rect x="14" y="12" width="82" height="86" :fill="isNight ? '#1E2547' : '#85C4EE'" stroke="#18141E" stroke-width="3" />
+            <circle v-if="!isNight" cx="70" cy="38" r="14" fill="#FFD43B" stroke="#18141E" stroke-width="2.5" />
+            <path v-if="!isNight" d="M22 70 Q38 56 56 70 Q72 80 88 66" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <g v-else>
+              <path d="M56 28 A18 18 0 1 0 74 58 A14 14 0 1 1 56 28 Z" fill="#FFF3BA" stroke="#18141E" stroke-width="2.5" />
+              <circle cx="32" cy="34" r="2.2" fill="#FFF8DC" />
+              <circle cx="42" cy="76" r="1.8" fill="#FFF8DC" />
+              <circle cx="78" cy="72" r="2.2" fill="#FFF8DC" />
+            </g>
+            <line x1="14" y1="54" x2="96" y2="54" stroke="#18141E" stroke-width="2.5" opacity="0.28" />
           </svg>
         </button>
 
-        <!-- Real-time Pendulum Wall Clock -->
-        <div class="sr-clock" aria-hidden="true">
-          <div class="sr-clock__pendulum"><span /></div>
-          <div class="sr-clock__face">
-            <span class="sr-hand sr-hand--h" :style="{ transform: `rotate(${clock.hour}deg)` }" />
-            <span class="sr-hand sr-hand--m" :style="{ transform: `rotate(${clock.minute}deg)` }" />
-            <span class="sr-hand sr-hand--s" :style="{ transform: `rotate(${clock.second}deg)` }" />
-            <span class="sr-clock__pin" />
-          </div>
-        </div>
-
-        <!-- Framed Wall Poster (Click opens in-room About Naveen Jose letter) -->
+        <!-- Sticky Note Tags Above Desk -->
         <button
           type="button"
-          class="sr-poster"
-          :class="{ 'is-hot': hoveredId === 'about' }"
+          class="r-stickies"
+          aria-label="Design notes for Rise Code Block Studio"
+          @mouseenter="hoveredId = 'rise'; hover()"
+          @mouseleave="hoveredId = null"
+          @click="go('/empower#rise-studio', 18, 68)"
+        >
+          <span class="r-sticky r-sticky--y">RISE</span>
+          <span class="r-sticky r-sticky--k">360</span>
+          <span class="r-sticky r-sticky--b">WYSIWYG</span>
+        </button>
+
+        <!-- Center-Left Framed Hanging Studio Quote (Click opens About letter) -->
+        <button
+          type="button"
+          class="r-quote"
           aria-label="Framed studio note, click to read about Naveen Jose and Entertrainer"
           @mouseenter="hoveredId = 'about'; hover()"
           @mouseleave="hoveredId = null"
-          @click="openStation('about')"
+          @click="pop(); aboutOpen = true"
         >
-          <span class="sr-poster__mat">
-            <span class="sr-poster__kicker">Studio note</span>
-            <span class="sr-poster__quote">Entertrainer<br>is not a typo.</span>
-            <span class="sr-poster__sig">Naveen Jose &rarr;</span>
+          <svg viewBox="0 0 60 18" class="r-hanger" aria-hidden="true">
+            <line x1="30" y1="3" x2="10" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="30" y1="3" x2="50" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="30" cy="3.5" r="2.6" fill="currentColor" />
+          </svg>
+          <span class="r-quote__board">
+            <small>ABOUT</small>
+            <strong>Entertrainer is not a typo.</strong>
           </span>
         </button>
 
-        <!-- Projection Screen Wall Glow (receives flickering beam from 16mm projector) -->
-        <div class="sr-proj-screen" :class="{ 'is-hot': hoveredId === 'films' }" aria-hidden="true">
-          <div class="sr-proj-screen__frame">
-            <span class="sr-proj-screen__tag">MIND GLITCH</span>
-            <span class="sr-proj-screen__bar" />
-            <span class="sr-proj-screen__sub">EN &middot; हिन्दी</span>
-          </div>
-        </div>
-
-        <!-- Right Floating Oak Wall Shelves -->
-        <div class="sr-shelf sr-shelf--top" aria-hidden="true" />
-        <div class="sr-shelf sr-shelf--bot" aria-hidden="true" />
-
-        <!-- Upper Shelf Object: Pastel AI Skills Robot -->
+        <!-- Floating Film Shelf with Transparent 16mm Projector (Mind Glitch -> /elevate) -->
         <button
           type="button"
-          class="sr-obj sr-obj--skills"
-          :class="{ 'is-hot': hoveredId === 'skills' }"
-          aria-label="AI Skills robot, click to browse portable SKILL.MD playbooks"
-          @mouseenter="hoveredId = 'skills'; hover()"
+          class="r-films"
+          aria-label="16mm Mind Glitch projector, click to watch bilingual psychology shorts"
+          @mouseenter="hoveredId = 'films'; hover()"
           @mouseleave="hoveredId = null"
-          @click="openStation('skills')"
+          @click="go('/elevate', 40, 36)"
         >
-          <span class="sr-robot-glow" aria-hidden="true" />
-          <img src="/art/art-skills.jpg" alt="Pastel robot holding portable AI skill scrolls" width="380" height="285" />
-          <span class="sr-tag">AI Skills</span>
+          <span class="r-beam" aria-hidden="true" />
+          <img src="/art/art-films.png" alt="Vintage 16mm film projector casting light onto sketchbook" width="590" height="500" class="r-cutout" />
+          <span class="r-shelf-plank r-shelf-plank--sm" aria-hidden="true" />
         </button>
 
-        <!-- Lower Shelf Object: Cognitive Labs Blocks & Optical Disc -->
+        <!-- Top-Right Hanging Shelf (LinkedIn / Email / Quick Links matching 2024.sumatran.cat) -->
+        <div class="r-top-shelf" aria-label="Quick studio links">
+          <div class="r-shelf-tiles">
+            <a href="https://linkedin.com/in/entertrainer" target="_blank" rel="noopener noreferrer" class="r-tile r-tile--sky" title="LinkedIn" @mouseenter="hover()">in</a>
+            <NuxtLink to="/elevate" class="r-tile r-tile--rose" title="Mind Glitch" @mouseenter="hover()" @click="pop()">&#9654;</NuxtLink>
+            <a href="mailto:mail@entertrainer.in" class="r-tile r-tile--ink" title="Email Naveen" @mouseenter="hover()">@</a>
+          </div>
+          <div class="r-shelf-plank" aria-hidden="true" />
+        </div>
+
+        <!-- Hanging AI Skills Signboard below top-right shelf -->
         <button
           type="button"
-          class="sr-obj sr-obj--labs"
-          :class="{ 'is-hot': hoveredId === 'labs' }"
-          aria-label="Cognitive Labs wooden blocks and optical disc, click to play 4 browser games"
-          @mouseenter="hoveredId = 'labs'; hover()"
+          class="r-signboard"
+          aria-label="Portable AI Skills signboard"
+          @mouseenter="hoveredId = 'skills'; hover()"
           @mouseleave="hoveredId = null"
-          @click="openStation('labs')"
+          @click="go('/empower#portable-skills', 70, 58)"
         >
-          <img src="/art/art-labs.jpg" alt="Pastel wooden stacking blocks, optical disc, and magnifying glass" width="400" height="300" />
-          <span class="sr-tag">Cognitive Labs</span>
+          <svg viewBox="0 0 60 18" class="r-hanger" aria-hidden="true">
+            <line x1="30" y1="3" x2="10" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="30" y1="3" x2="50" y2="17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="30" cy="3.5" r="2.6" fill="currentColor" />
+          </svg>
+          <span class="r-signboard__frame">AI SKILLS</span>
         </button>
       </div>
 
-      <!-- Mid-ground Diagonal Sunbeams -->
-      <div class="sr-beams" aria-hidden="true" />
-
-      <!-- Mid-Foreground Parallax Layer: Credenza + Projector + Main Oak Desk + Snake + Rise Studio -->
+      <!-- Foreground Floor Layer (All anchored directly to the horizon floor line at bottom: 11%!) -->
       <div
-        class="sr-layer sr-layer--fg"
-        :style="{ transform: `translate3d(${smoothPx.x * -28}px, ${smoothPx.y * -14}px, 0)` }"
+        class="room-layer room-layer--floor"
+        :style="{ transform: `translate3d(${smoothPx.x * -24}px, ${smoothPx.y * -10}px, 0)` }"
       >
-        <!-- Left Walnut Side Table + 16mm Projector (Mind Glitch) -->
-        <div class="sr-credenza" aria-hidden="true" />
+        <!-- STATION 1 (LEFT FLOOR): Trestle Monitor Desk + Transparent Rise Blueprints -->
         <button
           type="button"
-          class="sr-obj sr-obj--films"
-          :class="{ 'is-hot': hoveredId === 'films' }"
-          aria-label="Vintage 16mm projector, click to watch Mind Glitch bilingual shorts"
-          @mouseenter="hoveredId = 'films'; hover()"
+          class="r-desk"
+          aria-label="Trestle desk with Rise 360 Code Block Studio monitor, click to launch app"
+          @mouseenter="hoveredId = 'rise'; hover()"
           @mouseleave="hoveredId = null"
-          @click="openStation('films')"
+          @click="go('/empower#rise-studio', 19, 70)"
         >
-          <span class="sr-beam-cone" aria-hidden="true" />
-          <span class="sr-reel-glint sr-reel-glint--1" aria-hidden="true" />
-          <span class="sr-reel-glint sr-reel-glint--2" aria-hidden="true" />
-          <img src="/art/art-films.jpg" alt="Vintage 16mm film projector" width="420" height="315" />
-          <span class="sr-tag">Mind Glitch</span>
+          <svg viewBox="0 0 310 230" class="r-desk__svg" aria-hidden="true">
+            <rect x="112" y="176" width="44" height="24" rx="12" fill="#FFF8F5" stroke="#18141E" stroke-width="4" />
+            <circle cx="128" cy="188" r="2.5" fill="#18141E" />
+            <circle cx="140" cy="188" r="2.5" fill="#18141E" />
+            <path d="M102 108 V188 H112" fill="none" stroke="#18141E" stroke-width="4" stroke-linecap="round" />
+
+            <rect x="128" y="102" width="16" height="26" fill="#D5D2DB" stroke="#18141E" stroke-width="4" />
+            <rect x="108" y="124" width="56" height="8" rx="3" fill="#FFF8F5" stroke="#18141E" stroke-width="4" />
+            <rect x="52" y="14" width="168" height="94" rx="5" fill="#2A2730" stroke="#18141E" stroke-width="4.5" />
+            <rect x="64" y="26" width="144" height="70" rx="2" fill="#16141C" />
+            <text x="136" y="69" text-anchor="middle" fill="#FFFFFF" font-family="Archivo, sans-serif" font-weight="800" font-size="23" letter-spacing="1.5">RISE</text>
+
+            <path d="M244 88 L249 102 M254 84 L254 102" stroke="#18141E" stroke-width="3.5" stroke-linecap="round" />
+            <rect x="239" y="102" width="22" height="30" rx="2" fill="#FFFFFF" stroke="#18141E" stroke-width="4" />
+
+            <polygon points="36,144 58,228 70,228 52,144" fill="#D79E68" stroke="#18141E" stroke-width="4" stroke-linejoin="round" />
+            <polygon points="96,144 74,228 86,228 106,144" fill="#C48850" stroke="#18141E" stroke-width="4" stroke-linejoin="round" />
+            <rect x="44" y="176" width="54" height="10" fill="#E8BA88" stroke="#18141E" stroke-width="4" />
+
+            <polygon points="214,144 192,228 204,228 224,144" fill="#C48850" stroke="#18141E" stroke-width="4" stroke-linejoin="round" />
+            <polygon points="274,144 252,228 264,228 284,144" fill="#D79E68" stroke="#18141E" stroke-width="4" stroke-linejoin="round" />
+            <rect x="206" y="176" width="54" height="10" fill="#E8BA88" stroke="#18141E" stroke-width="4" />
+
+            <rect x="18" y="132" width="274" height="15" rx="3" fill="#EFE4C4" stroke="#18141E" stroke-width="4.5" />
+          </svg>
+          <img src="/art/art-rise.png" alt="Rise 360 drafting layout sheets" width="527" height="459" class="r-desk__cards" />
         </button>
 
-        <!-- Main Foreground Oak Desk -->
-        <div class="sr-desk" aria-hidden="true">
-          <div class="sr-desk__top" />
-          <div class="sr-desk__edge" />
-          <div class="sr-desk__front">
-            <span class="sr-drawer" /><span class="sr-drawer" />
-          </div>
-        </div>
-
-        <!-- Brass Swing-Arm Desk Lamp (Click toggles desk pool on/off) -->
+        <!-- STATION 2 (CENTER FLOOR): Coiled Snake Mascot on Book Stack -->
         <button
           type="button"
-          class="sr-lamp"
-          :class="{ 'is-on': lampOn, 'is-hot': hoveredId === 'lamp' }"
-          :aria-pressed="lampOn"
-          :aria-label="lampOn ? 'Turn off desk lamp' : 'Turn on desk lamp'"
-          @mouseenter="hoveredId = 'lamp'; hover()"
-          @mouseleave="hoveredId = null"
-          @click="toggleLamp"
-        >
-          <svg viewBox="0 0 110 140" aria-hidden="true">
-            <ellipse cx="32" cy="130" rx="22" ry="7" fill="#5D4B43" />
-            <path d="M32 128 L20 68 L62 34" stroke="#B88E44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-            <circle cx="20" cy="68" r="5" fill="#8C662A" />
-            <path d="M50 38 L78 24 L92 52 L56 62 Z" fill="#C9A052" stroke="#6B4D1C" stroke-width="2" />
-            <ellipse cx="74" cy="57" rx="19" ry="6" :fill="lampOn ? '#FFF4C8' : '#75665B'" />
-          </svg>
-          <span v-if="lampOn" class="sr-lamp__cone" aria-hidden="true" />
-        </button>
-
-        <!-- Steaming Ceramic Tea Cup -->
-        <div class="sr-tea" aria-hidden="true">
-          <svg class="sr-steam" viewBox="0 0 54 64">
-            <path class="st st-1" d="M16 56 C10 42 22 30 16 14" />
-            <path class="st st-2" d="M28 58 C34 44 22 28 29 10" />
-            <path class="st st-3" d="M40 54 C35 42 44 32 39 18" />
-          </svg>
-          <svg class="sr-cup" viewBox="0 0 64 52">
-            <ellipse cx="30" cy="44" rx="24" ry="6" fill="#E8D7D2" stroke="#5A4B47" stroke-width="1.5" />
-            <path d="M14 18 H46 V34 C46 42 38 45 30 45 C22 45 14 42 14 34 Z" fill="#FFF9F4" stroke="#5A4B47" stroke-width="1.6" />
-            <path d="M46 22 C54 22 54 34 46 34" fill="none" stroke="#5A4B47" stroke-width="1.8" />
-            <ellipse cx="30" cy="18" rx="16" ry="4" fill="#9E6E52" />
-          </svg>
-        </div>
-
-        <!-- Centerpiece Golden Coiled Entertrainer Snake Mascot on Books -->
-        <button
-          type="button"
-          class="sr-obj sr-obj--mascot"
-          :class="{ 'is-bouncing': mascotBounce, 'is-hot': hoveredId === 'mascot' }"
-          aria-label="Coiled golden Entertrainer snake mascot, tap for a learning note"
+          class="r-mascot"
+          :class="{ 'is-bouncing': mascotBounce }"
+          aria-label="Entertrainer coiled golden snake mascot on books, tap for a studio note"
           @mouseenter="hoveredId = 'mascot'; hover()"
           @mouseleave="hoveredId = null"
           @click="boopMascot"
           @animationend="mascotBounce = false"
         >
-          <img src="/art/hero-mascot.jpg" alt="Golden coiled Entertrainer snake mascot in tiny round glasses on pastel books" width="460" height="460" />
+          <img src="/art/hero-mascot.png" alt="Golden coiled Entertrainer snake mascot in tiny round glasses on books" width="596" height="564" />
           <span
             v-for="s in sparkles"
             :key="s.id"
-            class="sr-spark"
+            class="r-spark"
             :style="{ '--tx': `${s.x}px`, '--ty': `${s.y}px`, background: s.c, width: `${s.s}px`, height: `${s.s}px` }"
             aria-hidden="true"
           />
           <Transition name="note-pop">
-            <span v-if="showMascotNote" class="sr-bubble" role="status">
+            <span v-if="showMascotNote" class="r-bubble" role="status">
               {{ MASCOT_NOTES[Math.max(0, noteIdx)] }}
             </span>
           </Transition>
         </button>
 
-        <!-- Desk Right Feature: Rise 360 Translucent Vellum Blueprints -->
+        <!-- STATION 3 (RIGHT-CENTER FLOOR): Robot Desk for AI Skills (/empower#portable-skills) -->
         <button
           type="button"
-          class="sr-obj sr-obj--rise"
-          :class="{ 'is-hot': hoveredId === 'rise' }"
-          aria-label="Rise Code Block Studio drafting cards, click to launch free visual builder"
-          @mouseenter="hoveredId = 'rise'; hover()"
+          class="r-skills"
+          aria-label="Pastel AI Skills robot at desk with skill scrolls, click to browse Markdown playbooks"
+          @mouseenter="hoveredId = 'skills'; hover()"
           @mouseleave="hoveredId = null"
-          @click="openStation('rise')"
+          @click="go('/empower#portable-skills', 70, 72)"
         >
-          <img src="/art/art-rise.jpg" alt="Translucent vellum layout cards, wooden ruler, mechanical pencil, and tiny golden snake" width="460" height="345" />
-          <span class="sr-tag">Rise Studio &middot; Free App</span>
+          <img src="/art/art-skills.png" alt="Friendly pastel robot on a desk presenting portable AI skill scrolls" width="1040" height="702" />
         </button>
-      </div>
 
-      <!-- Atmospheric Golden Dust Motes Canvas -->
-      <canvas ref="dustCanvas" class="sr-dust" aria-hidden="true" />
+        <!-- STATION 4 (FAR-RIGHT FLOOR): Drawer Cabinet + Speaker (Sound Toggle) + Cognitive Labs (Jenga & Optical Disc) -->
+        <div class="r-labs-group">
+          <button
+            type="button"
+            class="r-speaker"
+            :class="{ 'is-playing': soundOn }"
+            :aria-pressed="soundOn"
+            :aria-label="soundOn ? 'Mute studio audio' : 'Play studio audio'"
+            @mouseenter="hoveredId = 'sound'; hover()"
+            @mouseleave="hoveredId = null"
+            @click="toggleSound"
+          >
+            <svg viewBox="0 0 60 66" width="56" height="62" aria-hidden="true">
+              <path v-if="soundOn" class="r-note r-note--1" d="M12 18 V7 L22 4 V15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <circle v-if="soundOn" class="r-note r-note--1" cx="9" cy="18" r="3" fill="currentColor" />
+              <circle v-if="soundOn" class="r-note r-note--2" cx="20" cy="15" r="3" fill="currentColor" />
+              <rect x="14" y="24" width="32" height="38" rx="6" fill="#DCE9E4" stroke="#18141E" stroke-width="4" />
+              <circle cx="30" cy="40" r="8" fill="#18141E" opacity="0.16" />
+              <circle cx="30" cy="54" r="2.8" :fill="soundOn ? '#34D1BF' : '#9E96A4'" stroke="#18141E" stroke-width="1.8" />
+            </svg>
+          </button>
 
-      <!-- Theatrical Day / Sunset / Night Lighting Overlay with punched lamp holes -->
-      <div class="sr-lighting" aria-hidden="true" />
-    </div>
-
-    <!-- MOBILE & TABLET: RICH INTERACTIVE DIORAMA SCROLL -->
-    <div class="sr-mobile">
-      <section class="srm-hero">
-        <div class="srm-window" @click="cycleMood">
-          <div class="sr-sky">
-            <span class="sr-celestial" />
-            <span class="sr-cloud sr-cloud--1" aria-hidden="true" />
-            <span class="sr-cloud sr-cloud--2" aria-hidden="true" />
-          </div>
-          <span class="sr-muntin-v" aria-hidden="true" />
-          <span class="sr-muntin-h" aria-hidden="true" />
+          <button
+            type="button"
+            class="r-labs"
+            aria-label="Cognitive Labs wooden blocks and optical disc on cabinet, click to play 4 browser experiments"
+            @mouseenter="hoveredId = 'labs'; hover()"
+            @mouseleave="hoveredId = null"
+            @click="go('/engage', 89, 70)"
+          >
+            <img src="/art/art-labs.png" alt="Stacking wooden blocks, swirling optical disc, and magnifying glass" width="948" height="643" class="r-labs__art" />
+            <svg viewBox="0 0 150 112" class="r-cabinet" aria-hidden="true">
+              <rect x="8" y="8" width="134" height="100" rx="5" fill="#EFE4C4" stroke="#18141E" stroke-width="4.5" />
+              <rect x="20" y="20" width="90" height="22" rx="3" fill="#DEAC79" stroke="#18141E" stroke-width="3.5" />
+              <rect x="20" y="48" width="90" height="22" rx="3" fill="#DEAC79" stroke="#18141E" stroke-width="3.5" />
+              <rect x="20" y="76" width="90" height="22" rx="3" fill="#DEAC79" stroke="#18141E" stroke-width="3.5" />
+              <line x1="56" y1="31" x2="74" y2="31" stroke="#18141E" stroke-width="3" stroke-linecap="round" />
+              <line x1="56" y1="59" x2="74" y2="59" stroke="#18141E" stroke-width="3" stroke-linecap="round" />
+              <line x1="56" y1="87" x2="74" y2="87" stroke="#18141E" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
-        <button
-          type="button"
-          class="srm-mascot"
-          :class="{ 'is-bouncing': mascotBounce }"
-          @click="boopMascot"
-          @animationend="mascotBounce = false"
-        >
-          <img src="/art/hero-mascot.jpg" alt="Golden coiled Entertrainer snake mascot in tiny round glasses" width="380" height="380" />
-          <Transition name="note-pop">
-            <span v-if="showMascotNote" class="sr-bubble" role="status">
-              {{ MASCOT_NOTES[Math.max(0, noteIdx)] }}
-            </span>
-          </Transition>
-        </button>
-        <p class="srm-intro">
-          Instructional designer &amp; learning engineer building interactive tools, bilingual shorts, and cognitive labs.
-        </p>
-      </section>
-
-      <div class="srm-shelves">
-        <button
-          v-for="s in STATIONS.filter((x) => x.id !== 'about')"
-          :key="s.id"
-          type="button"
-          class="srm-shelf-item"
-          @click="openStation(s.id)"
-        >
-          <img :src="s.art" :alt="s.alt" width="360" height="270" loading="lazy" />
-          <div class="srm-shelf-copy">
-            <strong>{{ s.label }}</strong>
-            <span>{{ s.meta }} &rarr;</span>
-          </div>
-          <div class="srm-plank" aria-hidden="true" />
-        </button>
-
-        <button type="button" class="srm-note-btn" @click="openStation('about')">
-          <em>Entertrainer is not a typo.</em>
-          <span>Read about Naveen Jose &rarr;</span>
-        </button>
       </div>
+
+      <!-- Subtle Lamp Pool Overlay when Night Mode active -->
+      <div class="room-night-veil" aria-hidden="true" />
     </div>
 
-    <!-- Hover Tooltip (Desktop) -->
+    <!-- MOBILE / NARROW VIEWPORT SCENE (Matching 2024.sumatran.cat Mobile Composition) -->
+    <div class="rmob">
+      <div class="rmob-type" aria-hidden="true">
+        <span>COGNITIVE</span>
+        <span>DESIGNER</span>
+      </div>
+
+      <button
+        type="button"
+        class="rmob-mascot"
+        :class="{ 'is-bouncing': mascotBounce }"
+        aria-label="Tap golden snake mascot"
+        @click="boopMascot"
+        @animationend="mascotBounce = false"
+      >
+        <img src="/art/hero-mascot.png" alt="Golden coiled Entertrainer snake mascot on books" width="596" height="564" />
+        <Transition name="note-pop">
+          <span v-if="showMascotNote" class="r-bubble" role="status">
+            {{ MASCOT_NOTES[Math.max(0, noteIdx)] }}
+          </span>
+        </Transition>
+      </button>
+
+      <div class="rmob-floor-line" aria-hidden="true" />
+
+      <div class="rmob-copy">
+        <h1>Naveen Jose.</h1>
+        <p>Instructional designer building Rise 360 tools, bilingual shorts, and cognitive labs.</p>
+      </div>
+
+      <!-- Mobile Floating Icon Bar (Exact 2024.sumatran.cat pill!) -->
+      <nav class="rmob-dock" aria-label="Mobile navigation">
+        <button type="button" class="rmob-dock__btn is-active" aria-label="Toggle Day / Night light" @click="toggleNight">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" />
+          </svg>
+        </button>
+        <button type="button" class="rmob-dock__btn" aria-label="About Naveen Jose" @click="pop(); aboutOpen = true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0 1 14 0" />
+          </svg>
+        </button>
+        <NuxtLink to="/empower#rise-studio" class="rmob-dock__btn" aria-label="Rise Code Block Studio" @click="pop()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+          </svg>
+        </NuxtLink>
+        <NuxtLink to="/elevate" class="rmob-dock__btn" aria-label="Mind Glitch Shorts" @click="pop()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="7 5 19 12 7 19 7 5" />
+          </svg>
+        </NuxtLink>
+        <NuxtLink to="/engage" class="rmob-dock__btn" aria-label="Cognitive Labs" @click="pop()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" />
+          </svg>
+        </NuxtLink>
+        <span class="rmob-dock__sep" aria-hidden="true" />
+        <a href="mailto:mail@entertrainer.in" class="rmob-dock__btn" aria-label="Email Naveen Jose">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Cursor Tooltip on Hover (Desktop only) -->
     <Transition name="tip-fade">
       <div
-        v-if="hoveredMeta"
-        class="sr-tooltip"
-        :style="{ left: `${cursorPos.x + 16}px`, top: `${cursorPos.y + 14}px` }"
+        v-if="hoveredTip"
+        class="room-tip"
+        :style="{ left: `${cursorPos.x + 18}px`, top: `${cursorPos.y + 16}px` }"
         aria-hidden="true"
       >
-        <strong>{{ hoveredMeta.title }}</strong>
-        <span>{{ hoveredMeta.sub }}</span>
+        <strong>{{ hoveredTip.title }}</strong>
+        <span>{{ hoveredTip.sub }}</span>
       </div>
     </Transition>
 
-    <!-- Bottom Quick-Jump Translucent Dock -->
-    <nav class="sr-dock" aria-label="Room destinations">
-      <button
-        v-for="s in STATIONS"
-        :key="s.id"
-        type="button"
-        class="sr-dock__item"
-        :class="{ 'is-hot': hoveredId === s.id }"
-        @mouseenter="hoveredId = s.id; hover()"
-        @mouseleave="hoveredId = null"
-        @focus="hoveredId = s.id"
-        @blur="hoveredId = null"
-        @click="openStation(s.id)"
-      >
-        {{ s.label }}
-      </button>
-    </nav>
-
-    <!-- IN-ROOM ABOUT / LETTER MODAL -->
+    <!-- IN-ROOM ABOUT LETTER MODAL -->
     <Transition name="modal-fade">
-      <div v-if="aboutOpen" class="sr-modal-bg" role="dialog" aria-modal="true" aria-label="About Naveen Jose and Entertrainer" @click.self="aboutOpen = false">
-        <div class="sr-letter">
-          <button type="button" class="sr-letter__close" aria-label="Close studio note" @click="pop(); aboutOpen = false">
+      <div v-if="aboutOpen" class="r-modal-bg" role="dialog" aria-modal="true" aria-label="About Naveen Jose and Entertrainer" @click.self="aboutOpen = false">
+        <div class="r-letter">
+          <button type="button" class="r-letter__close" aria-label="Close studio note" @click="pop(); aboutOpen = false">
             Close
           </button>
-          <span class="sr-letter__kicker">From the desk of</span>
-          <h2>Naveen Jose</h2>
-          <p class="sr-letter__lead"><em>Entertrainer is not a typo.</em></p>
+          <span class="r-letter__kicker">Naveen Jose &middot; entertrainer.in</span>
+          <h2>Entertrainer is not a typo.</h2>
           <p>
-            Good training should never feel like clicking Next until a bar hits 100%. I blend cognitive psychology, visual storytelling, and front-end engineering so learners notice, think, and remember.
+            Good training should never feel like clicking Next until a bar hits 100%. I blend cognitive psychology, visual storytelling, and practical front-end tools so learners notice, think, and remember.
           </p>
-          <div class="sr-letter__tags">
+          <div class="r-letter__tags">
             <span v-for="t in SKILLS_LIST" :key="t">{{ t }}</span>
           </div>
-          <div class="sr-letter__links">
+          <div class="r-letter__links">
             <a href="mailto:mail@entertrainer.in">mail@entertrainer.in</a>
             <a href="https://linkedin.com/in/entertrainer" target="_blank" rel="noopener noreferrer">LinkedIn &rarr;</a>
           </div>
-          <span class="sr-letter__sign">~ Curiosity first ~</span>
+          <span class="r-letter__sign">~ Curiosity first ~</span>
         </div>
       </div>
     </Transition>
@@ -694,649 +536,481 @@ const SKILLS_LIST = ['Articulate Rise 360', 'Cognitive Psychology', 'Visual Lear
 </template>
 
 <style scoped>
-.sr-root {
+.room {
   position: relative;
   width: 100%;
-  min-height: 100dvh;
-  background: #F9E9ED;
-  color: #231C22;
+  height: 100dvh;
+  background: #FCDFE6;
+  color: #18141E;
   overflow: hidden;
   font-family: var(--font-sc-body);
-  --wall-top: #FDF1F3;
-  --wall-bot: #F3D9E0;
-  --floor-a: #E3C2A6;
-  --floor-b: #D2AD90;
-  --sky-top: #B8DEF2;
-  --sky-bot: #EEF6FA;
-  --sun-col: #FFF3BA;
-  --beam-col: rgba(255, 245, 214, 0.36);
+  transition: background-color 0.65s ease, color 0.65s ease;
 }
-.sr-root.mood-sunset {
-  --wall-top: #FCE5DC;
-  --wall-bot: #E7BDB8;
-  --floor-a: #CE9E88;
-  --floor-b: #B78470;
-  --sky-top: #E9979F;
-  --sky-bot: #FBD3A4;
-  --sun-col: #FFD27A;
-  --beam-col: rgba(255, 198, 134, 0.32);
+.room.is-night {
+  background: #1B1726;
+  color: #F9EFF2;
 }
-.sr-root.mood-night {
-  --wall-top: #E6D3DE;
-  --wall-bot: #CDB4C5;
-  --floor-a: #A78A82;
-  --floor-b: #8E706A;
-  --sky-top: #1E2042;
-  --sky-bot: #473966;
-  --sun-col: #F7F1D0;
-  --beam-col: rgba(186, 200, 255, 0.14);
+.room.is-night .room-mark {
+  --ink: #F9EFF2;
+  color: #F9EFF2;
+  opacity: 0.9;
 }
 
-/* ===== FLOATING HUD ===== */
-.sr-hud-top {
+/* Minimal Corner Chrome */
+.room-top {
   position: fixed;
   inset: 0 0 auto 0;
-  z-index: 400;
+  z-index: 420;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: calc(14px + var(--safe-top, 0px)) clamp(14px, 3vw, 28px) 0;
+  padding: calc(18px + var(--safe-top, 0px)) clamp(18px, 3vw, 32px) 0;
   pointer-events: none;
 }
-.sr-hud-top > * { pointer-events: auto; }
+.room-top > * { pointer-events: auto; }
 
-.sr-brand-pill {
-  border: 1px solid rgba(35, 28, 34, 0.12);
-  background: rgba(253, 244, 245, 0.78);
-  backdrop-filter: blur(12px);
-  border-radius: 999px;
-  padding: 6px 14px 6px 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.room-mark {
+  border: 0;
+  background: transparent;
+  padding: 6px;
   cursor: pointer;
-  color: #231C22;
+  color: inherit;
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.sr-brand-sub {
-  font-family: var(--font-sc-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: #655A63;
-  border-left: 1px solid rgba(35, 28, 34, 0.16);
-  padding-left: 10px;
-}
+.room-mark:hover { opacity: 1; transform: scale(1.03); }
 
-.sr-controls { display: flex; align-items: center; gap: 8px; }
-.sr-pill {
-  border: 1px solid rgba(35, 28, 34, 0.14);
-  background: rgba(253, 244, 245, 0.8);
-  backdrop-filter: blur(12px);
-  border-radius: 999px;
-  min-height: 36px;
-  padding: 0 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #231C22;
-  font-family: var(--font-sc-body);
-  font-size: 12.5px;
-  font-weight: 500;
+.room-menu-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: #FFFFFF;
+  color: #18141E;
+  box-shadow: 0 8px 24px -6px rgba(24, 20, 30, 0.2);
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.22s var(--sc-ease), box-shadow 0.22s ease;
 }
-.sr-pill:hover { background: #FFFFFF; border-color: #C23B65; color: #C23B65; }
-.sr-pill--strong { background: #231C22; color: #FDF4F5; border-color: #231C22; }
-.sr-pill--strong:hover { background: #C23B65; border-color: #C23B65; color: #FDF4F5; }
-.sr-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(35, 28, 34, 0.3); }
-.sr-pill.is-on .sr-dot { background: #F67499; box-shadow: 0 0 0 3px rgba(246, 116, 153, 0.25); }
+.room-menu-btn:hover { transform: scale(1.07); box-shadow: 0 12px 28px -6px rgba(24, 20, 30, 0.28); }
 
-/* ===== DESKTOP ROOM STAGE ===== */
-.sr-stage {
+/* Stage */
+.room-stage {
   position: relative;
   width: 100vw;
   height: 100dvh;
-  overflow: hidden;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.sr-layer {
-  position: absolute;
-  inset: -24px;
-  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sr-wall {
+.room-bg-type {
   position: absolute;
-  inset: 0 0 36% 0;
-  background: radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.42), transparent 52%),
-              linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 100%);
-  transition: background 0.8s ease;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(54px, 10vh, 118px);
+  pointer-events: none;
+  user-select: none;
 }
-.sr-wainscot {
-  position: absolute;
-  left: 0; right: 0; top: 58%; height: 6%;
-  background: linear-gradient(180deg, #F6E6E1 0%, #E7CEC8 100%);
-  border-top: 2px solid rgba(90, 66, 62, 0.22);
-  border-bottom: 3px solid rgba(90, 66, 62, 0.28);
-}
-.sr-floor {
-  position: absolute;
-  left: 0; right: 0; top: 64%; bottom: 0;
-  background: linear-gradient(180deg, var(--floor-a) 0%, var(--floor-b) 100%);
-  transition: background 0.8s ease;
-}
-.sr-planks {
-  position: absolute; inset: 0; opacity: 0.22;
-  background-image: repeating-linear-gradient(90deg, transparent 0 110px, rgba(90, 58, 42, 0.45) 110px 112px),
-                    repeating-linear-gradient(180deg, transparent 0 54px, rgba(90, 58, 42, 0.3) 54px 55px);
-  transform: perspective(500px) rotateX(48deg);
-  transform-origin: top center;
-}
-.sr-rug {
-  position: absolute;
-  left: 16%; right: 16%; bottom: 4%; height: 42%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(246, 178, 198, 0.45) 0%, rgba(250, 224, 232, 0.22) 66%, transparent 72%);
-  border: 1.5px dashed rgba(194, 59, 101, 0.16);
-}
-
-/* Arched Studio Window */
-.sr-window {
-  position: absolute;
-  left: 5%; top: 7%;
-  width: clamp(180px, 21vw, 310px);
-  height: clamp(240px, 44vh, 410px);
-  padding: 0; border: 7px solid #EBD7CE;
-  border-radius: 999px 999px 10px 10px;
-  background: transparent;
-  box-shadow: inset 0 0 0 2px rgba(90, 66, 62, 0.2), 0 14px 30px -16px rgba(35, 28, 34, 0.24);
-  overflow: visible;
-  cursor: pointer;
-}
-.sr-sky {
-  position: absolute; inset: 0;
-  border-radius: 999px 999px 4px 4px;
-  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
-  overflow: hidden;
+.room-bg-type span {
   display: block;
-  transition: background 0.8s ease;
+  font-family: var(--font-wordmark, 'Archivo', sans-serif);
+  font-weight: 800;
+  font-size: clamp(78px, 12.2vw, 184px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  color: #F3A2B6;
+  transition: color 0.65s ease;
 }
-.sr-celestial {
-  position: absolute;
-  top: 16%; right: 20%;
-  width: 52px; height: 52px; border-radius: 50%;
-  background: var(--sun-col);
-  box-shadow: 0 0 34px 10px var(--sun-col);
-  transition: all 0.8s ease;
-}
-.mood-sunset .sr-celestial { top: 44%; right: 32%; }
-.mood-night .sr-celestial {
-  top: 18%; right: 24%; width: 42px; height: 42px;
-  box-shadow: -10px 4px 0 0 #F7F1D0, 0 0 28px rgba(247, 241, 208, 0.45);
-  background: transparent;
-}
-.sr-stars i {
-  position: absolute; width: 3px; height: 3px; border-radius: 50%;
-  background: #FFF9E6; opacity: 0; transition: opacity 0.6s ease;
-}
-.mood-night .sr-stars i { opacity: 0.9; animation: sr-twinkle 2.8s ease-in-out infinite alternate; }
-.mood-night .sr-stars i:nth-child(2n) { animation-delay: 0.9s; }
+.room.is-night .room-bg-type span { color: #272138; }
 
-.sr-cloud {
-  position: absolute; border-radius: 999px; background: rgba(255, 255, 255, 0.78);
-  filter: blur(0.4px);
+.room-stars i {
+  position: absolute;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: #FFF3BA; opacity: 0; transition: opacity 0.6s ease;
 }
-.mood-night .sr-cloud { background: rgba(154, 146, 198, 0.28); }
-.sr-cloud--1 { width: 88px; height: 24px; top: 34%; left: -20%; animation: sr-drift 28s linear infinite; }
-.sr-cloud--2 { width: 64px; height: 18px; top: 56%; left: -10%; animation: sr-drift 36s linear infinite 9s; }
-.sr-muntin-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; background: #EBD7CE; transform: translateX(-50%); }
-.sr-muntin-h { position: absolute; left: 0; right: 0; top: 44%; height: 5px; background: #EBD7CE; }
-.sr-muntin-h--2 { top: 72%; }
-.sr-sill {
-  position: absolute; left: -14px; right: -14px; bottom: -14px; height: 14px;
-  border-radius: 4px; background: linear-gradient(180deg, #F6E6DF 0%, #D9BCB2 100%);
-  box-shadow: 0 6px 14px -8px rgba(35, 28, 34, 0.3);
+.room.is-night .room-stars i { opacity: 0.85; animation: rm-twinkle 2.6s ease-in-out infinite alternate; }
+.room.is-night .room-stars i:nth-child(2n) { animation-delay: 0.9s; }
+
+/* Single Crisp Horizon Baseline (exact 2024.sumatran.cat rhythm!) */
+.room-floor-line {
+  position: absolute;
+  left: 5%; right: 5%; bottom: 11%;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(24, 20, 30, 0.14);
+  z-index: 4;
 }
-.sr-plant {
-  position: absolute; right: -26px; top: 6%; width: 96px; height: 120px;
-  transform-origin: 76% 0%;
-  animation: sr-sway 7s ease-in-out infinite;
+.room.is-night .room-floor-line { background: rgba(255, 255, 255, 0.16); }
+
+.room-layer {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
+.room-layer button,
+.room-layer a { pointer-events: auto; }
+.room-layer--wall { z-index: 10; }
+.room-layer--floor { z-index: 20; }
 
-/* Pendulum Wall Clock */
-.sr-clock {
-  position: absolute;
-  left: 30.5%; top: 10%;
-  width: 68px; height: 68px;
-}
-.sr-clock__pendulum {
-  position: absolute; left: 50%; top: 82%; width: 2px; height: 52px;
-  background: #B88E44; transform-origin: top center;
-  animation: sr-pendulum 2s ease-in-out infinite;
-}
-.sr-clock__pendulum span {
-  position: absolute; left: -6px; bottom: -6px; width: 14px; height: 14px;
-  border-radius: 50%; background: #D7AF63; border: 1.5px solid #6B4D1C;
-}
-.sr-clock__face {
-  position: relative; width: 100%; height: 100%; border-radius: 50%;
-  background: #FFF9F5; border: 4px solid #C9A052;
-  box-shadow: 0 8px 18px -10px rgba(35, 28, 34, 0.25);
-}
-.sr-hand {
-  position: absolute; left: 50%; bottom: 50%;
-  transform-origin: bottom center; border-radius: 99px;
-}
-.sr-hand--h { width: 3px; height: 18px; margin-left: -1.5px; background: #231C22; }
-.sr-hand--m { width: 2px; height: 24px; margin-left: -1px; background: #231C22; }
-.sr-hand--s { width: 1.2px; height: 26px; margin-left: -0.6px; background: #C23B65; }
-.sr-clock__pin { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: #C23B65; transform: translate(-50%, -50%); }
-
-/* Framed Wall Poster */
-.sr-poster {
-  position: absolute;
-  left: 37%; top: 12%;
-  width: clamp(138px, 12.5vw, 196px);
-  aspect-ratio: 4 / 5;
-  padding: 10px;
-  border: 6px solid #D9B79C;
-  border-radius: 4px;
-  background: #FFF9F5;
-  box-shadow: 0 12px 26px -14px rgba(35, 28, 34, 0.24);
-  cursor: pointer;
-  transition: transform 0.3s var(--sc-ease), box-shadow 0.3s ease;
-}
-.sr-poster:hover, .sr-poster.is-hot {
-  transform: translateY(-5px) rotate(-1deg);
-  box-shadow: 0 20px 36px -16px rgba(194, 59, 101, 0.32);
-}
-.sr-poster__mat {
-  width: 100%; height: 100%;
-  border: 1px solid rgba(35, 28, 34, 0.14);
-  padding: 12px 10px;
-  display: flex; flex-direction: column; justify-content: space-between; text-align: center;
-  background: linear-gradient(180deg, #FDF4F5 0%, #FBE8EC 100%);
-}
-.sr-poster__kicker { font-family: var(--font-sc-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #C23B65; }
-.sr-poster__quote { font-family: var(--font-sc-display); font-style: italic; font-weight: 500; font-size: clamp(14px, 1.3vw, 19px); line-height: 1.22; color: #231C22; }
-.sr-poster__sig { font-family: var(--font-sc-body); font-size: 10.5px; color: #655A63; }
-
-/* Wall Projection Screen (receives beam from 16mm projector) */
-.sr-proj-screen {
-  position: absolute;
-  left: 29%; top: 36%;
-  width: clamp(136px, 13vw, 200px);
-  aspect-ratio: 16 / 10;
-  border-radius: 6px;
-  background: rgba(255, 248, 242, 0.55);
-  border: 1px dashed rgba(194, 59, 101, 0.2);
-  display: grid; place-items: center;
-  opacity: 0.68;
-  transition: opacity 0.3s ease, box-shadow 0.3s ease;
-}
-.mood-night .sr-proj-screen, .sr-proj-screen.is-hot {
-  opacity: 1;
-  background: rgba(255, 224, 212, 0.85);
-  box-shadow: 0 0 42px 8px rgba(246, 116, 153, 0.36);
-}
-.sr-proj-screen__frame { display: grid; justify-items: center; gap: 4px; animation: sr-flicker 3.2s steps(6, end) infinite; }
-.sr-proj-screen__tag { font-family: var(--font-sc-display); font-weight: 600; font-size: clamp(10px, 1vw, 13px); letter-spacing: 0.14em; color: #C23B65; }
-.sr-proj-screen__bar { width: 42px; height: 2px; background: #C23B65; opacity: 0.55; }
-.sr-proj-screen__sub { font-family: var(--font-sc-mono); font-size: 9px; color: #655A63; }
-
-/* Floating Oak Shelves */
-.sr-shelf {
-  position: absolute; right: 4.5%; width: clamp(180px, 22vw, 310px); height: 14px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #E2BE9F 0%, #BF9271 100%);
-  box-shadow: 0 12px 16px -8px rgba(35, 28, 34, 0.28);
-}
-.sr-shelf--top { top: 30.5%; }
-.sr-shelf--bot { top: 54.5%; }
-
-/* Volumetric Sunbeams */
-.sr-beams {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(116deg,
-    transparent 6%,
-    var(--beam-col) 15%,
-    transparent 26%,
-    var(--beam-col) 30%,
-    transparent 45%);
-  transition: background 0.8s ease;
-}
-
-/* Credenza & Oak Desk */
-.sr-credenza {
-  position: absolute; left: 2%; bottom: 4%;
-  width: clamp(200px, 23vw, 320px); height: 28%;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #C8A182 0%, #A87E62 18%, #986F54 100%);
-  box-shadow: 0 -4px 0 rgba(255, 240, 224, 0.35), 14px 10px 28px -12px rgba(35, 28, 34, 0.3);
-}
-.sr-desk {
-  position: absolute; left: 24%; right: 5%; bottom: -4%; height: 26%;
+/* Symmetrical Picture Wire Hangers */
+.r-hanger {
+  display: block;
+  width: 56px;
+  height: 16px;
+  margin: 0 auto -3px;
+  color: #18141E;
   pointer-events: none;
 }
-.sr-desk__top {
-  position: absolute; inset: 0 0 68% 0;
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(180deg, #EDD0B5 0%, #E0BC9B 100%);
-  box-shadow: 0 -3px 16px rgba(35, 28, 34, 0.08);
-}
-.sr-desk__edge {
-  position: absolute; left: 0; right: 0; top: 32%; height: 14px;
-  background: linear-gradient(180deg, #CFA27F 0%, #B48664 100%);
-}
-.sr-desk__front {
-  position: absolute; left: 3%; right: 3%; top: calc(32% + 14px); bottom: 0;
-  background: #A87C5C;
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; padding: 14px 24px;
-}
-.sr-drawer {
-  border-radius: 4px;
-  background: rgba(255, 235, 218, 0.14);
-  border: 1px solid rgba(58, 38, 28, 0.25);
-  position: relative;
-}
-.sr-drawer::after {
-  content: ''; position: absolute; left: 50%; top: 44%;
-  width: 34px; height: 5px; border-radius: 99px;
-  background: #D7AF63; transform: translateX(-50%);
-}
+.room.is-night .r-hanger { color: #B8AECB; }
 
-/* Interactive Painted Room Objects */
-.sr-obj {
+/* Framed Moon/Sun Window */
+.r-window {
   position: absolute;
+  left: 16%; top: 14%;
+  width: clamp(86px, 8.2vw, 118px);
   border: 0; padding: 0; background: transparent; cursor: pointer;
+  transform-origin: top center;
+  transition: transform 0.28s var(--sc-ease);
+}
+.r-window:hover { transform: rotate(-2deg) scale(1.06); }
+.r-window__svg { width: 100%; height: auto; display: block; }
+
+/* Sticky Notes Above Desk */
+.r-stickies {
+  position: absolute;
+  left: 6%; top: 41%;
+  display: flex; gap: 10px; align-items: flex-end;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+}
+.r-sticky {
   display: grid; place-items: center;
-  transition: transform 0.34s var(--sc-ease), filter 0.28s ease;
+  width: 42px; height: 42px;
+  border: 3px solid #18141E;
+  border-radius: 3px;
+  font-family: var(--font-wordmark, 'Archivo', sans-serif);
+  font-weight: 800; font-size: 11px; color: #18141E;
+  box-shadow: 0 3px 0 rgba(24, 20, 30, 0.14);
+  transition: transform 0.24s var(--sc-ease);
+}
+.r-sticky--y { background: #FFD43B; transform: rotate(-7deg); }
+.r-sticky--k { background: #2A2730; color: #FFFFFF; transform: rotate(-2deg) translateY(-14px); }
+.r-sticky--b { background: #2B8AC6; color: #FFFFFF; width: 58px; font-size: 9px; transform: rotate(5deg); }
+.r-stickies:hover .r-sticky--y { transform: rotate(-12deg) translateY(-5px); }
+.r-stickies:hover .r-sticky--k { transform: rotate(2deg) translateY(-20px); }
+.r-stickies:hover .r-sticky--b { transform: rotate(10deg) translateY(-5px); }
+
+/* Center-Left Framed Quote */
+.r-quote {
+  position: absolute;
+  left: 27%; top: 13.5%;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transform-origin: top center;
+  transition: transform 0.28s var(--sc-ease);
+}
+.r-quote:hover { transform: rotate(2deg) scale(1.05); }
+.r-quote__board {
+  display: grid; gap: 3px;
+  width: clamp(134px, 11vw, 162px);
+  padding: 12px 10px;
+  background: #1B1722; color: #FFFFFF;
+  border: 5px solid #D79E68; outline: 3px solid #18141E;
+  border-radius: 3px;
+  text-align: center;
+}
+.r-quote__board small { font-family: var(--font-sc-mono); font-size: 9px; letter-spacing: 0.12em; color: #F67499; }
+.r-quote__board strong { font-family: var(--font-sc-display); font-style: italic; font-weight: 500; font-size: 13.5px; line-height: 1.18; }
+
+/* 16mm Film Projector on Center-Left Wall Shelf */
+.r-films {
+  position: absolute;
+  left: 27%; top: 36%;
+  width: clamp(148px, 13.5vw, 196px);
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  display: grid; justify-items: center;
+  transition: transform 0.3s var(--sc-ease), filter 0.25s ease;
+}
+.r-films:hover { transform: translateY(-6px) scale(1.05); filter: drop-shadow(0 12px 18px rgba(24, 20, 30, 0.18)); }
+.r-cutout { width: 100%; height: auto; display: block; position: relative; z-index: 2; }
+.r-shelf-plank {
+  width: 100%; height: 12px;
+  background: #D79E68; border: 3.5px solid #18141E; border-radius: 2px;
+  box-shadow: 0 4px 0 rgba(24, 20, 30, 0.15);
+}
+.r-shelf-plank--sm { width: 92%; margin-top: -16px; position: relative; z-index: 1; }
+.r-beam {
+  position: absolute; left: 56%; top: 10%;
+  width: 150px; height: 78px;
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 58%);
+  background: linear-gradient(90deg, rgba(255, 224, 150, 0.48), transparent);
+  transform: rotate(-14deg); transform-origin: left center;
+  opacity: 0.45; transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.room.is-night .r-beam, .r-films:hover .r-beam { opacity: 0.95; }
+
+/* Top-Right Shelf & AI Skills Hanging Signboard */
+.r-top-shelf {
+  position: absolute; right: 6.5%; top: 28%;
+  width: clamp(164px, 14vw, 212px);
+  display: grid; gap: 0;
+}
+.r-shelf-tiles {
+  display: flex; justify-content: space-around; align-items: flex-end;
+  padding: 0 12px; margin-bottom: -2px; position: relative; z-index: 2;
+}
+.r-tile {
+  width: 40px; height: 40px;
+  border: 3.5px solid #18141E; border-radius: 5px;
+  display: grid; place-items: center;
+  font-family: var(--font-wordmark, 'Archivo', sans-serif);
+  font-weight: 800; font-size: 16px; text-decoration: none;
+  box-shadow: 3px 3px 0 rgba(24, 20, 30, 0.18);
+  transition: transform 0.22s var(--sc-ease);
+}
+.r-tile:hover { transform: translateY(-6px) scale(1.06); }
+.r-tile--sky { background: #1DA1F2; color: #FFFFFF; }
+.r-tile--rose { background: #E62D27; color: #FFFFFF; font-size: 13px; }
+.r-tile--ink { background: #2A2730; color: #FFFFFF; }
+
+.r-signboard {
+  position: absolute; right: 9.5%; top: 38.5%;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transform-origin: top center;
+  transition: transform 0.28s var(--sc-ease);
+}
+.r-signboard:hover { transform: rotate(-2.5deg) scale(1.05); }
+.r-signboard__frame {
+  display: block;
+  padding: 12px 22px;
+  background: #1B1722; color: #FFFFFF;
+  border: 5px solid #D79E68; outline: 3px solid #18141E;
+  font-family: var(--font-wordmark, 'Archivo', sans-serif);
+  font-weight: 800; font-size: 15px; letter-spacing: 0.08em;
+}
+
+/* FLOOR STATION 1: Left Trestle Desk */
+.r-desk {
+  position: absolute; left: 4.5%; bottom: 11%;
+  width: clamp(235px, 23vw, 340px);
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: transform 0.3s var(--sc-ease);
+}
+.r-desk:hover { transform: translateY(-5px); }
+.r-desk__svg { width: 100%; height: auto; display: block; }
+.r-desk__cards {
+  position: absolute; right: -22%; bottom: 30%;
+  width: 50%; height: auto; pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(24, 20, 30, 0.14));
+  transition: transform 0.32s var(--sc-ease);
+}
+.r-desk:hover .r-desk__cards { transform: translateY(-6px) rotate(2deg); }
+
+/* FLOOR STATION 2: Centerpiece Transparent Snake Mascot */
+.r-mascot {
+  position: absolute; left: 48.5%; bottom: 10.6%;
+  transform: translateX(-50%);
+  width: clamp(190px, 19vw, 275px);
+  border: 0; padding: 0; background: transparent; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.sr-obj img {
-  width: 100%; height: 100%; object-fit: contain;
-  mix-blend-mode: multiply; display: block; pointer-events: none; user-select: none;
+.r-mascot img {
+  width: 100%; height: auto; display: block; pointer-events: none;
+  animation: rm-breathe 4.6s ease-in-out infinite;
 }
-.sr-obj:hover, .sr-obj.is-hot {
-  transform: translateY(-7px) scale(1.045);
-  filter: drop-shadow(0 14px 22px rgba(194, 59, 101, 0.25));
-}
-.sr-tag {
-  position: absolute;
-  bottom: 2px; left: 50%; transform: translateX(-50%);
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(253, 244, 245, 0.9);
-  border: 1px solid rgba(35, 28, 34, 0.14);
-  font-family: var(--font-sc-mono);
-  font-size: 9.5px; letter-spacing: 0.04em; color: #231C22;
-  white-space: nowrap; opacity: 0.85;
-  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-.sr-obj:hover .sr-tag, .sr-obj.is-hot .sr-tag {
-  opacity: 1; background: #C23B65; color: #FDF4F5; border-color: #C23B65;
-}
+.r-mascot.is-bouncing img { animation: rm-boop 0.48s var(--sc-ease); }
 
-.sr-obj--skills { right: 5.5%; bottom: 69%; width: clamp(160px, 16vw, 236px); max-height: 22vh; aspect-ratio: 4 / 3; animation: sr-float 5.6s ease-in-out infinite; }
-.sr-robot-glow {
-  position: absolute; left: 44%; top: 34%; width: 32px; height: 22px; border-radius: 6px;
-  background: rgba(114, 234, 224, 0.65); filter: blur(10px); opacity: 0.25; pointer-events: none;
-}
-.mood-night .sr-robot-glow { opacity: 0.95; }
-
-.sr-obj--labs { right: 5.5%; bottom: 45%; width: clamp(170px, 17vw, 248px); max-height: 22vh; aspect-ratio: 4 / 3; animation: sr-float 6.2s ease-in-out infinite 0.8s; }
-
-.sr-obj--films {
-  left: 3.5%; bottom: 25%;
-  width: clamp(175px, 19vw, 260px); aspect-ratio: 4 / 3;
-}
-.sr-beam-cone {
-  position: absolute;
-  left: 52%; top: 14%;
-  width: 170%; height: 82%;
-  clip-path: polygon(0 46%, 100% 0%, 100% 100%, 0 56%);
-  background: linear-gradient(90deg, rgba(255, 220, 170, 0.45) 0%, rgba(246, 116, 153, 0.22) 60%, transparent 100%);
-  pointer-events: none;
-  transform: rotate(-16deg);
-  transform-origin: left center;
-  animation: sr-flicker 3.2s steps(6, end) infinite;
-}
-.mood-night .sr-beam-cone {
-  background: linear-gradient(90deg, rgba(255, 230, 165, 0.72) 0%, rgba(246, 116, 153, 0.36) 62%, transparent 100%);
-}
-.sr-reel-glint {
-  position: absolute; border-radius: 50%; border: 2px dashed rgba(233, 185, 73, 0.45);
-  pointer-events: none; animation: sr-spin 9s linear infinite;
-}
-.sr-reel-glint--1 { left: 37%; top: 19%; width: 22px; height: 22px; }
-.sr-reel-glint--2 { left: 26%; top: 37%; width: 20px; height: 20px; animation-direction: reverse; }
-
-.sr-obj--mascot {
-  left: 36%; bottom: 17%;
-  width: clamp(190px, 21vw, 310px); aspect-ratio: 1;
-  animation: sr-float 4.8s ease-in-out infinite;
-}
-.sr-obj--mascot.is-bouncing { animation: sr-boop 0.52s var(--sc-ease); }
-
-.sr-obj--rise {
-  right: 13%; bottom: 13%;
-  width: clamp(195px, 22vw, 310px); aspect-ratio: 4 / 3;
-  animation: sr-float 5.4s ease-in-out infinite 1.2s;
-}
-
-/* Desk Lamp */
-.sr-lamp {
-  position: absolute; left: 26%; bottom: 20%;
-  width: 96px; height: 120px;
-  border: 0; padding: 0; background: transparent; cursor: pointer;
-}
-.sr-lamp svg { width: 100%; height: 100%; display: block; }
-.sr-lamp__cone {
-  position: absolute; left: 28%; top: 44%;
-  width: 240px; height: 200px;
-  clip-path: polygon(22% 0%, 42% 0%, 100% 100%, 0% 100%);
-  background: linear-gradient(180deg, rgba(255, 236, 178, 0.42) 0%, transparent 100%);
-  pointer-events: none;
-}
-.mood-night .sr-lamp__cone { background: linear-gradient(180deg, rgba(255, 236, 170, 0.65) 0%, transparent 100%); }
-
-/* Steaming Tea Cup */
-.sr-tea { position: absolute; left: 31.5%; bottom: 17%; width: 52px; height: 92px; pointer-events: none; }
-.sr-cup { position: absolute; bottom: 0; left: 0; width: 52px; }
-.sr-steam { position: absolute; top: 0; left: 2px; width: 48px; height: 56px; }
-.st { fill: none; stroke: rgba(120, 96, 106, 0.36); stroke-width: 2; stroke-linecap: round; animation: sr-steam 3.4s ease-in-out infinite; }
-.st-2 { animation-delay: 1s; }
-.st-3 { animation-delay: 2s; }
-
-/* Mascot Thought Bubble & Sparkles */
-.sr-bubble {
-  position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
-  background: rgba(255, 251, 252, 0.96);
-  color: #231C22;
-  border: 1px solid rgba(194, 59, 101, 0.35);
-  box-shadow: 0 12px 26px -12px rgba(35, 28, 34, 0.25);
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-family: var(--font-sc-display); font-style: italic; font-size: 13.5px;
-  white-space: nowrap; z-index: 20; pointer-events: none;
-}
-.sr-spark {
+.r-spark {
   position: absolute; left: 50%; top: 44%; border-radius: 50%;
-  pointer-events: none; animation: sr-pop 0.72s var(--sc-ease) forwards;
+  border: 2px solid #18141E; pointer-events: none;
+  animation: rm-pop 0.68s var(--sc-ease) forwards;
+}
+.r-bubble {
+  position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
+  background: #FFFFFF; color: #18141E;
+  border: 2.5px solid #18141E; box-shadow: 0 5px 0 #18141E;
+  border-radius: 999px; padding: 9px 16px;
+  font-family: var(--font-sc-display); font-weight: 600; font-size: 13.5px;
+  white-space: nowrap; z-index: 40; pointer-events: none;
 }
 
-/* Dust Motes Canvas & Theatrical Lighting Layer */
-.sr-dust {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120;
+/* FLOOR STATION 3: Pastel AI Skills Robot Desk */
+.r-skills {
+  position: absolute; right: 21.5%; bottom: 10.8%;
+  width: clamp(180px, 17.5vw, 252px);
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: transform 0.3s var(--sc-ease), filter 0.25s ease;
 }
-.sr-lighting {
-  position: absolute; inset: 0; pointer-events: none; z-index: 110;
-  opacity: 0; transition: opacity 0.8s ease;
-}
-.mood-sunset .sr-lighting {
-  opacity: 1;
-  background: radial-gradient(circle at 18% 35%, rgba(255, 198, 128, 0.08) 0%, rgba(162, 74, 86, 0.16) 75%);
-}
-.mood-night .sr-lighting {
-  opacity: 1;
-  background:
-    radial-gradient(circle at 31% 72%, rgba(255, 224, 150, 0.02) 0%, transparent 18%),
-    radial-gradient(circle at 20% 60%, rgba(246, 116, 153, 0.02) 0%, transparent 20%),
-    radial-gradient(circle at 14% 28%, rgba(176, 192, 255, 0.04) 0%, rgba(26, 22, 48, 0.44) 68%);
-}
-.mood-night.lamp-on .sr-lighting {
-  background:
-    radial-gradient(circle at 34% 68%, transparent 0%, rgba(26, 22, 48, 0.04) 16%, rgba(26, 22, 48, 0.36) 56%),
-    radial-gradient(circle at 83% 21%, transparent 0%, rgba(26, 22, 48, 0.18) 26%);
-}
+.r-skills img { width: 100%; height: auto; display: block; pointer-events: none; }
+.r-skills:hover { transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 12px 20px rgba(24, 20, 30, 0.16)); }
 
-/* Hover Tooltip */
-.sr-tooltip {
-  position: fixed; z-index: 450; pointer-events: none;
-  padding: 7px 12px; border-radius: 10px;
-  background: rgba(35, 28, 34, 0.9); color: #FDF4F5;
-  backdrop-filter: blur(8px);
+/* FLOOR STATION 4: Cognitive Labs Cabinet + Music Speaker */
+.r-labs-group {
+  position: absolute; right: 4%; bottom: 11%;
+  width: clamp(134px, 12vw, 178px);
+}
+.r-labs {
+  position: relative; width: 100%;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: transform 0.3s var(--sc-ease);
+}
+.r-labs:hover { transform: translateY(-5px); }
+.r-cabinet { width: 100%; height: auto; display: block; }
+.r-labs__art {
+  position: absolute; left: 4%; bottom: 92%; width: 92%; height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(24, 20, 30, 0.12));
+  transition: transform 0.32s var(--sc-ease);
+}
+.r-labs:hover .r-labs__art { transform: translateY(-6px) scale(1.04); }
+
+.r-speaker {
+  position: absolute; left: -36%; bottom: 0;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: transform 0.22s var(--sc-ease);
+}
+.r-speaker:hover { transform: scale(1.08); }
+.r-note { animation: rm-float 1.6s ease-in-out infinite alternate; }
+
+.room-night-veil {
+  position: absolute; inset: 0; pointer-events: none; z-index: 30;
+  opacity: 0; transition: opacity 0.65s ease;
+  background: radial-gradient(circle at 20% 62%, rgba(255, 224, 150, 0.06) 0%, transparent 24%),
+              radial-gradient(circle at 50% 62%, rgba(255, 214, 140, 0.06) 0%, transparent 22%),
+              radial-gradient(circle at 50% 50%, transparent 45%, rgba(12, 10, 22, 0.42) 100%);
+}
+.room.is-night .room-night-veil { opacity: 1; }
+
+/* Cursor Hover Tooltip */
+.room-tip {
+  position: fixed; z-index: 480; pointer-events: none;
+  padding: 8px 13px; border-radius: 10px;
+  background: #18141E; color: #FDF4F5;
   display: grid; gap: 1px;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.36);
 }
-.sr-tooltip strong { font-family: var(--font-sc-display); font-weight: 500; font-size: 13.5px; line-height: 1.1; }
-.sr-tooltip span { font-family: var(--font-sc-mono); font-size: 9.5px; opacity: 0.78; }
+.room-tip strong { font-family: var(--font-sc-display); font-weight: 500; font-size: 13.5px; line-height: 1.1; }
+.room-tip span { font-family: var(--font-sc-mono); font-size: 9.5px; opacity: 0.78; }
 
-/* Bottom Translucent Room Dock */
-.sr-dock {
-  position: fixed;
-  left: 50%; bottom: calc(16px + var(--safe-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 400;
-  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(253, 244, 245, 0.82);
-  border: 1px solid rgba(35, 28, 34, 0.14);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 30px -16px rgba(35, 28, 34, 0.25);
-}
-.sr-dock__item {
-  border: 0; background: transparent; color: #231C22;
-  border-radius: 999px; padding: 7px 14px;
-  font-family: var(--font-sc-body); font-size: 12.5px; font-weight: 500;
-  white-space: nowrap; cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.sr-dock__item:hover, .sr-dock__item.is-hot {
-  background: #231C22; color: #FDF4F5;
-}
-
-/* In-Room Letter Modal */
-.sr-modal-bg {
+/* In-Room About Letter Modal */
+.r-modal-bg {
   position: fixed; inset: 0; z-index: 700;
-  background: rgba(35, 28, 34, 0.36); backdrop-filter: blur(6px);
+  background: rgba(24, 20, 30, 0.42); backdrop-filter: blur(6px);
   display: grid; place-items: center; padding: 20px;
 }
-.sr-letter {
+.r-letter {
   position: relative; max-width: 480px; width: 100%;
-  background: #FDF4F5; color: #231C22;
-  border: 1px solid rgba(35, 28, 34, 0.14);
-  border-radius: 18px; padding: 34px 28px 28px;
-  box-shadow: 0 32px 72px -28px rgba(35, 28, 34, 0.45);
+  background: #FFF9FA; color: #18141E;
+  border: 2.5px solid #18141E; box-shadow: 0 8px 0 #18141E;
+  border-radius: 22px; padding: 34px 28px 28px;
   display: grid; gap: 12px;
 }
-.sr-letter__close {
+.r-letter__close {
   position: absolute; top: 16px; right: 16px;
-  border: 1px solid rgba(35, 28, 34, 0.16); background: #FFFFFF; color: #231C22;
-  border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+  border: 1.5px solid #18141E; background: #FFFFFF; color: #18141E;
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
-.sr-letter__kicker { font-family: var(--font-sc-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #C23B65; }
-.sr-letter h2 { margin: 0; font-family: var(--font-sc-display); font-weight: 500; font-size: 32px; line-height: 1.05; }
-.sr-letter__lead { margin: 0; font-family: var(--font-sc-display); font-size: 18px; color: #C23B65; }
-.sr-letter > p { margin: 0; font-size: 15px; line-height: 1.6; color: #463E45; }
-.sr-letter__tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
-.sr-letter__tags span {
-  padding: 4px 10px; border-radius: 999px;
-  background: #F6E4E8; font-family: var(--font-sc-mono); font-size: 10px; color: #463E45;
+.r-letter__kicker { font-family: var(--font-sc-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #C23B65; }
+.r-letter h2 { margin: 0; font-family: var(--font-sc-display); font-weight: 600; font-size: 32px; line-height: 1.05; }
+.r-letter > p { margin: 0; font-size: 15px; line-height: 1.6; color: #3F3946; }
+.r-letter__tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.r-letter__tags span {
+  padding: 4px 10px; border-radius: 999px; border: 1.5px solid rgba(24, 20, 30, 0.25);
+  background: #FDE8EE; font-family: var(--font-sc-mono); font-size: 10px; color: #18141E;
 }
-.sr-letter__links { display: flex; flex-wrap: wrap; gap: 18px; padding-top: 8px; }
-.sr-letter__links a { color: #231C22; font-weight: 600; font-size: 14px; text-decoration: none; border-bottom: 1.5px solid #F67499; }
-.sr-letter__sign { padding-top: 6px; font-family: var(--font-sc-display); font-style: italic; font-size: 14px; color: #C23B65; }
+.r-letter__links { display: flex; flex-wrap: wrap; gap: 18px; padding-top: 6px; }
+.r-letter__links a { color: #18141E; font-weight: 700; font-size: 14px; text-decoration: none; border-bottom: 2px solid #F67499; }
+.r-letter__sign { padding-top: 6px; font-family: var(--font-sc-display); font-style: italic; font-size: 14px; color: #C23B65; }
 
-/* Mobile Diorama (hidden on desktop) */
-.sr-mobile { display: none; }
+/* MOBILE DIORAMA (Matches ref_2024_mobile.png cleanly) */
+.rmob { display: none; }
 
-@media (max-width: 900px) {
-  .sr-root { overflow-y: auto; }
-  .sr-stage, .sr-dock, .sr-tooltip, .sr-brand-sub { display: none; }
-  .sr-pill__lbl { display: none; }
-  .sr-mobile {
-    display: grid; gap: 28px;
-    padding: calc(74px + var(--safe-top, 0px)) 18px calc(36px + var(--safe-bottom, 0px));
-    background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 52%, var(--floor-a) 100%);
-    min-height: 100dvh;
+@media (max-width: 960px) {
+  .room-stage, .room-tip { display: none; }
+  .rmob {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(76px + var(--safe-top, 0px)) 20px calc(22px + var(--safe-bottom, 0px));
+    text-align: center;
+    position: relative;
   }
-  .srm-hero { display: grid; justify-items: center; text-align: center; gap: 12px; position: relative; }
-  .srm-window {
-    position: relative; width: 210px; height: 140px; border: 6px solid #EBD7CE;
-    border-radius: 999px 999px 8px 8px; overflow: hidden; cursor: pointer;
+  .rmob-type { pointer-events: none; user-select: none; }
+  .rmob-type span {
+    display: block;
+    font-family: var(--font-wordmark, 'Archivo', sans-serif);
+    font-weight: 800;
+    font-size: clamp(48px, 14vw, 72px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: #F3A2B6;
+    transition: color 0.65s ease;
   }
-  .srm-mascot {
-    position: relative; border: 0; padding: 0; background: transparent; width: min(76vw, 290px);
-    aspect-ratio: 1; margin-top: -46px; cursor: pointer;
-    animation: sr-float 4.8s ease-in-out infinite;
-  }
-  .srm-mascot img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
-  .srm-mascot.is-bouncing { animation: sr-boop 0.5s var(--sc-ease); }
-  .srm-intro { margin: 0; max-width: 38ch; font-size: 14.5px; line-height: 1.55; color: #463E45; }
+  .room.is-night .rmob-type span { color: #272138; }
 
-  .srm-shelves { display: grid; gap: 24px; }
-  .srm-shelf-item {
-    position: relative; border: 0; background: transparent; padding: 0 0 18px;
-    display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; align-items: center;
-    text-align: left; color: #231C22; cursor: pointer;
+  .rmob-mascot {
+    position: relative; border: 0; padding: 0; background: transparent;
+    width: min(64vw, 240px); cursor: pointer;
+    margin-top: -16px;
   }
-  .srm-shelf-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: multiply; display: block; }
-  .srm-shelf-copy { display: grid; gap: 4px; }
-  .srm-shelf-copy strong { font-family: var(--font-sc-display); font-weight: 500; font-size: 22px; line-height: 1.1; }
-  .srm-shelf-copy span { font-family: var(--font-sc-mono); font-size: 11px; color: #C23B65; }
-  .srm-plank {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 10px; border-radius: 3px;
-    background: linear-gradient(180deg, #E2BE9F 0%, #BF9271 100%);
-    box-shadow: 0 8px 14px -8px rgba(35, 28, 34, 0.25);
+  .rmob-mascot img {
+    width: 100%; height: auto; display: block;
+    animation: rm-breathe 4.6s ease-in-out infinite;
   }
-  .srm-note-btn {
-    border: 3px solid #D9B79C; background: #FFF9F5; border-radius: 6px; padding: 18px;
-    display: grid; gap: 4px; text-align: center; cursor: pointer; color: #231C22;
+  .rmob-mascot.is-bouncing img { animation: rm-boop 0.48s var(--sc-ease); }
+
+  .rmob-floor-line {
+    width: 68%; height: 2.5px; border-radius: 99px;
+    background: rgba(24, 20, 30, 0.14);
+    margin-top: -18px;
   }
-  .srm-note-btn em { font-family: var(--font-sc-display); font-size: 19px; }
-  .srm-note-btn span { font-family: var(--font-sc-mono); font-size: 10.5px; color: #C23B65; }
+  .room.is-night .rmob-floor-line { background: rgba(255, 255, 255, 0.16); }
+
+  .rmob-copy { display: grid; gap: 4px; max-width: 34ch; }
+  .rmob-copy h1 { margin: 0; font-family: var(--font-sc-display); font-size: 22px; font-weight: 600; }
+  .rmob-copy p { margin: 0; font-size: 13.5px; line-height: 1.45; opacity: 0.78; }
+
+  .rmob-dock {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #18141E;
+    box-shadow: 0 12px 30px -10px rgba(24, 20, 30, 0.22);
+  }
+  .rmob-dock__btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: #F4F2F5; color: #18141E;
+    display: grid; place-items: center; text-decoration: none; cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.16s ease;
+  }
+  .rmob-dock__btn.is-active { background: #FDE2E9; color: #C23B65; }
+  .rmob-dock__btn:active { transform: scale(0.92); }
+  .rmob-dock__sep { width: 1px; height: 22px; background: rgba(24, 20, 30, 0.14); margin: 0 2px; }
 }
 
-/* Transitions & Keyframes */
 .note-pop-enter-active, .note-pop-leave-active { transition: opacity 0.22s ease, transform 0.24s var(--sc-ease); }
 .note-pop-enter-from, .note-pop-leave-to { opacity: 0; transform: translate(-50%, 6px) scale(0.95); }
 .tip-fade-enter-active, .tip-fade-leave-active { transition: opacity 0.14s ease; }
 .tip-fade-enter-from, .tip-fade-leave-to { opacity: 0; }
-.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.26s ease; }
+.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.24s ease; }
 .modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
 
-@keyframes sr-drift { from { transform: translateX(-20%); } to { transform: translateX(380%); } }
-@keyframes sr-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
-@keyframes sr-pendulum { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
-@keyframes sr-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
-@keyframes sr-boop { 0% { scale: 1 1; } 30% { scale: 1.07 0.94; } 64% { scale: 0.97 1.03; } 100% { scale: 1 1; } }
-@keyframes sr-pop { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1); opacity: 0; } }
-@keyframes sr-flicker { 0%, 100% { opacity: 0.96; } 42% { opacity: 0.84; } 58% { opacity: 0.99; } 76% { opacity: 0.88; } }
-@keyframes sr-spin { to { transform: rotate(360deg); } }
-@keyframes sr-steam { 0% { transform: translateY(6px); opacity: 0; } 35% { opacity: 0.7; } 100% { transform: translateY(-18px); opacity: 0; } }
-@keyframes sr-twinkle { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes rm-breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes rm-boop { 0% { scale: 1 1; } 30% { scale: 1.08 0.92; } 64% { scale: 0.97 1.03; } 100% { scale: 1 1; } }
+@keyframes rm-pop { 0% { transform: translate(-50%, -50%) scale(0.35); opacity: 1; } 100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1); opacity: 0; } }
+@keyframes rm-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes rm-float { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sr-cloud, .sr-plant, .sr-clock__pendulum, .sr-obj, .sr-reel-glint, .sr-beam-cone, .st, .sr-proj-screen__frame { animation: none !important; }
-  .sr-stage { transition: none; }
+  .r-mascot img, .rmob-mascot img, .r-note { animation: none !important; }
+  .room-stage { transition: none; }
 }
-html[data-reduce-motion="on"] .sr-cloud,
-html[data-reduce-motion="on"] .sr-plant,
-html[data-reduce-motion="on"] .sr-clock__pendulum,
-html[data-reduce-motion="on"] .sr-obj,
-html[data-reduce-motion="on"] .sr-reel-glint,
-html[data-reduce-motion="on"] .sr-beam-cone,
-html[data-reduce-motion="on"] .st,
-html[data-reduce-motion="on"] .sr-proj-screen__frame { animation: none !important; }
+html[data-reduce-motion="on"] .r-mascot img,
+html[data-reduce-motion="on"] .rmob-mascot img,
+html[data-reduce-motion="on"] .r-note { animation: none !important; }
 </style>

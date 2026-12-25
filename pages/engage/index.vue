@@ -27,10 +27,10 @@ useSeoMeta({
       </div>
       <div class="en-head__art">
         <img
-          src="/art/art-labs.jpg"
-          alt="Watercolor illustration of pastel wooden stacking blocks, a brass magnifying glass over an optical disc, ivory tiles, and dried eucalyptus"
-          width="480"
-          height="360"
+          src="/art/art-labs.png"
+          alt="Illustration of pastel wooden stacking blocks, optical disc, and a brass magnifying glass"
+          width="948"
+          height="643"
         />
       </div>
     </section>

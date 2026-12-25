@@ -20,10 +20,10 @@ useSeoMeta({
       </div>
       <div class="em-head__art">
         <img
-          src="/art/art-rise.jpg"
-          alt="Watercolor illustration of translucent vellum layout cards, wooden ruler, mechanical pencil, and a curled golden snake"
-          width="480"
-          height="360"
+          src="/art/art-rise.png"
+          alt="Illustration of translucent vellum layout cards, wooden ruler, mechanical pencil, and a curled golden snake"
+          width="527"
+          height="459"
         />
       </div>
     </section>

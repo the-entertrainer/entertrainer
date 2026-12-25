@@ -2,9 +2,9 @@
 import { ENGAGE_ID_BLUEPRINTS } from '~/content/cogsci-storyline'
 
 const CARDS = [
-  { id: 'stack', name: 'Stack', href: '/engage/stack', meta: 'Timing & precision', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
-  { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Visual perception', line: 'Stare at the red dot for one minute. Then you will see colours that are not really there.' },
-  { id: 'mind-reader', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'Number logic', line: 'Think of a number from 10 to 99. We will show you the picture you are looking at.' }
+  { id: 'stack', num: '01', name: 'Stack', href: '/engage/stack', meta: 'Timing & precision', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
+  { id: 'afterimage', num: '02', name: 'Afterimage', href: '/engage/afterimage', meta: 'Visual perception', line: 'Stare at the red dot for one minute. Then you will see colours that are not really there.' },
+  { id: 'mind-reader', num: '03', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'Number logic', line: 'Think of a number from 10 to 99. We will show you the picture you are looking at.' }
 ]
 
 useSeoMeta({
@@ -24,170 +24,186 @@ onMounted(() => {
 
 <template>
   <div class="eng">
-    <div class="eng__wrap">
-      <header class="eng__head">
-        <p class="eng__kicker br-meta">Engage · 4 cognitive labs</p>
-        <h1 class="eng__title br-display">Play the mechanic, steal the insight</h1>
-        <p class="eng__intro">Each one takes about a minute in your browser. Play first, then adapt the underlying cognitive trick for your next course.</p>
-      </header>
+    <section class="eng-hero" aria-label="Engage cognitive labs">
+      <BrandAuroraField tone="cobalt" />
+      <div class="eng-hero__scrim" aria-hidden="true" />
+      <div class="eng-hero__inner">
+        <span class="eng-hero__kicker br-meta">03 · Engage · 4 Cognitive Labs</span>
+        <h1 class="eng-hero__title br-display">Play the mechanic.<br /><em>Steal the insight.</em></h1>
+        <p class="eng-hero__sub">Each interactive takes about a minute right in your browser. Feel the cognitive effect first, then adapt the blueprint for your next Articulate Storyline 360 course.</p>
+      </div>
+    </section>
 
-      <div class="eng__list">
-        <NuxtLink v-for="game in CARDS" :key="game.id" :to="game.href" class="eng__row">
-          <div class="eng__visual" aria-hidden="true">
-            <BrandMark :id="game.id" :size="80" />
+    <section class="eng-list-sec">
+      <div class="eng-list">
+        <NuxtLink v-for="game in CARDS" :key="game.id" :to="game.href" class="eng-row">
+          <div class="eng-row__num br-meta">{{ game.num }}</div>
+          <div class="eng-row__art" aria-hidden="true">
+            <BrandMark :id="game.id" :size="76" />
           </div>
-          <div class="eng__body">
-            <span class="eng__tag br-meta">{{ game.meta }}</span>
-            <h2 class="eng__name br-display">{{ game.name }}</h2>
-            <p class="eng__line">{{ game.line }}</p>
-            <div v-if="ENGAGE_ID_BLUEPRINTS[game.id]" class="eng__id-note">
-              <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS[game.id]!.cogPrinciple }}</p>
-              <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS[game.id]!.storylineTip }}</p>
+          <div class="eng-row__body">
+            <span class="eng-row__tag br-meta">{{ game.meta }}</span>
+            <h2 class="eng-row__name br-display">{{ game.name }}</h2>
+            <p class="eng-row__line">{{ game.line }}</p>
+            <div v-if="ENGAGE_ID_BLUEPRINTS[game.id]" class="eng-bp">
+              <div><span class="br-meta eng-bp__k">Science</span><p>{{ ENGAGE_ID_BLUEPRINTS[game.id]!.cogPrinciple }}</p></div>
+              <div><span class="br-meta eng-bp__k eng-bp__k--cobalt">Storyline 360</span><p>{{ ENGAGE_ID_BLUEPRINTS[game.id]!.storylineTip }}</p></div>
             </div>
-            <span class="eng__cta">
-              <span>Play {{ game.name }}</span>
-              <EdSignalIcon name="arrow" />
-            </span>
           </div>
+          <span class="eng-row__go br-meta">
+            <span>Play</span>
+            <EdSignalIcon name="arrow" />
+          </span>
         </NuxtLink>
 
-        <NuxtLink to="/engage/word-of-the-day" class="eng__row">
-          <div class="eng__visual eng__visual--wotd" aria-hidden="true">
-            <div class="eng__tiles">
-              <span class="eng__tile eng__tile--y">W</span>
-              <span class="eng__tile">O</span>
-              <span class="eng__tile eng__tile--y">D</span>
+        <NuxtLink to="/engage/word-of-the-day" class="eng-row">
+          <div class="eng-row__num br-meta">04</div>
+          <div class="eng-row__art" aria-hidden="true">
+            <div class="eng-tiles">
+              <span class="eng-tile eng-tile--y">W</span>
+              <span class="eng-tile">O</span>
+              <span class="eng-tile eng-tile--y">D</span>
             </div>
           </div>
-          <div class="eng__body">
-            <span class="eng__tag br-meta">{{ hydrated && solvedToday ? 'Solved today' : 'Daily recall' }}</span>
-            <h2 class="eng__name br-display">Word of the Day</h2>
-            <p class="eng__line">Put the letters in the right order to make today’s word. Use the clue to help you.</p>
-            <div class="eng__id-note">
-              <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.cogPrinciple }}</p>
-              <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.storylineTip }}</p>
+          <div class="eng-row__body">
+            <span class="eng-row__tag br-meta">{{ hydrated && solvedToday ? 'Solved today' : 'Daily recall' }}</span>
+            <h2 class="eng-row__name br-display">Word of the Day</h2>
+            <p class="eng-row__line">Put the letters in the right order to make today's word. Use the clue to help you.</p>
+            <div class="eng-bp">
+              <div><span class="br-meta eng-bp__k">Science</span><p>{{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.cogPrinciple }}</p></div>
+              <div><span class="br-meta eng-bp__k eng-bp__k--cobalt">Storyline 360</span><p>{{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.storylineTip }}</p></div>
             </div>
-            <span class="eng__cta">
-              <span>{{ hydrated && solvedToday ? 'See today’s word' : 'Play today’s word' }}</span>
-              <EdSignalIcon name="arrow" />
-            </span>
           </div>
+          <span class="eng-row__go br-meta">
+            <span>{{ hydrated && solvedToday ? 'View' : 'Play' }}</span>
+            <EdSignalIcon name="arrow" />
+          </span>
         </NuxtLink>
       </div>
 
-      <BrandEngage title="Engage · Entertrainer" prompt="Which game did you play? Tell us your score, or tell us what you saw." />
-    </div>
+      <div class="eng-feedback">
+        <BrandEngage title="Engage · Entertrainer" prompt="Which game did you play? Tell us your score, or tell us what you saw." />
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
 .eng {
-  min-height: calc(100dvh - 58px);
+  min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(20px, 3vw, 36px) var(--shell-gutter) 84px;
 }
 
-.eng__wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 28px; }
-
-.eng__head {
+.eng-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(320px, 46svh, 460px);
   display: grid;
-  gap: 10px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid var(--ink);
+  align-items: end;
+  background: #060812;
+  color: #f5f2ea;
+  padding: calc(96px + var(--safe-top, 0px)) clamp(18px, 4vw, 48px) clamp(38px, 5vw, 60px);
 }
-.eng__kicker { margin: 0; color: var(--accent-text); }
-.eng__title { font-size: clamp(34px, 6vw, 56px); margin: 0; line-height: 0.98; color: var(--ink); text-wrap: balance; }
-.eng__intro { margin: 0; color: var(--ink-soft); font: 400 16px/1.52 var(--font-ui); max-width: 56ch; }
-
-.eng__list { display: grid; }
-
-.eng__row {
+.eng-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 8, 18, 0.35) 0%, rgba(6, 8, 18, 0.85) 100%);
+  pointer-events: none;
+}
+.eng-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 20px;
-  align-items: start;
-  padding: 22px 6px;
+  gap: 12px;
+}
+.eng-hero__kicker { color: #78a6ff; font-size: 11px; }
+.eng-hero__title { margin: 0; font-size: clamp(36px, 6.2vw, 72px); line-height: 0.94; color: #ffffff; }
+.eng-hero__title em { font-style: italic; color: #ffd43b; }
+.eng-hero__sub { margin: 0; font: 400 clamp(15px, 1.7vw, 18px)/1.5 var(--font-ui); color: rgba(245, 242, 234, 0.82); max-width: 56ch; }
+
+.eng-list-sec {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 48px) clamp(64px, 8vw, 100px);
+  display: grid;
+  gap: 36px;
+}
+
+.eng-list { display: grid; }
+.eng-row {
+  display: grid;
+  grid-template-columns: 44px 160px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: clamp(24px, 3.5vw, 34px) 10px;
   border-bottom: 1px solid var(--line-strong);
   color: var(--ink);
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.18s ease, padding-inline 0.22s var(--br-ease);
+  transition: background-color 0.2s ease, padding-inline 0.22s var(--br-ease);
 }
-
-.eng__row:hover {
+.eng-row:hover {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  padding-inline: 12px;
+  padding-inline: 18px;
 }
-.eng__row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.eng-row__num { color: var(--accent-text); font-size: 11px; }
+.eng-row__art { display: grid; place-items: center; }
 
-.eng__visual {
-  aspect-ratio: 16 / 10;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  padding: 10px;
-}
-
-.eng__tiles { display: flex; gap: 8px; }
-.eng__tile {
-  width: 44px;
-  height: 48px;
+.eng-tiles { display: flex; gap: 6px; }
+.eng-tile {
+  width: 40px;
+  height: 46px;
   border-radius: 8px;
   border: 1.5px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
   display: grid;
   place-items: center;
-  font: 800 22px/1 var(--font-ui);
+  font: 800 20px/1 var(--font-ui);
 }
-.eng__tile--y { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-ink); }
+.eng-tile--y { background: var(--accent); color: #111114; border-color: #111114; }
 
-.eng__body { display: grid; gap: 7px; justify-items: start; }
-.eng__tag { color: var(--accent-text); font-size: 10.5px; }
-.eng__name { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.04; color: var(--ink); }
-.eng__line { margin: 0; font: 400 15px/1.5 var(--font-ui); color: var(--ink-soft); max-width: 56ch; }
+.eng-row__body { display: grid; gap: 8px; min-width: 0; }
+.eng-row__tag { color: var(--cobalt); font-size: 10.5px; }
+.eng-row__name { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 0.98; }
+.eng-row__line { margin: 0; font: 400 15px/1.5 var(--font-ui); color: var(--ink-soft); max-width: 58ch; }
 
-.eng__id-note {
-  border-left: 3px solid var(--cobalt);
-  background: color-mix(in srgb, var(--cobalt-soft) 55%, var(--surface));
-  border-radius: 0 10px 10px 0;
-  padding: 9px 12px;
+.eng-bp {
   display: grid;
-  gap: 3px;
-  margin: 4px 0;
-  max-width: 58ch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
 }
-.eng__id-note p { margin: 0; font: 400 13px/1.45 var(--font-ui); color: var(--ink-soft); }
-.eng__id-note strong { color: var(--ink); }
+.eng-bp__k { display: block; color: var(--accent-text); font-size: 9.5px; margin-bottom: 3px; }
+.eng-bp__k--cobalt { color: var(--cobalt); }
+.eng-bp p { margin: 0; font: 400 13px/1.45 var(--font-ui); color: var(--ink-soft); }
 
-.eng__cta {
+.eng-row__go {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: var(--r-pill);
+  border-radius: 999px;
   background: var(--accent);
-  color: var(--accent-ink);
-  font: 700 13.5px/1 var(--font-ui);
-  margin-top: 2px;
+  color: #111114;
+  font-weight: 700;
+  font-size: 11px;
 }
-.eng__cta :deep(.ps-icon) { width: 15px; height: 15px; }
+.eng-row__go :deep(.ps-icon) { width: 14px; height: 14px; }
 
-@media (max-width: 640px) {
-  .eng__row {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 18px 0;
-  }
-  .eng__row:hover { padding-inline: 0; }
+@media (max-width: 820px) {
+  .eng-row { grid-template-columns: 1fr; gap: 14px; padding: 24px 0; }
+  .eng-row:hover { padding-inline: 0; }
+  .eng-row__num { display: none; }
+  .eng-row__art { justify-items: start; }
+  .eng-bp { grid-template-columns: 1fr; }
+  .eng-row__go { justify-self: start; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .eng__row { transition: none; }
-}
-html[data-reduce-motion="on"] .eng__row { transition: none; }
 </style>

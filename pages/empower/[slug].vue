@@ -44,7 +44,7 @@ useSeoMeta({
   min-height: calc(100dvh - 58px);
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(20px, 3vw, 34px) var(--shell-gutter) 84px;
+  padding: calc(88px + var(--safe-top, 0px)) var(--shell-gutter) 84px;
 }
 
 .sk__wrap {

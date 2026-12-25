@@ -27,7 +27,10 @@ let shareTimer: ReturnType<typeof setTimeout> | undefined
 function selectEpisode(slug: string) {
   activeSlug.value = slug
   if (import.meta.client) {
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-reduce-motion') === 'on' ? 'auto' : 'smooth' })
+    const reduced =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.getAttribute('data-reduce-motion') === 'on'
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
 }
 
@@ -40,7 +43,7 @@ async function shareEpisode(slug: string, title: string) {
       return
     }
   } catch {
-    // user cancelled or share unsupported, fall through to clipboard
+    // cancelled or unsupported
   }
   try {
     await navigator.clipboard.writeText(url)
@@ -56,25 +59,23 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 </script>
 
 <template>
-  <div class="stream">
-    <div class="stream__wrap">
-      <!-- Featured Cinema Stage -->
-      <section class="stream__stage" aria-label="Now playing">
-        <div class="stream__head">
-          <div class="stream__head-left">
-            <span class="stream__series br-meta">Elevate · Mind Glitch</span>
-            <span class="stream__ep br-meta">EP {{ String(activeIndex + 1).padStart(2, '0') }}</span>
+  <div class="elv">
+    <section class="elv-hero" aria-label="Now playing">
+      <BrandAuroraField tone="solar" />
+      <div class="elv-hero__scrim" aria-hidden="true" />
+
+      <div class="elv-hero__inner">
+        <div class="elv-top">
+          <div class="elv-top__left">
+            <span class="br-meta elv-kicker">01 · Elevate · Mind Glitch Cinema</span>
+            <span class="br-meta elv-ep-tag">EP {{ String(activeIndex + 1).padStart(2, '0') }} · EN / हिन्दी</span>
           </div>
-          <div class="stream__actions">
-            <button
-              type="button"
-              class="stream__btn"
-              @click="shareEpisode(featured.slug, featured.title)"
-            >
+          <div class="elv-top__actions">
+            <button type="button" class="elv-btn" @click="shareEpisode(featured.slug, featured.title)">
               <EdSignalIcon name="share" />
               <span>{{ shareMsg || 'Share' }}</span>
             </button>
-            <NuxtLink :to="`/elevate/${featured.slug}`" class="stream__btn stream__btn--gold">
+            <NuxtLink :to="`/elevate/${featured.slug}`" class="elv-btn elv-btn--gold">
               <span>Episode page</span>
               <EdSignalIcon name="arrow" />
             </NuxtLink>
@@ -83,378 +84,252 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 
         <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
 
-        <div class="stream__meta">
-          <h1 class="stream__title br-display">{{ featured.title }}</h1>
-          <p class="stream__dek">{{ featured.dek }}</p>
+        <div class="elv-meta">
+          <h1 class="elv-title br-display">{{ featured.title }}</h1>
+          <p class="elv-dek">{{ featured.dek }}</p>
         </div>
 
-        <aside v-if="activeInsight" class="stream__id" aria-label="Instructional Design Playbook">
-          <div class="stream__id-col">
-            <span class="br-meta stream__id-k">Cognitive mechanism</span>
+        <aside v-if="activeInsight" class="elv-playbook" aria-label="Instructional Design Playbook">
+          <div class="elv-pb-col">
+            <span class="br-meta elv-pb-k">Cognitive mechanism</span>
             <p>{{ activeInsight.mechanism }}</p>
           </div>
-          <div class="stream__id-col">
-            <span class="br-meta stream__id-k">Course design rule</span>
+          <div class="elv-pb-col">
+            <span class="br-meta elv-pb-k">Course design rule</span>
             <p>{{ activeInsight.designRule }}</p>
           </div>
-          <div class="stream__id-col stream__id-col--sl">
-            <span class="br-meta stream__id-k stream__id-k--cobalt">Build in Storyline 360</span>
+          <div class="elv-pb-col">
+            <span class="br-meta elv-pb-k elv-pb-k--cobalt">Build in Storyline 360</span>
             <p>{{ activeInsight.storylineRecipe }}</p>
           </div>
         </aside>
-      </section>
+      </div>
+    </section>
 
-      <!-- Editorial Episode Index -->
-      <section class="stream__shelf" aria-label="Mind Glitch episodes">
-        <div class="stream__shelf-head">
-          <h2 class="stream__shelf-title br-display">All episodes</h2>
-          <span class="br-meta stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Shorts · EN / हिन्दी</span>
+    <section class="elv-shelf" aria-label="Mind Glitch episodes">
+      <div class="elv-shelf__inner">
+        <div class="elv-shelf__head">
+          <h2 class="elv-shelf__title br-display">All episodes</h2>
+          <span class="br-meta elv-shelf__count">{{ MIND_GLITCH_VIDEOS.length }} Shorts · Bilingual EN / हिन्दी</span>
         </div>
 
-        <div class="stream__list">
+        <div class="elv-grid">
           <article
             v-for="(v, idx) in MIND_GLITCH_VIDEOS"
             :key="v.slug"
-            class="stream__row"
+            class="elv-card"
             :class="{ 'is-active': v.slug === featured.slug }"
           >
-            <button
-              type="button"
-              class="stream__row-hit"
-              @click="selectEpisode(v.slug)"
-            >
-              <div class="stream__thumb">
-                <img :src="v.poster" :alt="v.title" width="320" height="180" loading="lazy" />
-                <span class="stream__dur br-meta">{{ v.tracks.en.duration }}</span>
+            <button type="button" class="elv-card__hit" @click="selectEpisode(v.slug)">
+              <div class="elv-card__thumb">
+                <img :src="v.poster" :alt="v.title" width="640" height="360" loading="lazy" />
+                <span class="elv-card__dur br-meta">{{ v.tracks.en.duration }}</span>
               </div>
-              <div class="stream__row-body">
-                <span class="stream__row-num br-meta">
+              <div class="elv-card__body">
+                <span class="br-meta elv-card__num">
                   EP {{ String(idx + 1).padStart(2, '0') }}{{ v.slug === featured.slug ? ' · Playing' : '' }}
                 </span>
-                <h3 class="stream__row-title">{{ v.title }}</h3>
-                <p class="stream__row-dek">{{ v.dek }}</p>
+                <h3 class="elv-card__title br-display">{{ v.title }}</h3>
+                <p class="elv-card__dek">{{ v.dek }}</p>
               </div>
             </button>
-            <div class="stream__row-foot">
-              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__row-link br-meta">
-                <span>Open page</span>
+            <div class="elv-card__foot">
+              <NuxtLink :to="`/elevate/${v.slug}`" class="elv-card__link br-meta">
+                <span>Open playbook</span>
                 <EdSignalIcon name="arrow" />
               </NuxtLink>
-              <button
-                type="button"
-                class="stream__row-share br-meta"
-                @click="shareEpisode(v.slug, v.title)"
-              >
+              <button type="button" class="elv-card__share br-meta" @click="shareEpisode(v.slug, v.title)">
                 Share
               </button>
             </div>
           </article>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.stream {
-  min-height: calc(100dvh - 58px);
-  background: var(--paper);
-  color: var(--ink);
-  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) 84px;
+.elv {
+  background: #060608;
+  color: #f5f2ea;
+  min-height: 100dvh;
 }
 
-.stream__wrap {
-  max-width: 980px;
+.elv-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(88px + var(--safe-top, 0px)) clamp(16px, 4vw, 48px) clamp(44px, 6vw, 72px);
+}
+.elv-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 6, 8, 0.56) 0%, rgba(6, 6, 8, 0.78) 65%, #060608 100%);
+  pointer-events: none;
+}
+.elv-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  gap: clamp(28px, 4vw, 44px);
+  gap: clamp(18px, 3vw, 28px);
 }
 
-.stream__stage {
-  display: grid;
-  gap: 14px;
-}
-
-.stream__head {
+.elv-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-}
-
-.stream__head-left {
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
-
-.stream__series {
-  color: var(--accent-text);
-  font-size: 11px;
+.elv-top__left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.elv-kicker { color: #ffd43b; font-size: 11px; }
+.elv-ep-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 10px;
 }
-
-.stream__ep {
-  padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--line-strong);
-  color: var(--ink-soft);
-  font-size: 10.5px;
-}
-
-.stream__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.stream__btn {
+.elv-top__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.elv-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  padding: 0 15px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-  color: var(--ink);
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  color: #f5f2ea;
   font: 700 13px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--br-ease);
 }
+.elv-btn :deep(.ps-icon) { width: 15px; height: 15px; }
+.elv-btn--gold { background: #ffd43b; color: #111114; border-color: #ffd43b; }
 
-.stream__btn :deep(.ps-icon) { width: 15px; height: 15px; }
-.stream__btn:hover { border-color: var(--ink); background: var(--surface); }
+.elv-meta { display: grid; gap: 8px; }
+.elv-title { margin: 0; font-size: clamp(28px, 5vw, 56px); line-height: 0.98; color: #ffffff; }
+.elv-dek { margin: 0; font: 400 clamp(15px, 1.8vw, 18px)/1.52 var(--font-ui); color: rgba(245, 242, 234, 0.78); max-width: 66ch; }
 
-.stream__btn--gold {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-}
-.stream__btn--gold:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: var(--accent-ink);
-}
-
-.stream__meta {
-  display: grid;
-  gap: 8px;
-  padding-top: 2px;
-}
-
-.stream__title {
-  margin: 0;
-  font-size: clamp(30px, 5vw, 48px);
-  line-height: 1.01;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.stream__dek {
-  margin: 0;
-  font: 400 16px/1.52 var(--font-ui);
-  color: var(--ink-soft);
-  max-width: 60ch;
-}
-
-.stream__id {
+.elv-playbook {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: 6px;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
-@media (max-width: 760px) { .stream__id { grid-template-columns: 1fr; } }
-
-.stream__id-col {
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--line-strong);
+.elv-pb-col {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 14, 18, 0.65);
+  backdrop-filter: blur(14px);
   display: grid;
   gap: 6px;
-  align-content: start;
 }
-.stream__id-col--sl {
-  border-left: 3px solid var(--cobalt);
-  background: color-mix(in srgb, var(--cobalt-soft) 60%, var(--surface-elevated));
-}
-.stream__id-k { color: var(--accent-text); font-size: 10px; }
-.stream__id-k--cobalt { color: var(--cobalt); }
-.stream__id-col p { margin: 0; font: 400 13.5px/1.48 var(--font-ui); color: var(--ink-soft); }
+.elv-pb-k { color: #ffd43b; font-size: 10px; }
+.elv-pb-k--cobalt { color: #759bff; }
+.elv-pb-col p { margin: 0; font: 400 14px/1.5 var(--font-ui); color: rgba(245, 242, 234, 0.86); }
 
-.stream__shelf {
-  display: grid;
-  gap: 0;
+.elv-shelf {
+  padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 48px) clamp(64px, 8vw, 104px);
 }
-
-.stream__shelf-head {
+.elv-shelf__inner { max-width: 1200px; margin: 0 auto; display: grid; gap: 24px; }
+.elv-shelf__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 8px 12px;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 10px;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
+.elv-shelf__title { margin: 0; font-size: clamp(24px, 3.6vw, 36px); }
+.elv-shelf__count { color: rgba(245, 242, 234, 0.6); font-size: 10.5px; }
 
-.stream__shelf-title {
-  margin: 0;
-  font-size: clamp(22px, 3.2vw, 28px);
-  color: var(--ink);
-}
-
-.stream__shelf-count {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.stream__list {
+.elv-grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
-
-.stream__row {
-  position: relative;
-  border-bottom: 1px solid var(--line-strong);
-  padding: 16px 0 8px;
-  display: grid;
-  gap: 6px;
-  transition: background-color 0.2s ease;
+.elv-card {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, transform 0.22s var(--br-ease);
 }
+.elv-card:hover { border-color: rgba(255, 212, 59, 0.65); transform: translateY(-3px); }
+.elv-card.is-active { border-color: #ffd43b; }
 
-.stream__row.is-active {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  padding-inline: 12px;
-  margin-inline: -12px;
-  border-bottom-color: var(--ink);
-}
-
-.stream__row.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--accent);
-}
-
-.stream__row-hit {
+.elv-card__hit {
   border: 0;
+  padding: 0;
   background: transparent;
   color: inherit;
-  padding: 0;
   text-align: left;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 16px;
-  align-items: start;
 }
-
-.stream__row-hit:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.stream__thumb {
+.elv-card__thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  background: var(--surface-sunken);
-  border: 1px solid var(--line);
   overflow: hidden;
+  background: #121216;
 }
-
-.stream__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.stream__dur {
+.elv-card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.55s var(--br-ease); }
+.elv-card:hover .elv-card__thumb img { transform: scale(1.05); }
+.elv-card__dur {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 3px 7px;
-  border-radius: 5px;
-  background: rgba(22, 22, 24, 0.86);
-  color: #FFFFFF;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(6, 6, 8, 0.8);
+  color: #f5f2ea;
   font-size: 10px;
 }
+.elv-card__body { padding: 16px 18px 10px; display: grid; gap: 6px; }
+.elv-card__num { color: #ffd43b; font-size: 10px; }
+.elv-card__title { margin: 0; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.06; color: #ffffff; }
+.elv-card__dek { margin: 0; font: 400 14px/1.48 var(--font-ui); color: rgba(245, 242, 234, 0.72); }
 
-.stream__row-body {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-
-.stream__row-num {
-  color: var(--accent-text);
-  font-size: 10.5px;
-}
-
-.stream__row-title {
-  margin: 0;
-  font: 700 clamp(19px, 2.8vw, 24px)/1.12 var(--font-display);
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-
-.stream__row-dek {
-  margin: 0;
-  font: 400 14.5px/1.48 var(--font-ui);
-  color: var(--ink-soft);
-  max-width: 58ch;
-}
-
-.stream__row-foot {
+.elv-card__foot {
+  margin-top: auto;
+  padding: 10px 18px 14px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding-left: 216px;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-
-.stream__row-link {
+.elv-card__link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  color: var(--ink);
+  color: #ffd43b;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 10.5px;
+  min-height: 36px;
 }
-.stream__row-link :deep(.ps-icon) { width: 14px; height: 14px; }
-.stream__row-link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
-
-.stream__row-share {
+.elv-card__link :deep(.ps-icon) { width: 14px; height: 14px; }
+.elv-card__share {
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: rgba(245, 242, 234, 0.68);
   cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 4px;
-  font-size: 11px;
-}
-.stream__row-share:hover { color: var(--ink); }
-
-@media (max-width: 680px) {
-  .stream__row-hit {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .stream__row-foot {
-    padding-left: 0;
-  }
+  min-height: 36px;
+  font-size: 10.5px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stream__btn, .stream__row { transition: none; }
+@media (max-width: 820px) {
+  .elv-playbook { grid-template-columns: 1fr; }
+  .elv-grid { grid-template-columns: 1fr; }
 }
-html[data-reduce-motion="on"] .stream__btn,
-html[data-reduce-motion="on"] .stream__row { transition: none; }
 </style>

@@ -26,7 +26,7 @@ export const LLM_SKILLS: LlmSkill[] = [
     starterPrompt: 'Adopt the storyline-architect skill from https://www.entertrainer.in/skills/storyline-architect/SKILL.md to turn a learning objective into an Articulate Storyline 360 slide blueprint grounded in cognitive psychology, complete with variable maps, accessible triggers, and copy-paste GSAP + GetPlayer() JavaScript. First ask me the four quick context questions.',
     preview: {
       kind: 'diff',
-      thumbGif: '/skills/master-chief/thumb.gif',
+      thumbGif: '/skills/storyline-architect/thumb.svg',
       beforeText: 'Slide 12: Read 6 bullet points on Cognitive Load Theory, then click Next to take a 3-question multiple-choice quiz.',
       afterText: 'Interactive Chunk Dial: Adjust items from 1 to 9, feel working memory overload in real time, then compare your prediction vs score with GSAP.'
     }

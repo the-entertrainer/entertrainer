@@ -1,6 +1,6 @@
 # Entertrainer
 
-Naveen Jose’s publication site: **Elevate** (essays), **Empower** (tools), **Engage** (games), and immersive learning routes. Built with [Nuxt 3](https://nuxt.com/), deployed on Vercel.
+Kinetic cognitive science labs, bilingual *Mind Glitch* psychology shorts, Articulate Storyline 360 GSAP blueprints, portable AI skills, and one-minute perception games. Built with [Nuxt 3](https://nuxt.com/), Three.js, and GSAP.
 
 ## Quick start
 
@@ -9,9 +9,7 @@ npm ci
 NUXT_TELEMETRY_DISABLED=1 npm run dev
 ```
 
-Open `http://localhost:3000`. Health check: `GET /api/ping` → `{"ok":true}`.
-
-Copy [`.env.example`](.env.example) to `.env` only when testing compose, newsletter, or other API-backed flows.
+Open `http://localhost:3000`. Health check: `GET /api/ping` returns `{"ok":true}`.
 
 ## Scripts
 
@@ -19,11 +17,11 @@ Copy [`.env.example`](.env.example) to `.env` only when testing compose, newslet
 | --- | --- |
 | `npm run dev` | Local development server |
 | `npm run build` | Production build (same as CI) |
-| `npm run check` | Policy scripts + Dialogue smoke test |
-| `npm run smoke:dialogue` | Node-only Dialogue export smoke test |
+| `npm run check` | Paper Signal compliance check |
+| `npm run smoke:routes` | Playwright route and responsive smoke check |
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full maintenance workflow.
+## Brand & architecture
 
-## Agent / editorial guidance
-
-Elevate explain posts: [`AGENTS.md`](AGENTS.md) and [Humanize Elevate](.agents/skills/humanize-elevate/SKILL.md).
+- Brand tokens, coiled snake mark, and route map: [`DESIGN.md`](DESIGN.md)
+- Canonical logo vector and colors: [`utils/brandMark.ts`](utils/brandMark.ts)
+- Contributor rules: [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md)

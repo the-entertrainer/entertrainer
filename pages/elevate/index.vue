@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
+import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
 
 const route = useRoute()
 
@@ -18,6 +19,7 @@ const activeSlug = ref<string>(
 
 const featured = computed(() => getElevateVideo(activeSlug.value) ?? MIND_GLITCH_VIDEOS[0]!)
 const activeIndex = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
+const activeInsight = computed(() => ELEVATE_ID_INSIGHTS[featured.value.slug])
 
 const shareMsg = ref('')
 let shareTimer: ReturnType<typeof setTimeout> | undefined
@@ -85,6 +87,21 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
           <h1 class="stream__title br-display">{{ featured.title }}</h1>
           <p class="stream__dek">{{ featured.dek }}</p>
         </div>
+
+        <aside v-if="activeInsight" class="stream__id" aria-label="Instructional Design Playbook">
+          <div class="stream__id-col">
+            <span class="br-meta stream__id-k">Cognitive mechanism</span>
+            <p>{{ activeInsight.mechanism }}</p>
+          </div>
+          <div class="stream__id-col">
+            <span class="br-meta stream__id-k">Course design rule</span>
+            <p>{{ activeInsight.designRule }}</p>
+          </div>
+          <div class="stream__id-col stream__id-col--sl">
+            <span class="br-meta stream__id-k stream__id-k--cobalt">Build in Storyline 360</span>
+            <p>{{ activeInsight.storylineRecipe }}</p>
+          </div>
+        </aside>
       </section>
 
       <!-- Editorial Episode Index -->
@@ -241,6 +258,31 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   color: var(--ink-soft);
   max-width: 60ch;
 }
+
+.stream__id {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 6px;
+}
+@media (max-width: 760px) { .stream__id { grid-template-columns: 1fr; } }
+
+.stream__id-col {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.stream__id-col--sl {
+  border-left: 3px solid var(--cobalt);
+  background: color-mix(in srgb, var(--cobalt-soft) 60%, var(--surface-elevated));
+}
+.stream__id-k { color: var(--accent-text); font-size: 10px; }
+.stream__id-k--cobalt { color: var(--cobalt); }
+.stream__id-col p { margin: 0; font: 400 13.5px/1.48 var(--font-ui); color: var(--ink-soft); }
 
 .stream__shelf {
   display: grid;

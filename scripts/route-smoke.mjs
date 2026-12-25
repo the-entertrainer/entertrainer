@@ -28,66 +28,42 @@ const noShots = args.includes('--no-shots')
 const onlyArg = args.find(a => a.startsWith('--only='))
 const only = onlyArg ? onlyArg.slice(7).split(',') : null
 
-const ESSAYS = [
-  'jamais-vu-why-words-stop-meaning-anything',
-  'one-equals-two-lets-break-maths',
-  'tajjalan',
-  'the-midpoint-of-your-life-isnt-40-its-18',
-  'what-each-sacred-frequency-is-for',
-  'why-isnt-the-moon-moonly',
-  'you-are-absolutely-right',
-  'you-are-not-lazy-you-are-helping-the-universe-extend-its-life',
-  'you-only-find-out-when-you-have-to-explain-it',
-  'your-mouth-can-be-sure-for-reasons-your-eyes-never-had'
+const EPISODES = [
+  'mind-glitch-zeigarnik-effect',
+  'mind-glitch-bamboo-principle',
+  'mind-glitch-dunning-kruger',
+  'mind-glitch-spotlight-effect',
+  'mind-glitch-sunk-cost-fallacy'
+]
+
+const SKILLS = [
+  'storyline-architect',
+  'skeetch-explains',
+  'mythos-director',
+  'elevate-explainer',
+  'master-chief'
 ]
 
 /** [path, expected status, expected final path (for redirects)] */
 const ROUTES = [
   ['/', 200],
   ['/elevate', 200],
-  ...ESSAYS.map(s => [`/elevate/${s}`, 200]),
+  ...EPISODES.map(s => [`/elevate/${s}`, 200]),
   ['/empower', 200],
+  ...SKILLS.map(s => [`/empower/${s}`, 200]),
   ['/engage', 200],
-  ['/about', 200],
-  ['/colophon', 200],
-  ['/lessons', 200],
-  ['/lab', 200],
-  ['/compose', 200],
-  ['/tools/easymcq', 200],
-  ['/tools/better-emails', 200],
-  ['/tools/cadence', 200],
-  ['/tools/storygen', 200],
-  ['/downloads/templates', 200],
-  ['/dialogue/', 200],
-  ['/dialogue/library', 200],
-  ['/lab/g01', 200],
-  ['/lab/g15', 200],
-  ['/glass-lab', 200],
-  ['/my-work/strong', 200],
-  ['/my-work/sewa-chronicles', 200],
-  ['/courses/ai-atlas', 200],
-  ['/instructional-design', 200],
-  ['/empower/aim', 200],
-  ['/empower/plain', 200],
-  ['/empower/cue', 200],
-  ['/engage/ladder', 200],
-  ['/engage/pairs', 200],
-  ['/engage/steps', 200],
   ['/engage/stack', 200],
+  ['/engage/word-of-the-day', 200],
+  ['/engage/afterimage', 200],
   ['/engage/read-my-mind', 200],
-  ['/engage/astroclock', 200],
-  ['/engage/whatto', 200],
   // Redirects
-  ['/my-work', 200, '/about'],
-  ['/downloads', 200, '/'],
   ['/blogs', 200, '/elevate'],
   ['/tools', 200, '/empower'],
   ['/games', 200, '/engage'],
   ['/engage/squash', 200, '/engage'],
-  ['/tools/training-cal-gen', 200, '/tools/cadence'],
-  ['/elevate/the-sacred-frequencies-are-not-a-scale', 200, '/elevate/what-each-sacred-frequency-is-for'],
   // Expected 404s
-  ['/tools/not-a-tool', 404],
+  ['/empower/not-a-skill', 404],
+  ['/elevate/not-an-episode', 404],
   ['/this-page-does-not-exist', 404]
 ]
 

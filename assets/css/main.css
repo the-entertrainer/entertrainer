@@ -17,133 +17,133 @@
 
 :root,
 [data-theme="light"] {
-  /* A real neutral ramp, not three greys invented per component. */
-  --gray-50:   #FAFAFA;
-  --gray-100:  #F4F4F5;
-  --gray-200:  #EAEAEC;
-  --gray-300:  #DCDCE0;
-  --gray-400:  #A9A9B1;
-  --gray-500:  #69696F;   /* the lightest grey that still clears 4.5:1 as text on white/cream */
-  --gray-600:  #55555C;
-  --gray-700:  #3A3A40;
-  --gray-800:  #26262A;
-  --gray-900:  #161618;
-  --gray-1000: #0A0A0B;
+  --gray-50:   #FAF9F5;
+  --gray-100:  #F1EFE8;
+  --gray-200:  #E5E2D9;
+  --gray-300:  #D5D1C7;
+  --gray-400:  #A1A1A9;
+  --gray-500:  #66666E;
+  --gray-600:  #505058;
+  --gray-700:  #35353B;
+  --gray-800:  #202025;
+  --gray-900:  #111114;
+  --gray-1000: #09090B;
 
-  /* Light ground: white paper with calm neutral surfaces. */
-  --paper:            #FFFFFF;
-  --paper-2:          #F6F6F7;
-  --paper-3:          #ECECEF;
-  --surface:          #F6F6F7;
+  --paper:            #FAF9F5;
+  --paper-2:          #F1EFE8;
+  --paper-3:          #E6E3DA;
+  --surface:          #F1EFE8;
   --surface-elevated: #FFFFFF;
-  --surface-sunken:   #ECECEF;
-  --ink:              #161618;
-  --ink-soft:         #43434A;
-  --muted:            #5C5C64;
-  --line:             rgba(22, 22, 24, 0.11);
-  --line-strong:      rgba(22, 22, 24, 0.22);
-  --shadow-card:      0 10px 30px -18px rgba(22, 22, 24, 0.18);
-  --shadow-card-hover:0 18px 42px -18px rgba(22, 22, 24, 0.26);
-  --shadow-overlay:   0 24px 64px -20px rgba(22, 22, 24, 0.28);
-  --backdrop:         rgba(16, 16, 18, 0.48);
+  --surface-sunken:   #E6E3DA;
+  --ink:              #111114;
+  --ink-soft:         #3E3E46;
+  --muted:            #5B5B64;
+  --line:             rgba(17, 17, 20, 0.12);
+  --line-strong:      rgba(17, 17, 20, 0.24);
+  --shadow-card:      0 10px 30px -18px rgba(17, 17, 20, 0.14);
+  --shadow-card-hover:0 18px 42px -18px rgba(17, 17, 20, 0.22);
+  --shadow-overlay:   0 24px 64px -20px rgba(17, 17, 20, 0.28);
+  --backdrop:         rgba(9, 9, 11, 0.56);
 
-  /* Brand accents. #FFD43B is always a fill paired with #161618 ink;
-     --accent-text is #8A6500 (5.3:1 on white) for yellow-family text. */
+  /* Brand accents: Solar Gold #FFD43B (fill paired with #111114 ink),
+     AA yellow text #855E00, Blueprint Cobalt #2E5BFF, Signal Ember #FF4D2A. */
   --accent: #FFD43B;
-  --accent-strong: #EAB900;
+  --accent-strong: #F2BC00;
   --accent-soft: #FFF4C2;
-  --accent-ink: #161618;
-  --accent-text: #8A6500;
+  --accent-ink: #111114;
+  --accent-text: #855E00;
+  --cobalt: #2E5BFF;
+  --cobalt-soft: rgba(46, 91, 255, 0.1);
+  --ember: #FF4D2A;
   --on-danger: #FFFFFF;
-  --blue:   var(--accent);
-  --violet: var(--accent);
-  --red:    #E02D18;
-  --green:  #1FD07A;
+  --blue:   var(--cobalt);
+  --violet: var(--cobalt);
+  --red:    #D93018;
+  --green:  #159957;
   --purple: var(--accent);
   --yellow: var(--accent);
-  --cyan:   #22B8D8;
+  --cyan:   var(--cobalt);
 
-  /* Paper Signal aliases */
-  --cobalt: var(--accent);
   --signal-field: #FFF3B8;
   --signal-sheet: #F0E08A;
-  --signal-cobalt: var(--accent-text);
-  --signal-rule: #161618;
+  --signal-cobalt: var(--cobalt);
+  --signal-rule: #111114;
 
-  --on-blue:   var(--accent-ink);
+  --on-blue:   #FFFFFF;
   --on-red:    #FFFFFF;
-  --on-green:  #161618;
+  --on-green:  #FFFFFF;
   --on-purple: var(--accent-ink);
   --on-yellow: var(--accent-ink);
-  --on-cyan:   #161618;
+  --on-cyan:   #FFFFFF;
 
   --selection: var(--accent);
-  --on-selection: #161618;
-  --focus: #161618;
-  --danger: #C0392B;
+  --on-selection: #111114;
+  --focus: #111114;
+  --danger: #D93018;
 
   color-scheme: light;
 }
 
-/* Dark ground: deep charcoal paper with lifted layered surfaces. */
 [data-theme="dark"] {
-  --gray-50:   #101012;
-  --gray-100:  #141417;
-  --gray-200:  #1E1E23;
-  --gray-300:  #2C2C31;
-  --gray-400:  #4A4A52;
+  --gray-50:   #0E0E11;
+  --gray-100:  #121216;
+  --gray-200:  #1C1C22;
+  --gray-300:  #2B2B33;
+  --gray-400:  #4C4C56;
   --gray-500:  #9696A0;
   --gray-600:  #B5B5BE;
   --gray-700:  #CFCFD6;
   --gray-800:  #E5E5EA;
-  --gray-900:  #F4F2EC;
+  --gray-900:  #F5F2EA;
   --gray-1000: #FFFFFF;
 
-  --paper:            #0B0B0C;
-  --paper-2:          #141417;
-  --paper-3:          #1E1E23;
-  --surface:          #141417;
-  --surface-elevated: #1A1A1F;
-  --surface-sunken:   #070709;
-  --ink:              #F4F2EC;
-  --ink-soft:         #CCCAC2;
-  --muted:            #A1A1AA;
-  --line:             rgba(244, 242, 236, 0.13);
-  --line-strong:      rgba(244, 242, 236, 0.25);
+  --paper:            #09090B;
+  --paper-2:          #121216;
+  --paper-3:          #1B1B21;
+  --surface:          #121216;
+  --surface-elevated: #17171C;
+  --surface-sunken:   #050507;
+  --ink:              #F5F2EA;
+  --ink-soft:         #CECCC4;
+  --muted:            #9E9EA8;
+  --line:             rgba(245, 242, 234, 0.13);
+  --line-strong:      rgba(245, 242, 234, 0.25);
   --shadow-card:      0 14px 38px -18px rgba(0, 0, 0, 0.65);
   --shadow-card-hover:0 22px 48px -18px rgba(0, 0, 0, 0.8);
   --shadow-overlay:   0 28px 72px -18px rgba(0, 0, 0, 0.78);
-  --backdrop:         rgba(0, 0, 0, 0.68);
+  --backdrop:         rgba(0, 0, 0, 0.72);
 
   --accent: #FFD43B;
   --accent-strong: #FFE270;
   --accent-soft: #3B3008;
-  --accent-ink: #161618;
+  --accent-ink: #111114;
   --accent-text: #FFD43B;
-  --on-danger: #161618;
-  --blue:   var(--accent);
-  --violet: var(--accent);
+  --cobalt: #759BFF;
+  --cobalt-soft: rgba(117, 155, 255, 0.14);
+  --ember: #FF6347;
+  --on-danger: #111114;
+  --blue:   var(--cobalt);
+  --violet: var(--cobalt);
   --red:    #FF6B55;
   --green:  #2AD98A;
   --purple: var(--accent);
   --yellow: var(--accent);
-  --cyan:   #38C6E8;
+  --cyan:   var(--cobalt);
 
-  --cobalt: var(--accent);
   --signal-field: #2D260C;
   --signal-sheet: #483B11;
-  --signal-cobalt: var(--accent-text);
-  --signal-rule: #F4F2EC;
+  --signal-cobalt: var(--cobalt);
+  --signal-rule: #F5F2EA;
 
-  --on-blue:   #161618;
-  --on-red:    #161618;
-  --on-green:  #161618;
-  --on-purple: #161618;
-  --on-yellow: #161618;
-  --on-cyan:   #161618;
+  --on-blue:   #09090B;
+  --on-red:    #09090B;
+  --on-green:  #09090B;
+  --on-purple: #111114;
+  --on-yellow: #111114;
+  --on-cyan:   #09090B;
 
   --selection: var(--accent);
-  --on-selection: #161618;
+  --on-selection: #111114;
   --focus: var(--accent);
   --danger: #FF8A7A;
 

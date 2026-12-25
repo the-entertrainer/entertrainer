@@ -1,55 +1,100 @@
 /**
- * Renders public/og-card.png / og-card-2026*.png — 1200×630 share cards.
- * Right: the spiral-e snake logo (art read from public/favicon.svg), ink on
- * cream with yellow scales, matching the light-theme wordmark.
- *   node scripts/build-og-card.mjs /path/to/ttf-dir
+ * Generates public/og-card-2026d.png (1200x630) from utils/brandMark.ts.
+ * Usage: node scripts/build-og-card.mjs
  */
+import { writeFileSync } from 'node:fs'
+import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { BRAND_NAME, BRAND_PALETTE, buildSnakeIconSvg } from '../utils/brandMark.ts'
 
-const FONT_DIR = process.argv[2]
-if (!FONT_DIR || !existsSync(FONT_DIR)) {
-  console.error('Usage: node scripts/build-og-card.mjs <dir with Fraunces, Archivo, IBM Plex Mono TTFs>')
-  process.exit(1)
+async function loadFont(family, weight) {
+  const css = await fetch(
+    `https://fonts.googleapis.com/css2?family=${family}:wght@${weight}&display=swap`,
+    { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EntertrainerOG/1.0)' } }
+  ).then((r) => r.text())
+  const url = [...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].at(-1)?.[1]
+  if (!url) throw new Error(`Font URL missing for ${family} ${weight}`)
+  return fetch(url).then((r) => r.arrayBuffer())
 }
 
-const PAPER = '#F7F1E4'
-const INK = '#15120F'
-const YELLOW = '#FFD43B'
-const W = 1200
-const H = 630
+const [regular, bold, extrabold, display] = await Promise.all([
+  loadFont('Archivo', 400),
+  loadFont('Archivo', 700),
+  loadFont('Archivo', 800),
+  loadFont('Fraunces', 700)
+])
 
+const logoUri = `data:image/svg+xml;base64,${Buffer.from(
+  buildSnakeIconSvg({ bg: BRAND_PALETTE.ink, body: BRAND_PALETTE.solar, accent: BRAND_PALETTE.ink, ember: BRAND_PALETTE.ember })
+).toString('base64')}`
 
-/* Snake art verbatim from the favicon, recoloured ink/yellow for cream.
-   Art bounds in the 240 box are roughly x 24–198, y 28–214 (centre ~111,121);
-   scaled 1.9x and centred on (980, 315). */
-const favicon = readFileSync('public/favicon.svg', 'utf8')
-const snake = favicon.split('</style>')[1].replace('</svg>', '')
-  .replace(/<rect[^/]*\/>/, '')
-  .replaceAll('class="sn-body"', `fill="${INK}"`)
-  .replaceAll('class="sn-scale"', `fill="${YELLOW}"`)
-  .replaceAll('class="sn-eye"', `fill="${YELLOW}"`)
-const logoMark = `<g transform="translate(769 85) scale(1.9)">${snake}</g>`
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect width="${W}" height="${H}" fill="${PAPER}"/>
-  ${logoMark}
-  <rect x="68" y="52" width="72" height="6" fill="${YELLOW}"/>
-  <text x="68" y="118" font-family="Fraunces" font-weight="700" font-size="48" fill="${INK}">entertrainer</text>
-  <text x="68" y="250" font-family="Fraunces" font-weight="700" font-size="88" fill="${INK}">Elevate.</text>
-  <rect x="68" y="262" width="110" height="4" fill="${YELLOW}"/>
-  <text x="68" y="344" font-family="Fraunces" font-weight="700" font-size="88" fill="${INK}">Empower.</text>
-  <text x="68" y="438" font-family="Fraunces" font-weight="700" font-size="88" fill="${INK}">Engage.</text>
-  <text x="68" y="512" font-family="Archivo" font-weight="400" font-size="24" fill="${INK}">by Naveen Jose</text>
-  <text x="68" y="576" font-family="IBM Plex Mono" font-weight="600" font-size="20" fill="${INK}">entertrainer.in</text>
-</svg>`
-
-const png = new Resvg(svg, {
-  fitTo: { mode: 'width', value: W },
-  font: { fontDirs: [FONT_DIR], loadSystemFonts: false, defaultFontFamily: 'Archivo' }
-}).render().asPng()
-
-for (const name of ['og-card.png', 'og-card-2026.png', 'og-card-2026b.png', 'og-card-2026c.png', 'og-card-2026d.png']) {
-  writeFileSync(`public/${name}`, png)
+const el = (tag, style, ...children) => {
+  const content = children.filter(Boolean)
+  return {
+    type: tag,
+    props: {
+      style: { display: 'flex', ...style },
+      children: content.length === 1 ? content[0] : content
+    }
+  }
 }
-console.log('wrote og cards', png.length)
+
+const tree = el(
+  'div',
+  {
+    width: 1200,
+    height: 630,
+    padding: '52px 60px',
+    backgroundColor: BRAND_PALETTE.obsidian,
+    color: BRAND_PALETTE.inkLight,
+    fontFamily: 'Archivo',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    position: 'relative'
+  },
+  el('div', { position: 'absolute', right: -170, bottom: -230, width: 620, height: 620, borderRadius: 999, backgroundColor: BRAND_PALETTE.solar }),
+  el(
+    'div',
+    {
+      width: '100%',
+      justifyContent: 'space-between',
+      borderTop: `4px solid ${BRAND_PALETTE.solar}`,
+      paddingTop: 14,
+      fontSize: 17,
+      fontWeight: 700,
+      letterSpacing: '0.14em',
+      textTransform: 'uppercase'
+    },
+    el('div', { color: BRAND_PALETTE.solar }, 'ENTERTRAINER'),
+    el('div', { color: '#A1A1AA' }, 'Cognitive Science · Storyline 360')
+  ),
+  el(
+    'div',
+    { flexDirection: 'column', maxWidth: 880, gap: 20 },
+    el('div', { fontFamily: 'Fraunces', fontSize: 78, fontWeight: 700, lineHeight: 0.96, letterSpacing: '-0.04em' }, 'Where learning science starts moving.'),
+    el('div', { fontSize: 26, lineHeight: 1.38, color: '#D4D2CA', maxWidth: 740 }, 'Mind Glitch psychology shorts, Articulate Storyline 360 blueprints, AI skills, and one-minute labs.')
+  ),
+  el(
+    'div',
+    { width: '100%', alignItems: 'center', gap: 14 },
+    { type: 'img', props: { src: logoUri, width: 44, height: 44, style: { borderRadius: 10 } } },
+    el('div', { fontFamily: 'Archivo', fontWeight: 800, fontSize: 36, letterSpacing: '-0.055em', color: BRAND_PALETTE.inkLight }, BRAND_NAME),
+    el('div', { fontSize: 16, fontWeight: 700, letterSpacing: '0.12em', color: BRAND_PALETTE.ink, marginLeft: 'auto' }, 'WWW.ENTERTRAINER.IN')
+  )
+)
+
+const svg = await satori(tree, {
+  width: 1200,
+  height: 630,
+  fonts: [
+    { name: 'Archivo', data: regular, weight: 400, style: 'normal' },
+    { name: 'Archivo', data: bold, weight: 700, style: 'normal' },
+    { name: 'Archivo', data: extrabold, weight: 800, style: 'normal' },
+    { name: 'Fraunces', data: display, weight: 700, style: 'normal' }
+  ]
+})
+
+const png = new Resvg(svg).render().asPng()
+writeFileSync('public/og-card-2026d.png', png)
+console.log('wrote public/og-card-2026d.png', png.length)

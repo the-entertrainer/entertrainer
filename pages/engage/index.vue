@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ENGAGE_ID_BLUEPRINTS } from '~/content/cogsci-storyline'
+
 const CARDS = [
   { id: 'stack', name: 'Stack', href: '/engage/stack', meta: 'Timing & precision', line: 'Tap to drop each block. Only the part that lands on the tower stays. Stack as high as you can.' },
   { id: 'afterimage', name: 'Afterimage', href: '/engage/afterimage', meta: 'Visual perception', line: 'Stare at the red dot for one minute. Then you will see colours that are not really there.' },
@@ -7,9 +9,9 @@ const CARDS = [
 
 useSeoMeta({
   title: 'Engage · Entertrainer',
-  description: 'Pick a one-minute game to play. Stack blocks, find today’s word, try an eye trick, or test a number illusion.',
+  description: 'Pick a one-minute game to play and learn the cognitive science and Storyline 360 mechanic behind each one.',
   ogTitle: 'Engage · Entertrainer',
-  ogDescription: 'Pick a one-minute game to play. Stack blocks, find today’s word, try an eye trick, or test a number illusion.'
+  ogDescription: 'Pick a one-minute game to play and learn the cognitive science and Storyline 360 mechanic behind each one.'
 })
 
 const { solvedToday, refresh } = useDailyWord()
@@ -24,9 +26,9 @@ onMounted(() => {
   <div class="eng">
     <div class="eng__wrap">
       <header class="eng__head">
-        <p class="eng__kicker br-meta">Engage · 4 quick experiments</p>
-        <h1 class="eng__title br-display">Pick a game to play</h1>
-        <p class="eng__intro">Each one takes about a minute in your browser. Tap a game to explore timing, recall, perception, or logic.</p>
+        <p class="eng__kicker br-meta">Engage · 4 cognitive labs</p>
+        <h1 class="eng__title br-display">Play the mechanic, steal the insight</h1>
+        <p class="eng__intro">Each one takes about a minute in your browser. Play first, then adapt the underlying cognitive trick for your next course.</p>
       </header>
 
       <div class="eng__list">
@@ -38,6 +40,10 @@ onMounted(() => {
             <span class="eng__tag br-meta">{{ game.meta }}</span>
             <h2 class="eng__name br-display">{{ game.name }}</h2>
             <p class="eng__line">{{ game.line }}</p>
+            <div v-if="ENGAGE_ID_BLUEPRINTS[game.id]" class="eng__id-note">
+              <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS[game.id]!.cogPrinciple }}</p>
+              <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS[game.id]!.storylineTip }}</p>
+            </div>
             <span class="eng__cta">
               <span>Play {{ game.name }}</span>
               <EdSignalIcon name="arrow" />
@@ -57,6 +63,10 @@ onMounted(() => {
             <span class="eng__tag br-meta">{{ hydrated && solvedToday ? 'Solved today' : 'Daily recall' }}</span>
             <h2 class="eng__name br-display">Word of the Day</h2>
             <p class="eng__line">Put the letters in the right order to make today’s word. Use the clue to help you.</p>
+            <div class="eng__id-note">
+              <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.cogPrinciple }}</p>
+              <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS['word-of-the-day']!.storylineTip }}</p>
+            </div>
             <span class="eng__cta">
               <span>{{ hydrated && solvedToday ? 'See today’s word' : 'Play today’s word' }}</span>
               <EdSignalIcon name="arrow" />
@@ -96,8 +106,8 @@ onMounted(() => {
   display: grid;
   grid-template-columns: 200px 1fr;
   gap: 20px;
-  align-items: center;
-  padding: 20px 4px;
+  align-items: start;
+  padding: 22px 6px;
   border-bottom: 1px solid var(--line-strong);
   color: var(--ink);
   text-decoration: none;
@@ -135,10 +145,23 @@ onMounted(() => {
 }
 .eng__tile--y { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-ink); }
 
-.eng__body { display: grid; gap: 6px; justify-items: start; }
+.eng__body { display: grid; gap: 7px; justify-items: start; }
 .eng__tag { color: var(--accent-text); font-size: 10.5px; }
 .eng__name { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.04; color: var(--ink); }
-.eng__line { margin: 0 0 6px; font: 400 15px/1.5 var(--font-ui); color: var(--ink-soft); max-width: 54ch; }
+.eng__line { margin: 0; font: 400 15px/1.5 var(--font-ui); color: var(--ink-soft); max-width: 56ch; }
+
+.eng__id-note {
+  border-left: 3px solid var(--cobalt);
+  background: color-mix(in srgb, var(--cobalt-soft) 55%, var(--surface));
+  border-radius: 0 10px 10px 0;
+  padding: 9px 12px;
+  display: grid;
+  gap: 3px;
+  margin: 4px 0;
+  max-width: 58ch;
+}
+.eng__id-note p { margin: 0; font: 400 13px/1.45 var(--font-ui); color: var(--ink-soft); }
+.eng__id-note strong { color: var(--ink); }
 
 .eng__cta {
   display: inline-flex;
@@ -150,6 +173,7 @@ onMounted(() => {
   background: var(--accent);
   color: var(--accent-ink);
   font: 700 13.5px/1 var(--font-ui);
+  margin-top: 2px;
 }
 .eng__cta :deep(.ps-icon) { width: 15px; height: 15px; }
 

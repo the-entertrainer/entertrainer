@@ -3,9 +3,9 @@ import { LLM_SKILLS } from '~/content/skills'
 
 useSeoMeta({
   title: 'Empower · Entertrainer',
-  description: 'Portable AI skills for Claude, ChatGPT, and Gemini.',
+  description: 'Articulate Storyline 360 GSAP blueprints and portable AI skills for instructional designers.',
   ogTitle: 'Empower · Entertrainer',
-  ogDescription: 'Portable AI skills for Claude, ChatGPT, and Gemini.'
+  ogDescription: 'Articulate Storyline 360 GSAP blueprints and portable AI skills for instructional designers.'
 })
 </script>
 
@@ -13,32 +13,41 @@ useSeoMeta({
   <div class="emp">
     <div class="emp__wrap">
       <header class="emp__head">
-        <p class="br-meta emp__kicker">Empower · {{ LLM_SKILLS.length }} portable skills</p>
-        <h1 class="emp__title br-display">Skills for your AI tools</h1>
-        <p class="emp__intro">Self-contained Markdown guides you can copy into Claude, ChatGPT, or Gemini. No locked scripts or hidden dependencies.</p>
+        <p class="br-meta emp__kicker">Empower · Storyline 360 &amp; {{ LLM_SKILLS.length }} AI skills</p>
+        <h1 class="emp__title br-display">Elevate your course design and AI workflow</h1>
+        <p class="emp__intro">Test Articulate Storyline 360 GSAP recipes live, or copy self-contained Markdown skills into Claude, ChatGPT, or Gemini.</p>
       </header>
 
-      <div class="emp__list">
-        <NuxtLink
-          v-for="(skill, idx) in LLM_SKILLS"
-          :key="skill.slug"
-          :to="`/empower/${skill.slug}`"
-          class="emp__row"
-        >
-          <div class="emp__thumb">
-            <img :src="skill.preview.thumbGif" :alt="skill.name" width="320" height="180" loading="lazy" />
-          </div>
-          <div class="emp__body">
-            <span class="br-meta emp__num">{{ String(idx + 1).padStart(2, '0') }} · SKILL.md</span>
-            <h2 class="emp__name">{{ skill.name }}</h2>
-            <p class="emp__tag">{{ skill.tagline }}</p>
-            <span class="emp__cta">
-              <span>Open skill</span>
-              <EdSignalIcon name="arrow" />
-            </span>
-          </div>
-        </NuxtLink>
-      </div>
+      <EdStorylineStudio />
+
+      <section class="emp__skills" aria-label="Portable AI skills">
+        <div class="emp__sec-head">
+          <h2 class="br-display emp__sec-title">Portable AI Skills</h2>
+          <span class="br-meta emp__sec-meta">Tool-agnostic SKILL.md · Works everywhere</span>
+        </div>
+
+        <div class="emp__list">
+          <NuxtLink
+            v-for="(skill, idx) in LLM_SKILLS"
+            :key="skill.slug"
+            :to="`/empower/${skill.slug}`"
+            class="emp__row"
+          >
+            <div class="emp__thumb">
+              <img :src="skill.preview.thumbGif" :alt="skill.name" width="320" height="180" loading="lazy" />
+            </div>
+            <div class="emp__body">
+              <span class="br-meta emp__num">{{ String(idx + 1).padStart(2, '0') }} · SKILL.md</span>
+              <h3 class="emp__name">{{ skill.name }}</h3>
+              <p class="emp__tag">{{ skill.tagline }}</p>
+              <span class="emp__cta">
+                <span>Open skill</span>
+                <EdSignalIcon name="arrow" />
+              </span>
+            </div>
+          </NuxtLink>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -52,10 +61,10 @@ useSeoMeta({
 }
 
 .emp__wrap {
-  max-width: 960px;
+  max-width: 1000px;
   margin: 0 auto;
   display: grid;
-  gap: 28px;
+  gap: 32px;
 }
 
 .emp__head {
@@ -64,9 +73,22 @@ useSeoMeta({
   padding-bottom: 20px;
   border-bottom: 2px solid var(--ink);
 }
-.emp__kicker { margin: 0; color: var(--accent-text); }
-.emp__title { margin: 0; font-size: clamp(34px, 6vw, 56px); line-height: 0.98; color: var(--ink); text-wrap: balance; }
-.emp__intro { margin: 0; color: var(--ink-soft); font: 400 16px/1.52 var(--font-ui); max-width: 56ch; }
+.emp__kicker { margin: 0; color: var(--cobalt); }
+.emp__title { margin: 0; font-size: clamp(32px, 5.5vw, 52px); line-height: 0.98; color: var(--ink); text-wrap: balance; }
+.emp__intro { margin: 0; color: var(--ink-soft); font: 400 16px/1.52 var(--font-ui); max-width: 58ch; }
+
+.emp__skills { display: grid; gap: 0; }
+.emp__sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.emp__sec-title { margin: 0; font-size: clamp(22px, 3.2vw, 28px); color: var(--ink); }
+.emp__sec-meta { color: var(--muted); font-size: 11px; }
 
 .emp__list { display: grid; }
 
@@ -110,7 +132,7 @@ useSeoMeta({
 
 .emp__num { color: var(--muted); font-size: 10.5px; }
 .emp__name { margin: 0; font: 700 clamp(18px, 2.4vw, 22px)/1.2 var(--font-mono); color: var(--accent-text); }
-.emp__tag { margin: 0 0 6px; font: 400 15px/1.48 var(--font-ui); color: var(--ink-soft); max-width: 50ch; }
+.emp__tag { margin: 0 0 6px; font: 400 15px/1.48 var(--font-ui); color: var(--ink-soft); max-width: 52ch; }
 
 .emp__cta {
   display: inline-flex;

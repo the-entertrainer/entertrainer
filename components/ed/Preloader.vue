@@ -646,8 +646,9 @@ onBeforeUnmount(() => {
           </g>
           <g transform="translate(208 240) rotate(180)">
             <g transform="translate(-6 0)">
+              <path d="M 18 0 L 29 0 M 29 0 L 36 -5 M 29 0 L 36 5" fill="none" stroke="#FF4D2A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
               <path fill="url(#pl-gold)" d="M -22 0 C -14 -13, 6 -15, 20 -4 C 24 -1, 24 1, 20 4 C 6 15, -14 13, -22 0 Z" />
-              <circle cx="8" cy="-5" r="3.2" fill="#161618" />
+              <circle cx="8" cy="-5" r="3.2" fill="#111114" />
             </g>
           </g>
         </g>
@@ -661,12 +662,10 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  /* The ident stage: obsidian ink in both themes. */
-  background: #161618;
+  background: #09090B;
   display: grid;
   place-items: center;
   transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  /* No-JS / slow-hydration failsafe: lifts by itself even if Vue never mounts. */
   animation: pl-failsafe 300ms ease 4200ms forwards;
 }
 .preloader.is-leaving {
@@ -693,7 +692,7 @@ onBeforeUnmount(() => {
 .pl__snake {
   filter: drop-shadow(0 0 24px rgba(255, 212, 59, 0.16));
 }
-.pl__scales polygon { fill: #161618; opacity: 0.72; }
+.pl__scales polygon { fill: #111114; opacity: 0.78; }
 
 @media (prefers-reduced-motion: reduce) {
   .preloader { transition-duration: 1ms; animation-delay: 900ms; }

@@ -3,7 +3,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@pinia/nuxt', '@vite-pwa/nuxt'],
   // Faces first, then the system that uses them.
-  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/dawn.css', '~/assets/css/brand.css'],
+  css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/brand.css'],
   runtimeConfig: {
     public: {
       // Giscus comments/reactions (GitHub Discussions). Set after enabling
@@ -29,14 +29,14 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Mind Glitch shorts, AI skills, and daily games.' },
-        { name: 'theme-color', content: '#0B0B0C', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' },
+        { name: 'description', content: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Articulate Storyline 360 blueprints.' },
+        { name: 'theme-color', content: '#09090B', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#FAF9F5', media: '(prefers-color-scheme: light)' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#161618' },
+        { name: 'msapplication-TileColor', content: '#111114' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -60,9 +60,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Mind Glitch shorts, AI skills, and daily games.',
-      theme_color: '#FFFFFF',
-      background_color: '#FFFFFF',
+      description: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Storyline 360 blueprints.',
+      theme_color: '#FAF9F5',
+      background_color: '#FAF9F5',
       display: 'standalone',
       orientation: 'any',
       scope: '/',

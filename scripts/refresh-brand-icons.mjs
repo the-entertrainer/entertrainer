@@ -1,20 +1,35 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { Resvg } from '@resvg/resvg-js'
+import { BRAND_PALETTE, buildSnakeIconSvg } from '../utils/brandMark.ts'
 
-const svg = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8')
+const faviconSvg = buildSnakeIconSvg({
+  bg: BRAND_PALETTE.ink,
+  body: BRAND_PALETTE.solar,
+  accent: BRAND_PALETTE.ink,
+  ember: BRAND_PALETTE.ember,
+  title: 'Entertrainer'
+})
+
+const safariPinnedSvg = buildSnakeIconSvg({
+  bg: 'transparent',
+  body: '#000000',
+  accent: '#FFFFFF',
+  ember: '#000000',
+  rounded: false
+})
+
+await writeFile(new URL('../public/favicon.svg', import.meta.url), faviconSvg + '\n')
+await writeFile(new URL('../public/safari-pinned-tab.svg', import.meta.url), safariPinnedSvg + '\n')
+
 const targets = [
   ['favicon-16x16.png', 16],
   ['favicon-32x32.png', 32],
-  ['apple-touch-icon.png', 180],
-  ['mstile-150x150.png', 150],
-  ['pwa-192.png', 192],
-  ['pwa-512.png', 512],
-  ['logo.png', 512],
+  ['mstile-150x150.png', 150]
 ]
 
 const rendered = []
 for (const [filename, size] of targets) {
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng()
+  const png = new Resvg(faviconSvg, { fitTo: { mode: 'width', value: size } }).render().asPng()
   await writeFile(new URL(`../public/${filename}`, import.meta.url), png)
   if (size === 16 || size === 32) rendered.push({ size, png })
 }
@@ -40,4 +55,4 @@ for (const [index, { size, png }] of rendered.entries()) {
 }
 
 await writeFile(new URL('../public/favicon.ico', import.meta.url), Buffer.concat([header, directory, ...rendered.map(({ png }) => png)]))
-console.log(`Refreshed ${targets.length} Entertrainer brand assets plus favicon.ico.`)
+console.log(`Refreshed favicon.svg, safari-pinned-tab.svg, ${targets.length} PNG icons, and favicon.ico from utils/brandMark.ts.`)

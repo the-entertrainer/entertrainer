@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
+import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
 
 const route = useRoute()
 const found = computed(() => getElevateVideo(String(route.params.slug || '')))
@@ -9,6 +10,7 @@ if (!found.value) {
 const video = computed(() => found.value!)
 const epNumber = computed(() => Math.max(1, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === video.value.slug) + 1))
 const others = computed(() => MIND_GLITCH_VIDEOS.filter((v) => v.slug !== video.value.slug))
+const insight = computed(() => ELEVATE_ID_INSIGHTS[video.value.slug])
 
 useSeoMeta({
   title: () => `${video.value.title} · Mind Glitch · Entertrainer`,
@@ -71,6 +73,21 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
         <h1 class="ep__title br-display">{{ video.title }}</h1>
         <p class="ep__dek">{{ video.dek }}</p>
       </header>
+
+      <aside v-if="insight" class="ep__id" aria-label="Instructional Design Playbook">
+        <div class="ep__id-col">
+          <span class="br-meta ep__id-k">Cognitive mechanism</span>
+          <p>{{ insight.mechanism }}</p>
+        </div>
+        <div class="ep__id-col">
+          <span class="br-meta ep__id-k">Course design rule</span>
+          <p>{{ insight.designRule }}</p>
+        </div>
+        <div class="ep__id-col ep__id-col--sl">
+          <span class="br-meta ep__id-k ep__id-k--cobalt">Build in Storyline 360</span>
+          <p>{{ insight.storylineRecipe }}</p>
+        </div>
+      </aside>
 
       <section v-if="others.length" class="ep__more" aria-label="More episodes">
         <p class="br-meta ep__more-h">More in Mind Glitch</p>
@@ -157,6 +174,29 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 .ep__tag { color: var(--accent-text); font-size: 11px; }
 .ep__title { margin: 0; font-size: clamp(30px, 5vw, 48px); line-height: 1.02; color: var(--ink); text-wrap: balance; }
 .ep__dek { margin: 0; font: 400 16px/1.55 var(--font-ui); color: var(--ink-soft); max-width: 62ch; }
+
+.ep__id {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 760px) { .ep__id { grid-template-columns: 1fr; } }
+.ep__id-col {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.ep__id-col--sl {
+  border-left: 3px solid var(--cobalt);
+  background: color-mix(in srgb, var(--cobalt-soft) 60%, var(--surface-elevated));
+}
+.ep__id-k { color: var(--accent-text); font-size: 10px; }
+.ep__id-k--cobalt { color: var(--cobalt); }
+.ep__id-col p { margin: 0; font: 400 13.5px/1.48 var(--font-ui); color: var(--ink-soft); }
 
 .ep__more {
   margin-top: 10px;

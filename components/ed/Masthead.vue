@@ -1,317 +1,191 @@
 <script setup lang="ts">
-import { useThemeStore } from '~/stores/theme'
-
 const route = useRoute()
-const theme = useThemeStore()
-const { panelOpen, togglePanel } = useSiteSettings()
+const isArchive = computed(() => route.path.startsWith('/engage') && route.path === '/engage')
+const isHome = computed(() => route.path === '/')
+const backHref = computed(() => {
+  if (route.path.startsWith('/elevate/')) return '/elevate'
+  if (route.path.startsWith('/empower/')) return '/empower'
+  if (route.path.startsWith('/engage/')) return '/engage'
+  return '/'
+})
+const topRightLabel = computed(() => {
+  if (route.path === '/elevate') return 'CASE FILE 001 / Mind Glitch / EN & HI'
+  if (route.path === '/empower') return 'CASE FILE 002 / Storyline 360 & Skills'
+  if (route.path === '/engage') return "Entertrainer's Visual Archive"
+  return ''
+})
 const indexOpen = useState<boolean>('dp-index-open', () => false)
-const scrolled = ref(false)
-const mobileNavOpen = ref(false)
-const isMac = ref(false)
-
-const NAV_ITEMS = [
-  { label: 'Elevate', to: '/elevate' },
-  { label: 'Empower', to: '/empower' },
-  { label: 'Engage', to: '/engage' }
-]
-
-const isDark = computed(() => theme.theme === 'dark')
-const isActive = (path: string) => route.path === path || route.path.startsWith(`${path}/`)
-const onScroll = () => { scrolled.value = window.scrollY > 36 }
-
-watch(() => route.path, () => { mobileNavOpen.value = false })
-
-onMounted(() => {
-  isMac.value = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-})
 </script>
 
 <template>
-  <header class="mh" :class="{ 'is-scrolled': scrolled, 'is-dark': isDark }">
-    <a class="mh__skip" href="#main">Skip to content</a>
+  <header class="ksh" :class="{ 'is-light': isArchive }">
+    <a class="ksh__skip" href="#main">Skip to content</a>
 
-    <div class="mh__bar">
-      <NuxtLink to="/" class="mh__brand" aria-label="Entertrainer, home">
-        <EdWordmark variant="full" :size="28" />
+    <div class="ksh__left">
+      <NuxtLink v-if="!isHome" :to="backHref" class="ksh__back" aria-label="Go back">
+        <svg viewBox="0 0 36 16" width="28" height="14" aria-hidden="true">
+          <path d="M35 8H2M9 1L2 8l7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </NuxtLink>
-
-      <nav class="mh__nav" aria-label="Primary studio sections">
-        <NuxtLink
-          v-for="item in NAV_ITEMS"
-          :key="item.to"
-          :to="item.to"
-          class="mh__link"
-          :class="{ 'is-active': isActive(item.to) }"
-        >
-          {{ item.label }}
-        </NuxtLink>
-      </nav>
-
-      <div class="mh__end">
-        <button
-          type="button"
-          class="mh__menu-btn"
-          :aria-expanded="mobileNavOpen"
-          aria-controls="mobile-nav-drawer"
-          aria-label="Toggle navigation menu"
-          @click="mobileNavOpen = !mobileNavOpen"
-        >
-          <span>Menu</span>
-        </button>
-
-        <button
-          type="button"
-          class="mh__search u-icon-btn"
-          aria-haspopup="dialog"
-          :aria-expanded="indexOpen"
-          aria-label="Search the site"
-          aria-keyshortcuts="Control+K Meta+K /"
-          @click="indexOpen = true"
-        >
-          <EdSignalIcon name="search" />
-          <kbd class="mh__kbd" aria-hidden="true">{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
-        </button>
-
-        <button
-          type="button"
-          class="mh__icon u-icon-btn"
-          :aria-expanded="panelOpen"
-          aria-controls="site-settings-panel"
-          aria-haspopup="dialog"
-          :aria-label="panelOpen ? 'Close settings' : 'Open settings'"
-          @click="togglePanel()"
-        >
-          <EdSignalIcon name="settings" />
-        </button>
-
-        <button
-          type="button"
-          class="mh__icon u-icon-btn"
-          :aria-label="`Switch to ${isDark ? 'light' : 'dark'} mode`"
-          @click="theme.toggle()"
-        >
-          <EdSignalIcon :name="isDark ? 'sun' : 'moon'" />
-        </button>
-      </div>
+      <button
+        v-else
+        type="button"
+        class="ksh__index-btn"
+        aria-label="Open site search"
+        aria-keyshortcuts="Control+K Meta+K /"
+        @click="indexOpen = true"
+      >
+        index
+      </button>
     </div>
 
-    <nav v-show="mobileNavOpen" id="mobile-nav-drawer" class="mh__drawer" aria-label="Mobile studio sections">
-      <NuxtLink
-        v-for="item in NAV_ITEMS"
-        :key="item.to"
-        :to="item.to"
-        class="mh__drawer-link"
-        :class="{ 'is-active': isActive(item.to) }"
-      >
-        {{ item.label }}
-      </NuxtLink>
-    </nav>
+    <NuxtLink to="/" class="ksh__sig" aria-label="entertrainer, home">
+      <span class="ksh__sig-text">entertrainer</span>
+    </NuxtLink>
+
+    <div class="ksh__right">
+      <span v-if="topRightLabel" class="ksh__meta">{{ topRightLabel }}</span>
+      <NuxtLink v-else to="/engage" class="ksh__meta ksh__meta--link">archive</NuxtLink>
+    </div>
   </header>
 </template>
 
 <style scoped>
-.mh {
+.ksh {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-chrome);
-  padding: calc(10px + var(--safe-top, 0px)) clamp(10px, 2.5vw, 24px) 0;
+  z-index: 600;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: calc(14px + var(--safe-top, 0px)) clamp(14px, 3vw, 34px) 18px;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 68%, rgba(0, 0, 0, 0) 100%);
   pointer-events: none;
 }
 
-.mh__skip {
+.ksh.is-light {
+  color: #000000;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.52) 68%, rgba(255, 255, 255, 0) 100%);
+}
+
+.ksh__skip {
   position: fixed;
   left: 12px;
   top: 12px;
   z-index: 9999;
   transform: translateY(-220%);
-  background: var(--ink);
-  color: var(--paper);
-  padding: 12px 16px;
-  border-radius: 999px;
-  font: 700 13px/1 var(--font-ui);
+  background: #ffffff;
+  color: #000000;
+  padding: 10px 14px;
+  font: 400 11px/1 var(--font-ks-meta);
   pointer-events: auto;
 }
-.mh__skip:focus-visible { transform: none; }
+.ksh__skip:focus-visible { transform: none; }
 
-.mh__bar {
-  pointer-events: auto;
-  max-width: 1280px;
-  margin: 0 auto;
-  min-height: 52px;
-  padding: 4px 6px 4px 12px;
+.ksh__left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 17, 20, 0.14);
-  background: rgba(250, 249, 245, 0.72);
-  color: #111114;
-  backdrop-filter: blur(18px) saturate(1.45);
-  -webkit-backdrop-filter: blur(18px) saturate(1.45);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  justify-self: start;
+  pointer-events: auto;
 }
 
-.mh.is-scrolled .mh__bar {
-  background: rgba(250, 249, 245, 0.9);
-  border-color: rgba(17, 17, 20, 0.2);
-}
-
-.mh.is-dark .mh__bar {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(9, 9, 12, 0.66);
-  color: #f5f2ea;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-}
-
-.mh.is-dark.is-scrolled .mh__bar {
-  background: rgba(9, 9, 12, 0.88);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-.mh__brand {
+.ksh__back {
   display: inline-flex;
   align-items: center;
-  flex: none;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding-inline: 2px 4px;
-}
-
-.mh__nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(17, 17, 20, 0.06);
-}
-.mh.is-dark .mh__nav { background: rgba(255, 255, 255, 0.08); }
-
-.mh__link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  color: inherit;
-  opacity: 0.78;
-  font: 600 12.5px/1 var(--font-ui);
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  transition: opacity 0.18s ease, background-color 0.18s ease;
-}
-.mh__link:hover { opacity: 1; }
-.mh__link.is-active {
-  opacity: 1;
-  background: #111114;
-  color: #ffd43b;
-}
-.mh.is-dark .mh__link.is-active {
-  background: #ffd43b;
-  color: #111114;
-}
-
-.mh__end {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.mh__menu-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  background: transparent;
-  color: inherit;
-  font: 600 11.5px/1 var(--font-ui);
-  cursor: pointer;
-}
-
-.mh__search,
-.mh__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 9px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  transition: background-color 0.18s ease;
-}
-.mh__search:hover,
-.mh__icon:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-.mh__search :deep(.ps-icon),
-.mh__icon :deep(.ps-icon) { width: 17px; height: 17px; }
-
-.mh__kbd {
-  font: 600 10px/1 var(--font-mono);
-  padding: 3px 6px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  opacity: 0.78;
-}
-
-.mh__drawer {
-  pointer-events: auto;
-  margin: 8px auto 0;
-  max-width: 440px;
-  padding: 8px;
-  border-radius: 18px;
-  border: 1px solid rgba(17, 17, 20, 0.16);
-  background: rgba(250, 249, 245, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.mh.is-dark .mh__drawer {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(12, 12, 16, 0.94);
-  color: #f5f2ea;
-}
-.mh__drawer-link {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border-radius: 12px;
-  font: 700 13px/1 var(--font-ui);
   color: inherit;
   text-decoration: none;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  opacity: 0.9;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
-.mh__drawer-link.is-active {
-  background: #ffd43b;
-  color: #111114;
+.ksh__back:hover { transform: translateX(-4px); opacity: 1; }
+
+.ksh__index-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 10px/1 var(--font-ks-meta);
+  letter-spacing: 0.28em;
+  text-transform: lowercase;
+  opacity: 0.56;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 4px;
+  transition: opacity 0.2s ease;
+}
+.ksh__index-btn:hover { opacity: 1; }
+
+.ksh__sig {
+  justify-self: center;
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  mix-blend-mode: difference;
+}
+.ksh.is-light .ksh__sig { mix-blend-mode: normal; }
+
+.ksh__sig-text {
+  font-family: var(--font-ks-script);
+  font-weight: 400;
+  font-size: clamp(14px, 1.45vw, 19px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-  .mh__nav { display: none; }
-  .mh__kbd { display: none; }
-  .mh__menu-btn { display: inline-flex; padding: 0 9px; min-height: 34px; font-size: 11px; }
-  .mh__bar { padding: 3px 6px 3px 10px; min-height: 46px; gap: 4px; overflow: hidden; }
-  .mh__brand { min-height: 38px; padding-inline: 0; flex-shrink: 1; min-width: 0; overflow: hidden; }
-  .mh__brand :deep(.wm) { transform: scale(0.84); transform-origin: left center; }
-  .mh__end { gap: 2px; flex: none; }
-  .mh__search, .mh__icon { height: 36px; width: 34px; min-width: 34px; padding: 0; }
+.ksh__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  text-align: right;
+}
+
+.ksh__meta {
+  font: 400 10px/1.3 var(--font-ks-meta);
+  letter-spacing: 0.06em;
+  opacity: 0.67;
+  white-space: nowrap;
+}
+
+.ksh__meta--link {
+  color: inherit;
+  text-decoration: none;
+  letter-spacing: 0.28em;
+  text-transform: lowercase;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  opacity: 0.56;
+  transition: opacity 0.2s ease;
+}
+.ksh__meta--link:hover { opacity: 1; }
+
+@media (max-width: 680px) {
+  .ksh {
+    padding: calc(10px + var(--safe-top, 0px)) 14px 8px;
+  }
+  .ksh__meta:not(.ksh__meta--link) {
+    display: none;
+  }
+  .ksh__sig-text {
+    font-size: 13px;
+  }
+  .ksh__index-btn,
+  .ksh__meta--link {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
 }
 </style>

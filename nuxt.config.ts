@@ -18,8 +18,8 @@ export default defineNuxtConfig({
       title: 'Entertrainer',
       script: [
         {
-          // Stamp theme before first paint: session override, else OS.
-          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}try{localStorage.removeItem('et-theme')}catch(e){}document.documentElement.dataset.theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();`
+          // Default to pure #000000 obsidian gallery aesthetic matching the Kyoosang template.
+          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='light'||s==='dark'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='dark';})();`
         },
         {
           // Before first paint: skip the preloader gate for a visitor who has
@@ -29,14 +29,13 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Articulate Storyline 360 blueprints.' },
-        { name: 'theme-color', content: '#09090B', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#FAF9F5', media: '(prefers-color-scheme: light)' },
+        { name: 'description', content: 'Entertrainer turns cognitive science, motion, and Storyline 360 code into action.' },
+        { name: 'theme-color', content: '#000000' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#111114' },
+        { name: 'msapplication-TileColor', content: '#000000' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -47,7 +46,9 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
         { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#FFD43B' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hedvig+Letters+Serif:opsz@12..24&family=Homemade+Apple&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,900&family=Noto+Sans+Devanagari:wght@400;700&family=Sometype+Mono:wght@400;500&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
@@ -60,9 +61,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Storyline 360 blueprints.',
-      theme_color: '#FAF9F5',
-      background_color: '#FAF9F5',
+      description: 'Entertrainer turns cognitive science, motion, and Storyline 360 code into action.',
+      theme_color: '#000000',
+      background_color: '#000000',
       display: 'standalone',
       orientation: 'any',
       scope: '/',

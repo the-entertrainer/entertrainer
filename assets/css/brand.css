@@ -34,6 +34,28 @@
   --ease-exit: cubic-bezier(.55, 0, 1, .45);
   --off-8: 8rem;
   --off-13: 13rem;
+
+  /* Kyoosang Choi editorial palette & typography tokens */
+  --ks-void: #000000;
+  --ks-ink: #ffffff;
+  --ks-ink-87: rgba(255, 255, 255, 0.87);
+  --ks-ink-70: rgba(255, 255, 255, 0.7);
+  --ks-ink-67: rgba(255, 255, 255, 0.67);
+  --ks-ink-60: rgba(255, 255, 255, 0.6);
+  --ks-hairline: rgba(255, 255, 255, 0.28);
+  --ks-mat: #0b0d0e;
+  --ks-mat-line: #1d2225;
+  --ks-paper: #e6e5e1;
+  --ks-paper-ink: #222222;
+  --ks-kraft: #c69749;
+  --ks-red: #e8352e;
+  --ks-green: #1fd626;
+  --ks-archive-tab: #efefef;
+  --font-ks-display: 'Lato', 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-ks-script: 'Homemade Apple', 'Fraunces', Georgia, cursive;
+  --font-ks-mono: 'Sometype Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --font-ks-meta: 'DM Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --font-ks-serif: 'Hedvig Letters Serif', 'Fraunces', Georgia, serif;
 }
 
 html[data-motion="calm"] {

@@ -18,24 +18,23 @@ export default defineNuxtConfig({
       title: 'Entertrainer',
       script: [
         {
-          // Default to pure #000000 obsidian gallery aesthetic matching the Kyoosang template.
-          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='light'||s==='dark'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='dark';})();`
+          // Default to warm cream #FFF8F3 playful illustrated palette (Sumatrancat inspiration).
+          innerHTML: `(function(){document.documentElement.dataset.theme='light';})();`
         },
         {
-          // Before first paint: skip the preloader gate for a visitor who has
-          // already seen it this session, and apply Settings > Motion.
-          innerHTML: `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('entertrainer.preloader-done')==='1')h.classList.add('pl-skip')}catch(e){}try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
+          // Apply Settings > Motion before first paint.
+          innerHTML: `(function(){var h=document.documentElement;try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
         }
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Entertrainer turns cognitive science, motion, and Storyline 360 code into action.' },
-        { name: 'theme-color', content: '#000000' },
+        { name: 'description', content: 'Naveen Jose (Entertrainer) builds playful interactive e-learning, bilingual Mind Glitch psychology shorts, Storyline 360 blueprints, and AI skills.' },
+        { name: 'theme-color', content: '#FFF8F3' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#000000' },
+        { name: 'msapplication-TileColor', content: '#F67499' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -45,10 +44,10 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#FFD43B' },
+        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#F67499' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hedvig+Letters+Serif:opsz@12..24&family=Homemade+Apple&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,900&family=Noto+Sans+Devanagari:wght@400;700&family=Sometype+Mono:wght@400;500&display=swap' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
@@ -61,9 +60,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Entertrainer turns cognitive science, motion, and Storyline 360 code into action.',
-      theme_color: '#000000',
-      background_color: '#000000',
+      description: 'Playful cognitive science, bilingual Mind Glitch shorts, Storyline 360 blueprints, and AI skills.',
+      theme_color: '#FFF8F3',
+      background_color: '#FFF8F3',
       display: 'standalone',
       orientation: 'any',
       scope: '/',

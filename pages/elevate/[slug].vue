@@ -120,7 +120,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   min-height: calc(100dvh - 58px);
   background: var(--paper);
   color: var(--ink);
-  padding: calc(88px + var(--safe-top, 0px)) var(--shell-gutter) 84px;
+  padding: clamp(20px, 3.5vw, 34px) var(--shell-gutter) 72px;
 }
 
 .ep__wrap {

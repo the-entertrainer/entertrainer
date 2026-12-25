@@ -1,154 +1,100 @@
 <script setup lang="ts">
 import { ENGAGE_ID_BLUEPRINTS } from '~/content/cogsci-storyline'
+const { hover, pop } = usePlayfulSfx()
 
 const LABS = [
-  { id: 'stack', num: '01', name: 'Stack', href: '/engage/stack', meta: 'TIMING & PRECISION', count: '38 TILES' },
-  { id: 'word-of-the-day', num: '02', name: 'Word of the Day', href: '/engage/word-of-the-day', meta: 'ACTIVE RECALL', count: 'DAILY' },
-  { id: 'afterimage', num: '03', name: 'Afterimage', href: '/engage/afterimage', meta: 'VISUAL PERCEPTION', count: '60 SEC' },
-  { id: 'mind-reader', num: '04', name: 'Mind Reader', href: '/engage/read-my-mind', meta: 'NUMBER LOGIC', count: '33 TILES' }
+  { id: 'stack', num: '01', name: 'Stack', href: '/engage/stack', tag: 'TIMING & PRECISION', bg: '#FEF6D8', pill: '#FFD43B' },
+  { id: 'word-of-the-day', num: '02', name: 'Word of the Day', href: '/engage/word-of-the-day', tag: 'ACTIVE RECALL', bg: '#FDE8EF', pill: '#F67499' },
+  { id: 'afterimage', num: '03', name: 'Afterimage', href: '/engage/afterimage', tag: 'VISUAL PERCEPTION', bg: '#E6F5FE', pill: '#8FCAF0' },
+  { id: 'mind-reader', num: '04', name: 'Mind Reader', href: '/engage/read-my-mind', tag: 'NUMBER LOGIC', bg: '#E3FAF6', pill: '#34D1BF' }
 ]
 
-const MOSAIC_TILES = Array.from({ length: 24 }, (_, i) => LABS[i % LABS.length]!)
-
 useSeoMeta({
-  title: 'Visual Archive · Engage · Entertrainer',
-  description: 'Pure white gallery archive of one-minute cognitive science labs and Storyline 360 mechanics.'
+  title: 'Cognitive Science Labs · Entertrainer',
+  description: 'Four one-minute interactive browser games paired with cognitive science insights and Storyline 360 mechanics.'
 })
 </script>
 
 <template>
-  <div class="arc">
-    <div class="arc__wrap">
-      <!-- Pure white gallery mosaic matching Kyoosang Choi /archive -->
-      <section class="arc__mosaic-sec" aria-label="Interactive lab tile archive">
-        <div class="arc__mosaic">
-          <NuxtLink
-            v-for="(t, i) in MOSAIC_TILES"
-            :key="i"
-            :to="t.href"
-            class="arc__tile"
-            :aria-label="`Play ${t.name}`"
-          >
-            <span class="arc__tile-n">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="arc__tile-t">{{ t.name }}</span>
-          </NuxtLink>
-          <div class="arc__center-msg" aria-hidden="true">
-            <span>PRESS ANY TILE</span>
-            <strong>TO PLAY</strong>
-          </div>
-        </div>
-      </section>
+  <div class="sc-pg">
+    <section class="sc-pg__hero sc-pg__hero--mint">
+      <div class="sc-pg__hero-copy">
+        <span class="sc-badge" style="background: #34D1BF;">ENGAGE &middot; 4 PLAYABLE LABS</span>
+        <h1>Cognitive Science Labs</h1>
+        <p>Play each one-minute browser game first, then adapt the underlying psychology trick and Storyline 360 trigger pattern into your own courses.</p>
+      </div>
+      <div class="sc-pg__hero-art">
+        <img src="/art/card-games.jpg" alt="Playful tabletop collage of stacking blocks, letter tiles, optical disc, and magnifying glass" width="480" height="360" />
+      </div>
+    </section>
 
-      <!-- Monochrome specimen index with CogSci + Storyline 360 notes -->
-      <section class="arc__index" aria-label="Cognitive lab notes">
-        <header class="arc__head">
-          <h1>Latest Studies</h1>
-          <span>4 INTERACTIVE LABS</span>
-        </header>
-
-        <div class="arc__list">
-          <NuxtLink v-for="lab in LABS" :key="lab.id" :to="lab.href" class="arc__row">
-            <div class="arc__row-left">
-              <span class="arc__note">Note 0{{ lab.num }}</span>
-              <h2>{{ lab.name }}</h2>
-              <span class="arc__meta">{{ lab.meta }} &middot; {{ lab.count }}</span>
-            </div>
-            <div class="arc__row-mid">
-              <p v-if="ENGAGE_ID_BLUEPRINTS[lab.id]">
-                <strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.cogPrinciple }}
-              </p>
-              <p v-if="ENGAGE_ID_BLUEPRINTS[lab.id]">
-                <strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.storylineTip }}
-              </p>
-            </div>
-            <span class="arc__play">PLAY &rarr;</span>
-          </NuxtLink>
+    <section class="sc-gm-grid" aria-label="Playable cognitive labs">
+      <NuxtLink
+        v-for="lab in LABS"
+        :key="lab.id"
+        :to="lab.href"
+        class="sc-gm-card"
+        :style="{ background: lab.bg }"
+        @mouseenter="hover()"
+        @click="pop()"
+      >
+        <div class="sc-gm-top">
+          <span class="sc-badge" :style="{ background: lab.pill }">{{ lab.num }} &middot; {{ lab.tag }}</span>
+          <BrandMark v-if="lab.id !== 'word-of-the-day'" :id="lab.id" :size="56" />
+          <span v-else class="sc-tiles" aria-hidden="true"><i>W</i><i class="is-y">O</i><i>D</i></span>
         </div>
-      </section>
-    </div>
+
+        <h2>{{ lab.name }}</h2>
+
+        <div v-if="ENGAGE_ID_BLUEPRINTS[lab.id]" class="sc-gm-notes">
+          <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.cogPrinciple }}</p>
+          <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.storylineTip }}</p>
+        </div>
+
+        <span class="sc-gm-cta">Play {{ lab.name }} &rarr;</span>
+      </NuxtLink>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.arc {
-  min-height: 100dvh;
-  background: #ffffff;
-  color: #000000;
-  padding: calc(88px + var(--safe-top, 0px)) clamp(16px, 4vw, 56px) 96px;
+.sc-pg { max-width: 1180px; margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 36px) 56px; display: grid; gap: 36px; }
+.sc-pg__hero {
+  border: 2.5px solid #1F1D2B; box-shadow: 0 7px 0 #1F1D2B; border-radius: 28px;
+  padding: clamp(20px, 3.5vw, 32px); display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: center;
 }
-.arc__wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: clamp(48px, 7vw, 88px); }
+.sc-pg__hero--mint { background: #E3FAF6; }
+.sc-pg__hero-copy { display: grid; justify-items: start; gap: 10px; }
+.sc-pg__hero-copy h1 { margin: 0; font-family: var(--font-sc-display); font-size: clamp(32px, 5vw, 50px); line-height: 1.02; color: #1F1D2B; }
+.sc-pg__hero-copy p { margin: 0; font-family: var(--font-sc-body); font-size: 16px; line-height: 1.5; color: #3E3A52; max-width: 48ch; }
+.sc-pg__hero-art { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; border: 2px solid #1F1D2B; background: #FFF8F3; }
+.sc-pg__hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.arc__mosaic {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-.arc__tile {
-  aspect-ratio: 1;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  background: #f5f5f3;
-  color: #111111;
-  text-decoration: none;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-.arc__tile:nth-child(3n) { background: #111111; color: #ffffff; }
-.arc__tile:nth-child(5n) { background: #e6e5e1; color: #111111; }
-.arc__tile:hover { background: #ffd43b; color: #000000; transform: scale(0.97); }
-.arc__tile-n { font-family: var(--font-ks-meta); font-size: 9px; opacity: 0.65; }
-.arc__tile-t { font-family: var(--font-ks-serif); font-size: 12px; line-height: 1.15; }
+.sc-badge { display: inline-flex; padding: 5px 12px; border-radius: 999px; border: 2px solid #1F1D2B; font-family: var(--font-sc-mono); font-size: 10px; font-weight: 600; color: #1F1D2B; }
 
-.arc__center-msg {
-  position: absolute;
-  left: 50%; top: 50%;
-  transform: translate(-50%, -50%);
-  background: #ffffff;
-  border: 1px solid #000000;
-  padding: 18px 28px;
-  display: grid;
-  text-align: center;
-  gap: 2px;
-  pointer-events: none;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+.sc-gm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.sc-gm-card {
+  display: flex; flex-direction: column; gap: 14px;
+  border: 2.5px solid #1F1D2B; box-shadow: 0 7px 0 #1F1D2B; border-radius: 26px;
+  padding: 22px; text-decoration: none; color: #1F1D2B;
+  transition: transform 0.22s var(--sc-ease), box-shadow 0.22s ease;
 }
-.arc__center-msg span { font-family: var(--font-ks-meta); font-size: 10px; letter-spacing: 0.22em; }
-.arc__center-msg strong { font-family: var(--font-ks-display); font-weight: 900; font-style: italic; font-size: 24px; }
+.sc-gm-card:hover { transform: translate(-2px, -5px) rotate(-0.5deg); box-shadow: 0 12px 0 #1F1D2B; }
+.sc-gm-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sc-gm-card h2 { margin: 0; font-family: var(--font-sc-display); font-size: clamp(24px, 3vw, 32px); line-height: 1.05; }
+.sc-gm-notes { display: grid; gap: 6px; padding-top: 8px; border-top: 2px dashed rgba(31, 29, 43, 0.2); }
+.sc-gm-notes p { margin: 0; font-family: var(--font-sc-body); font-size: 13.5px; line-height: 1.48; color: #3E3A52; }
+.sc-gm-cta { margin-top: auto; padding-top: 6px; font-family: var(--font-sc-display); font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-.arc__index { display: grid; gap: 20px; }
-.arc__head {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-  border-bottom: 1px solid #000000; padding-bottom: 12px;
+.sc-tiles { display: flex; gap: 4px; }
+.sc-tiles i {
+  font-style: normal; width: 28px; height: 32px; border-radius: 8px;
+  background: #FFFFFF; border: 2px solid #1F1D2B; display: grid; place-items: center;
+  font-family: var(--font-sc-display); font-weight: 700; font-size: 14px;
 }
-.arc__head h1 { margin: 0; font-family: var(--font-ks-serif); font-size: clamp(28px, 4vw, 44px); font-weight: 400; }
-.arc__head span { font-family: var(--font-ks-meta); font-size: 10px; letter-spacing: 0.18em; }
-
-.arc__list { display: grid; }
-.arc__row {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) auto;
-  gap: 24px;
-  align-items: center;
-  padding: 24px 6px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
-  color: #000000;
-  text-decoration: none;
-  transition: background-color 0.2s ease, padding-inline 0.2s ease;
-}
-.arc__row:hover { background: #f2f1ed; padding-inline: 16px; }
-.arc__note { font-family: var(--font-ks-meta); font-size: 9.5px; letter-spacing: 0.18em; color: #555; }
-.arc__row-left h2 { margin: 4px 0; font-family: var(--font-ks-serif); font-size: 28px; font-weight: 400; line-height: 1.05; }
-.arc__meta { font-family: var(--font-ks-meta); font-size: 9.5px; letter-spacing: 0.12em; color: #444; }
-.arc__row-mid { display: grid; gap: 6px; }
-.arc__row-mid p { margin: 0; font-family: var(--font-ks-display); font-size: 13.5px; line-height: 1.48; color: #222; }
-.arc__play { font-family: var(--font-ks-meta); font-size: 10.5px; letter-spacing: 0.18em; text-decoration: underline; text-underline-offset: 4px; }
+.sc-tiles i.is-y { background: #FFD43B; }
 
 @media (max-width: 820px) {
-  .arc__mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .arc__row { grid-template-columns: 1fr; gap: 12px; padding: 20px 0; }
-  .arc__row:hover { padding-inline: 0; }
+  .sc-pg__hero, .sc-gm-grid { grid-template-columns: 1fr; }
 }
 </style>

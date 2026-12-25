@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
   min-height: calc(100dvh - 120px);
   background: var(--paper);
   color: var(--ink);
-  padding: calc(88px + var(--safe-top, 0px)) var(--hub-gutter, 16px) 96px;
+  padding: 24px var(--hub-gutter, 16px) 84px;
 }
 .wd__wrap {
   max-width: 560px;

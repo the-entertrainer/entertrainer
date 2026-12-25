@@ -126,7 +126,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.as { padding: calc(88px + var(--safe-top, 0px)) var(--shell-gutter) 56px; max-width: var(--shell-max); margin: 0 auto; }
+.as { padding: clamp(20px, 3.5vw, 34px) var(--shell-gutter) 56px; max-width: var(--shell-max); margin: 0 auto; }
 .as__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--muted); }
 .as__back {
   color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
@@ -161,7 +161,7 @@ onMounted(() => {
 .as__kin-row:hover .as__kin-arrow { transform: translateX(6px); color: var(--accent-text); }
 .as__pager { display: none; }
 @media (max-width: 860px) {
-  .as { padding-top: calc(78px + var(--safe-top, 0px)); }
+  .as { padding-top: 18px; }
   .as__top { font-size: 10.5px; }
   .as__title { margin-top: 18px; gap: 14px; }
   .as__sun { width: 56px; }

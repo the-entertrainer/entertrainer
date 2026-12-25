@@ -16,7 +16,7 @@ const isSub = computed(() => route.path !== '/')
 
       <nav class="sc-nav__right" aria-label="Primary navigation">
         <NuxtLink v-if="isSub" to="/" class="sc-nav__link" @mouseenter="hover()" @click="pop()">
-          Index
+          &larr; Studio Room
         </NuxtLink>
 
         <button

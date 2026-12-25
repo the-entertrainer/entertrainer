@@ -8,6 +8,7 @@ const { whoosh } = usePlayfulSfx()
 
 const socialPreview = computed(() => getSocialPreview(r.path))
 const socialImage = computed(() => getSocialImage(socialPreview.value))
+const isRoom = computed(() => r.path === '/')
 
 useSeoMeta({
   title: () => socialPreview.value.title,
@@ -52,11 +53,11 @@ onBeforeUnmount(() => clearTimeout(curtainTimer))
 
 <template>
   <div id="app-root" class="sc-shell">
-    <EdMasthead />
+    <EdMasthead v-if="!isRoom" />
     <main id="main" tabindex="-1" class="sc-main">
       <NuxtPage />
     </main>
-    <EdFooter />
+    <EdFooter v-if="!isRoom" />
     <ScCurtainTransition />
     <EdIndexPalette />
     <EdSettingsPanel />

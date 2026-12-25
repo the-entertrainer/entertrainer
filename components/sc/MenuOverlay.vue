@@ -10,7 +10,7 @@ const ITEMS = [
   { num: '01', label: 'Mind Glitch', desc: 'Bilingual psychology films & ID notes', to: '/elevate', art: '/art/art-films.jpg' },
   { num: '02', label: 'Rise Studio', desc: 'Visual code block builder for Articulate Rise', to: '/empower#rise-studio', art: '/art/art-rise.jpg' },
   { num: '03', label: 'Cognitive Labs', desc: 'Four playable perception & memory experiments', to: '/engage', art: '/art/art-labs.jpg' },
-  { num: '04', label: 'AI Skills', desc: 'Portable Markdown playbooks for any LLM', to: '/empower#portable-skills', art: '/art/art-rise.jpg' }
+  { num: '04', label: 'AI Skills', desc: 'Portable Markdown playbooks for any LLM', to: '/empower#portable-skills', art: '/art/art-skills.jpg' }
 ]
 
 function go(to: string) {

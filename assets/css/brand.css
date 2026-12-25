@@ -35,25 +35,22 @@
   --off-8: 8rem;
   --off-13: 13rem;
 
-  /* Sumatrancat playful illustrated portfolio tokens */
-  --sc-cream: #FFF8F3;
+  /* Sumatrancat refined watercolor editorial tokens */
+  --sc-cream: #FDF4F5;
   --sc-card: #FFFFFF;
-  --sc-ink: #1F1D2B;
-  --sc-muted: #5C5570;
+  --sc-ink: #231C22;
+  --sc-muted: #655A63;
   --sc-rose: #F67499;
-  --sc-blush: #EF99B1;
-  --sc-sky: #8FCAF0;
-  --sc-mint: #34D1BF;
-  --sc-aqua: #AAE2E4;
-  --sc-gold: #FFD43B;
-  --sc-lavender: #C7B8FF;
-  --sc-border: 2.5px solid #1F1D2B;
-  --sc-shadow: 0 6px 0 #1F1D2B;
-  --sc-shadow-sm: 0 3px 0 #1F1D2B;
-  --sc-shadow-lg: 0 10px 0 #1F1D2B;
-  --sc-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --font-sc-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sc-body: 'Plus Jakarta Sans', 'Archivo', system-ui, sans-serif;
+  --sc-rose-text: #C23B65;
+  --sc-blush: #F8E1E8;
+  --sc-sky: #9DC4DA;
+  --sc-sage: #84A99C;
+  --sc-gold: #E9B949;
+  --sc-hair: rgba(35, 28, 34, 0.12);
+  --sc-hair-strong: rgba(35, 28, 34, 0.24);
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sc-display: 'Fraunces', Georgia, serif;
+  --font-sc-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sc-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 

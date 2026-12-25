@@ -38,7 +38,7 @@ router.beforeEach((to, from) => {
     whoosh()
     curtain.value = true
     clearTimeout(curtainTimer)
-    curtainTimer = setTimeout(() => { curtain.value = false }, 640)
+    curtainTimer = setTimeout(() => { curtain.value = false }, 700)
   }
   return true
 })
@@ -68,8 +68,8 @@ onBeforeUnmount(() => clearTimeout(curtainTimer))
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #FFF8F3;
-  color: #1F1D2B;
+  background: #FDF4F5;
+  color: #231C22;
 }
 .sc-main {
   flex: 1;

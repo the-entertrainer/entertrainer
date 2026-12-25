@@ -29,21 +29,21 @@
   --gray-900:  #111114;
   --gray-1000: #09090B;
 
-  --paper:            #FFF8F3;
-  --paper-2:          #FCEEE6;
-  --paper-3:          #F4E2D8;
-  --surface:          #FCEEE6;
+  --paper:            #FDF4F5;
+  --paper-2:          #F7E9EC;
+  --paper-3:          #EFE0E4;
+  --surface:          #F9EEF0;
   --surface-elevated: #FFFFFF;
-  --surface-sunken:   #F4E2D8;
-  --ink:              #1F1D2B;
-  --ink-soft:         #3E3A52;
-  --muted:            #66607B;
-  --line:             rgba(31, 29, 43, 0.14);
-  --line-strong:      #1F1D2B;
-  --shadow-card:      0 6px 0 #1F1D2B;
-  --shadow-card-hover:0 10px 0 #1F1D2B;
-  --shadow-overlay:   0 24px 64px -20px rgba(31, 29, 43, 0.32);
-  --backdrop:         rgba(31, 29, 43, 0.56);
+  --surface-sunken:   #F2E4E8;
+  --ink:              #231C22;
+  --ink-soft:         #4A4049;
+  --muted:            #6E626C;
+  --line:             rgba(35, 28, 34, 0.11);
+  --line-strong:      rgba(35, 28, 34, 0.22);
+  --shadow-card:      0 18px 46px -28px rgba(35, 28, 34, 0.18);
+  --shadow-card-hover:0 26px 56px -26px rgba(35, 28, 34, 0.24);
+  --shadow-overlay:   0 24px 64px -22px rgba(35, 28, 34, 0.28);
+  --backdrop:         rgba(35, 28, 34, 0.42);
 
   /* Brand accents: Solar Gold #FFD43B (fill paired with #111114 ink),
      AA yellow text #855E00, Blueprint Cobalt #2E5BFF, Signal Ember #FF4D2A. */

@@ -3,11 +3,14 @@ const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const { pop, hover, soundOn, toggleSound } = usePlayfulSfx()
 
+const preview = ref('/art/art-rise.jpg')
+
 const ITEMS = [
-  { label: 'Home', hint: 'Meet the studio & interactive desk', to: '/', art: '/art/hero-mascot.jpg', bg: '#FFF8F3' },
-  { label: 'Mind Glitch', hint: 'Bilingual psychology shorts + ID playbook', to: '/elevate', art: '/art/card-mind-glitch.jpg', bg: '#FDE8EF' },
-  { label: 'Rise Studio & Skills', hint: 'Visual Rise code block builder + AI skills', to: '/empower', art: '/art/card-storyline.jpg', bg: '#E6F5FE' },
-  { label: 'Cognitive Labs', hint: '4 one-minute perception & recall games', to: '/engage', art: '/art/card-games.jpg', bg: '#E3FAF6' }
+  { num: '00', label: 'Home', desc: 'Illustrated studio & index', to: '/', art: '/art/hero-mascot.jpg' },
+  { num: '01', label: 'Mind Glitch', desc: 'Bilingual psychology films & ID notes', to: '/elevate', art: '/art/art-films.jpg' },
+  { num: '02', label: 'Rise Studio', desc: 'Visual code block builder for Articulate Rise', to: '/empower#rise-studio', art: '/art/art-rise.jpg' },
+  { num: '03', label: 'Cognitive Labs', desc: 'Four playable perception & memory experiments', to: '/engage', art: '/art/art-labs.jpg' },
+  { num: '04', label: 'AI Skills', desc: 'Portable Markdown playbooks for any LLM', to: '/empower#portable-skills', art: '/art/art-rise.jpg' }
 ]
 
 function go(to: string) {
@@ -18,44 +21,48 @@ function go(to: string) {
 </script>
 
 <template>
-  <Transition name="menu">
-    <div v-if="props.open" class="scm" role="dialog" aria-modal="true" aria-label="Site navigation menu">
+  <Transition name="scm">
+    <div v-if="props.open" class="scm" role="dialog" aria-modal="true" aria-label="Site navigation">
       <div class="scm__top">
         <span class="scm__brand">entertrainer</span>
-        <div class="scm__actions">
-          <button type="button" class="scm__pill" @click="toggleSound">
-            Sound: {{ soundOn ? 'ON' : 'OFF' }}
+        <div class="scm__ctrl">
+          <button type="button" class="scm__text-btn" @click="toggleSound">
+            Sound {{ soundOn ? 'on' : 'off' }}
           </button>
-          <button type="button" class="scm__close" aria-label="Close menu" @click="pop(); emit('close')">
-            Close &times;
+          <button type="button" class="scm__text-btn scm__close" @click="pop(); emit('close')">
+            Close
           </button>
         </div>
       </div>
 
-      <div class="scm__grid">
-        <button
-          v-for="item in ITEMS"
-          :key="item.to"
-          type="button"
-          class="scm__card"
-          :style="{ background: item.bg }"
-          @mouseenter="hover()"
-          @click="go(item.to)"
-        >
-          <div class="scm__thumb">
-            <img :src="item.art" :alt="item.label" width="320" height="240" />
-          </div>
-          <div class="scm__body">
-            <strong>{{ item.label }}</strong>
-            <span>{{ item.hint }}</span>
-          </div>
-        </button>
+      <div class="scm__body">
+        <nav class="scm__list" aria-label="Chapters">
+          <button
+            v-for="item in ITEMS"
+            :key="item.to"
+            type="button"
+            class="scm__row"
+            @mouseenter="preview = item.art; hover()"
+            @focus="preview = item.art"
+            @click="go(item.to)"
+          >
+            <span class="scm__num">{{ item.num }}</span>
+            <span class="scm__name">{{ item.label }}</span>
+            <span class="scm__desc">{{ item.desc }}</span>
+          </button>
+        </nav>
+
+        <div class="scm__preview" aria-hidden="true">
+          <Transition name="artfade" mode="out-in">
+            <img :key="preview" :src="preview" alt="" width="480" height="360" />
+          </Transition>
+        </div>
       </div>
 
       <div class="scm__foot">
         <a href="mailto:mail@entertrainer.in">mail@entertrainer.in</a>
         <a href="https://linkedin.com/in/entertrainer" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <span>Entertrainer is not a typo.</span>
+        <span>~ Curiosity first ~</span>
       </div>
     </div>
   </Transition>
@@ -66,101 +73,95 @@ function go(to: string) {
   position: fixed;
   inset: 0;
   z-index: 9000;
-  background: #FFF8F3;
-  color: #1F1D2B;
+  background: #FDF4F5;
+  color: #231C22;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  padding: calc(18px + var(--safe-top, 0px)) clamp(16px, 4vw, 48px) calc(22px + var(--safe-bottom, 0px));
+  padding: clamp(20px, 3.5vw, 34px) clamp(20px, 5vw, 56px) calc(24px + var(--safe-bottom, 0px));
   overflow-y: auto;
 }
 
 .scm__top {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
-.scm__brand {
-  font-family: var(--font-sc-display);
-  font-weight: 700;
-  font-size: 24px;
+.scm__brand { font-family: var(--font-sc-display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.scm__ctrl { display: flex; align-items: center; gap: 20px; }
+.scm__text-btn {
+  border: 0; background: transparent; color: #231C22;
+  font-family: var(--font-sc-body); font-size: 13.5px; cursor: pointer;
+  opacity: 0.72; padding: 6px 2px;
 }
-.scm__actions { display: flex; gap: 10px; }
-.scm__pill,
-.scm__close {
-  border: 2.5px solid #1F1D2B;
-  box-shadow: 0 3px 0 #1F1D2B;
-  border-radius: 999px;
-  padding: 10px 18px;
-  font-family: var(--font-sc-display);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  color: #1F1D2B;
-  transition: transform 0.16s var(--sc-ease), box-shadow 0.16s ease;
-}
-.scm__pill { background: #8FCAF0; }
-.scm__close { background: #F67499; }
-.scm__pill:hover, .scm__close:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #1F1D2B; }
+.scm__text-btn:hover { opacity: 1; color: #C23B65; }
+.scm__close { opacity: 1; font-weight: 600; border-bottom: 1.5px solid #231C22; }
 
-.scm__grid {
+.scm__body {
   max-width: 1120px;
   width: 100%;
   margin: auto;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding-block: 24px;
 }
 
-.scm__card {
-  border: 2.5px solid #1F1D2B;
-  box-shadow: 0 6px 0 #1F1D2B;
-  border-radius: 22px;
-  padding: 14px;
+.scm__list { display: grid; border-top: 1px solid rgba(35, 28, 34, 0.14); }
+.scm__row {
+  border: 0;
+  border-bottom: 1px solid rgba(35, 28, 34, 0.14);
+  background: transparent;
+  padding: clamp(14px, 2.2vw, 22px) 4px;
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
+  grid-template-columns: 36px auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 18px;
   text-align: left;
   cursor: pointer;
-  color: #1F1D2B;
-  transition: transform 0.22s var(--sc-ease), box-shadow 0.22s ease;
+  color: #231C22;
+  transition: padding-inline 0.28s var(--sc-ease), color 0.2s ease;
 }
-.scm__card:hover { transform: translate(-2px, -4px); box-shadow: 0 10px 0 #1F1D2B; }
-.scm__thumb {
+.scm__row:hover { padding-inline: 14px 4px; color: #C23B65; }
+.scm__num { font-family: var(--font-sc-mono); font-size: 11px; color: #C23B65; opacity: 0.8; }
+.scm__name { font-family: var(--font-sc-display); font-size: clamp(24px, 3.6vw, 40px); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+.scm__desc { font-family: var(--font-sc-body); font-size: 13px; color: #655A63; justify-self: end; text-align: right; }
+
+.scm__preview {
+  display: grid;
+  place-items: center;
   aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid #1F1D2B;
-  background: #FFF8F3;
 }
-.scm__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.scm__body { display: grid; gap: 4px; }
-.scm__body strong { font-family: var(--font-sc-display); font-size: 22px; font-weight: 700; line-height: 1.05; }
-.scm__body span { font-family: var(--font-sc-body); font-size: 13.5px; color: #3E3A52; line-height: 1.4; }
+.scm__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
 
 .scm__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px 20px;
-  border-top: 2px solid rgba(31, 29, 43, 0.16);
-  padding-top: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
+  border-top: 1px solid rgba(35, 28, 34, 0.12);
+  padding-top: 16px;
   font-family: var(--font-sc-mono);
-  font-size: 12px;
+  font-size: 11.5px;
+  color: #655A63;
 }
-.scm__foot a { color: #1F1D2B; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.scm__foot a { color: #231C22; text-decoration: none; border-bottom: 1px solid rgba(35, 28, 34, 0.28); }
+.scm__foot a:hover { color: #C23B65; border-bottom-color: #C23B65; }
 
-.menu-enter-active, .menu-leave-active { transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.menu-enter-from, .menu-leave-to { opacity: 0; transform: scale(0.96); }
+.scm-enter-active, .scm-leave-active { transition: opacity 0.34s ease; }
+.scm-enter-from, .scm-leave-to { opacity: 0; }
+.artfade-enter-active, .artfade-leave-active { transition: opacity 0.28s ease, transform 0.34s var(--sc-ease); }
+.artfade-enter-from { opacity: 0; transform: scale(0.96); }
+.artfade-leave-to { opacity: 0; transform: scale(1.02); }
 
-@media (max-width: 760px) {
-  .scm__grid { grid-template-columns: 1fr; }
-  .scm__card { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
-  .scm__body strong { font-size: 18px; }
+@media (max-width: 820px) {
+  .scm__body { grid-template-columns: 1fr; }
+  .scm__preview { display: none; }
+  .scm__row { grid-template-columns: 30px 1fr; }
+  .scm__desc { grid-column: 2; justify-self: start; text-align: left; }
 }
 </style>

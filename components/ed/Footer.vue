@@ -5,22 +5,25 @@ const year = new Date().getFullYear()
 <template>
   <footer class="sc-ft">
     <div class="sc-ft__in">
-      <div class="sc-ft__brand">
-        <EdWordmark variant="full" :size="28" />
-        <p>Playful cognitive science, bilingual films, a free Rise 360 block builder, and AI skills by Naveen Jose.</p>
+      <div class="sc-ft__row">
+        <div class="sc-ft__brand">
+          <EdWordmark variant="full" :size="24" />
+          <p>Entertrainer is not a typo.</p>
+        </div>
+
+        <nav class="sc-ft__links" aria-label="Footer navigation">
+          <NuxtLink to="/elevate">Mind Glitch</NuxtLink>
+          <NuxtLink to="/empower#rise-studio">Rise Studio</NuxtLink>
+          <NuxtLink to="/engage">Cognitive Labs</NuxtLink>
+          <NuxtLink to="/empower#portable-skills">AI Skills</NuxtLink>
+          <a href="mailto:mail@entertrainer.in">Email</a>
+          <a href="https://linkedin.com/in/entertrainer" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </nav>
       </div>
 
-      <nav class="sc-ft__links" aria-label="Footer navigation">
-        <NuxtLink to="/elevate">Mind Glitch</NuxtLink>
-        <NuxtLink to="/empower">Rise Studio &amp; Skills</NuxtLink>
-        <NuxtLink to="/engage">Cognitive Labs</NuxtLink>
-        <a href="mailto:mail@entertrainer.in">Email</a>
-        <a href="https://linkedin.com/in/entertrainer" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      </nav>
-
       <div class="sc-ft__meta">
-        <span>&copy; {{ year }} entertrainer.in</span>
-        <span>Entertrainer is not a typo.</span>
+        <span>&copy; {{ year }} entertrainer.in &middot; Naveen Jose</span>
+        <span class="sc-ft__sign">~ Curiosity first ~</span>
       </div>
     </div>
   </footer>
@@ -28,49 +31,78 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .sc-ft {
-  background: #FFF8F3;
-  color: #1F1D2B;
-  border-top: 2.5px solid #1F1D2B;
-  margin-top: 40px;
+  background: transparent;
+  color: #231C22;
+  margin-top: clamp(24px, 5vw, 56px);
 }
 
 .sc-ft__in {
-  max-width: 1180px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 36px clamp(16px, 4vw, 36px) calc(28px + var(--safe-bottom, 0px));
+  padding: 28px clamp(20px, 4.5vw, 40px) calc(28px + var(--safe-bottom, 0px));
+  border-top: 1px solid rgba(35, 28, 34, 0.11);
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 
-.sc-ft__brand { display: grid; gap: 10px; max-width: 44ch; }
-.sc-ft__brand p { margin: 0; font-family: var(--font-sc-body); font-size: 14.5px; line-height: 1.5; color: #5C5570; }
+.sc-ft__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+.sc-ft__brand {
+  display: grid;
+  gap: 4px;
+}
+.sc-ft__brand p {
+  margin: 0;
+  font-family: var(--font-sc-display);
+  font-style: italic;
+  font-size: 13.5px;
+  color: #655A63;
+}
 
 .sc-ft__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 22px;
+  gap: 8px 20px;
 }
 .sc-ft__links a {
-  font-family: var(--font-sc-display);
-  font-weight: 600;
-  font-size: 15px;
-  color: #1F1D2B;
-  text-decoration: underline;
-  text-decoration-color: #F67499;
-  text-decoration-thickness: 2.5px;
-  text-underline-offset: 4px;
+  font-family: var(--font-sc-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #231C22;
+  opacity: 0.76;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.sc-ft__links a:hover { background: #FFD43B; text-decoration-color: #1F1D2B; }
+.sc-ft__links a:hover {
+  opacity: 1;
+  color: #C23B65;
+  border-bottom-color: #F67499;
+}
 
 .sc-ft__meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 8px 18px;
-  padding-top: 16px;
-  border-top: 1.5px dashed rgba(31, 29, 43, 0.25);
   font-family: var(--font-sc-mono);
-  font-size: 11.5px;
-  color: #5C5570;
+  font-size: 11px;
+  color: #655A63;
+}
+
+.sc-ft__sign {
+  font-family: var(--font-sc-display);
+  font-style: italic;
+  font-size: 13px;
+  color: #C23B65;
+  opacity: 0.85;
 }
 </style>

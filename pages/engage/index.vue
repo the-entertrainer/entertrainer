@@ -3,98 +3,216 @@ import { ENGAGE_ID_BLUEPRINTS } from '~/content/cogsci-storyline'
 const { hover, pop } = usePlayfulSfx()
 
 const LABS = [
-  { id: 'stack', num: '01', name: 'Stack', href: '/engage/stack', tag: 'TIMING & PRECISION', bg: '#FEF6D8', pill: '#FFD43B' },
-  { id: 'word-of-the-day', num: '02', name: 'Word of the Day', href: '/engage/word-of-the-day', tag: 'ACTIVE RECALL', bg: '#FDE8EF', pill: '#F67499' },
-  { id: 'afterimage', num: '03', name: 'Afterimage', href: '/engage/afterimage', tag: 'VISUAL PERCEPTION', bg: '#E6F5FE', pill: '#8FCAF0' },
-  { id: 'mind-reader', num: '04', name: 'Mind Reader', href: '/engage/read-my-mind', tag: 'NUMBER LOGIC', bg: '#E3FAF6', pill: '#34D1BF' }
+  { id: 'stack', num: '01', name: 'Stack', href: '/engage/stack', tag: 'Timing & precision' },
+  { id: 'word-of-the-day', num: '02', name: 'Word of the Day', href: '/engage/word-of-the-day', tag: 'Active recall' },
+  { id: 'afterimage', num: '03', name: 'Afterimage', href: '/engage/afterimage', tag: 'Visual perception' },
+  { id: 'mind-reader', num: '04', name: 'Mind Reader', href: '/engage/read-my-mind', tag: 'Number logic' }
 ]
 
 useSeoMeta({
-  title: 'Cognitive Science Labs · Entertrainer',
-  description: 'Four one-minute interactive browser games paired with cognitive science insights and Storyline 360 mechanics.'
+  title: 'Cognitive Labs · Entertrainer',
+  description: 'Four one-minute interactive experiments in timing, active recall, perception, and number logic.'
 })
 </script>
 
 <template>
-  <div class="sc-pg">
-    <section class="sc-pg__hero sc-pg__hero--mint">
-      <div class="sc-pg__hero-copy">
-        <span class="sc-badge" style="background: #34D1BF;">ENGAGE &middot; 4 PLAYABLE LABS</span>
-        <h1>Cognitive Science Labs</h1>
-        <p>Play each one-minute browser game first, then adapt the underlying psychology trick and Storyline 360 trigger pattern into your own courses.</p>
+  <div class="en">
+    <section class="en-head" aria-label="Cognitive Labs introduction">
+      <div class="en-head__copy">
+        <span class="en-eyebrow">Plate III &middot; Four one-minute experiments</span>
+        <h1>Cognitive Labs</h1>
+        <p>
+          Try each small browser game once, then borrow the underlying cognitive principle and interaction pattern for your own learning modules.
+        </p>
       </div>
-      <div class="sc-pg__hero-art">
-        <img src="/art/card-games.jpg" alt="Playful tabletop collage of stacking blocks, letter tiles, optical disc, and magnifying glass" width="480" height="360" />
+      <div class="en-head__art">
+        <img
+          src="/art/art-labs.jpg"
+          alt="Watercolor illustration of pastel wooden stacking blocks, a brass magnifying glass over an optical disc, ivory tiles, and dried eucalyptus"
+          width="480"
+          height="360"
+        />
       </div>
     </section>
 
-    <section class="sc-gm-grid" aria-label="Playable cognitive labs">
+    <section class="en-list" aria-label="Playable cognitive labs">
       <NuxtLink
         v-for="lab in LABS"
         :key="lab.id"
         :to="lab.href"
-        class="sc-gm-card"
-        :style="{ background: lab.bg }"
+        class="en-row"
         @mouseenter="hover()"
         @click="pop()"
       >
-        <div class="sc-gm-top">
-          <span class="sc-badge" :style="{ background: lab.pill }">{{ lab.num }} &middot; {{ lab.tag }}</span>
-          <BrandMark v-if="lab.id !== 'word-of-the-day'" :id="lab.id" :size="56" />
-          <span v-else class="sc-tiles" aria-hidden="true"><i>W</i><i class="is-y">O</i><i>D</i></span>
+        <div class="en-row__top">
+          <div class="en-row__meta">
+            <span class="en-row__num">{{ lab.num }}</span>
+            <span class="en-row__tag">{{ lab.tag }}</span>
+          </div>
+          <BrandMark v-if="lab.id !== 'word-of-the-day'" :id="lab.id" :size="44" />
+          <span v-else class="en-tiles" aria-hidden="true"><i>W</i><i class="is-r">O</i><i>D</i></span>
         </div>
 
-        <h2>{{ lab.name }}</h2>
-
-        <div v-if="ENGAGE_ID_BLUEPRINTS[lab.id]" class="sc-gm-notes">
-          <p><strong>Science:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.cogPrinciple }}</p>
-          <p><strong>Storyline 360:</strong> {{ ENGAGE_ID_BLUEPRINTS[lab.id]!.storylineTip }}</p>
+        <div class="en-row__body">
+          <h2>{{ lab.name }}</h2>
+          <div v-if="ENGAGE_ID_BLUEPRINTS[lab.id]" class="en-notes">
+            <p><small>Science</small>{{ ENGAGE_ID_BLUEPRINTS[lab.id]!.cogPrinciple }}</p>
+            <p><small>Design idea</small>{{ ENGAGE_ID_BLUEPRINTS[lab.id]!.storylineTip }}</p>
+          </div>
         </div>
 
-        <span class="sc-gm-cta">Play {{ lab.name }} &rarr;</span>
+        <span class="en-row__cta">Play {{ lab.name }} &rarr;</span>
       </NuxtLink>
     </section>
   </div>
 </template>
 
 <style scoped>
-.sc-pg { max-width: 1180px; margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 36px) 56px; display: grid; gap: 36px; }
-.sc-pg__hero {
-  border: 2.5px solid #1F1D2B; box-shadow: 0 7px 0 #1F1D2B; border-radius: 28px;
-  padding: clamp(20px, 3.5vw, 32px); display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: center;
+.en {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px) clamp(20px, 4.5vw, 40px) clamp(40px, 6vw, 64px);
+  display: grid;
+  gap: clamp(36px, 5vw, 56px);
 }
-.sc-pg__hero--mint { background: #E3FAF6; }
-.sc-pg__hero-copy { display: grid; justify-items: start; gap: 10px; }
-.sc-pg__hero-copy h1 { margin: 0; font-family: var(--font-sc-display); font-size: clamp(32px, 5vw, 50px); line-height: 1.02; color: #1F1D2B; }
-.sc-pg__hero-copy p { margin: 0; font-family: var(--font-sc-body); font-size: 16px; line-height: 1.5; color: #3E3A52; max-width: 48ch; }
-.sc-pg__hero-art { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; border: 2px solid #1F1D2B; background: #FFF8F3; }
-.sc-pg__hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.sc-badge { display: inline-flex; padding: 5px 12px; border-radius: 999px; border: 2px solid #1F1D2B; font-family: var(--font-sc-mono); font-size: 10px; font-weight: 600; color: #1F1D2B; }
-
-.sc-gm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.sc-gm-card {
-  display: flex; flex-direction: column; gap: 14px;
-  border: 2.5px solid #1F1D2B; box-shadow: 0 7px 0 #1F1D2B; border-radius: 26px;
-  padding: 22px; text-decoration: none; color: #1F1D2B;
-  transition: transform 0.22s var(--sc-ease), box-shadow 0.22s ease;
+.en-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
 }
-.sc-gm-card:hover { transform: translate(-2px, -5px) rotate(-0.5deg); box-shadow: 0 12px 0 #1F1D2B; }
-.sc-gm-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.sc-gm-card h2 { margin: 0; font-family: var(--font-sc-display); font-size: clamp(24px, 3vw, 32px); line-height: 1.05; }
-.sc-gm-notes { display: grid; gap: 6px; padding-top: 8px; border-top: 2px dashed rgba(31, 29, 43, 0.2); }
-.sc-gm-notes p { margin: 0; font-family: var(--font-sc-body); font-size: 13.5px; line-height: 1.48; color: #3E3A52; }
-.sc-gm-cta { margin-top: auto; padding-top: 6px; font-family: var(--font-sc-display); font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
-.sc-tiles { display: flex; gap: 4px; }
-.sc-tiles i {
-  font-style: normal; width: 28px; height: 32px; border-radius: 8px;
-  background: #FFFFFF; border: 2px solid #1F1D2B; display: grid; place-items: center;
-  font-family: var(--font-sc-display); font-weight: 700; font-size: 14px;
+.en-head__copy { display: grid; gap: 10px; }
+.en-eyebrow {
+  font-family: var(--font-sc-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #C23B65;
 }
-.sc-tiles i.is-y { background: #FFD43B; }
+.en-head__copy h1 {
+  margin: 0;
+  font-family: var(--font-sc-display);
+  font-weight: 500;
+  font-size: clamp(36px, 5.4vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #231C22;
+}
+.en-head__copy p {
+  margin: 0;
+  font-family: var(--font-sc-body);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #463E45;
+  max-width: 46ch;
+}
+.en-head__art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+}
+.en-head__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+}
 
-@media (max-width: 820px) {
-  .sc-pg__hero, .sc-gm-grid { grid-template-columns: 1fr; }
+.en-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(35, 28, 34, 0.14);
+}
+.en-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(22px, 3vw, 32px) clamp(12px, 2.5vw, 28px);
+  border-bottom: 1px solid rgba(35, 28, 34, 0.14);
+  text-decoration: none;
+  color: #231C22;
+  transition: background-color 0.24s ease;
+}
+.en-row:nth-child(odd) {
+  border-right: 1px solid rgba(35, 28, 34, 0.14);
+}
+.en-row:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.en-row__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.en-row__meta { display: flex; align-items: baseline; gap: 10px; }
+.en-row__num { font-family: var(--font-sc-mono); font-size: 11px; color: #C23B65; }
+.en-row__tag { font-family: var(--font-sc-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #655A63; }
+
+.en-row__body { display: grid; gap: 12px; }
+.en-row__body h2 {
+  margin: 0;
+  font-family: var(--font-sc-display);
+  font-weight: 500;
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.en-notes { display: grid; gap: 10px; }
+.en-notes p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-sc-body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #463E45;
+}
+.en-notes small {
+  font-family: var(--font-sc-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #655A63;
+}
+
+.en-row__cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--font-sc-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #231C22;
+  align-self: flex-start;
+  border-bottom: 1.5px solid #F67499;
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.en-row:hover .en-row__cta { color: #C23B65; border-bottom-color: #C23B65; }
+
+.en-tiles { display: flex; gap: 4px; }
+.en-tiles i {
+  font-style: normal;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  border: 1px solid rgba(35, 28, 34, 0.2);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-sc-display);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #231C22;
+}
+.en-tiles i.is-r { background: #F8E1E8; border-color: rgba(194, 59, 101, 0.35); color: #C23B65; }
+
+@media (max-width: 780px) {
+  .en-head, .en-list { grid-template-columns: 1fr; }
+  .en-row:nth-child(odd) { border-right: 0; }
+  .en-row { padding-inline: 4px; }
 }
 </style>

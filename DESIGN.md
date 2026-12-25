@@ -32,7 +32,7 @@ One calm home screen: a burning 3D sun carrying a rotating Vedic verse above thr
 
 ## Motion
 - Hero sun (`components/brand/Sun.vue`): Three.js GLSL photosphere + corona + embers, paused offscreen, when tab is hidden, or under reduced motion.
-- Rotating verse (`components/brand/SunQuote.vue`): 28 verses cycling with a heat-haze dissolve on desktop and blur/rise on phones; pause button included.
+- Rotating verse (`components/brand/SunQuote.vue`): 56 verses cycling with a heat-haze dissolve on desktop and blur/rise on phones; pause button included.
 - Site motion respects OS `prefers-reduced-motion` and Settings → Motion (`Full / Calm / Off`).
 
 ## Live routes

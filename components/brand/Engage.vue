@@ -101,7 +101,7 @@ async function share() {
       <div v-if="!loaded" class="dp-skeleton en__skel" aria-hidden="true" />
     </div>
     <div v-else class="en__empty">
-      <p>Comments open soon. Until then, the conversation lives on GitHub Discussions — reactions included, no account here needed beyond GitHub.</p>
+      <p>Comments open soon. Until then, the conversation lives on GitHub Discussions, reactions included, using only your GitHub account.</p>
       <a class="en__gh" href="https://github.com/the-entertrainer/entertrainer/discussions" target="_blank" rel="noopener">
         Open the discussion <EdSignalIcon name="arrow" />
       </a>

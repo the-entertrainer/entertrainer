@@ -19,7 +19,7 @@ onMounted(() => {
     <a class="mh__skip" href="#main">Skip to content</a>
 
     <div class="mh__bar">
-      <NuxtLink to="/" class="mh__brand" aria-label="Entertrainer — home">
+      <NuxtLink to="/" class="mh__brand" aria-label="Entertrainer, home">
         <EdWordmark variant="full" :size="32" />
       </NuxtLink>
 

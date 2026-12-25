@@ -5,9 +5,9 @@ const route = useRoute()
 
 useSeoMeta({
   title: 'Mind Glitch · Elevate · Entertrainer',
-  description: '3D psychology shorts in English and Hindi.',
+  description: 'Bilingual 3D psychology shorts in English and Hindi on how attention, memory, and judgment work.',
   ogTitle: 'Mind Glitch · Entertrainer',
-  ogDescription: '3D psychology shorts in English and Hindi.'
+  ogDescription: 'Bilingual 3D psychology shorts in English and Hindi on how attention, memory, and judgment work.'
 })
 
 const activeSlug = ref<string>(
@@ -25,7 +25,7 @@ let shareTimer: ReturnType<typeof setTimeout> | undefined
 function selectEpisode(slug: string) {
   activeSlug.value = slug
   if (import.meta.client) {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-reduce-motion') === 'on' ? 'auto' : 'smooth' })
   }
 }
 
@@ -60,7 +60,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
       <section class="stream__stage" aria-label="Now playing">
         <div class="stream__head">
           <div class="stream__head-left">
-            <span class="stream__series br-meta">MIND GLITCH</span>
+            <span class="stream__series br-meta">Elevate · Mind Glitch</span>
             <span class="stream__ep br-meta">EP {{ String(activeIndex + 1).padStart(2, '0') }}</span>
           </div>
           <div class="stream__actions">
@@ -69,19 +69,12 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
               class="stream__btn"
               @click="shareEpisode(featured.slug, featured.title)"
             >
-              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-                <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-                <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2" />
-              </svg>
+              <EdSignalIcon name="share" />
               <span>{{ shareMsg || 'Share' }}</span>
             </button>
             <NuxtLink :to="`/elevate/${featured.slug}`" class="stream__btn stream__btn--gold">
-              <span>Episode Page</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <span>Episode page</span>
+              <EdSignalIcon name="arrow" />
             </NuxtLink>
           </div>
         </div>
@@ -89,45 +82,50 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
         <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
 
         <div class="stream__meta">
-          <h1 class="stream__title">{{ featured.title }}</h1>
+          <h1 class="stream__title br-display">{{ featured.title }}</h1>
           <p class="stream__dek">{{ featured.dek }}</p>
         </div>
       </section>
 
-      <!-- Mind Glitch Episode Shelf -->
+      <!-- Editorial Episode Index -->
       <section class="stream__shelf" aria-label="Mind Glitch episodes">
         <div class="stream__shelf-head">
-          <h2 class="stream__shelf-title">Mind Glitch</h2>
-          <span class="br-meta stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Episodes · EN / हिन्दी</span>
+          <h2 class="stream__shelf-title br-display">All episodes</h2>
+          <span class="br-meta stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Shorts · EN / हिन्दी</span>
         </div>
 
-        <div class="stream__grid">
+        <div class="stream__list">
           <article
             v-for="(v, idx) in MIND_GLITCH_VIDEOS"
             :key="v.slug"
-            class="stream__card"
+            class="stream__row"
             :class="{ 'is-active': v.slug === featured.slug }"
           >
             <button
               type="button"
-              class="stream__card-hit"
+              class="stream__row-hit"
               @click="selectEpisode(v.slug)"
             >
               <div class="stream__thumb">
-                <img :src="v.poster" :alt="v.title" loading="lazy" />
+                <img :src="v.poster" :alt="v.title" width="320" height="180" loading="lazy" />
                 <span class="stream__dur br-meta">{{ v.tracks.en.duration }}</span>
-                <span class="stream__badge br-meta">EP {{ String(idx + 1).padStart(2, '0') }}</span>
               </div>
-              <div class="stream__card-body">
-                <h3 class="stream__card-title">{{ v.title }}</h3>
-                <p class="stream__card-dek">{{ v.dek }}</p>
+              <div class="stream__row-body">
+                <span class="stream__row-num br-meta">
+                  EP {{ String(idx + 1).padStart(2, '0') }}{{ v.slug === featured.slug ? ' · Playing' : '' }}
+                </span>
+                <h3 class="stream__row-title">{{ v.title }}</h3>
+                <p class="stream__row-dek">{{ v.dek }}</p>
               </div>
             </button>
-            <div class="stream__card-foot">
-              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__card-link br-meta">Open page <EdSignalIcon name="arrow" /></NuxtLink>
+            <div class="stream__row-foot">
+              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__row-link br-meta">
+                <span>Open page</span>
+                <EdSignalIcon name="arrow" />
+              </NuxtLink>
               <button
                 type="button"
-                class="stream__card-share br-meta"
+                class="stream__row-share br-meta"
                 @click="shareEpisode(v.slug, v.title)"
               >
                 Share
@@ -145,14 +143,14 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   min-height: calc(100dvh - 58px);
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(20px, 3vw, 36px) var(--shell-gutter) 84px;
+  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) 84px;
 }
 
 .stream__wrap {
-  max-width: var(--shell-max);
+  max-width: 980px;
   margin: 0 auto;
   display: grid;
-  gap: 32px;
+  gap: clamp(28px, 4vw, 44px);
 }
 
 .stream__stage {
@@ -176,15 +174,13 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 
 .stream__series {
   color: var(--accent-text);
-  letter-spacing: 0.14em;
   font-size: 11px;
 }
 
 .stream__ep {
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
   color: var(--ink-soft);
   font-size: 10.5px;
 }
@@ -198,22 +194,22 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 .stream__btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: var(--btn-h);
+  gap: 7px;
+  min-height: 44px;
   padding: 0 15px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line-strong);
-  background: var(--surface-elevated);
+  background: var(--paper);
   color: var(--ink);
   font: 700 13px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--br-ease);
 }
-.stream__btn:hover {
-  border-color: var(--ink);
-  background: var(--surface);
-}
+
+.stream__btn :deep(.ps-icon) { width: 15px; height: 15px; }
+.stream__btn:hover { border-color: var(--ink); background: var(--surface); }
+
 .stream__btn--gold {
   background: var(--accent);
   color: var(--accent-ink);
@@ -227,45 +223,43 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 
 .stream__meta {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   padding-top: 2px;
 }
 
 .stream__title {
   margin: 0;
-  font-family: var(--font-display);
-  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
-  font-weight: 700;
-  font-size: clamp(28px, 4.2vw, 44px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.01;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .stream__dek {
   margin: 0;
-  font: 400 15.5px/1.5 var(--font-ui);
+  font: 400 16px/1.52 var(--font-ui);
   color: var(--ink-soft);
-  max-width: 64ch;
+  max-width: 60ch;
 }
 
 .stream__shelf {
   display: grid;
-  gap: 16px;
+  gap: 0;
 }
 
 .stream__shelf-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
+  gap: 8px 12px;
+  border-bottom: 2px solid var(--ink);
   padding-bottom: 10px;
 }
 
 .stream__shelf-title {
   margin: 0;
-  font: 700 19px/1.1 var(--font-display);
+  font-size: clamp(22px, 3.2vw, 28px);
   color: var(--ink);
 }
 
@@ -274,36 +268,37 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   font-size: 11px;
 }
 
-.stream__grid {
+.stream__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-@media (max-width: 780px) {
-  .stream__grid { grid-template-columns: 1fr; }
 }
 
-.stream__card {
+.stream__row {
+  position: relative;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 16px 0 8px;
   display: grid;
-  align-content: space-between;
-  border-radius: var(--r-card);
-  overflow: hidden;
-  background: var(--surface-elevated);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.22s ease;
-}
-.stream__card:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
-}
-.stream__card.is-active {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-card-hover), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  gap: 6px;
+  transition: background-color 0.2s ease;
 }
 
-.stream__card-hit {
+.stream__row.is-active {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-bottom-color: var(--ink);
+}
+
+.stream__row.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+}
+
+.stream__row-hit {
   border: 0;
   background: transparent;
   color: inherit;
@@ -311,83 +306,113 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   text-align: left;
   cursor: pointer;
   display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.stream__row-hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
 }
 
 .stream__thumb {
   position: relative;
   aspect-ratio: 16 / 9;
+  border-radius: 10px;
   background: var(--surface-sunken);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
+
 .stream__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.stream__badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 4px 8px;
-  border-radius: var(--r-pill);
-  background: rgba(22, 22, 24, 0.86);
-  color: #FFD43B;
-  font-size: 10px;
-}
+
 .stream__dur {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border-radius: 5px;
   background: rgba(22, 22, 24, 0.86);
   color: #FFFFFF;
   font-size: 10px;
 }
 
-.stream__card-body {
-  padding: 14px 16px 8px;
+.stream__row-body {
   display: grid;
   gap: 5px;
-}
-.stream__card-title {
-  margin: 0;
-  font: 700 17px/1.2 var(--font-display);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.stream__card-dek {
-  margin: 0;
-  font: 400 13.5px/1.45 var(--font-ui);
-  color: var(--ink-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  min-width: 0;
 }
 
-.stream__card-foot {
+.stream__row-num {
+  color: var(--accent-text);
+  font-size: 10.5px;
+}
+
+.stream__row-title {
+  margin: 0;
+  font: 700 clamp(19px, 2.8vw, 24px)/1.12 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.stream__row-dek {
+  margin: 0;
+  font: 400 14.5px/1.48 var(--font-ui);
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+
+.stream__row-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 16px 8px;
-  border-top: 1px solid var(--line);
+  padding-left: 216px;
 }
-.stream__card-link {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
-  color: var(--accent-text);
+
+.stream__row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
   text-decoration: none;
   font-size: 11px;
 }
-.stream__card-link:hover { text-decoration: underline; }
-.stream__card-share {
+.stream__row-link :deep(.ps-icon) { width: 14px; height: 14px; }
+.stream__row-link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+.stream__row-share {
   border: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  padding: 2px 4px; min-height: 44px; min-width: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
   font-size: 11px;
 }
-.stream__card-share:hover { color: var(--ink); }
+.stream__row-share:hover { color: var(--ink); }
+
+@media (max-width: 680px) {
+  .stream__row-hit {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stream__row-foot {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream__btn, .stream__row { transition: none; }
+}
+html[data-reduce-motion="on"] .stream__btn,
+html[data-reduce-motion="on"] .stream__row { transition: none; }
 </style>

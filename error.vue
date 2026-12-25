@@ -15,9 +15,9 @@ const deck = computed(() => isNotFound.value
 const indexOpen = useState('dp-index-open', () => false)
 
 const LINKS = [
-  { label: 'Elevate — Mind Glitch shorts', href: '/elevate' },
-  { label: 'Empower — AI skills', href: '/empower' },
-  { label: 'Engage — Games', href: '/engage' }
+  { label: 'Elevate: Mind Glitch shorts', href: '/elevate' },
+  { label: 'Empower: AI skills', href: '/empower' },
+  { label: 'Engage: One-minute games', href: '/engage' }
 ]
 
 useHead({ title: () => (isNotFound.value ? 'Page not found · Entertrainer' : 'Error · Entertrainer') })

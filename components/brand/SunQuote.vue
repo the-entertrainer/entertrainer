@@ -292,4 +292,6 @@ onBeforeUnmount(() => {
   .sq__t { text-shadow: 0 1px 3px rgba(60,18,0,.95), 0 2px 16px rgba(110,36,0,.9), 0 0 38px rgba(150,50,0,.8); }
 }
 @media (prefers-reduced-motion: reduce) { .sq__layer { transition: opacity 0.8s ease; } }
+html[data-reduce-motion="on"] .sq__layer { transition: opacity 0.2s linear; }
+html[data-reduce-motion="on"] .sq__pause { transition: none; }
 </style>

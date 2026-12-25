@@ -319,7 +319,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           class="wotd__feedback"
           role="status"
         >
-          Not quite — try again
+          Not quite. Try again.
         </p>
 
         <button
@@ -344,7 +344,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             class="wotd__done"
             @click="close()"
           >
-            Nice — close
+            Got it, close
           </button>
         </div>
       </div>

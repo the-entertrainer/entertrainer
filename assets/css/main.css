@@ -1,32 +1,14 @@
 /* ============================================================================
-   ENTERTRAINER — editorial design system
+   ENTERTRAINER: core design tokens and editorial base
    ----------------------------------------------------------------------------
-   One file, no framework. The Measure (φ, whole pixels) sets type, space, the 1180 shell, the 729 column, the 66-character line, the 729×451 crop, and the 34/21 icon. Colour, type, surface and motion are defined here and
-   read by everything downstream — the front page, the section indexes, the case
-   studies, the AI course and the four tool apps.
+   Tokens for light paper (#FFFFFF) and dark paper (#0B0B0C), ink (#161618),
+   and sun fill (#FFD43B, paired with #161618 ink; #8A6500 for AA yellow text
+   on light). Loaded before dawn.css and brand.css.
 
-   ── What changed, and why ────────────────────────────────────────────────
-   The previous version of this file dressed every surface in a 2px black
-   outline, an 18–26px corner radius and a hard offset shadow. Three treatments,
-   applied to everything, doing the job that type, space and rule weight are
-   supposed to do. It read as a template with a personality bolted on.
-
-   The reference publication this was measured against uses a 3px radius, six
-   box-shadows in its entire stylesheet, pure white, and lets four typefaces
-   carry the whole design. That is the correct instinct and this file now
-   follows it:
-
-     · Radii are 3–6px. Pills stay pills; nothing else is round.
-     · There are no decorative shadows. Two exist, both for elements that
-       genuinely float above the page (overlay, sticky bar).
-     · Borders are one hairline in one grey. Weight comes from type, not stroke.
-     · The ground is white and the ink is near-black; six saturated accents
-       carry the category system and nothing else.
-
-   ── Load-bearing constraint ──────────────────────────────────────────────
+   Load-bearing constraint:
    `html { font-size: 1px }`, so `1rem` means one pixel throughout this
-   repository. Every component sizes in `rem` meaning px. Keeping it is what
-   lets the tool apps and the lab sketches inherit this system untouched.
+   repository. Newer brand rules in brand.css and page styles use `px`
+   explicitly; keeping `1px` preserves older shared utilities and overlays.
    ========================================================================== */
 
 /* ============================================================

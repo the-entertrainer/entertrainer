@@ -27,7 +27,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'mind-glitch-zeigarnik-effect',
     series: 'mind-glitch',
     title: 'The Zeigarnik Effect',
-    dek: 'Why one unfinished task haunts your mind at 2 AM — and the one-line trick that closes the open mental tab.',
+    dek: 'Unfinished tasks stay active in working memory. One quick line on paper lets your brain let go.',
     poster: '/videos/elevate/mind-glitch-zeigarnik-effect-poster.jpg',
     chapters: [
       { time: 0, label: 'Open Mental Tabs' },
@@ -55,7 +55,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'mind-glitch-bamboo-principle',
     series: 'mind-glitch',
     title: 'The Bamboo Tree Principle',
-    dek: 'Four silent years building invisible roots underground — then a 90-foot surge in just six weeks.',
+    dek: 'Four quiet years of roots underground, then ninety feet of growth in six weeks.',
     poster: '/videos/elevate/mind-glitch-bamboo-principle-poster.jpg',
     chapters: [
       { time: 0, label: 'Four Silent Years' },
@@ -83,7 +83,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'mind-glitch-dunning-kruger',
     series: 'mind-glitch',
     title: 'The Dunning-Kruger Effect',
-    dek: 'Why learning a little feels like mastery — until you step over the ridge and see the real mountain ahead.',
+    dek: 'A little practice feels like mastery until you see how wide the field really is.',
     poster: '/videos/elevate/mind-glitch-dunning-kruger-poster.jpg',
     chapters: [
       { time: 0, label: 'The Instant Expert' },
@@ -112,7 +112,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'mind-glitch-spotlight-effect',
     series: 'mind-glitch',
     title: 'The Spotlight Effect',
-    dek: 'Why you feel like everyone is staring at your tiny slip-up — when they are all standing under their own invisible spotlight.',
+    dek: 'You overestimate how closely people notice your slip. Most of them are watching their own.',
     poster: '/videos/elevate/mind-glitch-spotlight-effect-poster.jpg',
     chapters: [
       { time: 0, label: 'Under the Beam' },
@@ -141,7 +141,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'mind-glitch-sunk-cost-fallacy',
     series: 'mind-glitch',
     title: 'The Sunk Cost Fallacy',
-    dek: 'Why your brain chains you to a bad choice just to protect the time you already lost — and how letting go opens the better road.',
+    dek: 'Time you already spent pulls you to stay with a poor choice. Look at what comes next instead.',
     poster: '/videos/elevate/mind-glitch-sunk-cost-fallacy-poster.jpg',
     chapters: [
       { time: 0, label: 'Waiting in Vain' },

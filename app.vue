@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Design reminder — The Learning Atlas course is a self-contained, evidence-led player.
 import { useThemeStore } from '~/stores/theme'
 import { getSocialImage, getSocialPreview, SITE_URL } from '~/content/social-previews'
 

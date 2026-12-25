@@ -55,10 +55,10 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
   '/elevate': {
     key: 'elevate',
     label: 'Elevate · Mind Glitch',
-    title: ELEVATE_VIDEOS[0]!.title,
-    description: ELEVATE_VIDEOS[0]!.dek,
+    title: 'Elevate · Mind Glitch · Entertrainer',
+    description: 'Bilingual 3D psychology shorts in English and Hindi on how attention, memory, and judgment work.',
     image: `${SITE_URL}${ELEVATE_VIDEOS[0]!.poster}`,
-    imageAlt: ELEVATE_VIDEOS[0]!.title
+    imageAlt: 'Mind Glitch shorts on Entertrainer Elevate'
   },
   ...episodeEntries,
   '/empower': {
@@ -67,7 +67,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     title: 'Empower · Entertrainer',
     description: 'Portable AI skills for Claude, ChatGPT, and Gemini.',
     image: `${SITE_URL}/og-card-2026d.png`,
-    imageAlt: 'Entertrainer Empower — AI Skills.'
+    imageAlt: 'Entertrainer Empower: AI skills'
   },
   ...skillEntries,
   '/engage': {

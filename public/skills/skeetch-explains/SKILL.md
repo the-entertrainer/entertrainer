@@ -1,57 +1,59 @@
 ---
 name: skeetch-explains
-description: Produces animated "Skeetch Explains" 2D explainer videos in Graham Shaw's hand-drawn felt-tip marker style using solo Skeetch in Blender Grease Pencil, Spriter-inspired Bendy Bones (Flexi-Bones), 6 phonetic lip-sync mouth visemes, animated chalkboard illustrations, 3-layer multiplane environments, and full-screen animated scribble title cards with zero generative video or Sogni API dependencies. Use whenever the user asks for a Skeetch Explains episode, a hand-drawn marker explainer video, or wants to pose or animate Skeetch.
+description: Directs solo-host hand-drawn 2D marker explainer videos ("Skeetch Explains") using an animated scribble opening title, unique non-templated intros, context-based acting, an active chalkboard canvas, full-screen diagram cutaways, and -14 LUFS audio. Portable across Claude, ChatGPT, and Gemini with any 2D animation or Blender Grease Pencil pipeline.
 ---
-# Skeetch Explains (Skeetch)
 
-Directs, animates, lip-syncs, and masters solo-host **"Skeetch Explains"** 2D cartoon explainer videos in headless Blender (`BLENDER_EEVEE` 1-sample flat emissive multiplane + Grease Pencil Flexi-Bones) with animated chalkboard doodles, full-screen scribble title cards, pycairo complex visual cutaways, and broadcast `-14 LUFS` stereo audio, without using Sogni or generative video APIs.
+# skeetch-explains
 
-## Core Creative Rules (Non-Negotiable)
+Directs solo-host **Skeetch Explains** 2D felt-tip marker explainer videos. This guide is tool-agnostic: use any 2D animation engine (Blender Grease Pencil + EEVEE, After Effects, Cavalry, Rive, or Python `pycairo` + FFmpeg), any image generator for background plates, and any TTS or recorded voiceover tool.
 
-1. **Solo Host Only (Skeetch)**: Use ONLY **Skeetch** (`Voice: Puck`) as the on-screen character. Do not crowd the frame with multi-character group banter.
-2. **Animated Full-Screen Scribble Opening Title Card (No Spoken Intro Tag, No End Card)**:
-   - NEVER say "Skeetch explains" or "Sketch explains" in the voiceover. Begin the spoken narration directly with the topic hook.
-   - Open every video with a full-screen hand-drawn cartoony scribble animation: energetic marker strokes sketch **"Skeetch Explains"**, followed in the same continuous animation by the episode's topic title (for example, *"Why sharks are older than trees..."*).
-   - Do NOT add an end title card. End cleanly on Skeetch's closing visual beat and punchline.
-3. **Unique, Non-Templated Intros Every Episode**: Never reuse the exact same opening blocking across videos. Vary how Skeetch enters and how the camera discovers him (for example: walking in from off-screen to his blackboard as the camera pans and zooms closer; starting tight on a chalk doodle and pulling back to reveal Skeetch; popping up from behind the foreground desk; or strolling past the starry window).
-4. **Context-Based Acting (Zero Constant Wiggling)**: Never spam continuous rubber-hose noodle waves or constant idle flailing. Keep Skeetch grounded with natural weight, calm breathing, subtle blinks, and purposeful gestures driven strictly by the narration (walking to the board, turning to sketch/point at a chalk doodle, shrugging at an absurd fact, leaning in on a key twist).
-5. **Interactive Blackboard + Complex Full-Screen Cutaways**:
-   - Use the room's **green blackboard** inside the 3D scene as an active animated canvas for visual concepts, labels, and funny hand-drawn chalk illustrations that appear in sync with Skeetch's explanation.
-   - Reserve **full-screen animated pycairo cutaways** for complex multi-part visual explanations (timelines, orbital mechanics, anatomical diagrams) that need the full canvas.
+## Core creative rules
 
-## Mandatory 3-Layer Multiplane Staging and Spatial Audit
+1. **Solo host only.** Keep one host on screen (Skeetch). Avoid crowded group banter.
+2. **Animated scribble opening title (no spoken intro tag, no end card).**
+   - Never say "Skeetch explains" in the voiceover. Start the spoken hook on the very first second.
+   - Open with an animated hand-drawn marker title: fast scribble strokes sketch "Skeetch Explains", then flow directly into the episode title (for example, "Why sharks are older than trees").
+   - Skip end cards. Finish on the host's final visual beat and punchline.
+3. **Unique opening blocking every episode.** Vary how the host enters and how the camera discovers them: walking in from off-screen while the camera tracks to the board, starting tight on a chalk doodle and pulling back, rising from behind a foreground desk, or strolling past a window.
+4. **Context-based acting.** Avoid constant idle waving or rubber-hose looping. Keep the host grounded with subtle breathing, natural blinks, and purposeful poses driven by the narration: turning to sketch, pointing at a specific doodle, shrugging at an absurd fact, or leaning in on a twist.
+5. **Active chalkboard + full-screen cutaways.**
+   - Use the room's green blackboard as a live animated canvas for labels, quick diagrams, and chalk gags synced to the narration.
+   - Save full-screen animated cutaways for complex multi-part explanations (timelines, scale comparisons, orbital mechanics, anatomy).
 
-Never bake foreground furniture into the flat background plane. Always separate every room into three depth layers:
+## Three-layer staging (multiplane depth)
 
-1. **Layer 1 - Empty Room Background (`Y = +1.40`)**: Empty room shell (walls, wooden plank floor, window, bookshelves, blackboard, lamp) placed via `add_image_plane(..., y=1.40, use_alpha=False)`.
-2. **Layer 1b - Animated Blackboard Canvas (`Y = +1.34`)**: An emissive plane aligned flush inside the room's green blackboard frame displaying sequential hand-drawn chalk sketches and funny doodles synced to the voiceover.
-3. **Layer 2 - Ground Contact Shadow & Solo Skeetch (`Y = +0.02..+0.14`)**: Feet planted squarely on the wooden floor (`Z = 0.04`), realistic human-to-room scale verified by `audit_scene_spatial_layout(...)`.
-4. **Layer 3 - Foreground Furniture (`Y = -0.38`)**: Border-floodfill chromakeyed RGBA foreground props (`matte_chromakey_rgba`) rendered with `Principled BSDF` + `blend_method = 'CLIP'` (`alpha_threshold = 0.45`, `use_pass_z = True`) so EEVEE writes Z-depth and occludes Skeetch cleanly whenever he walks or stands behind foreground furniture.
+Do not bake foreground furniture into the background plate. Separate every room into three depth layers so the host can walk naturally behind desks and props:
 
-## Production Workflow
+1. **Background layer (far plane, opaque):** Empty room shell (walls, wooden floor, window, bookshelves, blackboard frame, lamp). No characters.
+   - **Chalkboard sub-layer (flush inside frame):** A separate plane or mask aligned inside the blackboard border that reveals sequential chalk drawings timed to voiceover beats.
+2. **Character layer (mid plane):** Soft ground contact shadow plus the solo host with feet planted cleanly on the floor line. Verify head-to-room scale before animating.
+3. **Foreground layer (near plane, RGBA cutout):** Desks, chairs, mugs, or plants on transparent backgrounds. Use hard alpha cutout (clipping threshold around `0.45`) instead of soft blended transparency so depth sorting stays clean when the host passes behind furniture.
 
-### Step 1: Script and Solo Voiceover
+If using Blender EEVEE, place the layers along the depth axis (for example: background at `Y = +1.40`, chalkboard at `Y = +1.34`, host around `Y = +0.05`, foreground props at `Y = -0.38`) and use `Principled BSDF` with `CLIP` alpha on foreground props so EEVEE writes accurate Z-depth.
 
-1. Write a sharp, witty 32-45 second solo script for Skeetch (`Puck`) starting directly with the hook (never saying "Skeetch explains").
-2. Generate clean `1.0x` voice narration via `text_to_speech:generate_speech` (splitting by major story beat if helpful for exact beat-sync timestamps).
-3. Mix with a sidechain-ducked ambient score normalized to `-14 LUFS` stereo 48 kHz WAV and generate synced `.vtt` subtitles.
+## Production workflow
 
-### Step 2: Storyboard Unique Intro, Chalkboard Gags, and Complex Cutaway
+### 1. Script and voiceover
+- Ask the user for the topic first if they have not given one.
+- Write a sharp 32 to 45 second script (roughly 80 to 110 words) opening directly on the hook.
+- Record or generate natural `1.0x` voiceover split by story beat (or timestamped with forced alignment) so chalk reveals land on the exact spoken word.
+- Mix voiceover with a subtle sidechain-ducked ambient bed, normalize to **`-14 LUFS`, `-1.0 dBTP`**, stereo 48 kHz WAV, and export a synced `.vtt` subtitle file.
 
-1. Design a fresh opening entrance (e.g., walking from off-screen left to the blackboard while the camera pans and pushes in).
-2. Draw funny, hand-sketched chalk illustrations directly on the blackboard canvas (`Y = +1.34`) timed to each beat of the script.
-3. Build one bespoke 24 fps full-screen pycairo cutaway for the episode's most complex visual comparison.
+### 2. Storyboard and visual plan
+Deliver a compact beat sheet before rendering:
+- **Opening title beat:** What marker strokes draw first and how they transition into the topic title.
+- **Unique entrance:** Host entry direction + camera move.
+- **Chalkboard gags:** 3 to 5 quick hand-drawn chalk sketches with exact timestamps.
+- **One complex cutaway:** A dedicated full-screen animated sequence (timeline, diagram, or side-by-side comparison) for the core mechanism.
 
-### Step 3: Animate, Audit, Master, and Watch-and-Judge
+### 3. Animate, inspect, and master
+- Drive lip-sync from the voiceover's RMS amplitude or phoneme timings using 6 basic mouth shapes (rest, closed M/B/P, wide A/E, round O/U, teeth F/V, narrow S/T).
+- Use eased 8 to 12 frame pose transitions and subtle anticipation before major gestures.
+- Render a single contact sheet covering every major beat and inspect for: floating feet, awkward scale, clipped text, bad alpha edges, and mistimed chalk reveals.
+- Export universal H.264 (`yuv420p`, Main Profile Level 4.0, `+faststart`) MP4, target `<= 6.5 MB` for easy web sharing, with no end card.
+- Watch the finished MP4 end-to-end and note any stiff acting, pacing gaps, or audio clipping to fix before final delivery.
 
-1. Animate Skeetch with `scripts/skeetch_cast_rig.py` (`walk_pose` for forward walks with `assert_forward_walk()`, smooth 8-12 frame eased pose transitions, purposeful pointing/turning/shrugging, and WAV-driven phonetic lip-sync).
-2. Run `audit_scene_spatial_layout(...)` and inspect a multi-shot QA contact sheet via `view_file` before full rendering.
-3. Composite the animated full-screen scribble `"Skeetch Explains"` + topic intro, live 3-layer Blender shots (with active blackboard doodles), and full-screen complex cutaway into a universal H.264 Main Profile Level 4.0 MP4 (`<= 6.5 MB` for Drive and web streaming) with NO end card.
-4. Watch the finished MP4 directly via `view_file` (`watch-and-judge`) to verify natural context-based acting, clean blackboard timing, and zero awkward motion.
-
-## Gotchas
-
-- Never spam `noodle_arm_wave` or `jellify_shock` during normal narration; save exaggerated Flexi-Bone moves strictly for 1-second comedic punchlines if the script truly earns it.
-- Never say "Skeetch explains" in the spoken audio track, and never append a static end title card.
-- Always use `Principled BSDF` + `blend_method = 'CLIP'` on Layer 3 foreground props so Blender EEVEE writes depth and occludes Grease Pencil strokes behind the furniture.
-- Always clean `__pycache__` out of `scripts/` before calling `skills:update_skill`.
+## Common pitfalls
+- Do not overuse exaggerated wobble or shock effects during ordinary narration; save them for one short comedic beat only if the script earns it.
+- Do not say the show name in the voiceover or tack on a static outro card.
+- Always key foreground props with clean edges and clip alpha so the host occludes properly behind desks and chairs.

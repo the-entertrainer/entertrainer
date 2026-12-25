@@ -1,89 +1,69 @@
 ---
 name: mythos-director
-description: Directs and renders Full HD 2.39:1 IMAX widescreen (1920x804) 12 fps-on-2s animated short films from any story, genre, or idea in Blender EEVEE and Grease Pencil. Dynamically adapts visual style, color script, bespoke sculpted movie title card, volumetric lighting/AO/shadows, 3D multi-plane parallax environments, Kong Skull Island-style slo-mo elevation choreography, 2D Grease Pencil impact FX, Hollywood 3D .cube LUT grading, and -14 LUFS cinematic narration and score to match the story's theme. Use whenever the user asks to create an animated short movie, cinematic trailer, IMAX widescreen 2D+3D Blender Grease Pencil film, or epic elevation scene from any concept or script.
+description: Directs widescreen 2.39:1 (1920x804) 12 fps-on-2s animated short films with multi-plane 2D+3D parallax, volumetric lighting, a bespoke sculpted title card, slow-motion climax choreography, 3D LUT grading, and -14 LUFS cinematic audio. Portable across Claude, ChatGPT, and Gemini with Blender EEVEE and Grease Pencil.
 ---
-# Mythos Director
 
-Directs theatrical Full HD 2.39:1 IMAX widescreen (1920x804, stylized 12 fps animation delivered in a universal 24 fps H.264 Main-profile container) animated short films from any story, genre, language, or concept using Blender EEVEE and Grease Pencil.
+# mythos-director
 
-Every creative choice (visual style, color script, bespoke title design, lighting mood, atmospheric particles, voice casting, musical instrumentation, and 3D film LUT) is sourced dynamically from the user's story, while the production engine remains a rock-solid, layer-by-layer 2D+3D Blender pipeline.
+Directs theatrical 2.39:1 widescreen (`1920x804`, stylized 12 fps animation delivered inside a 24 fps H.264 Main-profile MP4) animated short films from any story, genre, or idea using Blender EEVEE and Grease Pencil. Every creative choice (art style, color script, title design, lighting mood, voice casting, instrumentation, and LUT) comes directly from the user's story.
 
-## Core Integrity Rules (Non-Negotiable)
+## Non-negotiable craft rules
 
-- Never take cheap shortcuts when hitting a render or pipeline roadblock. Do not fall back to flat 2D Ken-Burns slideshows when a true 3D multi-plane Blender scene is required. Solve the root bottleneck (chunked frame ranges, `CLIP` alpha sorting, localized volume domains) and retry until the intended 3D render succeeds.
-- Never apply rubber squash-and-stretch (`scale.x` / `scale.z` warping) to 2D character cels to fake animation. Keep character anatomy rigid and true-to-model; create life through 3D camera choreography, multi-plane parallax, 3D projectiles/particles, rolling smoke/mist, clean pose-to-pose match cuts, and 2D Grease Pencil smear and impact FX.
-- Background plates behind a foreground hero cel must be 100% character-free. Never composite a foreground character cutout in front of a background plate that already contains a central figure (prevents double-character ghosting).
-- Never use plain system fonts or blind hard cuts for movie title cards. Every film must have a bespoke, theme-unique sculpted title emblem composited with additive transparency over volumetric atmosphere and entered/exited via smooth atmospheric fade transitions.
-- Never use fake round glowing spheres as embers, snow, or sparks. Use real Blender EEVEE volumetric lighting, soft shadows, Ambient Occlusion (`use_gtao`), drifting organic smoke/fog layers, and thin directional particles (wind-streaked ash, rain streaks, micro-sparks, dust motes) tailored to the story's world.
-- Always visually inspect an extracted QA contact sheet of every scene before committing to full animation rendering, and audit the final LUT-graded MP4 contact sheet before delivery. Fix every visual defect and re-render until spotless.
-
-## When to Use
-
-- Turning any original idea, mythology, historical event, sci-fi concept, thriller, fantasy tale, or biographical moment into a cinematic 2.39:1 IMAX animated short film
-- Directing layer-by-layer 2D+3D parallax worlds in Blender EEVEE with real volumetric light, AO, shadows, and Hollywood 3D camera motion
-- Building high-impact elevation or trailer-style animated scenes with bespoke movie titles, 2D Grease Pencil emphasis FX, and -14 LUFS sound design
+1. **True 3D multi-plane depth.** Do not replace a multi-plane Blender scene with a flat 2D Ken Burns slideshow. Solve bottlenecks cleanly with chunked frame ranges, hard `CLIP` alpha sorting, and localized volume cubes.
+2. **Rigid, true-to-model character cels.** Do not rubber-warp 2D character cutouts (`scale.x` / `scale.z` squash-and-stretch) to fake motion. Create energy through 3D camera choreography, parallax layers, 3D projectiles/particles, drifting smoke, pose-to-pose match cuts, and 2D Grease Pencil smear and impact frames.
+3. **Character-free background plates.** Never place a foreground character cutout in front of a background plate that already contains a central figure.
+4. **Bespoke sculpted title card.** Avoid plain system fonts or abrupt cuts. Composite a story-specific sculpted title emblem over pitch black using additive blending so it floats inside atmospheric smoke with zero visible box edges.
+5. **Organic atmosphere.** Avoid flat glowing spheres as embers or sparks. Use real volumetric lighting, soft shadows, ambient occlusion, drifting mist planes with vertical alpha fade, and thin directional particles (ash, rain streaks, dust motes).
+6. **Mandatory visual QA.** Render and inspect a contact sheet of every scene before full rendering, and check a final 8-frame contact sheet from the LUT-graded MP4 before delivering.
 
 ## Workflow
 
-1. **Theme & Creative Bible Discovery (Adapt Everything to the Story)**
+### 1. Build a short Production Bible from the story
+If the user has not shared a story or idea yet, ask what they want to turn into a film first. Then lock:
+- **Art style:** One cohesive hand-inked 2D look suited to the genre (dark seinen anime, graphic noir, painterly chiaroscuro, neo-anime sci-fi).
+- **3-tone color script:** Deep shadow, atmospheric midtone, and one highlight accent, plus an optional climax palette shift.
+- **Title emblem:** Material and letterform rooted in the world (antique gold, brushed chrome, weathered stone, etched ink).
+- **Audio direction:** Narration language, vocal tone, musical palette, and diegetic sound effects.
 
-   - Derive a unified **Production Bible** directly from the user's idea before generating a single asset:
-     - **Art Style**: Lock one cohesive hand-inked 2D style suited to the genre (e.g., 1990s dark seinen anime for mythic/action epics, graphic noir ink for thrillers, painterly chiaroscuro for historical dramas, crisp neo-anime for sci-fi).
-     - **3-Tone Color Script**: Define a tight 3-color palette (deep shadow tone, atmospheric midtone, climactic highlight accent) plus a dramatic final-act palette shift for elevation.
-     - **Title Emblem Direction**: Design a bespoke movie title aesthetic rooted in the story (engraved antique gold for epics, brushed chrome for sci-fi, weathered stone for historical, neon-etched ink for cyberpunk).
-     - **Audio & Voice Direction**: Match narration language, vocal register, BGM instrumentation, and diegetic SFX to the story's culture and mood.
+### 2. Multi-act storyboard and audio-first pacing (45 to 150 s, 12 fps)
+- **Act I (World scale and hero intro):** Wide 3D parallax fly-in, then an intimate hero beat.
+- **Title card:** Timed to the spoken reveal of the title or hero name, fading smoothly in and out through mist.
+- **Act II (Escalation):** Dynamic multi-plane action with 3D elements crossing in front of and behind the hero, revealing the obstacle or antagonist via lateral trucking.
+- **Silence void (0.8 to 1.2 s):** Brief dip to black, music drop (`-28 dB`), isolated heartbeat or wind, tight macro detail shot.
+- **Act III (Speed-ramp climax):** Fast pre-climax beat, 2-frame Grease Pencil impact burst on the sub-bass drop, then a dramatic slow-motion low-angle crane-up through light and smoke.
+- Keep the frame free of burned-in karaoke captions; let composition and the title card carry the cinema feel.
 
-2. **Multi-Act Cinema Storyboard & Audio-First Pacing (45-150s, 12 fps)**
+### 3. Generate style-locked depth layers
+Generate one hero reference portrait first and reuse it across every character cel for consistent face, hair, costume, and line weight. Keep cutout layers on pure flat white (`#FFFFFF`):
+- **Foreground framing:** Rocks, arches, or foliage strictly on the outer 20% left and right edges.
+- **Midground strip:** Silhouetted architecture, trees, or crowds along the lower 55%, top 45% pure white.
+- **Hero and antagonist cels:** Rigid full-body poses with no baked ground shadow.
+- **Far backdrop (21:9):** Sky and world vista completely free of characters.
+- **Title emblem (21:9):** Sculpted letters centered on pure pitch black (`#000000`).
 
-   - Structure the film into motivated theatrical acts:
-     - **Act I (World Scale & Hero Intro)**: Establishing wide 3D parallax fly-in -> intimate hero introduction.
-     - **Cinematic Title Elevation Card**: Timed to the exact spoken beat of the hero's name or film title, entering and exiting via smooth smoke/atmosphere fades.
-     - **Act II (Escalation & Crisis)**: Dynamic multi-plane action with 3D projectiles/elements crossing in front of and behind the hero -> antagonist or obstacle reveal via lateral 3D trucking.
-     - **The Silence Void (0.8-1.2s)**: Dip-to-black + total BGM blackout (`-28 dB`) + isolated diegetic heartbeat/sound + extreme macro eye or detail shot.
-     - **Act III (Speed-Ramp & Slo-Mo Elevation Climax)**: Fast kinetic pre-climax beat -> 2-frame 2D Grease Pencil impact burst synced to the sub-bass drop -> **Kong: Skull Island-style speed-ramp into hypnotic ultra-slow-motion** silhouette elevation with rising light, rolling smoke, and a monumental low-angle 3D camera crane-up.
-   - Keep the screen completely free of cluttered subtitles or karaoke captions; let pure cinema and the bespoke title card carry the frame.
+Key pure-white layers with connected-component alpha extraction (preserving small interior highlights like eyes and teeth), 1 px edge erosion, and darkened anti-aliased fringe.
 
-3. **Generate Style-Locked 2D Depth Layers & Character-Free Backdrops**
+### 4. Stage the Blender EEVEE multi-plane world
+- Set `BLENDER_EEVEE` to `960x402` or `1280x536` (exact 2.39:1, Lanczos-upscaled to `1920x804` in post), `12 fps`, `taa_render_samples = 2-4`, `use_gtao = True`, `use_soft_shadows = True`, `use_volumetric_lights = True` (`volumetric_tile_size = '16'`, `volumetric_samples = 8`), subtle bloom (`threshold = 1.15`, `intensity = 0.09`), and `Filmic` + `Medium High Contrast`.
+- Place a localized `Principled Volume` haze cube (`Density = 0.015-0.022`, `Anisotropy = 0.62`) lit by a 3D volumetric key spotlight and subtle ground fill.
+- Separate planes along Y: foreground framing (`Y = -3.0 m`), 3D projectiles/particles (`-1.6 m` to `+2.6 m`), hero cel (`Y = 0 m`), drifting smoke (`Y = +4.2 m`), midground strip (`+7.5 m` to `+9.0 m`), far backdrop (`+15 m` to `+19 m`).
+- Use `Principled BSDF` (`Emission Strength = 0.72`) with `blend_method = 'CLIP'` (`alpha_threshold = 0.45`) on RGBA cutouts for crisp Z-sorting and fast renders.
+- Blend the pitch-black title emblem using `ShaderNodeAddShader` (`Transparent BSDF + Emission`).
+- Fade drifting smoke planes vertically with a bell-curve alpha gradient (`0.06 -> 0`, `0.45 -> 1`, `0.94 -> 0`) so horizontal edges never show.
 
-   - Generate the hero portrait first and pass it as a visual reference for all subsequent character cels so face, hair, costume, and linework stay 100% consistent.
-   - Generate separate depth layers isolated on pure flat white (`#FFFFFF`):
-     - **Foreground Framing Layer** (rocks, architecture, foliage, weapons strictly on the far left 20% and right 20%, center 100% open).
-     - **Midground World/Crowd Strip** (silhouetted armies, buildings, trees, or structures along the lower 55%, top 45% pure white).
-     - **Rigid Full-Body Hero & Antagonist Cels** (distinct action poses with zero ground shadow).
-   - Generate 21:9 far-background sky/world plates strictly **100% empty of people, characters, or central silhouettes**.
-   - Generate the bespoke 21:9 sculpted movie title emblem centered on pure pitch-black (`#000000`).
-   - Key pure-white backgrounds with connected-component alpha cutout (preserving tiny interior highlights like eyes/teeth), 1px edge erosion + darkened anti-aliased fringe, and inpainting of any corner marks.
+### 5. Camera choreography and Grease Pencil FX
+- Drive the master camera with a `TRACK_TO` constraint on a target empty. Use `CONSTANT` interpolation on the final frame of each shot so cameras never drift across cuts.
+- Mix motivated moves: crane-in for scale, slow dolly for intimacy, lateral truck for parallax, subtle handheld tremor for tension, and a low-angle crane-up with orbital sweep for the climax.
+- Parent a 2D Grease Pencil FX object to the camera for 1 to 3 frame smear arcs and a 2-frame radial impact burst timed to the climax drop.
 
-4. **Construct the Volumetric Multi-Plane 3D Blender EEVEE World**
+### 6. Score, voiceover, and `-14 LUFS` master
+- Generate narration in act segments so silence voids and climax hits land on the exact frame.
+- Apply clean vocal shaping (`highpass=f=55`, gentle warmth around `110 Hz`, mud cut at `320 Hz`, presence at `3.2 kHz`, `4:1` compression).
+- Build a 3-stem dynamic score (atmosphere, tension build, `-28 dB` silence void, climax drop) with frequency-selective ducking above `120 Hz`, normalized to **`-14 LUFS`, `-1.0 dBTP`**.
 
-   - Configure `BLENDER_EEVEE` at `960x402` or `1280x536` (exact 2.39:1 ratio, upscaled cleanly to Full HD `1920x804` Lanczos in post), `12 fps`, `taa_render_samples = 2-4`, `use_gtao = True`, `use_soft_shadows = True`, `use_volumetric_lights = True` (`volumetric_tile_size = '16'`, `volumetric_samples = 8`), subtle `use_bloom = True` (`bloom_threshold = 1.15`, `bloom_intensity = 0.09`), and `Filmic` + `Medium High Contrast`.
-   - Add a localized `Principled Volume` haze cube (`Density = 0.015-0.022`, `Anisotropy = 0.62`) lit by a real 3D key volumetric spotlight and subtle ground bounce fill so god-rays, soft shadows, and ambient occlusion unify the 2D and 3D planes.
-   - Stage every scene across real 3D Y-depth planes (`Y = -3.0m` foreground framing, `Y = -1.6m..+2.6m` 3D animated projectiles & directional ash/rain/spark flecks, `Y = 0m` rigid hero cel, `Y = +4.2m` organic bell-curve drifting smoke, `Y = +7.5m..+9.0m` midground strip, `Y = +15m..+19m` character-free sky/world backdrop).
-   - Set RGBA hero and midground layers to `blend_method = 'CLIP'` (`alpha_threshold = 0.45`) with `Principled BSDF` (`Emission Strength = 0.72`) so they catch real 3D lighting, soft shadows, and AO with clean Z-sorting.
-   - Composite the black-background title emblem via `ShaderNodeAddShader` (`Transparent BSDF + Emission`) so it floats seamlessly inside volumetric smoke with zero visible rectangle edges.
-   - Build drifting smoke/fog planes with a B-spline bell-curve vertical alpha fade (`0.06 -> 0`, `0.45 -> 1`, `0.94 -> 0`) so no horizontal plane seam ever appears.
-
-5. **Direct Hollywood 3D Camera Motion & 2D Grease Pencil Emphasis FX**
-
-   - Drive `CAM_IMAX_Master` via `TRACK_TO` on `EMPTY_CamTarget`, setting `CONSTANT` interpolation on the final frame of each scene so cameras never drift across cuts.
-   - Choreograph motivated moves: sweeping crane-in for scale, slow dolly-in for intimacy, lateral trucking for multi-plane parallax, handheld tremor for combat, and a **speed-ramp deceleration into 4x slo-mo** low-angle crane-up and orbital sweep for the climax.
-   - Parent a 2D Grease Pencil `GP_ActionFX` object to the camera for 1-3 frame curved smear arcs on fast motions and a 2-frame high-contrast anime impact burst (radial speed-lines + expanding shockwave ring) synced to the climax audio drop.
-
-6. **Produce Cinematic Voiceover, Theme Score & -14 LUFS Audio Master**
-
-   - Generate voiceover in act segments so silence blackouts and climax drop beats align to the exact frame.
-   - Apply trailer-grade vocal DSP (`highpass=f=55`, chest warmth at `110 Hz`, mud cut at `320 Hz`, presence at `3.2 kHz`, `4:1` compression, optional subtle pitch weight and climax reverb).
-   - Arrange a 3-stem dynamic score (atmospheric intro -> percussive/tension build -> `-28 dB` Silence Void with heartbeat/riser -> climax explosion) layered with sub-bass braam drops and frequency-selective ducking (`>120 Hz`), mastered to `-14 LUFS, -1 dBTP`.
-
-7. **Visual QA Gate, Chunked Render, Hollywood 3D LUT & Full HD Delivery**
-
-   - Render 1 QA frame per scene into a contact sheet and inspect with `view_file`. Verify zero double characters, zero title box edges, zero mist seams, clean headroom inside an 88% vertical safe box, and realistic atmosphere.
-   - Render all 12 fps frames in chunked ranges (`~160-170` frames per chunk) via `xvfb-run -a blender -b master.blend -s <start> -e <end> -a`, cleaning old scratch frame folders between builds.
-   - Generate a 33x33x33 theme-matched Hollywood film print `.cube` LUT (filmic S-curve, split-tone shadows/highlights, soft highlight roll-off) and encode via FFmpeg to **Full HD `1920x804`, `24 fps` container (preserving 12 fps anime motion on 2s), H.264 Main Profile Level 4.0, `+faststart`**, using `split` + `trim` + `fade` + `concat` for seamless transitions around the title card and Silence Void.
-   - Visually inspect a final 8-frame contact sheet from the encoded MP4 before delivering or uploading.
-
-## Gotchas
-
-- Never chain `fade=t=out` followed by `fade=t=in` on a single FFmpeg stream (it blacks out the entire video); always `split`, `trim`, fade each act independently, and `concat`.
-- Use `CLIP` alpha (`alpha_threshold = 0.45`) instead of `HASHED` on opaque 2D cutout planes in software EEVEE for ~10x faster renders and clean Z-sorting.
-- Keep `ShaderNodeAddShader` (`Transparent + Emission`) on black-background title emblems so volumetric haze blends seamlessly behind the letters with zero dark border.
+### 7. Chunked render, 3D LUT grade, and final encode
+- Render 1 QA frame per scene into a contact sheet and fix any ghosted figures, box seams, mist edges, or tight headroom (keep heads inside an 88% vertical safe box).
+- Render full `12 fps` frames in chunks (`~160` frames per batch) in headless Blender (`blender -b master.blend -s <start> -e <end> -a`; add `xvfb-run -a` if running on a headless Linux box without a display).
+- Apply a `33x33x33` theme-matched film print `.cube` LUT and encode via FFmpeg to **Full HD `1920x804`, `24 fps` container (holding each 12 fps frame for 2 ticks), H.264 Main Profile Level 4.0, `+faststart`**.
+- Use `split`, `trim`, `fade`, and `concat` for transitions around the title card and silence void (never chain `fade=out` and `fade=in` back-to-back on one stream).
+- Check an 8-frame contact sheet from the final MP4 before delivery.

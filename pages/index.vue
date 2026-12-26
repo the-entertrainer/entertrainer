@@ -23,23 +23,12 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
 
 <template>
   <div class="vid-home" data-fx="off">
-    <section class="vid-hero ts-wrap" aria-label="Entertrainer Videos">
-      <div class="vid-hero__mark-wrap">
-        <img
-          src="/brand/snake-e-real-bw-cutout.png"
-          alt="Entertrainer coiled snake emblem"
-          width="320"
-          height="320"
-          class="vid-hero__snake"
-        />
-      </div>
+    <section class="vid-hero ts-wrap" aria-label="Entertrainer">
+      <EdSnakeQuoteHero />
 
-      <div class="vid-hero__copy">
-        <p class="vid-meta">Entertrainer · {{ ELEVATE_VIDEOS.length }} films</p>
+      <div class="vid-hero__foot">
         <h1 class="vid-hero__title">Films &amp; Explainers</h1>
-        <p class="vid-hero__dek">
-          Short bilingual psychology films and animated explainers on how attention, memory, and ideas work.
-        </p>
+        <p class="vid-meta">{{ ELEVATE_VIDEOS.length }} videos · EN &amp; हिन्दी</p>
 
         <div class="vid-filters" role="tablist" aria-label="Filter videos">
           <button
@@ -56,108 +45,116 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
             <span class="vid-pill__cnt">{{ f.count }}</span>
           </button>
         </div>
+
+        <a href="#videos" class="vid-scroll-cue" aria-label="Scroll to videos">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </a>
       </div>
     </section>
 
-    <section v-if="showMindGlitch" class="vid-section ts-wrap" aria-label="Mind Glitch">
-      <div class="vid-sec-head">
-        <h2 class="vid-sec-title">Mind Glitch</h2>
-        <span class="vid-meta">5 shorts · EN / हिन्दी</span>
-      </div>
-
-      <NuxtLink :to="`/elevate/${mgFeatured.slug}`" class="vid-feat">
-        <div class="vid-feat__media">
-          <img
-            :src="mgFeatured.poster"
-            :alt="mgFeatured.title"
-            width="1280"
-            height="720"
-            class="vid-feat__img"
-          />
-          <span class="vid-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-          </span>
-          <span class="vid-dur">{{ mgFeatured.tracks.en.duration }}</span>
+    <div id="videos" class="vid-catalog">
+      <section v-if="showMindGlitch" class="vid-section ts-wrap" aria-label="Mind Glitch">
+        <div class="vid-sec-head">
+          <h2 class="vid-sec-title">Mind Glitch</h2>
+          <span class="vid-meta">5 shorts · EN / हिन्दी</span>
         </div>
 
-        <div class="vid-feat__info">
-          <span class="vid-meta">{{ mgFeatured.seriesLabel }} · EN / हिन्दी</span>
-          <h3 class="vid-feat__title">{{ mgFeatured.title }}</h3>
-          <p class="vid-feat__dek">{{ mgFeatured.dek }}</p>
-          <span class="vid-feat__cta">
-            <span>Watch now</span>
-            <EdSignalIcon name="arrow" class="vid-arr" />
-          </span>
+        <NuxtLink :to="`/elevate/${mgFeatured.slug}`" class="vid-feat">
+          <div class="vid-feat__media">
+            <img
+              :src="mgFeatured.poster"
+              :alt="mgFeatured.title"
+              width="1280"
+              height="720"
+              class="vid-feat__img"
+            />
+            <span class="vid-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
+            </span>
+            <span class="vid-dur">{{ mgFeatured.tracks.en.duration }}</span>
+          </div>
+
+          <div class="vid-feat__info">
+            <span class="vid-meta">{{ mgFeatured.seriesLabel }} · EN / हिन्दी</span>
+            <h3 class="vid-feat__title">{{ mgFeatured.title }}</h3>
+            <p class="vid-feat__dek">{{ mgFeatured.dek }}</p>
+            <span class="vid-feat__cta">
+              <span>Watch now</span>
+              <EdSignalIcon name="arrow" class="vid-arr" />
+            </span>
+          </div>
+        </NuxtLink>
+
+        <div class="vid-grid vid-grid--2">
+          <NuxtLink
+            v-for="video in mgRest"
+            :key="video.slug"
+            :to="`/elevate/${video.slug}`"
+            class="vid-card"
+          >
+            <div class="vid-card__media">
+              <img
+                :src="video.poster"
+                :alt="video.title"
+                width="640"
+                height="360"
+                loading="lazy"
+                class="vid-card__img"
+              />
+              <span class="vid-play vid-play--sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
+              </span>
+              <span class="vid-dur">{{ video.tracks.en.duration }}</span>
+            </div>
+
+            <div class="vid-card__body">
+              <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN / हिन्दी</span>
+              <h3 class="vid-card__title">{{ video.title }}</h3>
+              <p class="vid-card__dek">{{ video.dek }}</p>
+            </div>
+          </NuxtLink>
         </div>
-      </NuxtLink>
+      </section>
 
-      <div class="vid-grid vid-grid--2">
-        <NuxtLink
-          v-for="video in mgRest"
-          :key="video.slug"
-          :to="`/elevate/${video.slug}`"
-          class="vid-card"
-        >
-          <div class="vid-card__media">
-            <img
-              :src="video.poster"
-              :alt="video.title"
-              width="640"
-              height="360"
-              loading="lazy"
-              class="vid-card__img"
-            />
-            <span class="vid-play vid-play--sm" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-            </span>
-            <span class="vid-dur">{{ video.tracks.en.duration }}</span>
-          </div>
+      <section v-if="showShorts" class="vid-section ts-wrap" aria-label="Explainers and Shorts">
+        <div class="vid-sec-head">
+          <h2 class="vid-sec-title">Explainers &amp; Shorts</h2>
+          <span class="vid-meta">3 videos · EN</span>
+        </div>
 
-          <div class="vid-card__body">
-            <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN / हिन्दी</span>
-            <h3 class="vid-card__title">{{ video.title }}</h3>
-            <p class="vid-card__dek">{{ video.dek }}</p>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
+        <div class="vid-grid vid-grid--3">
+          <NuxtLink
+            v-for="video in SHORT_EXPLAINER_VIDEOS"
+            :key="video.slug"
+            :to="`/elevate/${video.slug}`"
+            class="vid-card"
+          >
+            <div class="vid-card__media">
+              <img
+                :src="video.poster"
+                :alt="video.title"
+                width="640"
+                height="360"
+                loading="lazy"
+                class="vid-card__img"
+              />
+              <span class="vid-play vid-play--sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
+              </span>
+              <span class="vid-dur">{{ video.tracks.en.duration }}</span>
+            </div>
 
-    <section v-if="showShorts" class="vid-section ts-wrap" aria-label="Explainers and Shorts">
-      <div class="vid-sec-head">
-        <h2 class="vid-sec-title">Explainers &amp; Shorts</h2>
-        <span class="vid-meta">3 videos · EN</span>
-      </div>
-
-      <div class="vid-grid vid-grid--3">
-        <NuxtLink
-          v-for="video in SHORT_EXPLAINER_VIDEOS"
-          :key="video.slug"
-          :to="`/elevate/${video.slug}`"
-          class="vid-card"
-        >
-          <div class="vid-card__media">
-            <img
-              :src="video.poster"
-              :alt="video.title"
-              width="640"
-              height="360"
-              loading="lazy"
-              class="vid-card__img"
-            />
-            <span class="vid-play vid-play--sm" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-            </span>
-            <span class="vid-dur">{{ video.tracks.en.duration }}</span>
-          </div>
-
-          <div class="vid-card__body">
-            <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN</span>
-            <h3 class="vid-card__title">{{ video.title }}</h3>
-            <p class="vid-card__dek">{{ video.dek }}</p>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
+            <div class="vid-card__body">
+              <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN</span>
+              <h3 class="vid-card__title">{{ video.title }}</h3>
+              <p class="vid-card__dek">{{ video.dek }}</p>
+            </div>
+          </NuxtLink>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -165,7 +162,7 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
 .vid-home {
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(28px, 4vw, 56px) 0 clamp(64px, 7vw, 96px);
+  padding: 0 0 clamp(64px, 7vw, 96px);
 }
 
 .vid-meta {
@@ -176,58 +173,38 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
   color: var(--muted);
 }
 
+/* Full-focus centered snake hero */
 .vid-hero {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  min-height: calc(100svh - var(--ts-nav-h));
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(24px, 4vw, 56px);
-  padding-bottom: clamp(28px, 3.6vw, 44px);
+  justify-content: center;
+  text-align: center;
+  gap: clamp(10px, 1.8vw, 18px);
+  padding-block: clamp(12px, 2.5vw, 28px) clamp(24px, 3.6vw, 40px);
   border-bottom: 1px solid var(--line);
 }
 
-.vid-hero__mark-wrap {
-  width: clamp(128px, 16vw, 200px);
-  aspect-ratio: 1;
+.vid-hero__foot {
   display: grid;
-  place-items: center;
-}
-.vid-hero__snake {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: grayscale(1) contrast(1.06);
-  animation: snake-breathe 6.5s ease-in-out infinite;
-}
-:global(html[data-theme="light"] .vid-hero__snake) {
-  filter: grayscale(1) contrast(1.22);
-}
-@keyframes snake-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.022); }
-}
-
-.vid-hero__copy {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
+  justify-items: center;
+  gap: 10px;
+  margin-top: clamp(-36px, -4vw, -20px);
+  position: relative;
+  z-index: 2;
 }
 .vid-hero__title {
   margin: 0;
-  font: 700 clamp(38px, 6vw, 72px)/0.96 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 700 clamp(28px, 3.6vw, 44px)/1.02 var(--font-display);
+  letter-spacing: -0.03em;
   color: var(--ink);
-}
-.vid-hero__dek {
-  margin: 0;
-  max-width: 52ch;
-  font: 400 clamp(15px, 1.5vw, 17px)/1.55 var(--font-ui);
-  color: var(--ink-soft);
 }
 
 .vid-filters {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   margin-top: 6px;
 }
@@ -239,7 +216,7 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
   padding: 0 16px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: transparent;
+  background: var(--paper);
   color: var(--ink-soft);
   font: 500 13.5px/1 var(--font-ui);
   cursor: pointer;
@@ -259,10 +236,32 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
   opacity: 0.72;
 }
 
+.vid-scroll-cue {
+  margin-top: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  text-decoration: none;
+  animation: cue-float 2.8s ease-in-out infinite;
+  transition: color 150ms ease;
+}
+.vid-scroll-cue:hover { color: var(--ink); }
+@keyframes cue-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+.vid-catalog {
+  scroll-margin-top: var(--ts-nav-h);
+}
+
 .vid-section {
   display: grid;
   gap: clamp(18px, 2.4vw, 24px);
-  padding-top: clamp(32px, 4vw, 48px);
+  padding-top: clamp(36px, 4.5vw, 56px);
 }
 .vid-sec-head {
   display: flex;
@@ -351,7 +350,7 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
 }
 .vid-feat:hover .vid-arr { transform: translateX(3px); }
 
-/* Balanced Poster Grids: 2x2 for Mind Glitch rest, 3x1 for Explainers & Shorts */
+/* Balanced Poster Grids */
 .vid-grid {
   display: grid;
   gap: clamp(16px, 2vw, 24px);
@@ -455,17 +454,13 @@ const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
   .vid-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .vid-hero {
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 18px;
-  }
-  .vid-hero__mark-wrap { width: 104px; }
+  .vid-hero { min-height: auto; padding-block: 16px 32px; }
+  .vid-hero__foot { margin-top: -12px; }
   .vid-grid--2,
   .vid-grid--3 { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vid-hero__snake { animation: none; }
+  .vid-scroll-cue { animation: none; }
 }
-html[data-reduce-motion="on"] .vid-hero__snake { animation: none; }
+html[data-reduce-motion="on"] .vid-scroll-cue { animation: none; }
 </style>

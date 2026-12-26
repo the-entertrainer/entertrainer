@@ -3,6 +3,7 @@ import { MIND_GLITCH_VIDEOS } from '~/content/elevate-videos'
 import { LLM_SKILLS } from '~/content/skills'
 
 const { hover, pop } = usePlayfulSfx()
+const { isNight } = useStudioMood()
 
 useSeoMeta({
   title: 'Work & Studio · Entertrainer',
@@ -75,66 +76,87 @@ const CARDS = [
 </script>
 
 <template>
-  <div class="wk-page">
-    <section id="work" class="wk-inner">
-      <h1 id="work-title">WORK</h1>
+  <ScSpatialStage
+    mascot-tip="Every card opens a live studio room object or playable lab."
+    guide-art="/art/art-rise.png"
+    guide-alt="Rise Studio drafting companion"
+  >
+    <div class="wk-page" :class="{ 'is-night': isNight }">
+      <section id="work" class="wk-inner">
+        <div class="wk-head">
+          <span class="wk-eyebrow">Studio Object Archive &middot; {{ CARDS.length }} builds</span>
+          <h1 id="work-title">WORK</h1>
+        </div>
 
-      <div class="wk-grid">
-        <NuxtLink
-          v-for="card in CARDS"
-          :key="card.name"
-          :to="card.to"
-          class="wk-card"
-          :class="{ 'is-dark': card.dark }"
-          :style="{ background: card.bg }"
-          @mouseenter="hover()"
-          @click="pop()"
-        >
-          <div class="wk-media">
-            <img :src="card.img" :alt="card.name" loading="lazy" />
-          </div>
+        <div class="wk-grid">
+          <NuxtLink
+            v-for="card in CARDS"
+            :key="card.name"
+            :to="card.to"
+            class="wk-card"
+            :class="{ 'is-dark': card.dark }"
+            :style="{ background: card.bg }"
+            @mouseenter="hover()"
+            @click="pop()"
+          >
+            <div class="wk-media">
+              <img :src="card.img" :alt="card.name" loading="lazy" />
+            </div>
 
-          <div class="wk-details">
-            <div class="wk-tags">
-              <span class="wk-pill" :style="{ background: card.tagColor }">{{ card.tag }}</span>
-              <span class="wk-pill wk-pill--arrow" aria-hidden="true">&rarr;</span>
+            <div class="wk-details">
+              <div class="wk-tags">
+                <span class="wk-pill" :style="{ background: card.tagColor }">{{ card.tag }}</span>
+                <span class="wk-pill wk-pill--arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <div class="wk-info">
+                <span class="wk-name">{{ card.name }}</span>
+                <span class="wk-year">{{ card.year }}</span>
+              </div>
             </div>
-            <div class="wk-info">
-              <span class="wk-name">{{ card.name }}</span>
-              <span class="wk-year">{{ card.year }}</span>
-            </div>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
-  </div>
+          </NuxtLink>
+        </div>
+      </section>
+    </div>
+  </ScSpatialStage>
 </template>
 
 <style scoped>
 .wk-page {
-  min-height: 100dvh;
-  background: #FFDDE6;
-  color: #18141E;
   font-family: 'Nunito', var(--font-sc-body), sans-serif;
 }
 .wk-inner {
-  padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 50px) 160px;
-  max-width: 1380px;
+  padding: clamp(16px, 3vw, 34px) clamp(16px, 4vw, 48px) 36px;
+  max-width: 1320px;
   margin: 0 auto;
 }
-#work-title {
-  margin: 0 0 clamp(24px, 4vw, 48px);
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(54px, 7vw, 108px);
-  line-height: 0.96;
-  letter-spacing: -1px;
-  color: #EF99B1;
+.wk-head {
+  margin-bottom: clamp(20px, 3vw, 34px);
 }
+.wk-eyebrow {
+  display: block;
+  font-family: var(--font-sc-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #C23B65;
+  margin-bottom: 4px;
+}
+.wk-page.is-night .wk-eyebrow { color: #FFD43B; }
+#work-title {
+  margin: 0;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(50px, 6.4vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -1px;
+  color: #18141E;
+}
+.wk-page.is-night #work-title { color: #FFFFFF; }
 
 .wk-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.4vw, 22px);
+  gap: clamp(16px, 1.8vw, 24px);
+  perspective: 1100px;
 }
 
 .wk-card {
@@ -144,16 +166,25 @@ const CARDS = [
   overflow: hidden;
   text-decoration: none;
   color: #18141E;
-  box-shadow: 0 8px 18px rgba(233, 191, 203, 0.55);
+  border: 3px solid #18141E;
+  box-shadow: 0 8px 0 #18141E;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  transform: rotateX(3deg);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+}
+.wk-page.is-night .wk-card {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 0 #09070E;
 }
 .wk-card.is-dark { color: #FFFFFF; }
 .wk-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 18px 34px rgba(194, 59, 101, 0.22);
+  transform: rotateX(0deg) translateY(-6px) scale(1.01);
+  box-shadow: 0 13px 0 #18141E;
+}
+.wk-page.is-night .wk-card:hover {
+  box-shadow: 0 13px 0 #09070E;
 }
 
 .wk-media {
@@ -161,7 +192,7 @@ const CARDS = [
   height: 100%;
   display: grid;
   place-items: center;
-  padding: 20px 20px 54px;
+  padding: 20px 20px 58px;
 }
 .wk-card.is-dark .wk-media { padding: 0; }
 .wk-media img {
@@ -172,18 +203,18 @@ const CARDS = [
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .wk-card.is-dark .wk-media img { width: 100%; height: 100%; object-fit: cover; }
-.wk-card:hover .wk-media img { transform: scale(1.05); }
+.wk-card:hover .wk-media img { transform: scale(1.06); }
 
 .wk-details {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 28px 20px 16px;
-  background: linear-gradient(transparent, rgba(255, 255, 255, 0.92) 55%);
+  padding: 26px 18px 14px;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.94) 52%);
   display: grid;
   gap: 8px;
 }
 .wk-card.is-dark .wk-details {
-  background: linear-gradient(transparent, rgba(24, 20, 30, 0.9) 55%);
+  background: linear-gradient(transparent, rgba(24, 20, 30, 0.92) 52%);
 }
 
 .wk-tags {
@@ -193,14 +224,15 @@ const CARDS = [
 }
 .wk-pill {
   border-radius: 999px;
-  padding: 4px 12px;
+  padding: 4px 11px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   color: #FFFFFF;
   text-transform: capitalize;
+  border: 2px solid #18141E;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: opacity 0.24s ease, transform 0.24s ease;
 }
 .wk-pill--arrow {
   width: 26px;
@@ -208,9 +240,9 @@ const CARDS = [
   padding: 0;
   display: grid;
   place-items: center;
-  background: #FFFFFF;
+  background: #FFD43B;
   color: #18141E;
-  transition-delay: 0.06s;
+  transition-delay: 0.05s;
 }
 .wk-card:hover .wk-pill { opacity: 1; transform: translateY(0); }
 

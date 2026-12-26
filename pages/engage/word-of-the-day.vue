@@ -227,14 +227,21 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
 })
 
+const { isNight } = useStudioMood()
+
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
 })
 </script>
 
 <template>
-  <div class="wd">
-    <div class="wd__wrap">
+  <ScSpatialStage
+    mascot-tip="Guess the daily word using active recall."
+    guide-art="/art/art-labs.png"
+    guide-alt="Word of the Day cognitive lab"
+  >
+    <div class="wd" :class="{ 'is-night': isNight }">
+      <div class="wd__wrap">
       <div class="wd__top">
         <NuxtLink to="/engage" class="wd__back"><EdSignalIcon name="arrow-left" /> Back to all games</NuxtLink>
         <span class="wd__date">{{ isBonus ? 'Extra word' : formattedDate }}</span>
@@ -369,16 +376,24 @@ onBeforeUnmount(() => {
           </template>
         </ClientOnly>
       </section>
+      </div>
     </div>
-  </div>
+  </ScSpatialStage>
 </template>
 
 <style scoped>
 .wd {
-  min-height: calc(100dvh - 120px);
-  background: var(--paper);
-  color: var(--ink);
-  padding: 24px var(--hub-gutter, 16px) 84px;
+  padding: 16px var(--hub-gutter, 16px) 28px;
+}
+.wd.is-night {
+  --ink: #FDF4F5;
+  --ink-soft: #E2D9EE;
+  --muted: #B8ABD0;
+  --paper: #1B1726;
+  --surface: #272238;
+  --surface-elevated: #272238;
+  --line: rgba(255, 255, 255, 0.2);
+  --line-strong: rgba(255, 255, 255, 0.26);
 }
 .wd__wrap {
   max-width: 560px;
@@ -396,13 +411,18 @@ onBeforeUnmount(() => {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h);
   padding: 0 14px 0 10px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
+  border: 2px solid #18141E;
+  box-shadow: 0 4px 0 #18141E;
   background: var(--surface-elevated);
-  font: 600 13px/1 var(--font-ui); color: var(--ink); text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  font: 700 13px/1 var(--font-ui); color: var(--ink); text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.wd.is-night .wd__back {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 0 #09070E;
 }
 .wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
-.wd__back:hover { border-color: var(--ink); background: var(--surface); }
+.wd__back:hover { transform: translateY(-2px); border-color: var(--ink); background: var(--surface); }
 .wd__date {
   font: 500 11px/1.3 var(--font-mono);
   letter-spacing: 0.08em;
@@ -411,14 +431,19 @@ onBeforeUnmount(() => {
 }
 
 .wd__card {
-  background: var(--surface-elevated);
+  background: #FFFDFC;
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border: 3px solid #18141E;
+  border-radius: 22px;
   padding: 26px 22px 24px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 9px 0 #18141E;
   display: grid;
   gap: 18px;
+}
+.wd.is-night .wd__card {
+  background: #272238;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 9px 0 #09070E;
 }
 
 .wd__head {

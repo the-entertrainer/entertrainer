@@ -19,6 +19,8 @@ const allowedImageFiles = new Set([
   'pages/engage/index.vue',
   'components/sc/HeroMascot.vue',
   'components/sc/StudioRoom.vue',
+  'components/sc/SpatialDock.vue',
+  'components/sc/SpatialStage.vue',
   'components/sc/ShowcaseDrawer.vue',
   'components/sc/MenuOverlay.vue'
 ])

@@ -2,6 +2,7 @@
 import { getLlmSkill } from '~/content/skills'
 
 const route = useRoute()
+const { isNight } = useStudioMood()
 const found = computed(() => getLlmSkill(String(route.params.slug || '')))
 if (!found.value) {
   throw createError({ statusCode: 404, statusMessage: 'Skill not found', fatal: true })
@@ -17,41 +18,63 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="sk">
-    <div class="sk__wrap">
-      <NuxtLink to="/empower" class="sk__back br-meta">
-        <EdSignalIcon name="arrow-left" />
-        <span>Empower</span>
-      </NuxtLink>
+  <ScSpatialStage
+    :mascot-tip="`Copy ${skill.name} directly into any AI workspace.`"
+    guide-art="/art/art-skills.png"
+    guide-alt="Portable AI skill playbook"
+  >
+    <div class="sk" :class="{ 'is-night': isNight }">
+      <div class="sk__wrap">
+        <NuxtLink to="/empower#portable-skills" class="sk__back br-meta">
+          <EdSignalIcon name="arrow-left" />
+          <span>Empower</span>
+        </NuxtLink>
 
-      <header class="sk__head">
-        <p class="br-meta sk__kicker">Portable SKILL.md</p>
-        <h1 class="sk__title">{{ skill.name }}</h1>
-        <p class="sk__tag">{{ skill.tagline }}</p>
-      </header>
+        <header class="sk__head">
+          <p class="br-meta sk__kicker">Portable SKILL.md</p>
+          <h1 class="sk__title">{{ skill.name }}</h1>
+          <p class="sk__tag">{{ skill.tagline }}</p>
+        </header>
 
-      <EdSkillPreviewStage :skill="skill" />
+        <EdSkillPreviewStage :skill="skill" />
 
-      <div class="sk__launch">
-        <EdSkillLaunchBar :skill="skill" />
+        <div class="sk__launch">
+          <EdSkillLaunchBar :skill="skill" />
+        </div>
       </div>
     </div>
-  </div>
+  </ScSpatialStage>
 </template>
 
 <style scoped>
 .sk {
-  min-height: calc(100dvh - 58px);
-  background: var(--paper);
-  color: var(--ink);
-  padding: clamp(20px, 3.5vw, 34px) var(--shell-gutter) 72px;
+  padding: clamp(14px, 3vw, 28px) var(--shell-gutter) 32px;
+}
+.sk.is-night {
+  --ink: #FDF4F5;
+  --ink-soft: #E2D9EE;
+  --muted: #B8ABD0;
+  --paper: #1B1726;
+  --surface: #272238;
+  --surface-elevated: #272238;
+  --line-strong: rgba(255, 255, 255, 0.22);
 }
 
 .sk__wrap {
-  max-width: 820px;
+  max-width: 840px;
   margin: 0 auto;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 22px;
+  background: #FFFDFC;
+  border: 3px solid #18141E;
+  box-shadow: 0 9px 0 #18141E;
   display: grid;
   gap: 20px;
+}
+.sk.is-night .sk__wrap {
+  background: #272238;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 9px 0 #09070E;
 }
 
 .sk__back {

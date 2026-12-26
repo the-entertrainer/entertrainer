@@ -281,83 +281,100 @@ const captionParts = computed(() => {
 </script>
 
 <template>
-  <BrandAppShell id="afterimage">
-    <div class="ai" :class="{ 'is-grey': grey }">
-      <div v-if="phase === 'idle'" class="ai__intro">
-        <h2>Stare at the red dot for one minute.</h2>
-        <p>
-          A voice will tell you what to do. Then the picture turns black and white.
-        </p>
-      </div>
-      <div v-else-if="phase === 'done'" class="ai__intro">
-        <h2>You saw colours that were not there.</h2>
-      </div>
+  <ScSpatialStage
+    mascot-tip="Fixate on the red dot for 60 seconds to see false colours appear."
+    guide-art="/art/art-labs.png"
+    guide-alt="Optical afterimage cognitive lab"
+  >
+    <div class="ai-stage-shell">
+      <BrandAppShell id="afterimage">
+        <div class="ai" :class="{ 'is-grey': grey }">
+          <div v-if="phase === 'idle'" class="ai__intro">
+            <h2>Stare at the red dot for one minute.</h2>
+            <p>
+              A voice will tell you what to do. Then the picture turns black and white.
+            </p>
+          </div>
+          <div v-else-if="phase === 'done'" class="ai__intro">
+            <h2>You saw colours that were not there.</h2>
+          </div>
 
-      <!-- The picture. Its colours are wrong on purpose. -->
-      <figure class="ai__print">
-        <div class="ai__frame">
-          <div
-            v-if="printSrc"
-            class="ai__scene"
-            role="img"
-            :aria-label="grey
-              ? 'The same park picture, now in black and white'
-              : 'A park picture with the wrong colours. The sky is orange and the trees are purple.'"
-            :style="{ backgroundImage: `url(${grey ? printGrey : printSrc})` }"
-          />
-          <div v-else class="ai__scene ai__scene--empty" aria-hidden="true" />
-          <span v-if="running" class="ai__dot" aria-hidden="true" />
-          <span v-if="countdown !== null" class="ai__count" aria-live="polite">{{ countdown }}</span>
+          <!-- The picture. Its colours are wrong on purpose. -->
+          <figure class="ai__print">
+            <div class="ai__frame">
+              <div
+                v-if="printSrc"
+                class="ai__scene"
+                role="img"
+                :aria-label="grey
+                  ? 'The same park picture, now in black and white'
+                  : 'A park picture with the wrong colours. The sky is orange and the trees are purple.'"
+                :style="{ backgroundImage: `url(${grey ? printGrey : printSrc})` }"
+              />
+              <div v-else class="ai__scene ai__scene--empty" aria-hidden="true" />
+              <span v-if="running" class="ai__dot" aria-hidden="true" />
+              <span v-if="countdown !== null" class="ai__count" aria-live="polite">{{ countdown }}</span>
+            </div>
+            <figcaption class="ai__cap">
+              {{ grey
+                ? 'This picture is now black and white.'
+                : 'This picture has the wrong colours on purpose. The red dot appears when you start.' }}
+            </figcaption>
+            <span v-if="running" class="ai__progress" aria-hidden="true"><i :style="{ transform: `scaleX(${progress})` }" /></span>
+          </figure>
+
+          <!-- Captions sit under the picture, never over it. The words are the
+               exact words the voice says. -->
+          <p v-if="running && paused" class="ai__caption">Paused. Press Resume when you are ready.</p>
+          <p v-else-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
+            <template v-for="(part, i) in captionParts" :key="i"><span :class="{ hot: part.hot, done: part.done }">{{ part.text }}</span>{{ i < captionParts.length - 1 ? ' ' : '' }}</template>
+          </p>
+
+          <div class="ai__controls">
+            <button v-if="phase === 'idle'" type="button" class="ai__play" :disabled="loading" @click="start">
+              <EdSignalIcon name="play" /> {{ loading ? 'Loading the voice. Please wait.' : 'Start the eye trick' }}
+            </button>
+            <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start">
+              <EdSignalIcon name="restart" /> Do it again
+            </button>
+            <template v-else>
+              <button type="button" class="ai__ctl" @click="setPaused(!paused)">
+                <EdSignalIcon :name="paused ? 'play' : 'pause'" /> {{ paused ? 'Resume' : 'Pause' }}
+              </button>
+              <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute">
+                <EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /> Sound: {{ muted ? 'off' : 'on' }}
+              </button>
+              <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn">
+                <EdSignalIcon name="captions" /> Captions: {{ captionsOn ? 'on' : 'off' }}
+              </button>
+              <button type="button" class="ai__ctl" @click="restart">
+                <EdSignalIcon name="restart" /> Start again
+              </button>
+            </template>
+            <span class="ai__note">Turn your sound on. It takes about one minute. Keep your phone still.</span>
+          </div>
+
+          <p v-if="phase === 'done'" class="ai__after">
+            The picture was black and white. Your eyes had got used to the wrong
+            colours, so your brain filled in colours that were not on the screen.
+            Blink a few times and the colours fade away.
+          </p>
         </div>
-        <figcaption class="ai__cap">
-          {{ grey
-            ? 'This picture is now black and white.'
-            : 'This picture has the wrong colours on purpose. The red dot appears when you start.' }}
-        </figcaption>
-        <span v-if="running" class="ai__progress" aria-hidden="true"><i :style="{ transform: `scaleX(${progress})` }" /></span>
-      </figure>
-
-      <!-- Captions sit under the picture, never over it. The words are the
-           exact words the voice says. -->
-      <p v-if="running && paused" class="ai__caption">Paused. Press Resume when you are ready.</p>
-      <p v-else-if="captionsOn && caption[0] && running" class="ai__caption" aria-live="polite">
-        <template v-for="(part, i) in captionParts" :key="i"><span :class="{ hot: part.hot, done: part.done }">{{ part.text }}</span>{{ i < captionParts.length - 1 ? ' ' : '' }}</template>
-      </p>
-
-      <div class="ai__controls">
-        <button v-if="phase === 'idle'" type="button" class="ai__play" :disabled="loading" @click="start">
-          <EdSignalIcon name="play" /> {{ loading ? 'Loading the voice. Please wait.' : 'Start the eye trick' }}
-        </button>
-        <button v-else-if="phase === 'done'" type="button" class="ai__play" @click="start">
-          <EdSignalIcon name="restart" /> Do it again
-        </button>
-        <template v-else>
-          <button type="button" class="ai__ctl" @click="setPaused(!paused)">
-            <EdSignalIcon :name="paused ? 'play' : 'pause'" /> {{ paused ? 'Resume' : 'Pause' }}
-          </button>
-          <button type="button" class="ai__ctl" :aria-pressed="muted" @click="toggleMute">
-            <EdSignalIcon :name="muted ? 'volume-off' : 'volume'" /> Sound: {{ muted ? 'off' : 'on' }}
-          </button>
-          <button type="button" class="ai__ctl" :aria-pressed="captionsOn" @click="captionsOn = !captionsOn">
-            <EdSignalIcon name="captions" /> Captions: {{ captionsOn ? 'on' : 'off' }}
-          </button>
-          <button type="button" class="ai__ctl" @click="restart">
-            <EdSignalIcon name="restart" /> Start again
-          </button>
-        </template>
-        <span class="ai__note">Turn your sound on. It takes about one minute. Keep your phone still.</span>
-      </div>
-
-      <p v-if="phase === 'done'" class="ai__after">
-        The picture was black and white. Your eyes had got used to the wrong
-        colours, so your brain filled in colours that were not on the screen.
-        Blink a few times and the colours fade away.
-      </p>
+      </BrandAppShell>
     </div>
-  </BrandAppShell>
+  </ScSpatialStage>
 </template>
 
 <style scoped>
+.ai-stage-shell {
+  max-width: 1020px;
+  margin: 12px auto 24px;
+  border-radius: 24px;
+  background: #FFFDFC;
+  color: #18141E;
+  border: 3px solid #18141E;
+  box-shadow: 0 9px 0 #18141E;
+}
 .ai {
   display: grid;
   gap: 20px;

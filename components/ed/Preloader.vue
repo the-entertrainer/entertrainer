@@ -2,19 +2,19 @@
 /**
  * Home ident, once per tab session (app.vue owns the gate).
  *
- * A smooth, procedural high-DPI Canvas2D spiral-`e` snake animation:
- * - Arc-length parameterized Catmull-Rom spine measured from the Entertrainer
- *   spiral-`e` mark, centered cleanly on a #161618 stage in both themes.
- * - Real travelling slither physics with damped lateral undulation, organic
- *   head sway, and smooth deceleration into the exact resting logo mark.
- * - Directional tubular shading across every cross-section normal, interlocking
- *   micro-scales in material space, signature dark dorsal diamond saddles,
- *   self-shadow under the neck fold, and a traveling specular sheen sweep.
- * - Sculpted snake head with nostril pits, obsidian eye with specular glint,
- *   a subtle calm blink, and a double-flicking undulating forked ember tongue.
- *
- * Reduced motion and no-JS render the crisp static inline SVG mark instead,
- * with a CSS failsafe so the overlay can never strand a visitor.
+ * Smooth, high-DPI procedural Canvas2D coiled snake-`e` animation:
+ * - Arc-length parameterized Catmull-Rom spine measured directly from the
+ *   Entertrainer spiral-`e` mark on an Obsidian #09090B stage.
+ * - Multi-pass rendering eliminates neck-fold zebra striping:
+ *     1. Ambient gold bloom + razor-thin progress ring
+ *     2. Continuous ground contact shadow pass
+ *     3. Outer coil body + neck overlap shadow pass (cast only onto lower coil)
+ *     4. Seamless tubular body pass (continuous under-stroke + directional shading)
+ *     5. Specular dorsal ridge + delicate micro-scales + signature dark saddles
+ *     6. Sculpted head with rim glint, calm blink, and double-flick forked tongue
+ * - Dual-harmonic travelling slither wave eases smoothly into the exact coil.
+ * - Tap, click, or press Escape to skip immediately.
+ * - Respects OS prefers-reduced-motion and Settings > Motion (data-reduce-motion="on").
  */
 const emit = defineEmits<{ complete: [] }>()
 const leaving = ref(false)
@@ -36,9 +36,7 @@ type Sample = {
   s: number
 }
 
-// Measured spiral-`e` waypoints (shifted by +17.5, -14.8 so the resting coil
-// sits dead-center inside the 480x480 logical frame, with a rounded right fold
-// that eliminates the sharp kink from the original frame dump).
+// Measured spiral-`e` waypoints centered cleanly in a 480x480 logical frame.
 const RAW_POINTS: Array<[number, number]> = [
   [236.4, 389.7],
   [171.7, 368.8],
@@ -71,7 +69,7 @@ const RAW_POINTS: Array<[number, number]> = [
   [225.5, 225.2],
 ]
 
-// Canonical material positions of the signature dark saddle diamonds (0=tail..1=neck)
+// Signature dark saddle diamonds along the coiled back (0 = tail .. 1 = neck)
 const SADDLE_POSITIONS = [0.16, 0.29, 0.42, 0.56, 0.70, 0.82]
 
 function clamp(v: number, lo: number, hi: number) {
@@ -91,12 +89,15 @@ function easeOutQuint(x: number) {
   return 1 - Math.pow(1 - clamp(x, 0, 1), 5)
 }
 
+function easeOutCubic(x: number) {
+  return 1 - Math.pow(1 - clamp(x, 0, 1), 3)
+}
+
 function easeInOutCubic(x: number) {
   const t = clamp(x, 0, 1)
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
-// Evaluate Catmull-Rom spline with phantom end tangents
 function catmullRom(p0: number, p1: number, p2: number, p3: number, t: number) {
   const t2 = t * t
   const t3 = t2 * t
@@ -108,31 +109,30 @@ function catmullRom(p0: number, p1: number, p2: number, p3: number, t: number) {
   )
 }
 
-function buildSpine(pts: Array<[number, number]>, sampleCount = 520): { samples: Sample[]; totalLen: number } {
+function buildSpine(pts: Array<[number, number]>, sampleCount = 540): { samples: Sample[]; totalLen: number } {
   const dense: Array<{ x: number; y: number; s: number }> = []
   const n = pts.length
   const stepsPerSeg = 22
   let acc = 0
 
   for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)]
-    const p1 = pts[i]
-    const p2 = pts[i + 1]
-    const p3 = pts[Math.min(n - 1, i + 2)]
-    const segSteps = i === n - 2 ? stepsPerSeg : stepsPerSeg
-    for (let j = 0; j < segSteps; j++) {
-      const t = j / segSteps
+    const p0 = pts[Math.max(0, i - 1)]!
+    const p1 = pts[i]!
+    const p2 = pts[i + 1]!
+    const p3 = pts[Math.min(n - 1, i + 2)]!
+    for (let j = 0; j < stepsPerSeg; j++) {
+      const t = j / stepsPerSeg
       const x = catmullRom(p0[0], p1[0], p2[0], p3[0], t)
       const y = catmullRom(p0[1], p1[1], p2[1], p3[1], t)
       if (dense.length > 0) {
-        const prev = dense[dense.length - 1]
+        const prev = dense[dense.length - 1]!
         acc += Math.hypot(x - prev.x, y - prev.y)
       }
       dense.push({ x, y, s: acc })
     }
   }
-  const last = pts[n - 1]
-  const prev = dense[dense.length - 1]
+  const last = pts[n - 1]!
+  const prev = dense[dense.length - 1]!
   acc += Math.hypot(last[0] - prev.x, last[1] - prev.y)
   dense.push({ x: last[0], y: last[1], s: acc })
 
@@ -141,9 +141,9 @@ function buildSpine(pts: Array<[number, number]>, sampleCount = 520): { samples:
   let idx = 0
   for (let i = 0; i < sampleCount; i++) {
     const targetS = (i / (sampleCount - 1)) * totalLen
-    while (idx < dense.length - 2 && dense[idx + 1].s < targetS) idx++
-    const a = dense[idx]
-    const b = dense[idx + 1]
+    while (idx < dense.length - 2 && dense[idx + 1]!.s < targetS) idx++
+    const a = dense[idx]!
+    const b = dense[idx + 1]!
     const span = Math.max(0.0001, b.s - a.s)
     const frac = clamp((targetS - a.s) / span, 0, 1)
     rawSamples.push({
@@ -153,11 +153,10 @@ function buildSpine(pts: Array<[number, number]>, sampleCount = 520): { samples:
     })
   }
 
-  // Smoothed tangents & normals across a small window so curvature rotates smoothly
-  const win = 4
+  const win = 5
   const samples: Sample[] = rawSamples.map((pt, i) => {
-    const a = rawSamples[Math.max(0, i - win)]
-    const b = rawSamples[Math.min(sampleCount - 1, i + win)]
+    const a = rawSamples[Math.max(0, i - win)]!
+    const b = rawSamples[Math.min(sampleCount - 1, i + win)]!
     const dx = b.x - a.x
     const dy = b.y - a.y
     const mag = Math.hypot(dx, dy) || 1
@@ -175,8 +174,8 @@ function sampleAt(samples: Sample[], totalLen: number, s: number): Sample {
   const i0 = Math.floor(f)
   const i1 = Math.min(samples.length - 1, i0 + 1)
   const t = f - i0
-  const a = samples[i0]
-  const b = samples[i1]
+  const a = samples[i0]!
+  const b = samples[i1]!
   const tx = lerp(a.tx, b.tx, t)
   const ty = lerp(a.ty, b.ty, t)
   const mag = Math.hypot(tx, ty) || 1
@@ -193,35 +192,53 @@ function sampleAt(samples: Sample[], totalLen: number, s: number): Sample {
   }
 }
 
-// Anatomical width profile (0 = fine whip tail, 1 = sleek neck behind head)
+// Smooth tapered body radius profile (0 = whip tail tip, 1 = muscular neck behind head)
 function bodyRadius(u: number, breatheWave: number): number {
-  const tip = Math.pow(clamp(u, 0, 1), 0.56)
-  const belly = 1 + 0.16 * Math.sin(clamp(u, 0, 1) * Math.PI)
-  const neckTaper = u > 0.84 ? 1 - 0.22 * smoothstep(0.84, 1.0, u) : 1
-  return (1.9 + 11.4 * tip * belly * neckTaper) * breatheWave
+  const c = clamp(u, 0, 1)
+  const tip = Math.pow(c, 0.54)
+  const belly = 1 + 0.16 * Math.sin(c * Math.PI)
+  const neckTaper = c > 0.84 ? 1 - 0.18 * smoothstep(0.84, 1.0, c) : 1
+  return (1.8 + 11.4 * tip * belly * neckTaper) * breatheWave
 }
 
-// Realistic double-flick forked tongue intensity [0..1] + vertical whip angle
+// Realistic quick double-flick forked tongue intensity [0..1] + vertical whip
 function tongueState(el: number): { ext: number; whip: number } {
-  // First quick darting flick
-  if (el >= 1140 && el <= 1360) {
-    const t = (el - 1140) / 220
-    const ext = t < 0.34 ? easeOutQuint(t / 0.34) : t < 0.68 ? 1 : 1 - easeInOutCubic((t - 0.68) / 0.32)
-    return { ext, whip: Math.sin(t * Math.PI * 3.0) * 5.2 }
+  if (el >= 1000 && el <= 1220) {
+    const t = (el - 1000) / 220
+    const ext = t < 0.30 ? easeOutQuint(t / 0.30) : t < 0.65 ? 1 : 1 - easeInOutCubic((t - 0.65) / 0.35)
+    return { ext, whip: Math.sin(t * Math.PI * 3.1) * 5.2 }
   }
-  // Second slightly longer curious flick
-  if (el >= 1420 && el <= 1700) {
-    const t = (el - 1420) / 280
-    const ext = t < 0.28 ? easeOutQuint(t / 0.28) : t < 0.64 ? 1 : 1 - easeInOutCubic((t - 0.64) / 0.36)
-    return { ext: ext * 1.08, whip: Math.sin(t * Math.PI * 3.4 + 0.5) * 6.4 }
+  if (el >= 1270 && el <= 1520) {
+    const t = (el - 1270) / 250
+    const ext = t < 0.28 ? easeOutQuint(t / 0.28) : t < 0.62 ? 1 : 1 - easeInOutCubic((t - 0.62) / 0.38)
+    return { ext: ext * 1.06, whip: Math.sin(t * Math.PI * 3.4 + 0.6) * 6.0 }
   }
   return { ext: 0, whip: 0 }
 }
 
+const mixRgb = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [
+  Math.round(lerp(a[0], b[0], t)),
+  Math.round(lerp(a[1], b[1], t)),
+  Math.round(lerp(a[2], b[2], t)),
+]
+const toRgb = (c: [number, number, number]) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`
+
+const BRONZE: [number, number, number] = [126, 80, 0]    // #7E5000
+const AMBER: [number, number, number] = [208, 142, 12]   // #D08E0C
+const GOLD: [number, number, number] = [255, 212, 59]    // #FFD43B
+const HI_SOFT: [number, number, number] = [255, 236, 152] // #FFEC98
+const HI_WET: [number, number, number] = [255, 250, 222]  // #FFFADE
+
 function finish() {
   if (leaving.value) return
   leaving.value = true
-  t2 = setTimeout(() => emit('complete'), 420)
+  t2 = setTimeout(() => emit('complete'), 380)
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+    finish()
+  }
 }
 
 function startAnimation() {
@@ -235,121 +252,37 @@ function startAnimation() {
   canvas.width = Math.round(LOGICAL * dpr)
   canvas.height = Math.round(LOGICAL * dpr)
 
-  const { samples, totalLen } = buildSpine(RAW_POINTS, 540)
-  const segCount = 156
+  const { samples, totalLen } = buildSpine(RAW_POINTS, 560)
+  const segCount = 164
   const t0 = performance.now()
 
-  // Reusable point buffers to avoid per-frame allocations
-  const spinePts: Array<{ x: number; y: number; tx: number; ty: number; nx: number; ny: number; r: number; u: number }> =
-    new Array(segCount + 1)
+  type SpinePt = { x: number; y: number; tx: number; ty: number; nx: number; ny: number; r: number; u: number }
+  const spinePts: SpinePt[] = new Array(segCount + 1)
 
-  const drawFrame = (now: number) => {
-    const el = now - t0
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, LOGICAL, LOGICAL)
+  const drawRibbonRange = (startIdx: number, endIdx: number, sheenCenter: number) => {
+    const lightX = -0.60
+    const lightY = -0.80
 
-    // Smooth entry & travel along the spiral-e path
-    const travelP = easeOutQuint(el / 1080)
-    const subtleSettle = el > 900 ? Math.sin((el - 900) * 0.0085) * 0.003 * Math.exp(-(el - 900) * 0.0032) : 0
-    const headFrac = clamp(travelP + subtleSettle, 0.01, 1)
-    const headS = headFrac * totalLen
-    // Tail smoothly anchors near 0 once the body has slid past initial emergence
-    const bodySpanFrac = clamp(0.14 + 0.86 * smoothstep(0, 0.62, travelP), 0.14, 1)
-    const tailS = Math.max(0, headS - bodySpanFrac * totalLen)
-    const visibleLen = Math.max(24, headS - tailS)
-
-    // Lateral slither undulation decays gracefully to 0 as snake locks into mark
-    const waveDecay = 1 - smoothstep(0.55, 0.99, travelP)
-    const breatheGlobal = el < 980
-      ? 1
-      : 1 + 0.014 * Math.sin((el - 980) * 0.0052) * Math.exp(-Math.max(0, el - 1900) * 0.003)
-
-    // Entrance fade/scale
-    const enterAlpha = smoothstep(0, 140, el)
-    const enterScale = 0.93 + 0.07 * easeOutQuint(el / 420)
-
-    ctx.save()
-    ctx.globalAlpha = enterAlpha
-    ctx.translate(LOGICAL / 2, LOGICAL / 2)
-    ctx.scale(enterScale * breatheGlobal, enterScale * breatheGlobal)
-    ctx.translate(-LOGICAL / 2, -LOGICAL / 2)
-
-    // Soft ambient warm gold bloom behind the coil
-    const glowAlpha = 0.12 + 0.08 * smoothstep(0.2, 1, travelP) + 0.025 * Math.sin(el * 0.004)
-    const aura = ctx.createRadialGradient(240, 232, 34, 240, 232, 198)
-    aura.addColorStop(0, `rgba(255, 212, 59, ${glowAlpha.toFixed(3)})`)
-    aura.addColorStop(0.6, `rgba(247, 183, 51, ${(glowAlpha * 0.35).toFixed(3)})`)
-    aura.addColorStop(1, 'rgba(22, 22, 24, 0)')
-    ctx.fillStyle = aura
-    ctx.fillRect(0, 0, LOGICAL, LOGICAL)
-
-    // Build live slithering spine samples
-    for (let i = 0; i <= segCount; i++) {
-      const u = i / segCount
-      const s = tailS + u * visibleLen
-      const base = sampleAt(samples, totalLen, s)
-      const env = Math.sin(u * Math.PI) * waveDecay
-      const slither = env * 6.8 * Math.sin(s * 0.044 - el * 0.0115)
-      const x = base.x + base.nx * slither
-      const y = base.y + base.ny * slither
-      // Peristaltic subtle breathing swell traveling tail->head after settling
-      const breathWave = el < 960
-        ? 1
-        : 1 + 0.042 * Math.sin(u * 4.5 - (el - 960) * 0.0062) * smoothstep(960, 1280, el)
-      const r = bodyRadius(u, breathWave) * (0.72 + 0.28 * smoothstep(0, 0.35, travelP))
-      spinePts[i] = { x, y, tx: base.tx, ty: base.ty, nx: base.nx, ny: base.ny, r, u }
-    }
-
-    // Recompute live tangent/normal from displaced spine points for zero distortion
-    for (let i = 0; i <= segCount; i++) {
-      const a = spinePts[Math.max(0, i - 2)]
-      const b = spinePts[Math.min(segCount, i + 2)]
-      const dx = b.x - a.x
-      const dy = b.y - a.y
-      const mag = Math.hypot(dx, dy) || 1
-      spinePts[i].tx = dx / mag
-      spinePts[i].ty = dy / mag
-      spinePts[i].nx = -spinePts[i].ty
-      spinePts[i].ny = spinePts[i].tx
-    }
-
-    // 1. Subtle ground contact shadow beneath the entire snake
+    // Continuous solid-gold under-stroke prevents any sub-pixel cracks on sharp turns
     ctx.save()
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (let i = 0; i < segCount; i += 2) {
-      const a = spinePts[i]
-      const b = spinePts[Math.min(segCount, i + 2)]
+    for (let i = startIdx; i < endIdx; i++) {
+      const a = spinePts[i]!
+      const b = spinePts[i + 1]!
       ctx.beginPath()
-      ctx.moveTo(a.x + 2, a.y + 6)
-      ctx.lineTo(b.x + 2, b.y + 6)
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)'
-      ctx.lineWidth = a.r * 2.15
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.strokeStyle = '#E0A110'
+      ctx.lineWidth = (a.r + b.r) * 0.99
       ctx.stroke()
     }
     ctx.restore()
 
-    // Traveling wet-gold specular sheen sweep (tail -> head once mostly coiled)
-    const sheenCenter = el > 760 ? lerp(-0.18, 1.18, easeInOutCubic((el - 760) / 860)) : -1
-
-    // 2. Layered seamless tubular body segments with continuous directional lighting
-    const lightX = -0.62
-    const lightY = -0.78
-    const mixRgb = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [
-      Math.round(lerp(a[0], b[0], t)),
-      Math.round(lerp(a[1], b[1], t)),
-      Math.round(lerp(a[2], b[2], t)),
-    ]
-    const toRgb = (c: [number, number, number]) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`
-    const BRONZE: [number, number, number] = [126, 80, 0]    // #7E5000
-    const AMBER: [number, number, number] = [204, 138, 13]   // #CC8A0D
-    const GOLD: [number, number, number] = [255, 212, 59]    // #FFD43B
-    const HI_SOFT: [number, number, number] = [255, 234, 143] // #FFEA8F
-    const HI_WET: [number, number, number] = [255, 249, 214]  // #FFF9D6
-
-    for (let i = 0; i < segCount; i++) {
-      const a = spinePts[i]
-      const b = spinePts[i + 1]
+    // Smoothly shaded directional tubular ribbon pass
+    for (let i = startIdx; i < endIdx; i++) {
+      const a = spinePts[i]!
+      const b = spinePts[i + 1]!
       const mx = (a.x + b.x) * 0.5
       const my = (a.y + b.y) * 0.5
       const nmag = Math.hypot(a.nx + b.nx, a.ny + b.ny) || 1
@@ -357,22 +290,10 @@ function startAnimation() {
       const ny = (a.ny + b.ny) / nmag
       const mr = (a.r + b.r) * 0.5
 
-      // Self-shadow right where the neck folds inward over the inner coil
-      if (a.u > 0.85) {
-        ctx.beginPath()
-        ctx.moveTo(a.x + 1.5, a.y + 4.5)
-        ctx.lineTo(b.x + 1.5, b.y + 4.5)
-        ctx.strokeStyle = `rgba(10, 10, 12, ${(0.52 * smoothstep(0.85, 0.94, a.u)).toFixed(3)})`
-        ctx.lineWidth = mr * 2.3
-        ctx.lineCap = 'round'
-        ctx.stroke()
-      }
-
-      // Continuous directional light factor [0..1] — never flips sign across 0!
       const lightSide = clamp(nx * lightX + ny * lightY, -1, 1)
       const lit01 = lightSide * 0.5 + 0.5
       const sheenDist = Math.abs(a.u - sheenCenter)
-      const sheenBoost = sheenDist < 0.14 ? Math.pow(1 - sheenDist / 0.14, 2) * 0.65 : 0
+      const sheenBoost = sheenDist < 0.16 ? Math.pow(1 - sheenDist / 0.16, 2) * 0.72 : 0
       const hiColor = toRgb(mixRgb(HI_SOFT, HI_WET, sheenBoost))
 
       const grad = ctx.createLinearGradient(
@@ -383,13 +304,13 @@ function startAnimation() {
       const edgePosRgb = mixRgb(BRONZE, AMBER, lit01)
       const hiStop = lerp(0.24, 0.76, lit01)
       grad.addColorStop(0.0, toRgb(edgeNegRgb))
-      grad.addColorStop(clamp(hiStop - 0.18, 0.04, 0.85), toRgb(mixRgb(edgeNegRgb, GOLD, 0.85)))
+      grad.addColorStop(clamp(hiStop - 0.19, 0.04, 0.85), toRgb(mixRgb(edgeNegRgb, GOLD, 0.88)))
       grad.addColorStop(hiStop, hiColor)
-      grad.addColorStop(clamp(hiStop + 0.22, 0.15, 0.96), toRgb(mixRgb(GOLD, edgePosRgb, 0.45)))
+      grad.addColorStop(clamp(hiStop + 0.22, 0.15, 0.96), toRgb(mixRgb(GOLD, edgePosRgb, 0.42)))
       grad.addColorStop(1.0, toRgb(edgePosRgb))
 
-      // Smooth overlap eliminates sub-pixel hairline seams along bends
-      const ov = 1.65
+      // Overlapping quad caps seal curves smoothly with zero banding
+      const ov = 1.85
       ctx.beginPath()
       ctx.moveTo(a.x - a.tx * ov - a.nx * a.r, a.y - a.ty * ov - a.ny * a.r)
       ctx.lineTo(b.x + b.tx * ov - b.nx * b.r, b.y + b.ty * ov - b.ny * b.r)
@@ -398,91 +319,226 @@ function startAnimation() {
       ctx.closePath()
       ctx.fillStyle = grad
       ctx.fill()
-
-      // Fine interlocking dorsal micro-scales moving in material space
-      if (i > 6 && i < segCount - 4 && i % 3 === 0) {
-        const sr = mr * 0.62
-        const scX = mx + nx * (lightSide * mr * 0.14)
-        const scY = my + ny * (lightSide * mr * 0.14)
-        ctx.beginPath()
-        ctx.moveTo(scX + a.tx * sr * 0.9, scY + a.ty * sr * 0.9)
-        ctx.lineTo(scX + nx * sr * 0.88, scY + ny * sr * 0.88)
-        ctx.lineTo(scX - a.tx * sr * 0.65, scY - a.ty * sr * 0.65)
-        ctx.lineTo(scX - nx * sr * 0.88, scY - ny * sr * 0.88)
-        ctx.closePath()
-        ctx.strokeStyle = 'rgba(102, 62, 0, 0.24)'
-        ctx.lineWidth = 0.85
-        ctx.stroke()
-
-        if (sheenBoost > 0.04) {
-          ctx.fillStyle = `rgba(255, 248, 200, ${(sheenBoost * 0.8).toFixed(3)})`
-          ctx.fill()
-        }
-      }
     }
 
-    // Smooth rounded tail cap
-    const tail = spinePts[0]
+    // Continuous wet-gold dorsal highlight ridge (silky unbroken gleam)
+    ctx.save()
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (let i = startIdx + 2; i < endIdx - 1; i++) {
+      const a = spinePts[i]!
+      const b = spinePts[i + 1]!
+      const lightSide = clamp(a.nx * lightX + a.ny * lightY, -1, 1)
+      const sheenDist = Math.abs(a.u - sheenCenter)
+      const sheenBoost = sheenDist < 0.16 ? Math.pow(1 - sheenDist / 0.16, 2) * 0.6 : 0
+      const ox = a.nx * lightSide * a.r * 0.24
+      const oy = a.ny * lightSide * a.r * 0.24
+      ctx.beginPath()
+      ctx.moveTo(a.x + ox, a.y + oy)
+      ctx.lineTo(b.x + b.nx * lightSide * b.r * 0.24, b.y + b.ny * lightSide * b.r * 0.24)
+      ctx.strokeStyle = `rgba(255, 249, 214, ${(0.22 + sheenBoost).toFixed(3)})`
+      ctx.lineWidth = Math.max(0.8, a.r * 0.24)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  const drawFrame = (now: number) => {
+    const el = now - t0
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, LOGICAL, LOGICAL)
+
+    // Snappy, fluid progression along the spiral-`e` coil (~1.0s draw, ~0.75s alive settle)
+    const travelP = easeOutQuint(el / 960)
+    const ringP = easeOutCubic(el / 1380)
+    const settleOsc = el > 820
+      ? Math.sin((el - 820) * 0.009) * 0.004 * Math.exp(-(el - 820) * 0.003)
+      : 0
+    const headFrac = clamp(travelP + settleOsc, 0.015, 1)
+    const headS = headFrac * totalLen
+    const bodySpanFrac = clamp(0.16 + 0.84 * smoothstep(0, 0.56, travelP), 0.16, 1)
+    const tailS = Math.max(0, headS - bodySpanFrac * totalLen)
+    const visibleLen = Math.max(24, headS - tailS)
+
+    // Dual-harmonic wiggly slither wave decays gracefully to a tiny alive sway
+    const waveDecay = Math.max(0.06, 1 - smoothstep(0.50, 0.99, travelP))
+    const breatheGlobal = el < 860
+      ? 1
+      : 1 + 0.014 * Math.sin((el - 860) * 0.0062) * Math.exp(-Math.max(0, el - 1650) * 0.004)
+
+    const enterAlpha = smoothstep(0, 120, el)
+    const enterScale = 0.92 + 0.08 * easeOutQuint(el / 360)
+
+    ctx.save()
+    ctx.globalAlpha = enterAlpha
+    ctx.translate(LOGICAL / 2, LOGICAL / 2)
+    ctx.scale(enterScale * breatheGlobal, enterScale * breatheGlobal)
+    ctx.translate(-LOGICAL / 2, -LOGICAL / 2)
+
+    // 1. Soft warm gold bloom + hairline precision progress ring
+    const glowAlpha = 0.13 + 0.09 * smoothstep(0.2, 1, travelP) + 0.025 * Math.sin(el * 0.0048)
+    const aura = ctx.createRadialGradient(240, 236, 30, 240, 236, 200)
+    aura.addColorStop(0, `rgba(255, 212, 59, ${glowAlpha.toFixed(3)})`)
+    aura.addColorStop(0.58, `rgba(247, 183, 51, ${(glowAlpha * 0.34).toFixed(3)})`)
+    aura.addColorStop(1, 'rgba(9, 9, 11, 0)')
+    ctx.fillStyle = aura
+    ctx.fillRect(0, 0, LOGICAL, LOGICAL)
+
+    // Subtle hairline orbital ring completing cleanly with the animation
+    ctx.save()
     ctx.beginPath()
-    ctx.arc(tail.x, tail.y, tail.r, 0, Math.PI * 2)
-    ctx.fillStyle = '#E3A310'
+    ctx.arc(240, 238, 178, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(255, 212, 59, 0.08)'
+    ctx.lineWidth = 1.25
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.arc(240, 238, 178, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ringP)
+    ctx.strokeStyle = `rgba(255, 212, 59, ${(0.42 * (1 - 0.35 * smoothstep(1380, 1750, el))).toFixed(3)})`
+    ctx.lineWidth = 1.6
+    ctx.lineCap = 'round'
+    ctx.stroke()
+    ctx.restore()
+
+    // Build live wiggly spine points (dual harmonic organic S-wave)
+    for (let i = 0; i <= segCount; i++) {
+      const u = i / segCount
+      const s = tailS + u * visibleLen
+      const base = sampleAt(samples, totalLen, s)
+      const env = Math.sin(u * Math.PI) * waveDecay
+      const primaryWave = Math.sin(s * 0.048 - el * 0.015) * 9.2
+      const secondaryWave = Math.sin(s * 0.092 - el * 0.022 + 0.8) * 2.4
+      const slither = env * (primaryWave + secondaryWave)
+      const x = base.x + base.nx * slither
+      const y = base.y + base.ny * slither
+      const breathWave = el < 860
+        ? 1
+        : 1 + 0.036 * Math.sin(u * 4.2 - (el - 860) * 0.0068) * smoothstep(860, 1180, el)
+      const r = bodyRadius(u, breathWave) * (0.74 + 0.26 * smoothstep(0, 0.32, travelP))
+      spinePts[i] = { x, y, tx: base.tx, ty: base.ty, nx: base.nx, ny: base.ny, r, u }
+    }
+
+    // Recompute smoothed tangent/normal from displaced spine points
+    for (let i = 0; i <= segCount; i++) {
+      const a = spinePts[Math.max(0, i - 3)]!
+      const b = spinePts[Math.min(segCount, i + 3)]!
+      const dx = b.x - a.x
+      const dy = b.y - a.y
+      const mag = Math.hypot(dx, dy) || 1
+      const tx = dx / mag
+      const ty = dy / mag
+      spinePts[i]!.tx = tx
+      spinePts[i]!.ty = ty
+      spinePts[i]!.nx = -ty
+      spinePts[i]!.ny = tx
+    }
+
+    // 2. Single continuous ground contact shadow pass (under entire body)
+    ctx.save()
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (let i = 0; i < segCount; i += 2) {
+      const a = spinePts[i]!
+      const b = spinePts[Math.min(segCount, i + 2)]!
+      ctx.beginPath()
+      ctx.moveTo(a.x + 2, a.y + 6.5)
+      ctx.lineTo(b.x + 2, b.y + 6.5)
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)'
+      ctx.lineWidth = a.r * 2.15
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    // Traveling wet-gold specular sheen sweep
+    const sheenCenter = el > 620 ? lerp(-0.18, 1.18, easeInOutCubic((el - 620) / 860)) : -1
+
+    // 3. Outer coil body pass (0 .. neckSplit)
+    const neckSplit = Math.round(segCount * 0.80)
+    drawRibbonRange(0, neckSplit, sheenCenter)
+
+    // Smooth rounded tail tip cap
+    const tail = spinePts[0]!
+    ctx.beginPath()
+    ctx.arc(tail.x, tail.y, tail.r * 0.96, 0, Math.PI * 2)
+    ctx.fillStyle = '#E0A110'
     ctx.fill()
 
-    // 3. Signature dark Entertrainer diamond saddles along the coiled back
-    for (const pos of SADDLE_POSITIONS) {
-      const idx = Math.round(pos * segCount)
-      const pt = spinePts[clamp(idx, 2, segCount - 2)]
-      const sizeScale = smoothstep(0.05, 0.28, pos) * (0.55 + 0.45 * smoothstep(0.15, 0.5, travelP))
-      const halfL = pt.r * 0.95 * sizeScale
-      const halfW = pt.r * 0.48 * sizeScale
-      if (halfL < 2) continue
-      ctx.save()
-      ctx.translate(pt.x, pt.y)
-      ctx.rotate(Math.atan2(pt.ty, pt.tx))
-      ctx.beginPath()
-      ctx.moveTo(halfL, 0)
-      ctx.lineTo(0, halfW)
-      ctx.lineTo(-halfL, 0)
-      ctx.lineTo(0, -halfW)
-      ctx.closePath()
-      ctx.fillStyle = 'rgba(22, 22, 24, 0.78)'
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(255, 232, 138, 0.24)'
-      ctx.lineWidth = 0.8
-      ctx.stroke()
-      ctx.restore()
+    // Signature dark Entertrainer diamond saddles on outer coil
+    const drawSaddles = (startPos: number, endPos: number) => {
+      for (const pos of SADDLE_POSITIONS) {
+        if (pos < startPos || pos >= endPos) continue
+        const idx = clamp(Math.round(pos * segCount), 2, segCount - 2)
+        const pt = spinePts[idx]!
+        const sizeScale = smoothstep(0.05, 0.28, pos) * (0.58 + 0.42 * smoothstep(0.14, 0.45, travelP))
+        const halfL = pt.r * 0.92 * sizeScale
+        const halfW = pt.r * 0.46 * sizeScale
+        if (halfL < 2) continue
+        ctx.save()
+        ctx.translate(pt.x, pt.y)
+        ctx.rotate(Math.atan2(pt.ty, pt.tx))
+        ctx.beginPath()
+        ctx.moveTo(halfL, 0)
+        ctx.lineTo(0, halfW)
+        ctx.lineTo(-halfL, 0)
+        ctx.lineTo(0, -halfW)
+        ctx.closePath()
+        ctx.fillStyle = 'rgba(17, 17, 20, 0.82)'
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(255, 236, 152, 0.30)'
+        ctx.lineWidth = 0.85
+        ctx.stroke()
+        ctx.restore()
+      }
     }
+    drawSaddles(0, 0.80)
 
-    // 4. Sculpted Snake Head + Organic Double-Flick Forked Tongue
-    const head = spinePts[segCount]
+    // 4. Cast soft shadow from the inner neck strictly ONTO the lower coil (no self-striping!)
+    ctx.save()
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (let i = Math.max(0, neckSplit - 2); i < segCount; i += 2) {
+      const a = spinePts[i]!
+      const b = spinePts[Math.min(segCount, i + 2)]!
+      const alpha = 0.40 * smoothstep(0.78, 0.88, a.u)
+      if (alpha < 0.01) continue
+      ctx.beginPath()
+      ctx.moveTo(a.x + 1.5, a.y + 5.5)
+      ctx.lineTo(b.x + 1.5, b.y + 5.5)
+      ctx.strokeStyle = `rgba(0, 0, 0, ${alpha.toFixed(3)})`
+      ctx.lineWidth = a.r * 2.15
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    // 5. Inner neck coil body pass + inner saddles (rendered seamlessly over its own shadow)
+    drawRibbonRange(Math.max(0, neckSplit - 2), segCount, sheenCenter)
+    drawSaddles(0.80, 1.0)
+
+    // 6. Sculpted Snake Head + Undulating Double-Flick Ember Tongue
+    const head = spinePts[segCount]!
     const headAngle = Math.atan2(head.ty, head.tx)
-    const swayAngle = waveDecay * 0.14 * Math.sin(el * 0.014)
-    const headScale = 0.68 + 0.34 * easeOutQuint(travelP)
+    const swayAngle = waveDecay * 0.22 * Math.sin(el * 0.0155)
+    const headScale = 0.72 + 0.30 * easeOutQuint(travelP)
     const tongue = tongueState(el)
-
-    // Blink right after the first calm settle moment
-    const blinkAmt = el >= 1710 && el <= 1830
-      ? Math.sin(((el - 1710) / 120) * Math.PI)
-      : 0
+    const blinkAmt = el >= 1520 && el <= 1635 ? Math.sin(((el - 1520) / 115) * Math.PI) : 0
 
     ctx.save()
     ctx.translate(head.x, head.y)
     ctx.rotate(headAngle + swayAngle)
     ctx.scale(headScale, headScale)
 
-    // Forked undulating ember tongue (#E8542A) beneath snout
+    // Forked undulating ember tongue (#FF4D2A)
     if (tongue.ext > 0.02) {
-      const len = 34 * tongue.ext
+      const len = 36 * tongue.ext
       const w = tongue.whip * tongue.ext
       ctx.save()
-      ctx.strokeStyle = '#E8542A'
+      ctx.strokeStyle = '#FF4D2A'
       ctx.lineWidth = 2.6
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      ctx.shadowColor = 'rgba(232, 84, 42, 0.45)'
-      ctx.shadowBlur = 5
+      ctx.shadowColor = 'rgba(255, 77, 42, 0.5)'
+      ctx.shadowBlur = 6
 
-      // Main sinuous stem
       const midX = 16 + len * 0.48
       const tipX = 16 + len
       const midY = w * 0.55
@@ -492,9 +548,8 @@ function startAnimation() {
       ctx.quadraticCurveTo(midX, midY, tipX, tipY)
       ctx.stroke()
 
-      // Curved forked tips
       const forkLen = 9.5 * clamp(tongue.ext * 1.15, 0, 1)
-      const spread = 4.8 * clamp(tongue.ext, 0, 1)
+      const spread = 4.9 * clamp(tongue.ext, 0, 1)
       ctx.lineWidth = 2.1
       ctx.beginPath()
       ctx.moveTo(tipX, tipY)
@@ -507,7 +562,7 @@ function startAnimation() {
 
     // Contact shadow beneath head
     ctx.save()
-    ctx.translate(1.5, 5)
+    ctx.translate(1.5, 5.2)
     ctx.beginPath()
     ctx.moveTo(-18, 0)
     ctx.bezierCurveTo(-12, -16, 8, -17, 21, -4.5)
@@ -518,11 +573,11 @@ function startAnimation() {
     ctx.fill()
     ctx.restore()
 
-    // Main sculpted head silhouette
-    const headGrad = ctx.createLinearGradient(-14, -15, 18, 15)
-    headGrad.addColorStop(0.0, '#FFF1A8')
-    headGrad.addColorStop(0.35, '#FFD43B')
-    headGrad.addColorStop(0.75, '#E29E12')
+    // Smooth sculpted golden head silhouette
+    const headGrad = ctx.createLinearGradient(-15, -15, 20, 15)
+    headGrad.addColorStop(0.0, '#FFF5B8')
+    headGrad.addColorStop(0.36, '#FFD43B')
+    headGrad.addColorStop(0.76, '#E29E12')
     headGrad.addColorStop(1.0, '#8A5600')
 
     ctx.beginPath()
@@ -534,54 +589,53 @@ function startAnimation() {
     ctx.fillStyle = headGrad
     ctx.fill()
 
-    // Subtle specular brow crest along the head midline
+    // Specular brow crest
     ctx.beginPath()
-    ctx.moveTo(-12, -1)
-    ctx.quadraticCurveTo(3, -8.5, 17, -2.2)
-    ctx.strokeStyle = 'rgba(255, 249, 214, 0.52)'
-    ctx.lineWidth = 2.0
+    ctx.moveTo(-12, -1.2)
+    ctx.quadraticCurveTo(3, -8.8, 17, -2.4)
+    ctx.strokeStyle = 'rgba(255, 250, 222, 0.60)'
+    ctx.lineWidth = 2.1
     ctx.lineCap = 'round'
     ctx.stroke()
 
-    // Crown diamond mark on the forehead
+    // Crown diamond mark
     ctx.beginPath()
     ctx.moveTo(0, -1.2)
-    ctx.lineTo(-5.5, -4.2)
+    ctx.lineTo(-5.6, -4.2)
     ctx.lineTo(-10.5, -0.5)
-    ctx.lineTo(-5.5, 3.2)
+    ctx.lineTo(-5.6, 3.2)
     ctx.closePath()
-    ctx.fillStyle = 'rgba(22, 22, 24, 0.24)'
+    ctx.fillStyle = 'rgba(17, 17, 20, 0.28)'
     ctx.fill()
 
-    // Nostril pits near the snout
-    ctx.fillStyle = 'rgba(22, 22, 24, 0.65)'
+    // Nostril pit
+    ctx.fillStyle = 'rgba(17, 17, 20, 0.7)'
     ctx.beginPath()
-    ctx.ellipse(17.5, -2.4, 1.25, 0.85, -0.25, 0, Math.PI * 2)
+    ctx.ellipse(17.6, -2.3, 1.2, 0.8, -0.25, 0, Math.PI * 2)
     ctx.fill()
 
-    // Obsidian eye with golden rim & sharp specular catchlight (supports blink)
+    // Expressive eye with golden rim, obsidian pupil & alive catchlight
     ctx.save()
     ctx.translate(6.8, -5.6)
     ctx.scale(1, Math.max(0.14, 1 - blinkAmt))
     ctx.beginPath()
-    ctx.arc(0, 0, 4.4, 0, Math.PI * 2)
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2)
     ctx.fillStyle = '#9E6500'
     ctx.fill()
     ctx.beginPath()
-    ctx.arc(0, 0, 3.4, 0, Math.PI * 2)
-    ctx.fillStyle = '#161618'
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2)
+    ctx.fillStyle = '#111114'
     ctx.fill()
-    // Alive catchlight glint
     ctx.beginPath()
-    ctx.arc(1.1, -1.1, 1.15, 0, Math.PI * 2)
-    ctx.fillStyle = '#FFF9D6'
+    ctx.arc(1.15, -1.15, 1.2, 0, Math.PI * 2)
+    ctx.fillStyle = '#FFFADE'
     ctx.fill()
     ctx.restore()
 
-    ctx.restore() // end head
-    ctx.restore() // end global transform
+    ctx.restore() // head
+    ctx.restore() // global transform
 
-    if (el < 2080) {
+    if (el < 1850 && !leaving.value) {
       raf = requestAnimationFrame(drawFrame)
     }
   }
@@ -590,18 +644,20 @@ function startAnimation() {
 }
 
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.getAttribute('data-reduce-motion') === 'on'
   if (!reduced) {
     canvasActive.value = true
     nextTick(() => startAnimation())
   }
-  t1 = setTimeout(finish, reduced ? 240 : 1940)
-  // Safety: whatever else happens, never sit on the home page.
-  t3 = setTimeout(finish, 2900)
+  t1 = setTimeout(finish, reduced ? 200 : 1680)
+  // Safety failsafe so the visitor is never stranded on the preloader.
+  t3 = setTimeout(finish, 2600)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
   clearTimeout(t1)
   clearTimeout(t2)
   clearTimeout(t3)
@@ -610,9 +666,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="preloader" :class="{ 'is-leaving': leaving }" aria-hidden="true">
+  <div
+    class="preloader"
+    :class="{ 'is-leaving': leaving }"
+    role="button"
+    tabindex="0"
+    aria-label="Entertrainer loading animation. Tap or press Escape to skip."
+    @click="finish"
+  >
     <div class="pl__stage">
-      <!-- Live 60/120fps procedural Canvas2D snake -->
       <canvas
         v-show="canvasActive"
         ref="canvasEl"
@@ -620,7 +682,6 @@ onBeforeUnmount(() => {
         width="480"
         height="480"
       />
-      <!-- Crisp static SVG fallback for SSR, no-JS, and reduced motion -->
       <svg
         v-show="!canvasActive"
         class="pl__snake"
@@ -657,6 +718,7 @@ onBeforeUnmount(() => {
           </g>
         </g>
       </svg>
+      <span class="pl__word">entertrainer</span>
     </div>
   </div>
 </template>
@@ -669,12 +731,13 @@ onBeforeUnmount(() => {
   background: #09090B;
   display: grid;
   place-items: center;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: pl-failsafe 300ms ease 4200ms forwards;
+  cursor: pointer;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pl-failsafe 280ms ease 3600ms forwards;
 }
 .preloader.is-leaving {
   opacity: 0;
-  transform: scale(1.045);
+  transform: scale(1.03);
   pointer-events: none;
 }
 @keyframes pl-failsafe {
@@ -682,24 +745,33 @@ onBeforeUnmount(() => {
 }
 .pl__stage {
   display: grid;
-  place-items: center;
+  justify-items: center;
+  gap: 10px;
 }
 .pl__canvas,
 .pl__snake {
-  width: clamp(164px, 34vw, 224px);
-  height: clamp(164px, 34vw, 224px);
+  width: clamp(160px, 32vw, 208px);
+  height: clamp(160px, 32vw, 208px);
   display: block;
+  filter: drop-shadow(0 0 26px rgba(255, 212, 59, 0.16));
 }
-.pl__canvas {
-  filter: drop-shadow(0 0 28px rgba(255, 212, 59, 0.16));
+.pl__word {
+  font: 700 13px/1 var(--font-ui);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 234, 0.72);
+  animation: pl-word-in 480ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.pl__snake {
-  filter: drop-shadow(0 0 24px rgba(255, 212, 59, 0.16));
+@keyframes pl-word-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
-.pl__scales polygon { fill: #111114; opacity: 0.78; }
+.pl__scales polygon { fill: #111114; opacity: 0.8; }
 
 @media (prefers-reduced-motion: reduce) {
-  .preloader { transition-duration: 1ms; animation-delay: 900ms; }
+  .preloader { transition-duration: 1ms; animation-delay: 800ms; }
+  .pl__word { animation: none; }
 }
-html[data-reduce-motion="on"] .preloader { transition-duration: 1ms; animation-delay: 900ms; }
+html[data-reduce-motion="on"] .preloader { transition-duration: 1ms; animation-delay: 800ms; }
+html[data-reduce-motion="on"] .pl__word { animation: none; }
 </style>

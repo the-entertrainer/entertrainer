@@ -22,14 +22,13 @@ export default defineNuxtConfig({
           innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}try{localStorage.removeItem('et-theme')}catch(e){}document.documentElement.dataset.theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();`
         },
         {
-          // Before first paint: skip the preloader gate for a visitor who has
-          // already seen it this session, and apply Settings > Motion.
+          // Before first paint: skip the preloader for returning visitors in this tab and apply Settings.
           innerHTML: `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('entertrainer.preloader-done')==='1')h.classList.add('pl-skip')}catch(e){}try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
         }
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Articulate Storyline 360 blueprints.' },
+        { name: 'description', content: 'Visual Articulate Rise 360 code block builder, working memory simulators, bilingual psychology films, portable AI skills, and cognitive labs.' },
         { name: 'theme-color', content: '#09090B', media: '(prefers-color-scheme: dark)' },
         { name: 'theme-color', content: '#FAF9F5', media: '(prefers-color-scheme: light)' },
         { name: 'mobile-web-app-capable', content: 'yes' },
@@ -60,7 +59,7 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Storyline 360 blueprints.',
+      description: 'Visual Articulate Rise 360 code block builder, working memory simulators, bilingual psychology films, portable AI skills, and cognitive labs.',
       theme_color: '#FAF9F5',
       background_color: '#FAF9F5',
       display: 'standalone',

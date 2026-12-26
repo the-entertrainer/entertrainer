@@ -5,6 +5,10 @@
  * sunspots, limb darkening, fresnel corona shell, ember particles.
  * Falls back to a CSS disc if WebGL is unavailable.
  */
+const props = withDefaults(defineProps<{ compact?: boolean; paused?: boolean }>(), {
+  compact: false,
+  paused: false
+})
 const host = ref<HTMLElement | null>(null)
 const failed = ref(false)
 let cleanup: (() => void) | null = null
@@ -167,7 +171,7 @@ onMounted(async () => {
     }
 
     const renderOnce = () => renderer.render(scene, camera)
-    const shouldAnimate = () => !disposed && inView && !document.hidden && !isReduced()
+    const shouldAnimate = () => !disposed && !props.paused && inView && !document.hidden && !isReduced()
     const stopLoop = () => {
       if (raf) { cancelAnimationFrame(raf); raf = 0 }
     }
@@ -194,13 +198,15 @@ onMounted(async () => {
     }
 
     const onScroll = () => {
-      if (isReduced()) return
+      if (isReduced() || props.paused) return
       if (!raf && inView && !document.hidden) raf = requestAnimationFrame(tick)
     }
 
     applyVisuals(0, isReduced() ? 0 : scrollSmooth)
     renderOnce()
     syncLoop()
+
+    const stopWatchPaused = watch(() => props.paused, () => syncLoop())
 
     const io = new IntersectionObserver(([entry]) => {
       inView = !!entry?.isIntersecting
@@ -224,6 +230,7 @@ onMounted(async () => {
     mq.addEventListener?.('change', onVis)
 
     cleanup = () => {
+      stopWatchPaused()
       stopLoop()
       io.disconnect()
       ro.disconnect()
@@ -248,7 +255,7 @@ onBeforeUnmount(() => { disposed = true; cleanup?.() })
 </script>
 
 <template>
-  <div ref="host" class="sun3d" aria-hidden="true">
+  <div ref="host" class="sun3d" :class="{ 'sun3d--compact': compact }" aria-hidden="true">
     <div v-if="failed" class="sun3d__fallback" />
   </div>
 </template>
@@ -265,6 +272,13 @@ onBeforeUnmount(() => { disposed = true; cleanup?.() })
   pointer-events: none;
   transform: translate3d(0, var(--sun-y, 0px), 0) scale(var(--sun-scale, 1));
   will-change: transform;
+}
+.sun3d--compact {
+  width: clamp(148px, 16vw, 212px);
+  transform: none;
+}
+@media (max-width: 760px) {
+  .sun3d--compact { width: 118px; }
 }
 .sun3d :deep(canvas) { display: block; margin-inline: auto; width: 100% !important; height: auto !important; aspect-ratio: 1; }
 .sun3d__fallback {

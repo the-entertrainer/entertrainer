@@ -160,8 +160,8 @@ const curveArea = computed(() => `${curvePath.value} L 332 162 L 28 162 Z`)
         <p class="csp__insight">{{ loadState.note }}</p>
 
         <div class="csp__storyline-tip">
-          <span class="br-meta csp__tip-tag">Storyline 360 rule</span>
-          <p>Keep base layers to 3 or 4 chunks max. Move secondary detail onto click-to-reveal layers tracked with a Number variable.</p>
+          <span class="br-meta csp__tip-tag">Design rule</span>
+          <p>Keep core sections to 3 or 4 chunks max. Move secondary detail into progressive accordions or expandable Rise code blocks.</p>
         </div>
       </div>
     </div>
@@ -222,8 +222,8 @@ const curveArea = computed(() => `${curvePath.value} L 332 162 L 28 162 Z`)
         <p class="csp__insight"><strong>{{ activePoint.label }} ({{ activePoint.ret }}%):</strong> {{ activePoint.note }}</p>
 
         <div class="csp__storyline-tip">
-          <span class="br-meta csp__tip-tag">Storyline 360 rule</span>
-          <p>Replace end-of-course 20-question quizzes with 1-minute scenario recalls woven across modules and follow-up nudges.</p>
+          <span class="br-meta csp__tip-tag">Design rule</span>
+          <p>Replace end-of-course 20-question quizzes with 1-minute scenario recalls woven across lessons and follow-up nudges.</p>
         </div>
       </div>
     </div>
@@ -279,8 +279,8 @@ const curveArea = computed(() => `${curvePath.value} L 332 162 L 28 162 Z`)
         </p>
 
         <div class="csp__storyline-tip">
-          <span class="br-meta csp__tip-tag">Storyline 360 rule</span>
-          <p>Cut on-screen narration transcripts. Keep labels under 12 words and animate diagram states in sync with voice beats.</p>
+          <span class="br-meta csp__tip-tag">Design rule</span>
+          <p>Cut redundant on-screen transcripts. Keep visual labels under 12 words and pair diagrams cleanly with short audio or callout steps.</p>
         </div>
       </div>
     </div>

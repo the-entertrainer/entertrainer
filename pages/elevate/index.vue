@@ -3,12 +3,12 @@ import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
 import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
 
 const route = useRoute()
-const { pop, hover } = usePlayfulSfx()
-const { isNight, say } = useGameWorld()
 
 useSeoMeta({
-  title: 'Velvet Cinema · Mind Glitch · Entertrainer',
-  description: 'Step into the velvet mini-cinema for five bilingual cognitive psychology shorts paired with course design notes.'
+  title: 'Mind Glitch · Elevate · Entertrainer',
+  description: 'Bilingual 3D psychology shorts in English and Hindi on how attention, memory, and judgment work.',
+  ogTitle: 'Mind Glitch · Entertrainer',
+  ogDescription: 'Bilingual 3D psychology shorts in English and Hindi on how attention, memory, and judgment work.'
 })
 
 const activeSlug = ref<string>(
@@ -16,333 +16,445 @@ const activeSlug = ref<string>(
     ? route.query.watch
     : MIND_GLITCH_VIDEOS[0]!.slug
 )
-const featured = computed(() => getElevateVideo(activeSlug.value) ?? MIND_GLITCH_VIDEOS[0]!)
-const activeIdx = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
-const insight = computed(() => ELEVATE_ID_INSIGHTS[featured.value.slug])
 
-function pick(slug: string, title: string) {
-  pop()
+const featured = computed(() => getElevateVideo(activeSlug.value) ?? MIND_GLITCH_VIDEOS[0]!)
+const activeIndex = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
+const activeInsight = computed(() => ELEVATE_ID_INSIGHTS[featured.value.slug])
+
+const shareMsg = ref('')
+let shareTimer: ReturnType<typeof setTimeout> | undefined
+
+function selectEpisode(slug: string) {
   activeSlug.value = slug
-  say('Projectionist', `Loaded reel: ${title}. Take your seat.`)
   if (import.meta.client) {
-    document.getElementById('screening')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-reduce-motion') === 'on' ? 'auto' : 'smooth' })
   }
 }
+
+async function shareEpisode(slug: string, title: string) {
+  if (!import.meta.client) return
+  const url = `${window.location.origin}/elevate/${slug}`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `${title} · Mind Glitch`, url })
+      return
+    }
+  } catch {
+    // user cancelled or share unsupported, fall through to clipboard
+  }
+  try {
+    await navigator.clipboard.writeText(url)
+    shareMsg.value = 'Link copied'
+    clearTimeout(shareTimer)
+    shareTimer = setTimeout(() => { shareMsg.value = '' }, 2400)
+  } catch {
+    shareMsg.value = url
+  }
+}
+
+onBeforeUnmount(() => clearTimeout(shareTimer))
 </script>
 
 <template>
-  <GameRoomShell
-    room="cinema"
-    speaker="Projectionist"
-    companion-tip="Pick any film reel from the brass projector tray to play it on the theater screen."
-  >
-    <div class="cin" :class="{ 'is-night': isNight }">
-      <!-- Cinema Marquee Plaque -->
-      <section class="cin-marquee" aria-label="Velvet Cinema Room">
-        <img src="/game/sprites/cinema-door.png" alt="Velvet Cinema marquee arch" class="cin-marquee__prop" width="96" height="110" />
-        <div class="cin-marquee__copy">
-          <span class="cin-tag">SCREENING ROOM &middot; {{ MIND_GLITCH_VIDEOS.length }} BILINGUAL REELS</span>
-          <h1>Velvet Cinema: Mind Glitch</h1>
-          <p>Animated cognitive psychology stories in English and Hindi. Select any film canister below to load the projector.</p>
-        </div>
-      </section>
-
-      <!-- Physical Velvet Theater Screen -->
-      <section id="screening" class="cin-stage" aria-label="Theater projection screen">
-        <div class="cin-stage__frame">
-          <div class="cin-stage__bar">
-            <span>REEL 0{{ activeIdx + 1 }} &middot; EN / हिन्दी</span>
-            <NuxtLink :to="`/elevate/${featured.slug}`" class="cin-stage__link" @mouseenter="hover()">
-              Open Full Playbook &rarr;
+  <div class="stream">
+    <div class="stream__wrap">
+      <!-- Featured Cinema Stage -->
+      <section class="stream__stage" aria-label="Now playing">
+        <div class="stream__head">
+          <div class="stream__head-left">
+            <span class="stream__series br-meta">Elevate · Mind Glitch</span>
+            <span class="stream__ep br-meta">EP {{ String(activeIndex + 1).padStart(2, '0') }}</span>
+          </div>
+          <div class="stream__actions">
+            <button
+              type="button"
+              class="stream__btn"
+              @click="shareEpisode(featured.slug, featured.title)"
+            >
+              <EdSignalIcon name="share" />
+              <span>{{ shareMsg || 'Share' }}</span>
+            </button>
+            <NuxtLink :to="`/elevate/${featured.slug}`" class="stream__btn stream__btn--gold">
+              <span>Episode page</span>
+              <EdSignalIcon name="arrow" />
             </NuxtLink>
           </div>
-
-          <div class="cin-stage__screen">
-            <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
-          </div>
-
-          <div class="cin-stage__caption">
-            <h2>{{ featured.title }}</h2>
-            <p>{{ featured.dek }}</p>
-          </div>
         </div>
 
-        <!-- Director's Parchment Notebook -->
-        <div v-if="insight" class="cin-notes">
-          <article class="cin-note">
-            <small>Cognitive Mechanism</small>
-            <p>{{ insight.mechanism }}</p>
-          </article>
-          <article class="cin-note">
-            <small>Course Design Rule</small>
-            <p>{{ insight.designRule }}</p>
-          </article>
-          <article class="cin-note">
-            <small>Authoring Idea</small>
-            <p>{{ insight.storylineRecipe }}</p>
-          </article>
+        <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
+
+        <div class="stream__meta">
+          <h1 class="stream__title br-display">{{ featured.title }}</h1>
+          <p class="stream__dek">{{ featured.dek }}</p>
         </div>
+
+        <aside v-if="activeInsight" class="stream__id" aria-label="Instructional Design Playbook">
+          <div class="stream__id-col">
+            <span class="br-meta stream__id-k">Cognitive mechanism</span>
+            <p>{{ activeInsight.mechanism }}</p>
+          </div>
+          <div class="stream__id-col">
+            <span class="br-meta stream__id-k">Course design rule</span>
+            <p>{{ activeInsight.designRule }}</p>
+          </div>
+          <div class="stream__id-col stream__id-col--sl">
+            <span class="br-meta stream__id-k stream__id-k--cobalt">Build in Storyline 360</span>
+            <p>{{ activeInsight.storylineRecipe }}</p>
+          </div>
+        </aside>
       </section>
 
-      <!-- Film Canister Shelf -->
-      <section class="cin-reels" aria-label="Film canisters on projector table">
-        <div class="cin-reels__head">
-          <img src="/art/art-films.png" alt="16mm projector" width="76" height="76" />
-          <div>
-            <span class="cin-tag">PROJECTOR TRAY</span>
-            <h2>Swap a Film Canister</h2>
-          </div>
+      <!-- Editorial Episode Index -->
+      <section class="stream__shelf" aria-label="Mind Glitch episodes">
+        <div class="stream__shelf-head">
+          <h2 class="stream__shelf-title br-display">All episodes</h2>
+          <span class="br-meta stream__shelf-count">{{ MIND_GLITCH_VIDEOS.length }} Shorts · EN / हिन्दी</span>
         </div>
 
-        <div class="cin-shelf">
-          <div
-            v-for="(v, i) in MIND_GLITCH_VIDEOS"
+        <div class="stream__list">
+          <article
+            v-for="(v, idx) in MIND_GLITCH_VIDEOS"
             :key="v.slug"
-            class="cin-reel"
-            :class="{ 'is-playing': v.slug === featured.slug }"
+            class="stream__row"
+            :class="{ 'is-active': v.slug === featured.slug }"
           >
-            <button type="button" class="cin-reel__btn" @mouseenter="hover()" @click="pick(v.slug, v.title)">
-              <span class="cin-reel__num">REEL 0{{ i + 1 }}</span>
-              <div class="cin-reel__thumb">
+            <button
+              type="button"
+              class="stream__row-hit"
+              @click="selectEpisode(v.slug)"
+            >
+              <div class="stream__thumb">
                 <img :src="v.poster" :alt="v.title" width="320" height="180" loading="lazy" />
-                <span class="cin-reel__dur">{{ v.tracks.en.duration }}</span>
+                <span class="stream__dur br-meta">{{ v.tracks.en.duration }}</span>
               </div>
-              <div class="cin-reel__body">
-                <h3>
-                  {{ v.title }}
-                  <em v-if="v.slug === featured.slug">Now Showing</em>
-                </h3>
-                <p>{{ v.dek }}</p>
+              <div class="stream__row-body">
+                <span class="stream__row-num br-meta">
+                  EP {{ String(idx + 1).padStart(2, '0') }}{{ v.slug === featured.slug ? ' · Playing' : '' }}
+                </span>
+                <h3 class="stream__row-title">{{ v.title }}</h3>
+                <p class="stream__row-dek">{{ v.dek }}</p>
               </div>
             </button>
-            <NuxtLink :to="`/elevate/${v.slug}`" class="cin-reel__book" @mouseenter="hover()">
-              Script &amp; Notes &rarr;
-            </NuxtLink>
-          </div>
+            <div class="stream__row-foot">
+              <NuxtLink :to="`/elevate/${v.slug}`" class="stream__row-link br-meta">
+                <span>Open page</span>
+                <EdSignalIcon name="arrow" />
+              </NuxtLink>
+              <button
+                type="button"
+                class="stream__row-share br-meta"
+                @click="shareEpisode(v.slug, v.title)"
+              >
+                Share
+              </button>
+            </div>
+          </article>
         </div>
       </section>
     </div>
-  </GameRoomShell>
+  </div>
 </template>
 
 <style scoped>
-.cin {
+.stream {
+  min-height: calc(100dvh - 58px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) 84px;
+}
+
+.stream__wrap {
   max-width: 980px;
   margin: 0 auto;
   display: grid;
-  gap: 28px;
+  gap: clamp(28px, 4vw, 44px);
 }
 
-.cin-marquee {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 22px;
-  border-radius: 20px;
-  background: rgba(255, 249, 238, 0.94);
-  border: 3px solid #18141E;
-  box-shadow: 0 7px 0 #18141E;
-}
-.cin-marquee__prop {
-  width: 72px;
-  height: auto;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-.cin-marquee__copy { display: grid; gap: 4px; max-width: 58ch; }
-.cin-tag {
-  font-family: var(--font-sc-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #B42D52;
-}
-.cin-marquee__copy h1 {
-  margin: 0;
-  font-family: 'Anton', var(--font-sc-display), sans-serif;
-  font-weight: 400;
-  font-size: clamp(32px, 4.8vw, 48px);
-  line-height: 1;
-  color: #18141E;
-}
-.cin-marquee__copy p {
-  margin: 4px 0 0;
-  font-family: var(--font-sc-body);
-  font-size: 15px;
-  line-height: 1.5;
-  color: #362C33;
-}
-
-/* Theater Screen Mount */
-.cin-stage { display: grid; gap: 16px; scroll-margin-top: 84px; }
-.cin-stage__frame {
-  padding: clamp(14px, 2.5vw, 22px);
-  border-radius: 22px;
-  background: #23171B;
-  color: #FFF9EE;
-  border: 4px solid #D9A441;
-  box-shadow: 0 10px 0 #140B0E, 0 22px 46px rgba(0, 0, 0, 0.45);
+.stream__stage {
   display: grid;
   gap: 14px;
 }
-.cin-stage__bar {
+
+.stream__head {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  font-family: var(--font-sc-mono);
-  font-size: 11px;
-  color: #FFD43B;
-}
-.cin-stage__link {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #FFD43B;
-  color: #18141E;
-  font-family: 'Nunito', sans-serif;
-  font-weight: 800;
-  font-size: 12px;
-  text-decoration: none;
-}
-.cin-stage__screen {
-  border-radius: 12px;
-  overflow: hidden;
-  border: 2px solid #D9A441;
-  background: #0B080A;
-}
-.cin-stage__caption h2 {
-  margin: 2px 0 4px;
-  font-family: var(--font-sc-display);
-  font-size: clamp(22px, 3vw, 30px);
-  color: #FFF9EE;
-}
-.cin-stage__caption p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: #E7D5D9;
 }
 
-.cin-notes {
+.stream__head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stream__series {
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.stream__ep {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+}
+
+.stream__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stream__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--br-ease);
+}
+
+.stream__btn :deep(.ps-icon) { width: 15px; height: 15px; }
+.stream__btn:hover { border-color: var(--ink); background: var(--surface); }
+
+.stream__btn--gold {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.stream__btn--gold:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+}
+
+.stream__meta {
+  display: grid;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.stream__title {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.01;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.stream__dek {
+  margin: 0;
+  font: 400 16px/1.52 var(--font-ui);
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+
+.stream__id {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+  padding-top: 6px;
 }
-.cin-note {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 249, 238, 0.95);
-  border: 2.5px solid #18141E;
-  box-shadow: 0 5px 0 #18141E;
-  display: grid;
-  gap: 5px;
-}
-.cin-note small {
-  font-family: var(--font-sc-mono);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #B42D52;
-}
-.cin-note p { margin: 0; font-size: 13.5px; line-height: 1.52; color: #2D232A; }
+@media (max-width: 760px) { .stream__id { grid-template-columns: 1fr; } }
 
-/* Projector Tray Reels */
-.cin-reels {
-  padding: 18px 20px;
-  border-radius: 22px;
-  background: rgba(255, 249, 238, 0.94);
-  border: 3px solid #18141E;
-  box-shadow: 0 8px 0 #18141E;
+.stream__id-col {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
   display: grid;
-  gap: 16px;
+  gap: 6px;
+  align-content: start;
 }
-.cin-reels__head {
+.stream__id-col--sl {
+  border-left: 3px solid var(--cobalt);
+  background: color-mix(in srgb, var(--cobalt-soft) 60%, var(--surface-elevated));
+}
+.stream__id-k { color: var(--accent-text); font-size: 10px; }
+.stream__id-k--cobalt { color: var(--cobalt); }
+.stream__id-col p { margin: 0; font: 400 13.5px/1.48 var(--font-ui); color: var(--ink-soft); }
+
+.stream__shelf {
+  display: grid;
+  gap: 0;
+}
+
+.stream__shelf-head {
   display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.cin-reels__head img { width: 58px; height: auto; object-fit: contain; }
-.cin-reels__head h2 {
-  margin: 2px 0 0;
-  font-family: 'Anton', sans-serif;
-  font-weight: 400;
-  font-size: 26px;
-  color: #18141E;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 10px;
 }
 
-.cin-shelf { display: grid; gap: 10px; }
-.cin-reel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #FFFFFF;
-  border: 2.5px solid #18141E;
-  box-shadow: 0 4px 0 #18141E;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+.stream__shelf-title {
+  margin: 0;
+  font-size: clamp(22px, 3.2vw, 28px);
+  color: var(--ink);
 }
-.cin-reel:hover { transform: translateY(-2px); background: #FFF5D6; }
-.cin-reel.is-playing { background: #FFDDE6; border-color: #B42D52; }
-.cin-reel__btn {
-  border: 0;
-  padding: 0;
-  background: transparent;
+
+.stream__shelf-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stream__list {
   display: grid;
-  grid-template-columns: 58px 136px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
+}
+
+.stream__row {
+  position: relative;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 16px 0 8px;
+  display: grid;
+  gap: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.stream__row.is-active {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-bottom-color: var(--ink);
+}
+
+.stream__row.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+}
+
+.stream__row-hit {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
   text-align: left;
   cursor: pointer;
-  color: #18141E;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  align-items: start;
 }
-.cin-reel__num { font-family: var(--font-sc-mono); font-size: 10.5px; font-weight: 700; color: #B42D52; }
-.cin-reel__thumb {
+
+.stream__row-hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.stream__thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
   overflow: hidden;
-  border: 2px solid #18141E;
 }
-.cin-reel__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cin-reel__dur {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(24, 20, 30, 0.85);
-  color: #FFFFFF;
-  font-family: var(--font-sc-mono);
-  font-size: 9px;
-}
-.cin-reel__body h3 { margin: 0 0 3px; font-family: var(--font-sc-display); font-size: 18px; }
-.cin-reel__body h3 em { margin-left: 8px; font-style: italic; font-size: 12px; color: #B42D52; }
-.cin-reel__body p { margin: 0; font-size: 13px; color: #463E45; line-height: 1.4; }
-.cin-reel__book {
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: #FFF9EE;
-  border: 2px solid #18141E;
-  color: #18141E;
-  font-family: 'Nunito', sans-serif;
-  font-weight: 800;
-  font-size: 12px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.cin-reel__book:hover { background: #FFD43B; }
 
-@media (max-width: 780px) {
-  .cin-notes { grid-template-columns: 1fr; }
-  .cin-reel { grid-template-columns: 1fr; }
-  .cin-reel__btn { grid-template-columns: 1fr; gap: 8px; }
-  .cin-reel__thumb { width: min(100%, 240px); }
-  .cin-reel__book { justify-self: start; }
+.stream__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
+
+.stream__dur {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(22, 22, 24, 0.86);
+  color: #FFFFFF;
+  font-size: 10px;
+}
+
+.stream__row-body {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stream__row-num {
+  color: var(--accent-text);
+  font-size: 10.5px;
+}
+
+.stream__row-title {
+  margin: 0;
+  font: 700 clamp(19px, 2.8vw, 24px)/1.12 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.stream__row-dek {
+  margin: 0;
+  font: 400 14.5px/1.48 var(--font-ui);
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+
+.stream__row-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 216px;
+}
+
+.stream__row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11px;
+}
+.stream__row-link :deep(.ps-icon) { width: 14px; height: 14px; }
+.stream__row-link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+.stream__row-share {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.stream__row-share:hover { color: var(--ink); }
+
+@media (max-width: 680px) {
+  .stream__row-hit {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stream__row-foot {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream__btn, .stream__row { transition: none; }
+}
+html[data-reduce-motion="on"] .stream__btn,
+html[data-reduce-motion="on"] .stream__row { transition: none; }
 </style>

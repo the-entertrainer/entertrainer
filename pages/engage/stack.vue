@@ -402,9 +402,9 @@ function onThemeToggle(e: Event) {
 .st__topbar {
   position: absolute;
   z-index: 20;
-  top: max(68px, calc(env(safe-area-inset-top) + 60px));
-  left: max(16px, env(safe-area-inset-left));
-  right: max(16px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+  left: max(68px, calc(env(safe-area-inset-left) + 56px));
+  right: max(12px, env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -418,22 +418,22 @@ function onThemeToggle(e: Event) {
   gap: 7px;
   min-height: var(--btn-h);
   padding: 0 16px;
-  border: 2px solid #18141E;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
   background: var(--st-card);
   color: var(--st-ink);
-  box-shadow: 0 4px 0 #18141E;
+  box-shadow: var(--shadow-card);
   font: 700 13.5px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .st__pill svg {
   width: 17px; height: 17px; fill: none; stroke: currentColor;
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .st__pill :deep(svg) { width: 17px; height: 17px; }
-.st__pill:hover { background: var(--accent); border-color: #18141E; color: var(--accent-ink); transform: translateY(-2px); }
+.st__pill:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .st__pill:focus-visible,
 .st__cta:focus-visible {
   outline: 3px solid var(--focus);
@@ -442,7 +442,7 @@ function onThemeToggle(e: Event) {
 
 .st__hud {
   position: absolute;
-  top: max(122px, calc(env(safe-area-inset-top) + 114px));
+  top: max(72px, calc(env(safe-area-inset-top) + 64px));
   left: 16px;
   right: 16px;
   z-index: 5;
@@ -480,7 +480,7 @@ function onThemeToggle(e: Event) {
   align-content: center;
   justify-items: center;
   gap: 14px;
-  padding: 92px 24px 124px;
+  padding: 76px 24px 40px;
   box-sizing: border-box;
   text-align: center;
   background: color-mix(in srgb, var(--st-paper) 88%, transparent);

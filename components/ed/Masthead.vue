@@ -1,132 +1,234 @@
 <script setup lang="ts">
-const { soundOn, toggleSound, pop, hover } = usePlayfulSfx()
+import { useThemeStore } from '~/stores/theme'
+
 const route = useRoute()
-const isSub = computed(() => route.path !== '/')
+const theme = useThemeStore()
+const { panelOpen, togglePanel } = useSiteSettings()
+const indexOpen = useState<boolean>('dp-index-open', () => false)
+const isMac = ref(false)
+
+const isSubpage = computed(() => route.path !== '/')
+
+onMounted(() => {
+  isMac.value = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+})
 </script>
 
 <template>
-  <header class="sc-nav">
-    <a class="sc-skip" href="#main">Skip to content</a>
+  <header class="mh">
+    <a class="mh__skip" href="#main">Skip to content</a>
 
-    <div class="sc-nav__in">
-      <NuxtLink to="/" class="sc-nav__brand" aria-label="Entertrainer, home" @click="pop()">
-        <EdWordmark variant="full" :size="26" />
+    <div class="mh__bar">
+      <NuxtLink to="/" class="mh__brand" aria-label="Entertrainer, home">
+        <EdWordmark variant="full" :size="32" />
       </NuxtLink>
 
-      <nav class="sc-nav__right" aria-label="Primary navigation">
-        <NuxtLink v-if="isSub" to="/" class="sc-nav__link" @mouseenter="hover()" @click="pop()">
-          &larr; Studio Room
+      <nav class="mh__nav" aria-label="Primary sections">
+        <NuxtLink to="/elevate" class="mh__link" :class="{ 'is-active': route.path.startsWith('/elevate') }">Elevate</NuxtLink>
+        <NuxtLink to="/empower" class="mh__link" :class="{ 'is-active': route.path.startsWith('/empower') }">Empower</NuxtLink>
+        <NuxtLink to="/engage" class="mh__link" :class="{ 'is-active': route.path.startsWith('/engage') }">Engage</NuxtLink>
+      </nav>
+
+      <div class="mh__end">
+        <NuxtLink v-if="isSubpage" to="/" class="mh__home" aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Home</span>
         </NuxtLink>
 
         <button
           type="button"
-          class="sc-nav__sound"
-          :class="{ 'is-on': soundOn }"
-          :aria-pressed="soundOn"
-          :aria-label="soundOn ? 'Mute sound' : 'Enable sound'"
-          @click="toggleSound"
+          class="mh__search u-icon-btn"
+          aria-haspopup="dialog"
+          :aria-expanded="indexOpen"
+          aria-label="Search the site"
+          aria-keyshortcuts="Control+K Meta+K /"
+          @click="indexOpen = true"
         >
-          <span class="sc-nav__dot" aria-hidden="true" />
-          <span>{{ soundOn ? 'Sound on' : 'Sound' }}</span>
+          <EdSignalIcon name="search" />
+          <kbd class="mh__kbd" aria-hidden="true">{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
         </button>
-      </nav>
+
+        <button
+          type="button"
+          class="mh__icon mh__icon--settings u-icon-btn"
+          :aria-expanded="panelOpen"
+          aria-controls="site-settings-panel"
+          aria-haspopup="dialog"
+          :aria-label="panelOpen ? 'Close settings' : 'Open settings'"
+          @click="togglePanel()"
+        >
+          <EdSignalIcon name="settings" />
+        </button>
+
+        <button
+          type="button"
+          class="mh__icon mh__icon--theme u-icon-btn"
+          :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} mode`"
+          @click="theme.toggle()"
+        >
+          <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
+        </button>
+      </div>
     </div>
   </header>
 </template>
 
 <style scoped>
-.sc-nav {
-  position: relative;
-  z-index: 600;
-  background: transparent;
-  padding-top: var(--safe-top, 0px);
+.mh {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-chrome);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: saturate(1.1) blur(12px);
+  -webkit-backdrop-filter: saturate(1.1) blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding-top: var(--safe-top);
 }
 
-.sc-skip {
-  position: fixed;
-  left: 14px;
-  top: 14px;
-  z-index: 9999;
-  transform: translateY(-220%);
-  background: #231C22;
-  color: #FDF4F5;
-  padding: 10px 14px;
-  border-radius: 999px;
-  font: 500 13px/1 var(--font-sc-body);
+.mh { --icon: 44px; }
+.mh__skip {
+  position: absolute;
+  left: 12rem;
+  top: 12rem;
+  z-index: 2;
+  transform: translateY(-200%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 13rem 16rem; min-height: 44px; display: inline-flex; align-items: center;
+  border-radius: var(--radius-s);
+  font-size: 14rem;
+  font-weight: 700;
 }
-.sc-skip:focus-visible { transform: none; }
+.mh__skip:focus-visible { transform: none; }
 
-.sc-nav__in {
-  max-width: 1120px;
+.mh__bar {
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 28px) clamp(84px, 9vw, 112px) 8px clamp(18px, 4vw, 40px);
+  min-height: 58px;
+  padding: 0 var(--shell-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.sc-nav__brand {
+.mh__brand { display: inline-flex; flex: none; align-items: center; min-height: 44px; }
+.mh__brand :deep(svg) { transition: transform var(--dur-mid) var(--ease-spring); }
+@media (hover: hover) { .mh__brand:hover :deep(svg) { transform: translateY(-1px); } }
+
+.mh__nav {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  opacity: 0.92;
-  transition: opacity 0.25s ease;
+  gap: 4px;
+  margin-left: 12px;
 }
-.sc-nav__brand:hover { opacity: 1; }
+.mh__link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font: 600 13px/1 var(--font-ui);
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+.mh__link:hover {
+  color: var(--ink);
+  background: var(--surface-elevated);
+  border-color: var(--line-strong);
+}
+.mh__link.is-active {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@media (max-width: 780px) {
+  .mh__nav { display: none; }
+}
 
-.sc-nav__right {
+.mh__end {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
+  margin-left: auto;
 }
 
-.sc-nav__link,
-.sc-nav__sound,
-.sc-nav__menu {
-  border: 0;
-  background: transparent;
-  padding: 6px 2px;
-  min-height: 36px;
+.mh__home {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: #231C22;
-  font-family: var(--font-sc-body);
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  gap: 4px;
+  height: var(--icon);
+  padding: 0 13px 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font: 600 12.5px/1 var(--font-ui);
   text-decoration: none;
-  cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
-.sc-nav__link:hover,
-.sc-nav__sound:hover,
-.sc-nav__menu:hover { opacity: 1; color: #C23B65; }
-
-.sc-nav__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(35, 28, 34, 0.28);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+@media (hover: hover) {
+  .mh__home:hover {
+    background: var(--surface);
+    border-color: var(--ink);
+  }
 }
-.sc-nav__sound.is-on { opacity: 1; }
-.sc-nav__sound.is-on .sc-nav__dot { background: #F67499; transform: scale(1.25); }
 
-.sc-nav__menu {
-  opacity: 1;
-  font-weight: 600;
-  border-bottom: 1.5px solid rgba(35, 28, 34, 0.35);
-  border-radius: 0;
-  padding-bottom: 2px;
-  min-height: 0;
+.mh__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--icon);
+  min-width: var(--icon);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font: 500 11px/1 var(--font-mono);
+  transition: background var(--dur-fast) var(--ease-out), border-color 0.16s ease, transform var(--dur-tap) var(--ease-out);
 }
-.sc-nav__menu:hover { border-bottom-color: #C23B65; }
+.mh__search :deep(.ps-icon) { width: 16px; height: 16px; }
+.mh__kbd {
+  font: 500 10px/1 var(--font-mono);
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (hover: hover) { .mh__search:hover { background: var(--surface); border-color: var(--ink); } }
+.mh__search:active { transform: scale(.96); }
+@media (max-width: 860px) {
+  .mh { --icon: 44px; }
+  .mh__kbd { display: none; }
+  .mh__search { padding: 0; width: var(--icon); }
+}
 
-@media (max-width: 560px) {
-  .sc-nav__sound { display: none; }
-  .sc-nav__right { gap: 14px; }
+.mh__icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  transition: background var(--dur-fast) var(--ease-out), border-color 0.16s ease, transform var(--dur-fast) var(--ease-spring);
+}
+@media (hover: hover) { .mh__icon:hover { background: var(--surface); border-color: var(--ink); } }
+.mh__icon:active { transform: scale(.94); }
+.mh__icon[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+@media (max-width: 520px) {
+  .mh__brand :deep(.wm__word) { font-size: 22px; }
+  .mh__brand :deep(.wm__mark) { width: 24px; height: 24px; }
 }
 </style>

@@ -34,24 +34,6 @@
   --ease-exit: cubic-bezier(.55, 0, 1, .45);
   --off-8: 8rem;
   --off-13: 13rem;
-
-  /* Sumatrancat refined watercolor editorial tokens */
-  --sc-cream: #FDF4F5;
-  --sc-card: #FFFFFF;
-  --sc-ink: #231C22;
-  --sc-muted: #655A63;
-  --sc-rose: #F67499;
-  --sc-rose-text: #C23B65;
-  --sc-blush: #F8E1E8;
-  --sc-sky: #9DC4DA;
-  --sc-sage: #84A99C;
-  --sc-gold: #E9B949;
-  --sc-hair: rgba(35, 28, 34, 0.12);
-  --sc-hair-strong: rgba(35, 28, 34, 0.24);
-  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-sc-display: 'Fraunces', Georgia, serif;
-  --font-sc-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-sc-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 html[data-motion="calm"] {

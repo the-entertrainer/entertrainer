@@ -227,21 +227,14 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
 })
 
-const { isNight } = useStudioMood()
-
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
 })
 </script>
 
 <template>
-  <GameRoomShell
-    room="arcade"
-    speaker="Arcade Host"
-    companion-tip="Active recall strengthens lexical memory far better than rereading."
-  >
-    <div class="wd">
-      <div class="wd__wrap">
+  <div class="wd">
+    <div class="wd__wrap">
       <div class="wd__top">
         <NuxtLink to="/engage" class="wd__back"><EdSignalIcon name="arrow-left" /> Back to all games</NuxtLink>
         <span class="wd__date">{{ isBonus ? 'Extra word' : formattedDate }}</span>
@@ -376,14 +369,16 @@ onBeforeUnmount(() => {
           </template>
         </ClientOnly>
       </section>
-      </div>
     </div>
-  </GameRoomShell>
+  </div>
 </template>
 
 <style scoped>
 .wd {
-  padding: 12px var(--hub-gutter, 16px) 24px;
+  min-height: calc(100dvh - 120px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 20px var(--hub-gutter, 16px) 96px;
 }
 .wd__wrap {
   max-width: 560px;
@@ -401,32 +396,27 @@ onBeforeUnmount(() => {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h);
   padding: 0 14px 0 10px;
   border-radius: var(--r-pill);
-  border: 2px solid #18141E;
-  box-shadow: 0 4px 0 #18141E;
-  background: #FFF9EE;
-  font: 700 13px/1 var(--font-ui); color: #18141E; text-decoration: none;
-  transition: transform 160ms ease, background-color 160ms ease;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elevated);
+  font: 600 13px/1 var(--font-ui); color: var(--ink); text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 .wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
-.wd__back:hover { transform: translateY(-2px); background: #FFD43B; }
+.wd__back:hover { border-color: var(--ink); background: var(--surface); }
 .wd__date {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #FFF9EE;
-  border: 2px solid #18141E;
-  font: 600 10.5px/1.3 var(--font-mono);
+  font: 500 11px/1.3 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #18141E;
+  color: var(--muted);
 }
 
 .wd__card {
-  background: #FFF9EE;
-  color: #18141E;
-  border: 3.5px solid #18141E;
-  border-radius: 22px;
+  background: var(--surface-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
   padding: 26px 22px 24px;
-  box-shadow: 0 9px 0 #18141E;
+  box-shadow: var(--shadow-card);
   display: grid;
   gap: 18px;
 }

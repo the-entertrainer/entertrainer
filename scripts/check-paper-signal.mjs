@@ -11,19 +11,10 @@ const root = process.cwd()
 const sourceRoots = ['pages', 'components', 'app', 'content', 'assets']
 const allowedImageFiles = new Set([
   'pages/index.vue',
-  'pages/about.vue',
-  'pages/work.vue',
   'pages/empower/index.vue',
   'pages/elevate/index.vue',
   'pages/elevate/[slug].vue',
-  'pages/engage/index.vue',
-  'components/game/PlayerCharacter.vue',
-  'components/game/Hud.vue',
-  'components/game/RoomShell.vue',
-  'components/sc/HeroMascot.vue',
-  'components/sc/StudioRoom.vue',
-  'components/sc/ShowcaseDrawer.vue',
-  'components/sc/MenuOverlay.vue'
+  'components/ed/Preloader.vue'
 ])
 const emoji = /[\u{1F000}-\u{1FAFF}]/u
 const issues = []

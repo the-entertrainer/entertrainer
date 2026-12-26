@@ -261,25 +261,18 @@ function onThemeToggle(e: Event) {
   theme.toggle()
 }
 
-const { isNight } = useStudioMood()
-
 onMounted(() => {
   theme.init()
 })
 </script>
 
 <template>
-  <GameRoomShell
-    room="arcade"
-    speaker="Mind Reader"
-    companion-tip="Pick any two-digit number silently, then watch the symbol grid lock onto it."
-  >
-    <div class="mr" :data-phase="phase" :data-mr-theme="theme.theme">
-      <div class="mr__topbar">
-        <NuxtLink to="/engage" class="mr__pill">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
-          All games
-        </NuxtLink>
+  <div class="mr" :data-phase="phase" :data-mr-theme="theme.theme">
+    <div class="mr__topbar">
+      <NuxtLink to="/engage" class="mr__pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
+        All games
+      </NuxtLink>
       <button
         type="button"
         class="mr__pill"
@@ -426,20 +419,22 @@ onMounted(() => {
         </p>
       </section>
     </div>
-    </div>
-  </GameRoomShell>
+  </div>
 </template>
 
 <style scoped>
 .mr {
-  --mr-paper: transparent;
-  --mr-card: #FFF9EE;
-  --mr-ink: #18141E;
+  --mr-paper: var(--paper);
+  --mr-card: var(--surface-elevated);
+  --mr-ink: var(--ink);
   --mr-yellow: var(--accent);
   position: relative;
   width: 100%;
-  background: transparent;
+  min-height: 100svh;
+  min-height: 100dvh;
+  background: var(--mr-paper);
   color: var(--mr-ink);
+  overflow-x: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -455,7 +450,8 @@ onMounted(() => {
   gap: 12px;
   width: min(100%, 920px);
   margin: 0 auto;
-  padding: 12px clamp(16px, 3vw, 28px) 0;
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 0
+    max(clamp(16px, 3vw, 28px), calc(68px - max(0px, (100vw - 920px) / 2)));
   box-sizing: border-box;
 }
 .mr__pill {
@@ -464,11 +460,11 @@ onMounted(() => {
   gap: 7px;
   min-height: var(--btn-h);
   padding: 0 16px;
-  border: 2px solid #18141E;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
   background: var(--mr-card);
   color: var(--mr-ink);
-  box-shadow: 0 4px 0 #18141E;
+  box-shadow: var(--shadow-card);
   font: 700 13.5px/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
@@ -582,13 +578,9 @@ onMounted(() => {
 .mr__card {
   padding: clamp(22px, 4vw, 40px);
   background: var(--mr-card);
-  border: 3px solid #18141E;
-  border-radius: 22px;
-  box-shadow: 0 9px 0 #18141E;
-}
-.mr.is-night .mr__card {
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 9px 0 #09070E;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
 }
 .mr__card--board { padding: clamp(18px, 3vw, 28px); }
 

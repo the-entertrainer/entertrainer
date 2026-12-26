@@ -18,23 +18,25 @@ export default defineNuxtConfig({
       title: 'Entertrainer',
       script: [
         {
-          // Default to warm pastel peach #FFDDE6 matching the Entertrainer studio room.
-          innerHTML: `(function(){document.documentElement.dataset.theme='light';})();`
+          // Stamp theme before first paint: session override, else OS.
+          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}try{localStorage.removeItem('et-theme')}catch(e){}document.documentElement.dataset.theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();`
         },
         {
-          // Apply Settings > Motion before first paint.
-          innerHTML: `(function(){var h=document.documentElement;try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
+          // Before first paint: skip the preloader gate for a visitor who has
+          // already seen it this session, and apply Settings > Motion.
+          innerHTML: `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('entertrainer.preloader-done')==='1')h.classList.add('pl-skip')}catch(e){}try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
         }
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Naveen Jose (Entertrainer) builds thoughtful cognitive science films, a free visual Articulate Rise 360 code block studio, playable labs, and portable AI skills.' },
-        { name: 'theme-color', content: '#FFDDE6' },
+        { name: 'description', content: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Articulate Storyline 360 blueprints.' },
+        { name: 'theme-color', content: '#09090B', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#FAF9F5', media: '(prefers-color-scheme: light)' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#F67499' },
+        { name: 'msapplication-TileColor', content: '#111114' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -44,10 +46,8 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#F67499' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;700&family=Nunito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap' },
+        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#FFD43B' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
@@ -60,9 +60,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Bilingual Mind Glitch psychology shorts, a free visual Articulate Rise 360 code block studio, playable labs, and portable AI skills.',
-      theme_color: '#FFDDE6',
-      background_color: '#FFDDE6',
+      description: 'Kinetic cognitive science, Mind Glitch shorts, AI skills, and Storyline 360 blueprints.',
+      theme_color: '#FAF9F5',
+      background_color: '#FAF9F5',
       display: 'standalone',
       orientation: 'any',
       scope: '/',

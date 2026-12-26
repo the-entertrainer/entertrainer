@@ -3,7 +3,6 @@ import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
 import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
 
 const route = useRoute()
-const { isNight } = useStudioMood()
 const found = computed(() => getElevateVideo(String(route.params.slug || '')))
 if (!found.value) {
   throw createError({ statusCode: 404, statusMessage: 'Episode not found', fatal: true })
@@ -53,89 +52,80 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 </script>
 
 <template>
-  <GameRoomShell
-    room="cinema"
-    speaker="Projectionist"
-    :companion-tip="`Screening: ${video.title}. Scroll down for the cognitive mechanism & authoring notes.`"
-  >
-    <div class="ep">
-      <div class="ep__wrap">
-        <div class="ep__top">
-          <NuxtLink to="/elevate" class="ep__back br-meta">
-            <EdSignalIcon name="arrow-left" />
-            <span>Cinema Tray</span>
-          </NuxtLink>
+  <div class="ep">
+    <div class="ep__wrap">
+      <div class="ep__top">
+        <NuxtLink to="/elevate" class="ep__back br-meta">
+          <EdSignalIcon name="arrow-left" />
+          <span>Mind Glitch</span>
+        </NuxtLink>
 
-          <button type="button" class="ep__share" @click="shareThisVideo">
-            <EdSignalIcon name="share" />
-            <span>{{ shareMsg || 'Share' }}</span>
-          </button>
-        </div>
-
-        <EdElevateVideoPlayer :key="video.slug" :video="video" />
-
-        <header class="ep__head">
-          <span class="br-meta ep__tag">Mind Glitch · EP {{ String(epNumber).padStart(2, '0') }} · {{ video.tracks.en.duration }} · EN / हिन्दी</span>
-          <h1 class="ep__title br-display">{{ video.title }}</h1>
-          <p class="ep__dek">{{ video.dek }}</p>
-        </header>
-
-        <aside v-if="insight" class="ep__id" aria-label="Instructional Design Playbook">
-          <div class="ep__id-col">
-            <span class="br-meta ep__id-k">Cognitive mechanism</span>
-            <p>{{ insight.mechanism }}</p>
-          </div>
-          <div class="ep__id-col">
-            <span class="br-meta ep__id-k">Course design rule</span>
-            <p>{{ insight.designRule }}</p>
-          </div>
-          <div class="ep__id-col ep__id-col--sl">
-            <span class="br-meta ep__id-k ep__id-k--cobalt">Build in Storyline 360</span>
-            <p>{{ insight.storylineRecipe }}</p>
-          </div>
-        </aside>
-
-        <section v-if="others.length" class="ep__more" aria-label="More episodes">
-          <p class="br-meta ep__more-h">More in Mind Glitch</p>
-          <div class="ep__more-list">
-            <NuxtLink
-              v-for="item in others"
-              :key="item.slug"
-              :to="`/elevate/${item.slug}`"
-              class="ep__row"
-            >
-              <img :src="item.poster" :alt="item.title" width="128" height="72" loading="lazy" />
-              <div class="ep__row-info">
-                <span class="ep__row-t">{{ item.title }}</span>
-                <span class="br-meta ep__row-d">{{ item.tracks.en.duration }} · EN / हिन्दी</span>
-              </div>
-              <span class="ep__row-go" aria-hidden="true">
-                <EdSignalIcon name="arrow" />
-              </span>
-            </NuxtLink>
-          </div>
-        </section>
-
-        <BrandEngage :title="video.title" prompt="Watched it? Say what it changed for you." class="ep__engage" />
+        <button type="button" class="ep__share" @click="shareThisVideo">
+          <EdSignalIcon name="share" />
+          <span>{{ shareMsg || 'Share' }}</span>
+        </button>
       </div>
+
+      <EdElevateVideoPlayer :key="video.slug" :video="video" />
+
+      <header class="ep__head">
+        <span class="br-meta ep__tag">Mind Glitch · EP {{ String(epNumber).padStart(2, '0') }} · {{ video.tracks.en.duration }} · EN / हिन्दी</span>
+        <h1 class="ep__title br-display">{{ video.title }}</h1>
+        <p class="ep__dek">{{ video.dek }}</p>
+      </header>
+
+      <aside v-if="insight" class="ep__id" aria-label="Instructional Design Playbook">
+        <div class="ep__id-col">
+          <span class="br-meta ep__id-k">Cognitive mechanism</span>
+          <p>{{ insight.mechanism }}</p>
+        </div>
+        <div class="ep__id-col">
+          <span class="br-meta ep__id-k">Course design rule</span>
+          <p>{{ insight.designRule }}</p>
+        </div>
+        <div class="ep__id-col ep__id-col--sl">
+          <span class="br-meta ep__id-k ep__id-k--cobalt">Build in Storyline 360</span>
+          <p>{{ insight.storylineRecipe }}</p>
+        </div>
+      </aside>
+
+      <section v-if="others.length" class="ep__more" aria-label="More episodes">
+        <p class="br-meta ep__more-h">More in Mind Glitch</p>
+        <div class="ep__more-list">
+          <NuxtLink
+            v-for="item in others"
+            :key="item.slug"
+            :to="`/elevate/${item.slug}`"
+            class="ep__row"
+          >
+            <img :src="item.poster" :alt="item.title" width="128" height="72" loading="lazy" />
+            <div class="ep__row-info">
+              <span class="ep__row-t">{{ item.title }}</span>
+              <span class="br-meta ep__row-d">{{ item.tracks.en.duration }} · EN / हिन्दी</span>
+            </div>
+            <span class="ep__row-go" aria-hidden="true">
+              <EdSignalIcon name="arrow" />
+            </span>
+          </NuxtLink>
+        </div>
+      </section>
+
+      <BrandEngage :title="video.title" prompt="Watched it? Say what it changed for you." class="ep__engage" />
     </div>
-  </GameRoomShell>
+  </div>
 </template>
 
 <style scoped>
 .ep {
-  padding: clamp(6px, 2vw, 18px) var(--shell-gutter) 20px;
+  min-height: calc(100dvh - 58px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) 84px;
 }
 
 .ep__wrap {
   max-width: 920px;
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 28px);
-  border-radius: 22px;
-  background: #FFF9EE;
-  color: #18141E;
-  border: 3.5px solid #18141E;
-  box-shadow: 0 9px 0 #18141E;
   display: grid;
   gap: 20px;
 }

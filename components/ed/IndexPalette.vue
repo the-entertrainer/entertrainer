@@ -32,7 +32,7 @@ const results = computed<IndexEntry[]>(() => {
 watch(results, () => { active.value = 0 })
 
 const ownsShortcut = computed(() => false)
-const isBare = computed(() => /^\/engage\/(stack|read-my-mind)/.test(route.path))
+const isBare = computed(() => false)
 
 function isTyping(el: Element | null) {
   if (!el) return false

@@ -2,24 +2,15 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-10-10',
   devtools: { enabled: false },
   modules: ['@pinia/nuxt', '@vite-pwa/nuxt'],
-  // Faces first, then the system that uses them.
   css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/brand.css'],
-  runtimeConfig: {
-    public: {
-      // Giscus comments/reactions (GitHub Discussions). Set after enabling
-      // Discussions + installing the giscus app; see components/brand/Engage.vue.
-      giscusRepoId: process.env.NUXT_PUBLIC_GISCUS_REPO_ID || '',
-      giscusCategoryId: process.env.NUXT_PUBLIC_GISCUS_CATEGORY_ID || ''
-    }
-  },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
       title: 'Entertrainer',
       script: [
         {
-          // Stamp theme before first paint: session override, else OS.
-          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}try{localStorage.removeItem('et-theme')}catch(e){}document.documentElement.dataset.theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();`
+          // Default to cinema black-and-white dark mode; respect session override.
+          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='dark';})();`
         },
         {
           // Before first paint: skip the preloader for returning visitors in this tab and apply Settings.
@@ -28,14 +19,14 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Visual Articulate Rise 360 code block builder, working memory simulators, bilingual psychology films, portable AI skills, and cognitive labs.' },
-        { name: 'theme-color', content: '#09090B', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#FAF9F5', media: '(prefers-color-scheme: light)' },
+        { name: 'description', content: 'Short psychology films, explainers, and animated shorts by Naveen Jose.' },
+        { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#111114' },
+        { name: 'msapplication-TileColor', content: '#09090B' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -45,7 +36,8 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#FFD43B' },
+        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#000000' },
+        { rel: 'preload', as: 'image', type: 'image/webp', href: '/brand/snake-e-real-bw.webp' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
@@ -59,9 +51,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Visual Articulate Rise 360 code block builder, working memory simulators, bilingual psychology films, portable AI skills, and cognitive labs.',
-      theme_color: '#FAF9F5',
-      background_color: '#FAF9F5',
+      description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
+      theme_color: '#000000',
+      background_color: '#000000',
       display: 'standalone',
       orientation: 'any',
       scope: '/',
@@ -71,12 +63,6 @@ export default defineNuxtConfig({
         { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
         { src: '/brand/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-      ],
-      shortcuts: [
-        { name: 'Elevate · Mind Glitch', short_name: 'Elevate', description: 'Watch short videos about how your mind works', url: '/elevate' },
-        { name: 'Empower · AI Skills', short_name: 'Empower', description: 'Useful AI skills you can copy and use today', url: '/empower' },
-        { name: 'Stack · Engage', short_name: 'Stack', description: 'Tap to drop each block and stack as high as you can', url: '/engage/stack' },
-        { name: 'Word of the Day', short_name: 'Word', description: 'Put the letters in order to make today’s word', url: '/engage/word-of-the-day' }
       ]
     },
     workbox: {
@@ -84,7 +70,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -106,33 +92,20 @@ export default defineNuxtConfig({
   ssr: true,
   experimental: { viewTransition: true },
   routeRules: {
-    // Legacy redirects — keep old links from 404ing.
-    '/tools': { redirect: { to: '/empower', statusCode: 301 } },
-    '/tools/**': { redirect: { to: '/empower', statusCode: 301 } },
-    '/blogs': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/blogs/**': { redirect: { to: '/elevate', statusCode: 301 } },
+    // Redirect removed non-video routes cleanly to the video library.
+    '/elevate': { redirect: { to: '/', statusCode: 301 } },
+    '/empower': { redirect: { to: '/', statusCode: 301 } },
+    '/empower/**': { redirect: { to: '/', statusCode: 301 } },
+    '/engage': { redirect: { to: '/', statusCode: 301 } },
+    '/engage/**': { redirect: { to: '/', statusCode: 301 } },
+    '/tools': { redirect: { to: '/', statusCode: 301 } },
+    '/tools/**': { redirect: { to: '/', statusCode: 301 } },
+    '/blogs': { redirect: { to: '/', statusCode: 301 } },
+    '/blogs/**': { redirect: { to: '/', statusCode: 301 } },
     '/educate': { redirect: { to: '/', statusCode: 301 } },
     '/educate/**': { redirect: { to: '/', statusCode: 301 } },
-    '/games': { redirect: { to: '/engage', statusCode: 301 } },
-    '/games/**': { redirect: { to: '/engage/**', statusCode: 301 } },
-    '/engage/pictune': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/velocity': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/vilakku': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/vybe': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/squash': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/fever': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/netagiri': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/gateway': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/third-eye': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/solfeggio': { redirect: { to: '/engage', statusCode: 301 } },
-    '/engage/brainwave': { redirect: { to: '/engage', statusCode: 301 } },
-    '/elevate/if-you-are-intelligent-life-might-not-be-easy': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/does-ai-understand-you': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/how-to-lie-perfectly': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/the-voice-in-your-head-is-not-the-whole-of-you': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/you-are-the-centre-of-the-universe': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/can-you-reverse-the-spin-of-a-schwarz-surface': { redirect: { to: '/elevate', statusCode: 301 } },
-    '/elevate/the-sacred-frequencies-are-not-a-scale': { redirect: { to: '/elevate', statusCode: 301 } }
+    '/games': { redirect: { to: '/', statusCode: 301 } },
+    '/games/**': { redirect: { to: '/', statusCode: 301 } }
   },
   nitro: {
     preset: process.env.NETLIFY ? 'netlify' : 'vercel',

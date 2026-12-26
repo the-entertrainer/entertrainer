@@ -49,10 +49,10 @@ export function buildSnakeIconSvg(options?: {
 }) {
   const maskable = options?.maskable ?? false
   const rounded = options?.rounded ?? true
-  const bg = options?.bg ?? BRAND_PALETTE.ink
-  const body = options?.body ?? BRAND_PALETTE.solar
-  const accent = options?.accent ?? BRAND_PALETTE.ink
-  const ember = options?.ember ?? BRAND_PALETTE.ember
+  const bg = options?.bg ?? BRAND_PALETTE.obsidian
+  const body = options?.body ?? '#FFFFFF'
+  const accent = options?.accent ?? BRAND_PALETTE.obsidian
+  const ember = options?.ember ?? '#FFFFFF'
   const titleTag = options?.title ? `<title id="t">${options.title}</title>` : ''
 
   const scales = SNAKE_SCALES.map(

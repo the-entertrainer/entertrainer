@@ -57,7 +57,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const below = (el: Element) => el.getBoundingClientRect().top > vh * 0.92
     // Anything a page already animates (on itself, a parent or inside it) is left alone.
     const claimed = (el: Element) => {
-      if (el.closest('.home, [data-fx="off"]')) return true
+      if (el.closest('.home, .vid-home, [data-fx="off"]')) return true
       for (let n: Element | null = el; n && n !== main; n = n.parentElement) if (gsap.getTweensOf(n).length) return true
       return el.children.length > 0 && gsap.getTweensOf(Array.from(el.querySelectorAll('*')).slice(0, 60)).length > 0
     }

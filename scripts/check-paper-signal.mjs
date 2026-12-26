@@ -11,10 +11,9 @@ const root = process.cwd()
 const sourceRoots = ['pages', 'components', 'app', 'content', 'assets']
 const allowedImageFiles = new Set([
   'pages/index.vue',
-  'pages/empower/index.vue',
-  'pages/elevate/index.vue',
   'pages/elevate/[slug].vue',
-  'components/ed/Preloader.vue'
+  'components/ed/Preloader.vue',
+  'components/ed/Wordmark.vue'
 ])
 const emoji = /[\u{1F000}-\u{1FAFF}]/u
 const issues = []

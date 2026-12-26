@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { MIND_GLITCH_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
-import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
+import { ELEVATE_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
 
 const route = useRoute()
 const found = computed(() => getElevateVideo(String(route.params.slug || '')))
 if (!found.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Episode not found', fatal: true })
+  throw createError({ statusCode: 404, statusMessage: 'Video not found', fatal: true })
 }
 const video = computed(() => found.value!)
-const epNumber = computed(() => Math.max(1, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === video.value.slug) + 1))
-const others = computed(() => MIND_GLITCH_VIDEOS.filter((v) => v.slug !== video.value.slug))
-const insight = computed(() => ELEVATE_ID_INSIGHTS[video.value.slug])
+const epNumber = computed(() => Math.max(1, ELEVATE_VIDEOS.findIndex((v) => v.slug === video.value.slug) + 1))
+const others = computed(() => ELEVATE_VIDEOS.filter((v) => v.slug !== video.value.slug))
 
 useSeoMeta({
-  title: () => `${video.value.title} · Mind Glitch · Entertrainer`,
+  title: () => `${video.value.title} · Entertrainer`,
   description: () => video.value.dek,
-  ogTitle: () => `${video.value.title} · Mind Glitch`,
+  ogTitle: () => `${video.value.title} · Entertrainer`,
   ogDescription: () => video.value.dek,
   ogImage: () => video.value.poster
 })
@@ -29,7 +27,7 @@ async function shareThisVideo() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: `${video.value.title} · Mind Glitch`,
+        title: `${video.value.title} · Entertrainer`,
         text: video.value.dek,
         url
       })
@@ -52,12 +50,12 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 </script>
 
 <template>
-  <div class="ep">
+  <div class="ep" data-fx="off">
     <div class="ep__wrap">
       <div class="ep__top">
-        <NuxtLink to="/elevate" class="ep__back br-meta">
+        <NuxtLink to="/" class="ep__back">
           <EdSignalIcon name="arrow-left" />
-          <span>Mind Glitch</span>
+          <span>All videos</span>
         </NuxtLink>
 
         <button type="button" class="ep__share" @click="shareThisVideo">
@@ -69,28 +67,13 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
       <EdElevateVideoPlayer :key="video.slug" :video="video" />
 
       <header class="ep__head">
-        <span class="br-meta ep__tag">Mind Glitch · EP {{ String(epNumber).padStart(2, '0') }} · {{ video.tracks.en.duration }} · EN / हिन्दी</span>
-        <h1 class="ep__title br-display">{{ video.title }}</h1>
+        <span class="ep__tag">{{ video.seriesLabel }} · {{ String(epNumber).padStart(2, '0') }} · {{ video.tracks.en.duration }}{{ video.tracks.hi ? ' · EN / हिन्दी' : ' · EN' }}</span>
+        <h1 class="ep__title">{{ video.title }}</h1>
         <p class="ep__dek">{{ video.dek }}</p>
       </header>
 
-      <aside v-if="insight" class="ep__id" aria-label="Instructional Design Playbook">
-        <div class="ep__id-col">
-          <span class="br-meta ep__id-k">Cognitive mechanism</span>
-          <p>{{ insight.mechanism }}</p>
-        </div>
-        <div class="ep__id-col">
-          <span class="br-meta ep__id-k">Course design rule</span>
-          <p>{{ insight.designRule }}</p>
-        </div>
-        <div class="ep__id-col ep__id-col--sl">
-          <span class="br-meta ep__id-k ep__id-k--cobalt">Build in Storyline 360</span>
-          <p>{{ insight.storylineRecipe }}</p>
-        </div>
-      </aside>
-
-      <section v-if="others.length" class="ep__more" aria-label="More episodes">
-        <p class="br-meta ep__more-h">More in Mind Glitch</p>
+      <section v-if="others.length" class="ep__more" aria-label="Up next">
+        <p class="ep__more-h">Up next</p>
         <div class="ep__more-list">
           <NuxtLink
             v-for="item in others"
@@ -101,7 +84,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
             <img :src="item.poster" :alt="item.title" width="128" height="72" loading="lazy" />
             <div class="ep__row-info">
               <span class="ep__row-t">{{ item.title }}</span>
-              <span class="br-meta ep__row-d">{{ item.tracks.en.duration }} · EN / हिन्दी</span>
+              <span class="ep__row-d">{{ item.seriesLabel }} · {{ item.tracks.en.duration }}{{ item.tracks.hi ? ' · EN / हिन्दी' : '' }}</span>
             </div>
             <span class="ep__row-go" aria-hidden="true">
               <EdSignalIcon name="arrow" />
@@ -109,152 +92,136 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
           </NuxtLink>
         </div>
       </section>
-
-      <BrandEngage :title="video.title" prompt="Watched it? Say what it changed for you." class="ep__engage" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .ep {
-  min-height: calc(100dvh - 58px);
+  min-height: calc(100dvh - var(--ts-nav-h));
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) 84px;
+  padding: clamp(20px, 3vw, 40px) var(--ts-gut) 84px;
 }
-
 .ep__wrap {
-  max-width: 920px;
+  max-width: 960px;
   margin: 0 auto;
   display: grid;
-  gap: 20px;
+  gap: 22px;
 }
-
 .ep__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-
 .ep__back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px 0 10px;
-  border-radius: var(--r-pill);
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
+  font: 500 13.5px/1 var(--font-ui);
   text-decoration: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 .ep__back :deep(.ps-icon) { width: 15px; height: 15px; }
-.ep__back:hover { border-color: var(--ink); background: var(--surface); }
-
+.ep__back:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
 .ep__share {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 18px;
-  border-radius: var(--r-pill);
+  border-radius: 999px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
-  font: 700 13.5px/1 var(--font-ui);
+  font: 600 13.5px/1 var(--font-ui);
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: opacity 150ms ease;
 }
 .ep__share :deep(.ps-icon) { width: 15px; height: 15px; }
-.ep__share:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.ep__share:hover { opacity: 0.88; }
 
-.ep__head { display: grid; gap: 8px; }
-.ep__tag { color: var(--accent-text); font-size: 11px; }
-.ep__title { margin: 0; font-size: clamp(30px, 5vw, 48px); line-height: 1.02; color: var(--ink); text-wrap: balance; }
-.ep__dek { margin: 0; font: 400 16px/1.55 var(--font-ui); color: var(--ink-soft); max-width: 62ch; }
-
-.ep__id {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+.ep__head { display: grid; gap: 10px; }
+.ep__tag {
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
-@media (max-width: 760px) { .ep__id { grid-template-columns: 1fr; } }
-.ep__id-col {
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--line-strong);
-  display: grid;
-  gap: 6px;
-  align-content: start;
+.ep__title {
+  margin: 0;
+  font: 700 clamp(28px, 4.8vw, 48px)/1.02 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
-.ep__id-col--sl {
-  border-left: 3px solid var(--cobalt);
-  background: color-mix(in srgb, var(--cobalt-soft) 60%, var(--surface-elevated));
-}
-.ep__id-k { color: var(--accent-text); font-size: 10px; }
-.ep__id-k--cobalt { color: var(--cobalt); }
-.ep__id-col p { margin: 0; font: 400 13.5px/1.48 var(--font-ui); color: var(--ink-soft); }
-
-.ep__more {
-  margin-top: 10px;
-  display: grid;
-  gap: 0;
+.ep__dek {
+  margin: 0;
+  font: 400 16px/1.55 var(--font-ui);
+  color: var(--ink-soft);
+  max-width: 62ch;
 }
 
+.ep__more { margin-top: 12px; display: grid; }
 .ep__more-h {
   margin: 0;
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-size: 11px;
   padding-bottom: 10px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
 }
-
 .ep__more-list { display: grid; }
-
 .ep__row {
   display: grid;
-  grid-template-columns: 120px 1fr auto;
+  grid-template-columns: 128px 1fr auto;
   align-items: center;
   gap: 14px;
-  padding: 12px 4px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
   text-decoration: none;
   color: var(--ink);
-  transition: background-color 0.16s ease, padding-inline 0.2s var(--br-ease);
+  transition: background-color 150ms ease, padding-inline 180ms var(--ts-ease);
 }
 .ep__row:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  padding-inline: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  padding-inline: 12px;
 }
-
 .ep__row img {
-  width: 120px;
-  height: auto;
+  width: 128px;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 7px;
   border: 1px solid var(--line);
+  background: #000;
 }
-
 .ep__row-info { display: grid; gap: 4px; min-width: 0; }
-.ep__row-t { font: 700 clamp(16px, 2.2vw, 19px)/1.18 var(--font-display); color: var(--ink); }
-.ep__row-d { color: var(--muted); font-size: 10.5px; }
+.ep__row-t {
+  font: 700 clamp(16px, 2vw, 19px)/1.2 var(--font-display);
+  color: var(--ink);
+}
+.ep__row-d {
+  font: 500 10.5px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .ep__row-go { color: var(--muted); display: grid; place-items: center; }
-.ep__row-go :deep(.ps-icon) { width: 16px; height: 16px; }
+.ep__row-go :deep(.ps-icon) { width: 15px; height: 15px; }
 .ep__row:hover .ep__row-go { color: var(--ink); }
 
 @media (max-width: 520px) {
   .ep__row { grid-template-columns: 96px 1fr auto; gap: 10px; }
   .ep__row img { width: 96px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ep__back, .ep__share, .ep__row { transition: none; }
-}
-html[data-reduce-motion="on"] .ep__back,
-html[data-reduce-motion="on"] .ep__share,
-html[data-reduce-motion="on"] .ep__row { transition: none; }
 </style>

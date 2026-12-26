@@ -1,22 +1,17 @@
 /**
  * Global Overlay Stacking & Mutual-Exclusion Rule.
  *
- * Enforces two hard invariants across the entire app:
- * 1. Only ONE modal/overlay (Word of the Day, Settings, Search Index) may ever
- *    be open at a time — opening one automatically closes any other open modal.
- * 2. Whenever any overlay is active, `html[data-overlay-open="true"]` is set,
- *    which cleanly slides the bottom TabBar out of view and locks background
- *    scroll so no two overlays or chrome bars can ever obstruct or glitch.
+ * Ensures only one overlay (Settings or Search Index) is open at a time,
+ * and locks background scroll whenever one is active.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   if (!import.meta.client) return
 
   const { panelOpen, closePanel } = useSiteSettings()
   const indexOpen = useState<boolean>('dp-index-open', () => false)
-  const { open: wotdOpen, close: closeWotd } = useDailyWord()
 
   function syncOverlayLock() {
-    const anyOpen = Boolean(panelOpen.value || indexOpen.value || wotdOpen.value)
+    const anyOpen = Boolean(panelOpen.value || indexOpen.value)
     if (anyOpen) {
       document.documentElement.setAttribute('data-overlay-open', 'true')
       document.body.style.overflow = 'hidden'
@@ -27,34 +22,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   watch(panelOpen, (isOpen) => {
-    if (isOpen) {
-      if (indexOpen.value) indexOpen.value = false
-      if (wotdOpen.value) closeWotd()
-    }
+    if (isOpen && indexOpen.value) indexOpen.value = false
     syncOverlayLock()
   })
 
   watch(indexOpen, (isOpen) => {
-    if (isOpen) {
-      if (panelOpen.value) closePanel()
-      if (wotdOpen.value) closeWotd()
-    }
+    if (isOpen && panelOpen.value) closePanel()
     syncOverlayLock()
   })
 
-  watch(wotdOpen, (isOpen) => {
-    if (isOpen) {
-      if (panelOpen.value) closePanel()
-      if (indexOpen.value) indexOpen.value = false
-    }
-    syncOverlayLock()
-  })
-
-  // Always close overlays cleanly on route navigation
   nuxtApp.hook('page:start', () => {
     if (panelOpen.value) closePanel()
     if (indexOpen.value) indexOpen.value = false
-    if (wotdOpen.value) closeWotd()
     syncOverlayLock()
   })
 })

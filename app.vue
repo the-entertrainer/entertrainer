@@ -41,23 +41,17 @@ useSeoMeta({
   ogDescription: () => socialPreview.value.description,
   ogUrl: () => `${SITE_URL}${r.path}`,
   ogImage: () => socialImage.value,
-  ogImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer preview: ${socialPreview.value.title}`,
+  ogImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer: ${socialPreview.value.title}`,
   twitterCard: 'summary_large_image',
   twitterTitle: () => socialPreview.value.title,
   twitterDescription: () => socialPreview.value.description,
   twitterImage: () => socialImage.value,
-  twitterImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer preview: ${socialPreview.value.title}`
+  twitterImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer: ${socialPreview.value.title}`
 })
 
 useHead({
   link: () => [{ key: 'canonical', rel: 'canonical', href: `${SITE_URL}${r.path}` }]
 })
-
-// Full-screen cognitive exercises render without chrome; the snake mark returns home.
-const bare = computed(() =>
-  r.path.startsWith('/engage/read-my-mind') ||
-  r.path.startsWith('/engage/stack')
-)
 
 onMounted(() => {
   theme.init()
@@ -72,20 +66,11 @@ onBeforeUnmount(() => theme.dispose())
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
     <EdSettingsPanel />
     <div class="dp-site">
-      <template v-if="bare">
-        <NuxtLink to="/" class="bare-logo" aria-label="Entertrainer home">
-          <EdWordmark variant="mark" :size="30" />
-        </NuxtLink>
+      <EdMasthead />
+      <main id="main" tabindex="-1">
         <NuxtPage />
-      </template>
-
-      <template v-else>
-        <EdMasthead />
-        <main id="main" tabindex="-1">
-          <NuxtPage />
-        </main>
-        <EdFooter />
-      </template>
+      </main>
+      <EdFooter />
     </div>
     <EdIndexPalette />
   </div>
@@ -98,7 +83,6 @@ onBeforeUnmount(() => theme.dispose())
   --ts-nav-h: 64px;
   --ts-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ts-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --ts-ease-spring: cubic-bezier(0.22, 1.12, 0.32, 1);
 }
 @media (max-width: 760px) {
   :root {
@@ -122,25 +106,5 @@ html.pl-skip .preloader { display: none !important; }
 .ts-wrap {
   width: var(--ts-wrap);
   margin-inline: auto;
-}
-
-.bare-logo {
-  position: absolute;
-  z-index: 40;
-  top: max(12px, env(safe-area-inset-top, 0px));
-  left: max(12px, env(safe-area-inset-left, 0px));
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--paper);
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
-  text-decoration: none;
-}
-.bare-logo:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 2px;
 }
 </style>

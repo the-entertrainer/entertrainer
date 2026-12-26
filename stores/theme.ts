@@ -18,7 +18,7 @@ let animTimer = 0 as ReturnType<typeof setTimeout> | number
  * then reopen resets to prefers-color-scheme.
  */
 export const useThemeStore = defineStore('theme', {
-  state: () => ({ theme: 'light' as Theme, explicit: false }),
+  state: () => ({ theme: 'dark' as Theme, explicit: false }),
   getters: {
     isDark: (state) => state.theme === 'dark'
   },
@@ -96,9 +96,8 @@ export const useThemeStore = defineStore('theme', {
       }
 
       this.explicit = false
-      this._attachMq()
-      const dark = mq?.matches ?? false
-      this.set(dark ? 'dark' : 'light', false)
+      this._detachMq()
+      this.set('dark', false)
     },
 
     dispose() {

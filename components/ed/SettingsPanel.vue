@@ -180,23 +180,6 @@ function toggleOpeningSound() {
             </button>
           </label>
 
-
-          <label class="sp__row">
-            <span class="sp__row-copy">
-              <span class="sp__row-label">Word of the Day</span>
-            </span>
-            <button
-              type="button"
-              class="sp__switch"
-              role="switch"
-              :aria-checked="settings.wordOfTheDay"
-              :aria-label="`Word of the Day ${settings.wordOfTheDay ? 'on' : 'off'}`"
-              @click="setWordOfTheDay(!settings.wordOfTheDay)"
-            >
-              <span class="sp__switch-knob" aria-hidden="true" />
-              <span class="sp__switch-state" aria-hidden="true">{{ settings.wordOfTheDay ? 'On' : 'Off' }}</span>
-            </button>
-          </label>
         </div>
 
         <footer class="sp__foot">

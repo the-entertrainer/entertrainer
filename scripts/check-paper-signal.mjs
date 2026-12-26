@@ -14,7 +14,8 @@ const allowedImageFiles = new Set([
   'pages/elevate/[slug].vue',
   'components/ed/Preloader.vue',
   'components/ed/Wordmark.vue',
-  'components/ed/SnakeQuoteHero.vue'
+  'components/ed/SnakeQuoteHero.vue',
+  'components/ed/SnakeSpaceScene.vue'
 ])
 const emoji = /[\u{1F000}-\u{1FAFF}]/u
 const issues = []

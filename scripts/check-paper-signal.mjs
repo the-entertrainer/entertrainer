@@ -17,10 +17,11 @@ const allowedImageFiles = new Set([
   'pages/elevate/index.vue',
   'pages/elevate/[slug].vue',
   'pages/engage/index.vue',
+  'components/game/PlayerCharacter.vue',
+  'components/game/Hud.vue',
+  'components/game/RoomShell.vue',
   'components/sc/HeroMascot.vue',
   'components/sc/StudioRoom.vue',
-  'components/sc/SpatialDock.vue',
-  'components/sc/SpatialStage.vue',
   'components/sc/ShowcaseDrawer.vue',
   'components/sc/MenuOverlay.vue'
 ])

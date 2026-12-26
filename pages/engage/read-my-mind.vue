@@ -269,12 +269,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <ScSpatialStage
-    mascot-tip="Think of any two-digit number and watch the symbol board read it."
-    guide-art="/art/art-labs.png"
-    guide-alt="Mind Reader number logic lab"
+  <GameRoomShell
+    room="arcade"
+    speaker="Mind Reader"
+    companion-tip="Pick any two-digit number silently, then watch the symbol grid lock onto it."
   >
-    <div class="mr" :class="{ 'is-night': isNight }" :data-phase="phase" :data-mr-theme="theme.theme">
+    <div class="mr" :data-phase="phase" :data-mr-theme="theme.theme">
       <div class="mr__topbar">
         <NuxtLink to="/engage" class="mr__pill">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
@@ -427,13 +427,13 @@ onMounted(() => {
       </section>
     </div>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>
 .mr {
   --mr-paper: transparent;
-  --mr-card: #FFFDFC;
+  --mr-card: #FFF9EE;
   --mr-ink: #18141E;
   --mr-yellow: var(--accent);
   position: relative;
@@ -442,16 +442,6 @@ onMounted(() => {
   color: var(--mr-ink);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-.mr.is-night {
-  --ink: #FDF4F5;
-  --ink-soft: #E2D9EE;
-  --muted: #B8ABD0;
-  --mr-ink: #FDF4F5;
-  --mr-card: #272238;
-  --surface: #272238;
-  --surface-elevated: #272238;
-  --line-strong: rgba(255, 255, 255, 0.24);
 }
 .mr__sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;

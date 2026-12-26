@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearTimeout(curtainTimer))
     <main id="main" tabindex="-1" class="sc-main">
       <NuxtPage />
     </main>
-    <ScSpatialDock />
+    <GameHud />
     <ScCurtainTransition />
     <EdIndexPalette />
     <EdSettingsPanel />

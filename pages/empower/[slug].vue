@@ -18,16 +18,16 @@ useSeoMeta({
 </script>
 
 <template>
-  <ScSpatialStage
-    :mascot-tip="`Copy ${skill.name} directly into any AI workspace.`"
-    guide-art="/art/art-skills.png"
-    guide-alt="Portable AI skill playbook"
+  <GameRoomShell
+    room="workshop"
+    speaker="Archivist"
+    :companion-tip="`Tome open: ${skill.name}. Drop its Markdown directly into your workflow.`"
   >
-    <div class="sk" :class="{ 'is-night': isNight }">
+    <div class="sk">
       <div class="sk__wrap">
         <NuxtLink to="/empower#portable-skills" class="sk__back br-meta">
           <EdSignalIcon name="arrow-left" />
-          <span>Empower</span>
+          <span>Workshop Shelf</span>
         </NuxtLink>
 
         <header class="sk__head">
@@ -43,21 +43,12 @@ useSeoMeta({
         </div>
       </div>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>
 .sk {
-  padding: clamp(14px, 3vw, 28px) var(--shell-gutter) 32px;
-}
-.sk.is-night {
-  --ink: #FDF4F5;
-  --ink-soft: #E2D9EE;
-  --muted: #B8ABD0;
-  --paper: #1B1726;
-  --surface: #272238;
-  --surface-elevated: #272238;
-  --line-strong: rgba(255, 255, 255, 0.22);
+  padding: clamp(6px, 2vw, 18px) var(--shell-gutter) 20px;
 }
 
 .sk__wrap {
@@ -65,16 +56,12 @@ useSeoMeta({
   margin: 0 auto;
   padding: clamp(18px, 3vw, 28px);
   border-radius: 22px;
-  background: #FFFDFC;
-  border: 3px solid #18141E;
+  background: #FFF9EE;
+  color: #18141E;
+  border: 3.5px solid #18141E;
   box-shadow: 0 9px 0 #18141E;
   display: grid;
   gap: 20px;
-}
-.sk.is-night .sk__wrap {
-  background: #272238;
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 9px 0 #09070E;
 }
 
 .sk__back {

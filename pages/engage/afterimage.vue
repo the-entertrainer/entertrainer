@@ -281,10 +281,10 @@ const captionParts = computed(() => {
 </script>
 
 <template>
-  <ScSpatialStage
-    mascot-tip="Fixate on the red dot for 60 seconds to see false colours appear."
-    guide-art="/art/art-labs.png"
-    guide-alt="Optical afterimage cognitive lab"
+  <GameRoomShell
+    room="arcade"
+    speaker="Optics Host"
+    companion-tip="Keep your eyes fixed on the red dot until the park picture swaps to black and white."
   >
     <div class="ai-stage-shell">
       <BrandAppShell id="afterimage">
@@ -362,7 +362,7 @@ const captionParts = computed(() => {
         </div>
       </BrandAppShell>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>

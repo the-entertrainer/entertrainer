@@ -235,12 +235,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ScSpatialStage
-    mascot-tip="Guess the daily word using active recall."
-    guide-art="/art/art-labs.png"
-    guide-alt="Word of the Day cognitive lab"
+  <GameRoomShell
+    room="arcade"
+    speaker="Arcade Host"
+    companion-tip="Active recall strengthens lexical memory far better than rereading."
   >
-    <div class="wd" :class="{ 'is-night': isNight }">
+    <div class="wd">
       <div class="wd__wrap">
       <div class="wd__top">
         <NuxtLink to="/engage" class="wd__back"><EdSignalIcon name="arrow-left" /> Back to all games</NuxtLink>
@@ -378,22 +378,12 @@ onBeforeUnmount(() => {
       </section>
       </div>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>
 .wd {
-  padding: 16px var(--hub-gutter, 16px) 28px;
-}
-.wd.is-night {
-  --ink: #FDF4F5;
-  --ink-soft: #E2D9EE;
-  --muted: #B8ABD0;
-  --paper: #1B1726;
-  --surface: #272238;
-  --surface-elevated: #272238;
-  --line: rgba(255, 255, 255, 0.2);
-  --line-strong: rgba(255, 255, 255, 0.26);
+  padding: 12px var(--hub-gutter, 16px) 24px;
 }
 .wd__wrap {
   max-width: 560px;
@@ -413,37 +403,32 @@ onBeforeUnmount(() => {
   border-radius: var(--r-pill);
   border: 2px solid #18141E;
   box-shadow: 0 4px 0 #18141E;
-  background: var(--surface-elevated);
-  font: 700 13px/1 var(--font-ui); color: var(--ink); text-decoration: none;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
-}
-.wd.is-night .wd__back {
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 4px 0 #09070E;
+  background: #FFF9EE;
+  font: 700 13px/1 var(--font-ui); color: #18141E; text-decoration: none;
+  transition: transform 160ms ease, background-color 160ms ease;
 }
 .wd__back :deep(.ps-icon) { width: 15px; height: 15px; }
-.wd__back:hover { transform: translateY(-2px); border-color: var(--ink); background: var(--surface); }
+.wd__back:hover { transform: translateY(-2px); background: #FFD43B; }
 .wd__date {
-  font: 500 11px/1.3 var(--font-mono);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFF9EE;
+  border: 2px solid #18141E;
+  font: 600 10.5px/1.3 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #18141E;
 }
 
 .wd__card {
-  background: #FFFDFC;
-  color: var(--ink);
-  border: 3px solid #18141E;
+  background: #FFF9EE;
+  color: #18141E;
+  border: 3.5px solid #18141E;
   border-radius: 22px;
   padding: 26px 22px 24px;
   box-shadow: 0 9px 0 #18141E;
   display: grid;
   gap: 18px;
-}
-.wd.is-night .wd__card {
-  background: #272238;
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 9px 0 #09070E;
 }
 
 .wd__head {

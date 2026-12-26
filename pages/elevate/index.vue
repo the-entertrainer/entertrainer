@@ -4,11 +4,11 @@ import { ELEVATE_ID_INSIGHTS } from '~/content/cogsci-storyline'
 
 const route = useRoute()
 const { pop, hover } = usePlayfulSfx()
-const { isNight } = useStudioMood()
+const { isNight, say } = useGameWorld()
 
 useSeoMeta({
-  title: 'Mind Glitch · Entertrainer',
-  description: 'Bilingual animated psychology shorts in English and Hindi, each paired with a cognitive mechanism and course design note.'
+  title: 'Velvet Cinema · Mind Glitch · Entertrainer',
+  description: 'Step into the velvet mini-cinema for five bilingual cognitive psychology shorts paired with course design notes.'
 })
 
 const activeSlug = ref<string>(
@@ -20,181 +20,174 @@ const featured = computed(() => getElevateVideo(activeSlug.value) ?? MIND_GLITCH
 const activeIdx = computed(() => Math.max(0, MIND_GLITCH_VIDEOS.findIndex((v) => v.slug === featured.value.slug)))
 const insight = computed(() => ELEVATE_ID_INSIGHTS[featured.value.slug])
 
-function pick(slug: string) {
+function pick(slug: string, title: string) {
   pop()
   activeSlug.value = slug
+  say('Projectionist', `Loaded reel: ${title}. Take your seat.`)
   if (import.meta.client) {
-    const el = document.getElementById('screening')
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('screening')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 }
 </script>
 
 <template>
-  <ScSpatialStage
-    mascot-tip="5 bilingual psychology shorts with course design notes."
-    guide-art="/art/art-films.png"
-    guide-alt="Mind Glitch vintage cinema projector"
+  <GameRoomShell
+    room="cinema"
+    speaker="Projectionist"
+    companion-tip="Pick any film reel from the brass projector tray to play it on the theater screen."
   >
-    <div class="mg" :class="{ 'is-night': isNight }">
-      <section class="mg-head" aria-label="Mind Glitch introduction">
-        <div class="mg-head__copy">
-          <span class="mg-eyebrow">Plate I &middot; {{ MIND_GLITCH_VIDEOS.length }} films</span>
-          <h1>Mind Glitch</h1>
-          <p>
-            Short bilingual psychology stories in English and Hindi. Each film pauses on one cognitive quirk, then pairs it with a practical course design note.
-          </p>
-        </div>
-        <div class="mg-head__art">
-          <img
-            src="/art/art-films.png"
-            alt="Illustration of a vintage 16mm film projector casting rose light onto an open sketchbook"
-            width="590"
-            height="500"
-          />
+    <div class="cin" :class="{ 'is-night': isNight }">
+      <!-- Cinema Marquee Plaque -->
+      <section class="cin-marquee" aria-label="Velvet Cinema Room">
+        <img src="/game/sprites/cinema-door.png" alt="Velvet Cinema marquee arch" class="cin-marquee__prop" width="96" height="110" />
+        <div class="cin-marquee__copy">
+          <span class="cin-tag">SCREENING ROOM &middot; {{ MIND_GLITCH_VIDEOS.length }} BILINGUAL REELS</span>
+          <h1>Velvet Cinema: Mind Glitch</h1>
+          <p>Animated cognitive psychology stories in English and Hindi. Select any film canister below to load the projector.</p>
         </div>
       </section>
 
-      <section id="screening" class="mg-screen" aria-label="Screening room">
-        <div class="mg-screen__meta">
-          <span>Episode 0{{ activeIdx + 1 }} &middot; EN / हिन्दी</span>
-          <NuxtLink :to="`/elevate/${featured.slug}`" class="mg-link" @mouseenter="hover()">
-            Full episode page &rarr;
-          </NuxtLink>
+      <!-- Physical Velvet Theater Screen -->
+      <section id="screening" class="cin-stage" aria-label="Theater projection screen">
+        <div class="cin-stage__frame">
+          <div class="cin-stage__bar">
+            <span>REEL 0{{ activeIdx + 1 }} &middot; EN / हिन्दी</span>
+            <NuxtLink :to="`/elevate/${featured.slug}`" class="cin-stage__link" @mouseenter="hover()">
+              Open Full Playbook &rarr;
+            </NuxtLink>
+          </div>
+
+          <div class="cin-stage__screen">
+            <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
+          </div>
+
+          <div class="cin-stage__caption">
+            <h2>{{ featured.title }}</h2>
+            <p>{{ featured.dek }}</p>
+          </div>
         </div>
 
-        <div class="mg-player">
-          <EdElevateVideoPlayer :key="featured.slug" :video="featured" />
-        </div>
-
-        <div class="mg-screen__copy">
-          <h2>{{ featured.title }}</h2>
-          <p>{{ featured.dek }}</p>
-        </div>
-
-        <div v-if="insight" class="mg-notes">
-          <div class="mg-note">
-            <small>Cognitive mechanism</small>
+        <!-- Director's Parchment Notebook -->
+        <div v-if="insight" class="cin-notes">
+          <article class="cin-note">
+            <small>Cognitive Mechanism</small>
             <p>{{ insight.mechanism }}</p>
-          </div>
-          <div class="mg-note">
-            <small>Course design rule</small>
+          </article>
+          <article class="cin-note">
+            <small>Course Design Rule</small>
             <p>{{ insight.designRule }}</p>
-          </div>
-          <div class="mg-note">
-            <small>Authoring idea</small>
+          </article>
+          <article class="cin-note">
+            <small>Authoring Idea</small>
             <p>{{ insight.storylineRecipe }}</p>
-          </div>
+          </article>
         </div>
       </section>
 
-      <section class="mg-index" aria-label="All episodes">
-        <span class="mg-eyebrow">Film index</span>
-        <div class="mg-list">
-          <article
+      <!-- Film Canister Shelf -->
+      <section class="cin-reels" aria-label="Film canisters on projector table">
+        <div class="cin-reels__head">
+          <img src="/art/art-films.png" alt="16mm projector" width="76" height="76" />
+          <div>
+            <span class="cin-tag">PROJECTOR TRAY</span>
+            <h2>Swap a Film Canister</h2>
+          </div>
+        </div>
+
+        <div class="cin-shelf">
+          <div
             v-for="(v, i) in MIND_GLITCH_VIDEOS"
             :key="v.slug"
-            class="mg-row"
-            :class="{ 'is-active': v.slug === featured.slug }"
+            class="cin-reel"
+            :class="{ 'is-playing': v.slug === featured.slug }"
           >
-            <button type="button" class="mg-row__hit" @mouseenter="hover()" @click="pick(v.slug)">
-              <span class="mg-row__num">0{{ i + 1 }}</span>
-              <div class="mg-row__thumb">
+            <button type="button" class="cin-reel__btn" @mouseenter="hover()" @click="pick(v.slug, v.title)">
+              <span class="cin-reel__num">REEL 0{{ i + 1 }}</span>
+              <div class="cin-reel__thumb">
                 <img :src="v.poster" :alt="v.title" width="320" height="180" loading="lazy" />
-                <span class="mg-row__dur">{{ v.tracks.en.duration }}</span>
+                <span class="cin-reel__dur">{{ v.tracks.en.duration }}</span>
               </div>
-              <div class="mg-row__copy">
+              <div class="cin-reel__body">
                 <h3>
                   {{ v.title }}
-                  <em v-if="v.slug === featured.slug">Playing</em>
+                  <em v-if="v.slug === featured.slug">Now Showing</em>
                 </h3>
                 <p>{{ v.dek }}</p>
               </div>
             </button>
-            <NuxtLink :to="`/elevate/${v.slug}`" class="mg-row__link" @mouseenter="hover()">
-              Playbook &rarr;
+            <NuxtLink :to="`/elevate/${v.slug}`" class="cin-reel__book" @mouseenter="hover()">
+              Script &amp; Notes &rarr;
             </NuxtLink>
-          </article>
+          </div>
         </div>
       </section>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>
-.mg {
-  max-width: 1000px;
+.cin {
+  max-width: 980px;
   margin: 0 auto;
-  padding: clamp(18px, 3.5vw, 36px) clamp(18px, 4.5vw, 36px) 32px;
   display: grid;
-  gap: clamp(32px, 5vw, 52px);
+  gap: 28px;
 }
 
-.mg-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(20px, 4vw, 44px);
+.cin-marquee {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: rgba(255, 249, 238, 0.94);
+  border: 3px solid #18141E;
+  box-shadow: 0 7px 0 #18141E;
 }
-.mg-head__copy { display: grid; gap: 10px; }
-.mg-eyebrow {
+.cin-marquee__prop {
+  width: 72px;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.cin-marquee__copy { display: grid; gap: 4px; max-width: 58ch; }
+.cin-tag {
   font-family: var(--font-sc-mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #C23B65;
+  color: #B42D52;
 }
-.mg.is-night .mg-eyebrow { color: #FFD43B; }
-.mg-head__copy h1 {
+.cin-marquee__copy h1 {
   margin: 0;
   font-family: 'Anton', var(--font-sc-display), sans-serif;
   font-weight: 400;
-  font-size: clamp(42px, 5.8vw, 64px);
-  line-height: 0.98;
-  letter-spacing: -0.015em;
+  font-size: clamp(32px, 4.8vw, 48px);
+  line-height: 1;
   color: #18141E;
 }
-.mg.is-night .mg-head__copy h1 { color: #FFFFFF; }
-.mg-head__copy p {
-  margin: 0;
+.cin-marquee__copy p {
+  margin: 4px 0 0;
   font-family: var(--font-sc-body);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.5;
   color: #362C33;
-  max-width: 46ch;
-}
-.mg.is-night .mg-head__copy p { color: #E2D9EE; }
-.mg-head__art {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-}
-.mg-head__art img {
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 14px 20px rgba(24, 20, 30, 0.18));
-  animation: mg-float 5.2s ease-in-out infinite;
 }
 
-/* 2.5D Screening Console Card */
-.mg-screen {
-  display: grid;
-  gap: 18px;
-  padding: clamp(18px, 3vw, 28px);
+/* Theater Screen Mount */
+.cin-stage { display: grid; gap: 16px; scroll-margin-top: 84px; }
+.cin-stage__frame {
+  padding: clamp(14px, 2.5vw, 22px);
   border-radius: 22px;
-  background: #FFFDFC;
-  border: 3px solid #18141E;
-  box-shadow: 0 9px 0 #18141E;
-  scroll-margin-top: 24px;
+  background: #23171B;
+  color: #FFF9EE;
+  border: 4px solid #D9A441;
+  box-shadow: 0 10px 0 #140B0E, 0 22px 46px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 14px;
 }
-.mg.is-night .mg-screen {
-  background: #272238;
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 9px 0 #09070E;
-}
-.mg-screen__meta {
+.cin-stage__bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -202,194 +195,154 @@ function pick(slug: string) {
   gap: 10px;
   font-family: var(--font-sc-mono);
   font-size: 11px;
-  letter-spacing: 0.04em;
-  color: #655A63;
+  color: #FFD43B;
 }
-.mg.is-night .mg-screen__meta { color: #C5B9D6; }
-.mg-link {
+.cin-stage__link {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FFD43B;
   color: #18141E;
-  font-family: var(--font-sc-body);
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
   text-decoration: none;
-  border-bottom: 2px solid #F67499;
-  padding-bottom: 1px;
-  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.mg.is-night .mg-link { color: #FFD43B; }
-.mg-link:hover { color: #C23B65; border-bottom-color: #C23B65; }
-
-.mg-player {
-  border-radius: 14px;
+.cin-stage__screen {
+  border-radius: 12px;
   overflow: hidden;
-  border: 2.5px solid #18141E;
-  background: #1A1419;
+  border: 2px solid #D9A441;
+  background: #0B080A;
 }
-
-.mg-screen__copy { display: grid; gap: 6px; max-width: 68ch; }
-.mg-screen__copy h2 {
-  margin: 4px 0 0;
+.cin-stage__caption h2 {
+  margin: 2px 0 4px;
   font-family: var(--font-sc-display);
-  font-weight: 600;
-  font-size: clamp(24px, 3.4vw, 34px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: #18141E;
+  font-size: clamp(22px, 3vw, 30px);
+  color: #FFF9EE;
 }
-.mg.is-night .mg-screen__copy h2 { color: #FFFFFF; }
-.mg-screen__copy p {
+.cin-stage__caption p {
   margin: 0;
-  font-family: var(--font-sc-body);
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: #463E45;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #E7D5D9;
 }
-.mg.is-night .mg-screen__copy p { color: #DED5EB; }
 
-.mg-notes {
+.cin-notes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  padding-top: 18px;
-  border-top: 2px dashed rgba(24, 20, 30, 0.14);
+  gap: 14px;
 }
-.mg.is-night .mg-notes { border-top-color: rgba(255, 255, 255, 0.14); }
-.mg-note { display: grid; gap: 6px; align-content: start; }
-.mg-note small {
-  font-family: var(--font-sc-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #C23B65;
-}
-.mg.is-night .mg-note small { color: #FFD43B; }
-.mg-note p {
-  margin: 0;
-  font-family: var(--font-sc-body);
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #362C33;
-}
-.mg.is-night .mg-note p { color: #DED5EB; }
-
-.mg-index { display: grid; gap: 14px; }
-.mg-list { display: grid; gap: 12px; }
-.mg-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  padding: 14px 18px;
+.cin-note {
+  padding: 14px 16px;
   border-radius: 16px;
-  background: #FFFDFC;
+  background: rgba(255, 249, 238, 0.95);
   border: 2.5px solid #18141E;
   box-shadow: 0 5px 0 #18141E;
+  display: grid;
+  gap: 5px;
+}
+.cin-note small {
+  font-family: var(--font-sc-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #B42D52;
+}
+.cin-note p { margin: 0; font-size: 13.5px; line-height: 1.52; color: #2D232A; }
+
+/* Projector Tray Reels */
+.cin-reels {
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: rgba(255, 249, 238, 0.94);
+  border: 3px solid #18141E;
+  box-shadow: 0 8px 0 #18141E;
+  display: grid;
+  gap: 16px;
+}
+.cin-reels__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cin-reels__head img { width: 58px; height: auto; object-fit: contain; }
+.cin-reels__head h2 {
+  margin: 2px 0 0;
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  color: #18141E;
+}
+
+.cin-shelf { display: grid; gap: 10px; }
+.cin-reel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2.5px solid #18141E;
+  box-shadow: 0 4px 0 #18141E;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
 }
-.mg.is-night .mg-row {
-  background: #272238;
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 5px 0 #09070E;
-}
-.mg-row:hover { transform: translateY(-2px); }
-.mg-row.is-active {
-  background: #FFF4F7;
-  border-color: #C23B65;
-}
-.mg.is-night .mg-row.is-active {
-  background: #33294D;
-  border-color: #FFD43B;
-}
-.mg-row__hit {
+.cin-reel:hover { transform: translateY(-2px); background: #FFF5D6; }
+.cin-reel.is-playing { background: #FFDDE6; border-color: #B42D52; }
+.cin-reel__btn {
   border: 0;
   padding: 0;
   background: transparent;
   display: grid;
-  grid-template-columns: 28px 148px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 58px 136px minmax(0, 1fr);
+  gap: 14px;
   align-items: center;
   text-align: left;
   cursor: pointer;
-  color: inherit;
+  color: #18141E;
 }
-.mg-row__num {
-  font-family: var(--font-sc-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: #C23B65;
-}
-.mg.is-night .mg-row__num { color: #FFD43B; }
-.mg-row__thumb {
+.cin-reel__num { font-family: var(--font-sc-mono); font-size: 10.5px; font-weight: 700; color: #B42D52; }
+.cin-reel__thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   border: 2px solid #18141E;
-  background: #1A1419;
 }
-.mg-row__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mg-row__dur {
+.cin-reel__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cin-reel__dur {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 2px 7px;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(24, 20, 30, 0.86);
-  color: #FDF4F5;
+  background: rgba(24, 20, 30, 0.85);
+  color: #FFFFFF;
   font-family: var(--font-sc-mono);
-  font-size: 9.5px;
+  font-size: 9px;
 }
-.mg-row__copy { display: grid; gap: 3px; min-width: 0; }
-.mg-row__copy h3 {
-  margin: 0;
-  font-family: var(--font-sc-display);
-  font-weight: 600;
-  font-size: clamp(18px, 2.2vw, 21px);
-  line-height: 1.2;
+.cin-reel__body h3 { margin: 0 0 3px; font-family: var(--font-sc-display); font-size: 18px; }
+.cin-reel__body h3 em { margin-left: 8px; font-style: italic; font-size: 12px; color: #B42D52; }
+.cin-reel__body p { margin: 0; font-size: 13px; color: #463E45; line-height: 1.4; }
+.cin-reel__book {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #FFF9EE;
+  border: 2px solid #18141E;
   color: #18141E;
-}
-.mg.is-night .mg-row__copy h3 { color: #FFFFFF; }
-.mg-row__copy h3 em {
-  margin-left: 8px;
-  font-style: italic;
-  font-size: 13px;
-  color: #C23B65;
-}
-.mg.is-night .mg-row__copy h3 em { color: #FFD43B; }
-.mg-row__copy p {
-  margin: 0;
-  font-family: var(--font-sc-body);
-  font-size: 13.5px;
-  line-height: 1.48;
-  color: #463E45;
-}
-.mg.is-night .mg-row__copy p { color: #C5B9D6; }
-.mg-row__link {
-  font-family: var(--font-sc-body);
-  font-size: 13px;
-  font-weight: 700;
-  color: #18141E;
-  white-space: nowrap;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
   text-decoration: none;
-  border-bottom: 2px solid rgba(24, 20, 30, 0.28);
-  padding-bottom: 1px;
+  white-space: nowrap;
 }
-.mg.is-night .mg-row__link { color: #FFD43B; border-bottom-color: rgba(255, 212, 59, 0.45); }
-.mg-row__link:hover { color: #C23B65; border-bottom-color: #C23B65; }
-
-@keyframes mg-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.cin-reel__book:hover { background: #FFD43B; }
 
 @media (max-width: 780px) {
-  .mg-head, .mg-notes { grid-template-columns: 1fr; }
-  .mg-row { grid-template-columns: 1fr; gap: 10px; }
-  .mg-row__hit { grid-template-columns: 1fr; gap: 10px; }
-  .mg-row__num { display: none; }
-  .mg-row__thumb { width: min(100%, 280px); }
-  .mg-row__link { justify-self: start; }
+  .cin-notes { grid-template-columns: 1fr; }
+  .cin-reel { grid-template-columns: 1fr; }
+  .cin-reel__btn { grid-template-columns: 1fr; gap: 8px; }
+  .cin-reel__thumb { width: min(100%, 240px); }
+  .cin-reel__book { justify-self: start; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mg-head__art img { animation: none !important; }
-}
-html[data-reduce-motion="on"] .mg-head__art img { animation: none !important; }
 </style>

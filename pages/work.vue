@@ -3,263 +3,255 @@ import { MIND_GLITCH_VIDEOS } from '~/content/elevate-videos'
 import { LLM_SKILLS } from '~/content/skills'
 
 const { hover, pop } = usePlayfulSfx()
-const { isNight } = useStudioMood()
 
 useSeoMeta({
-  title: 'Work & Studio · Entertrainer',
+  title: 'Curio Room & Archive · Entertrainer',
   description: 'Free Articulate Rise 360 code block builder, Mind Glitch bilingual cognitive films, four playable labs, and portable AI skills.'
 })
 
-const CARDS = [
+const EXHIBITS = [
   {
     name: 'Rise Code Block Studio',
-    year: 'App',
-    tag: 'rise 360 tool',
+    badge: 'CRAFT BENCH',
+    tag: 'rise 360 studio',
     tagColor: '#2B8AC6',
-    bg: '#E8F4FD',
     to: '/empower#rise-studio',
-    img: '/art/art-rise.png',
-    desc: 'Canva-like WYSIWYG code block designer with 8 templates & 1-click copy'
+    img: '/game/sprites/rise-easel.png',
+    desc: 'Canva-like WYSIWYG code block designer with templates & 1-click copy'
   },
   {
     name: 'Mind Glitch Films',
-    year: `${MIND_GLITCH_VIDEOS.length} Shorts`,
-    tag: 'bilingual video',
-    tagColor: '#F67499',
-    bg: '#FFF6F8',
+    badge: `${MIND_GLITCH_VIDEOS.length} REELS`,
+    tag: 'velvet cinema',
+    tagColor: '#B42D52',
     to: '/elevate',
-    img: '/art/art-films.png',
+    img: '/game/sprites/cinema-door.png',
     desc: 'Animated English & Hindi psychology stories + instructional design notes'
   },
   {
-    name: 'Cognitive Labs',
-    year: '4 Labs',
-    tag: 'experiment',
+    name: 'Cognitive Arcade',
+    badge: '4 MACHINES',
+    tag: 'brain lounge',
     tagColor: '#1E9E8D',
-    bg: '#EBFBF8',
     to: '/engage',
-    img: '/art/art-labs.png',
-    desc: 'Playable timing, recall, optical afterimage & number logic mechanics'
+    img: '/game/sprites/arcade-cab.png',
+    desc: 'Playable timing, recall, optical afterimage & number logic experiments'
   },
   {
-    name: 'Portable AI Skills',
-    year: `${LLM_SKILLS.length} Playbooks`,
+    name: 'AI Grimoire Shelf',
+    badge: `${LLM_SKILLS.length} TOMES`,
     tag: 'skill.md',
-    tagColor: '#8B5CF6',
-    bg: '#F6F2FF',
+    tagColor: '#7C3AED',
     to: '/empower#portable-skills',
-    img: '/art/art-skills.png',
-    desc: 'Copy-ready Markdown skills for any LLM workflow'
+    img: '/game/sprites/grimoire-shelf.png',
+    desc: 'Copy-ready Markdown skills for any AI assistant workflow'
   },
-  ...MIND_GLITCH_VIDEOS.slice(0, 2).map((v) => ({
+  ...MIND_GLITCH_VIDEOS.slice(0, 2).map((v, i) => ({
     name: v.title,
-    year: v.tracks.en.duration,
-    tag: 'episode',
-    tagColor: '#F67499',
-    bg: '#18141E',
-    dark: true,
+    badge: `REEL 0${i + 1} · ${v.tracks.en.duration}`,
+    tag: 'screening',
+    tagColor: '#C23B65',
+    fullBleed: true,
     to: `/elevate/${v.slug}`,
     img: v.poster,
     desc: v.dek
   })),
   {
-    name: 'Stack · Timing Lab',
-    year: 'Playable',
-    tag: 'browser game',
+    name: 'Stack · Timing Cabinet',
+    badge: 'ARCADE 01',
+    tag: 'playable lab',
     tagColor: '#D97706',
-    bg: '#FFFBEB',
     to: '/engage/stack',
-    img: '/art/hero-mascot.png',
+    img: '/game/char/snake-hop.png',
     desc: 'Precision motor timing drill mapped to Storyline streaks'
   }
 ]
 </script>
 
 <template>
-  <ScSpatialStage
-    mascot-tip="Every card opens a live studio room object or playable lab."
-    guide-art="/art/art-rise.png"
-    guide-alt="Rise Studio drafting companion"
+  <GameRoomShell
+    room="loft"
+    speaker="Archivist"
+    companion-tip="Every wooden pedestal displays one interactive room or build inside Entertrainer."
   >
-    <div class="wk-page" :class="{ 'is-night': isNight }">
-      <section id="work" class="wk-inner">
-        <div class="wk-head">
-          <span class="wk-eyebrow">Studio Object Archive &middot; {{ CARDS.length }} builds</span>
-          <h1 id="work-title">WORK</h1>
-        </div>
-
-        <div class="wk-grid">
-          <NuxtLink
-            v-for="card in CARDS"
-            :key="card.name"
-            :to="card.to"
-            class="wk-card"
-            :class="{ 'is-dark': card.dark }"
-            :style="{ background: card.bg }"
-            @mouseenter="hover()"
-            @click="pop()"
-          >
-            <div class="wk-media">
-              <img :src="card.img" :alt="card.name" loading="lazy" />
-            </div>
-
-            <div class="wk-details">
-              <div class="wk-tags">
-                <span class="wk-pill" :style="{ background: card.tagColor }">{{ card.tag }}</span>
-                <span class="wk-pill wk-pill--arrow" aria-hidden="true">&rarr;</span>
-              </div>
-              <div class="wk-info">
-                <span class="wk-name">{{ card.name }}</span>
-                <span class="wk-year">{{ card.year }}</span>
-              </div>
-            </div>
-          </NuxtLink>
+    <div class="cur">
+      <section class="cur-head" aria-label="Studio Curio Room">
+        <img src="/game/sprites/work-desk.png" alt="Retro CRT work monitor desk" class="cur-head__prop" width="96" height="100" />
+        <div>
+          <span class="cur-tag">CURIO EXHIBIT ROOM &middot; {{ EXHIBITS.length }} ARTIFACTS</span>
+          <h1>Studio Exhibits &amp; Builds</h1>
+          <p>Inspect any pedestal below to enter its workshop bench, screening room, or arcade cabinet.</p>
         </div>
       </section>
+
+      <section class="cur-grid" aria-label="Exhibit pedestals">
+        <NuxtLink
+          v-for="item in EXHIBITS"
+          :key="item.name"
+          :to="item.to"
+          class="cur-pedestal"
+          :class="{ 'is-bleed': item.fullBleed }"
+          @mouseenter="hover()"
+          @click="pop()"
+        >
+          <div class="cur-pedestal__frame">
+            <img :src="item.img" :alt="item.name" loading="lazy" />
+            <span class="cur-pedestal__badge">{{ item.badge }}</span>
+          </div>
+
+          <div class="cur-pedestal__plaque">
+            <span class="cur-pedestal__pill" :style="{ background: item.tagColor }">{{ item.tag }}</span>
+            <h2>{{ item.name }}</h2>
+            <p>{{ item.desc }}</p>
+            <span class="cur-pedestal__go">Inspect &rarr;</span>
+          </div>
+        </NuxtLink>
+      </section>
     </div>
-  </ScSpatialStage>
+  </GameRoomShell>
 </template>
 
 <style scoped>
-.wk-page {
-  font-family: 'Nunito', var(--font-sc-body), sans-serif;
-}
-.wk-inner {
-  padding: clamp(16px, 3vw, 34px) clamp(16px, 4vw, 48px) 36px;
-  max-width: 1320px;
+.cur {
+  max-width: 1120px;
   margin: 0 auto;
+  display: grid;
+  gap: 26px;
 }
-.wk-head {
-  margin-bottom: clamp(20px, 3vw, 34px);
+
+.cur-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: rgba(255, 249, 238, 0.94);
+  border: 3px solid #18141E;
+  box-shadow: 0 7px 0 #18141E;
 }
-.wk-eyebrow {
-  display: block;
+.cur-head__prop { width: 82px; height: auto; object-fit: contain; flex-shrink: 0; }
+.cur-tag {
   font-family: var(--font-sc-mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #C23B65;
-  margin-bottom: 4px;
+  color: #B42D52;
 }
-.wk-page.is-night .wk-eyebrow { color: #FFD43B; }
-#work-title {
-  margin: 0;
+.cur-head h1 {
+  margin: 2px 0 0;
   font-family: 'Anton', sans-serif;
-  font-size: clamp(50px, 6.4vw, 96px);
-  line-height: 0.94;
-  letter-spacing: -1px;
+  font-weight: 400;
+  font-size: clamp(32px, 4.8vw, 48px);
+  line-height: 1;
   color: #18141E;
 }
-.wk-page.is-night #work-title { color: #FFFFFF; }
+.cur-head p { margin: 5px 0 0; font-size: 15px; color: #362C33; max-width: 54ch; }
 
-.wk-grid {
+.cur-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 1.8vw, 24px);
-  perspective: 1100px;
+  gap: 20px;
 }
 
-.wk-card {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: 20px;
+.cur-pedestal {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
   overflow: hidden;
-  text-decoration: none;
+  background: #FFF9EE;
   color: #18141E;
   border: 3px solid #18141E;
   box-shadow: 0 8px 0 #18141E;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: rotateX(3deg);
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+  text-decoration: none;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.wk-page.is-night .wk-card {
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 0 #09070E;
-}
-.wk-card.is-dark { color: #FFFFFF; }
-.wk-card:hover {
-  transform: rotateX(0deg) translateY(-6px) scale(1.01);
-  box-shadow: 0 13px 0 #18141E;
-}
-.wk-page.is-night .wk-card:hover {
-  box-shadow: 0 13px 0 #09070E;
-}
+.cur-pedestal:hover { transform: translateY(-6px); }
 
-.wk-media {
-  width: 100%;
-  height: 100%;
+.cur-pedestal__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(circle at center, #FFFDFC 0%, #EFE2CE 100%);
+  border-bottom: 3px solid #18141E;
   display: grid;
   place-items: center;
-  padding: 20px 20px 58px;
+  padding: 18px;
+  overflow: hidden;
 }
-.wk-card.is-dark .wk-media { padding: 0; }
-.wk-media img {
-  max-width: 100%;
-  max-height: 100%;
+.cur-pedestal.is-bleed .cur-pedestal__frame { padding: 0; background: #141020; }
+.cur-pedestal__frame img {
+  max-width: 86%;
+  max-height: 86%;
   object-fit: contain;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.wk-card.is-dark .wk-media img { width: 100%; height: 100%; object-fit: cover; }
-.wk-card:hover .wk-media img { transform: scale(1.06); }
+.cur-pedestal.is-bleed .cur-pedestal__frame img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cur-pedestal:hover .cur-pedestal__frame img { transform: scale(1.07); }
 
-.wk-details {
+.cur-pedestal__badge {
   position: absolute;
-  inset: auto 0 0 0;
-  padding: 26px 18px 14px;
-  background: linear-gradient(transparent, rgba(255, 255, 255, 0.94) 52%);
-  display: grid;
-  gap: 8px;
-}
-.wk-card.is-dark .wk-details {
-  background: linear-gradient(transparent, rgba(24, 20, 30, 0.92) 52%);
-}
-
-.wk-tags {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.wk-pill {
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
   border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #FFFFFF;
-  text-transform: capitalize;
-  border: 2px solid #18141E;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.24s ease, transform 0.24s ease;
+  background: #18141E;
+  color: #FFD43B;
+  font-family: var(--font-sc-mono);
+  font-size: 9.5px;
+  font-weight: 700;
 }
-.wk-pill--arrow {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: #FFD43B;
-  color: #18141E;
-  transition-delay: 0.05s;
-}
-.wk-card:hover .wk-pill { opacity: 1; transform: translateY(0); }
 
-.wk-info {
+.cur-pedestal__plaque {
+  padding: 16px 18px 18px;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
 }
-.wk-name { font-weight: 800; font-size: 15px; }
-.wk-year { font-family: var(--font-sc-mono); font-size: 11.5px; opacity: 0.72; white-space: nowrap; }
+.cur-pedestal__pill {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #FFFFFF;
+  font-family: var(--font-sc-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1.5px solid #18141E;
+}
+.cur-pedestal__plaque h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-sc-display);
+  font-size: 20px;
+  line-height: 1.15;
+}
+.cur-pedestal__plaque p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #463E45;
+}
+.cur-pedestal__go {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: #B42D52;
+}
 
-@media (max-width: 1023px) {
-  .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .cur-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 680px) {
-  .wk-grid { grid-template-columns: 1fr; }
-  .wk-pill { opacity: 1; transform: none; }
+@media (max-width: 640px) {
+  .cur-grid { grid-template-columns: 1fr; }
 }
 </style>

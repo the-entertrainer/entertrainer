@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useThemeStore } from '~/stores/theme'
 import { ELEVATE_VIDEOS, MIND_GLITCH_VIDEOS, SHORT_EXPLAINER_VIDEOS, type ElevateSeriesId } from '~/content/elevate-videos'
 
 useSeoMeta({
@@ -6,461 +7,279 @@ useSeoMeta({
   description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.'
 })
 
+const theme = useThemeStore()
+
 type FilterId = 'all' | ElevateSeriesId
 const filter = ref<FilterId>('all')
 
 const filters: Array<{ id: FilterId; label: string; count: number }> = [
   { id: 'all', label: 'All', count: ELEVATE_VIDEOS.length },
   { id: 'mind-glitch', label: 'Mind Glitch', count: MIND_GLITCH_VIDEOS.length },
-  { id: 'shorts', label: 'Explainers & Shorts', count: SHORT_EXPLAINER_VIDEOS.length }
+  { id: 'shorts', label: 'Shorts', count: SHORT_EXPLAINER_VIDEOS.length }
 ]
 
-const showMindGlitch = computed(() => filter.value === 'all' || filter.value === 'mind-glitch')
-const showShorts = computed(() => filter.value === 'all' || filter.value === 'shorts')
-const mgFeatured = computed(() => MIND_GLITCH_VIDEOS[0]!)
-const mgRest = computed(() => MIND_GLITCH_VIDEOS.slice(1))
+const visibleVideos = computed(() => {
+  if (filter.value === 'all') return ELEVATE_VIDEOS
+  return ELEVATE_VIDEOS.filter((v) => v.series === filter.value)
+})
 </script>
 
 <template>
-  <div class="vid-home" data-fx="off">
-    <section class="vid-hero ts-wrap" aria-label="Entertrainer">
-      <EdSnakeQuoteHero />
-
-      <div class="vid-hero__foot">
-        <h1 class="vid-hero__title">Films &amp; Explainers</h1>
-        <p class="vid-meta">{{ ELEVATE_VIDEOS.length }} videos · EN &amp; हिन्दी</p>
-
-        <div class="vid-filters" role="tablist" aria-label="Filter videos">
-          <button
-            v-for="f in filters"
-            :key="f.id"
-            type="button"
-            role="tab"
-            :aria-selected="filter === f.id"
-            class="vid-pill"
-            :class="{ 'is-active': filter === f.id }"
-            @click="filter = f.id"
-          >
-            <span>{{ f.label }}</span>
-            <span class="vid-pill__cnt">{{ f.count }}</span>
-          </button>
-        </div>
-
-        <a href="#videos" class="vid-scroll-cue" aria-label="Scroll to videos">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </a>
-      </div>
+  <div class="onepage" data-fx="off">
+    <!-- Center stage: living real B&W coiled snake + contour quotes -->
+    <section class="onepage__stage" aria-label="Entertrainer">
+      <h1 class="dp-sr">Entertrainer Films and Explainers</h1>
+      <EdSnakeQuoteHero :theme="theme.theme" />
     </section>
 
-    <div id="videos" class="vid-catalog">
-      <section v-if="showMindGlitch" class="vid-section ts-wrap" aria-label="Mind Glitch">
-        <div class="vid-sec-head">
-          <h2 class="vid-sec-title">Mind Glitch</h2>
-          <span class="vid-meta">5 shorts · EN / हिन्दी</span>
+    <!-- Anchored single-screen bottom film dock -->
+    <section class="onepage__dock" aria-label="Videos">
+      <div class="ts-wrap onepage__dock-in">
+        <div class="onepage__bar">
+          <div class="onepage__pills" role="tablist" aria-label="Filter videos">
+            <button
+              v-for="f in filters"
+              :key="f.id"
+              type="button"
+              role="tab"
+              :aria-selected="filter === f.id"
+              class="op-pill"
+              :class="{ 'is-active': filter === f.id }"
+              @click="filter = f.id"
+            >
+              <span>{{ f.label }}</span>
+              <span class="op-pill__cnt">{{ f.count }}</span>
+            </button>
+          </div>
+          <span class="onepage__meta">Select a film</span>
         </div>
 
-        <NuxtLink :to="`/elevate/${mgFeatured.slug}`" class="vid-feat">
-          <div class="vid-feat__media">
-            <img
-              :src="mgFeatured.poster"
-              :alt="mgFeatured.title"
-              width="1280"
-              height="720"
-              class="vid-feat__img"
-            />
-            <span class="vid-play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-            </span>
-            <span class="vid-dur">{{ mgFeatured.tracks.en.duration }}</span>
-          </div>
-
-          <div class="vid-feat__info">
-            <span class="vid-meta">{{ mgFeatured.seriesLabel }} · EN / हिन्दी</span>
-            <h3 class="vid-feat__title">{{ mgFeatured.title }}</h3>
-            <p class="vid-feat__dek">{{ mgFeatured.dek }}</p>
-            <span class="vid-feat__cta">
-              <span>Watch now</span>
-              <EdSignalIcon name="arrow" class="vid-arr" />
-            </span>
-          </div>
-        </NuxtLink>
-
-        <div class="vid-grid vid-grid--2">
+        <div class="onepage__strip" :class="`cols-${visibleVideos.length}`">
           <NuxtLink
-            v-for="video in mgRest"
+            v-for="video in visibleVideos"
             :key="video.slug"
             :to="`/elevate/${video.slug}`"
-            class="vid-card"
+            class="op-tile"
+            :title="`${video.title} (${video.tracks.en.duration})`"
           >
-            <div class="vid-card__media">
+            <div class="op-tile__media">
               <img
                 :src="video.poster"
                 :alt="video.title"
-                width="640"
-                height="360"
-                loading="lazy"
-                class="vid-card__img"
+                width="320"
+                height="180"
+                class="op-tile__img"
               />
-              <span class="vid-play vid-play--sm" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
+              <span class="op-tile__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
               </span>
-              <span class="vid-dur">{{ video.tracks.en.duration }}</span>
+              <span class="op-tile__dur">{{ video.tracks.en.duration }}</span>
             </div>
-
-            <div class="vid-card__body">
-              <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN / हिन्दी</span>
-              <h3 class="vid-card__title">{{ video.title }}</h3>
-              <p class="vid-card__dek">{{ video.dek }}</p>
-            </div>
+            <span class="op-tile__title">{{ video.title }}</span>
           </NuxtLink>
         </div>
-      </section>
-
-      <section v-if="showShorts" class="vid-section ts-wrap" aria-label="Explainers and Shorts">
-        <div class="vid-sec-head">
-          <h2 class="vid-sec-title">Explainers &amp; Shorts</h2>
-          <span class="vid-meta">3 videos · EN</span>
-        </div>
-
-        <div class="vid-grid vid-grid--3">
-          <NuxtLink
-            v-for="video in SHORT_EXPLAINER_VIDEOS"
-            :key="video.slug"
-            :to="`/elevate/${video.slug}`"
-            class="vid-card"
-          >
-            <div class="vid-card__media">
-              <img
-                :src="video.poster"
-                :alt="video.title"
-                width="640"
-                height="360"
-                loading="lazy"
-                class="vid-card__img"
-              />
-              <span class="vid-play vid-play--sm" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-              </span>
-              <span class="vid-dur">{{ video.tracks.en.duration }}</span>
-            </div>
-
-            <div class="vid-card__body">
-              <span class="vid-meta vid-card__k">{{ video.seriesLabel }} · EN</span>
-              <h3 class="vid-card__title">{{ video.title }}</h3>
-              <p class="vid-card__dek">{{ video.dek }}</p>
-            </div>
-          </NuxtLink>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.vid-home {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 0 clamp(64px, 7vw, 96px);
-}
-
-.vid-meta {
-  margin: 0;
-  font: 500 11px/1.3 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* Full-focus centered snake hero */
-.vid-hero {
-  min-height: calc(100svh - var(--ts-nav-h));
+/* Strict single-viewport home page — zero vertical scrolling */
+.onepage {
+  height: calc(100dvh - var(--ts-nav-h));
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: clamp(10px, 1.8vw, 18px);
-  padding-block: clamp(12px, 2.5vw, 28px) clamp(24px, 3.6vw, 40px);
-  border-bottom: 1px solid var(--line);
-}
-
-.vid-hero__foot {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  margin-top: clamp(-36px, -4vw, -20px);
-  position: relative;
-  z-index: 2;
-}
-.vid-hero__title {
-  margin: 0;
-  font: 700 clamp(28px, 3.6vw, 44px)/1.02 var(--font-display);
-  letter-spacing: -0.03em;
+  background: var(--paper);
   color: var(--ink);
 }
 
-.vid-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
+.onepage__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 6px var(--ts-gut);
+  overflow: hidden;
 }
-.vid-pill {
+
+.onepage__dock {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 94%, var(--surface));
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+.onepage__dock-in {
+  display: grid;
+  gap: 10px;
+}
+
+.onepage__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onepage__pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.op-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 16px;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: transparent;
   color: var(--ink-soft);
-  font: 500 13.5px/1 var(--font-ui);
+  font: 500 12px/1 var(--font-ui);
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
-.vid-pill:hover {
+.op-pill:hover {
   border-color: var(--ink);
   color: var(--ink);
 }
-.vid-pill.is-active {
+.op-pill.is-active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-.vid-pill__cnt {
-  font: 500 11px/1 var(--font-mono);
+.op-pill__cnt {
+  font: 500 10px/1 var(--font-mono);
   opacity: 0.72;
 }
 
-.vid-scroll-cue {
-  margin-top: 4px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+.onepage__meta {
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
-  text-decoration: none;
-  animation: cue-float 2.8s ease-in-out infinite;
-  transition: color 150ms ease;
-}
-.vid-scroll-cue:hover { color: var(--ink); }
-@keyframes cue-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
+  white-space: nowrap;
 }
 
-.vid-catalog {
-  scroll-margin-top: var(--ts-nav-h);
-}
-
-.vid-section {
+/* Desktop: every single visible film fits side-by-side inside the viewport */
+.onepage__strip {
   display: grid;
-  gap: clamp(18px, 2.4vw, 24px);
-  padding-top: clamp(36px, 4.5vw, 56px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
 }
-.vid-sec-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+.onepage__strip.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-.vid-sec-title {
-  margin: 0;
-  font: 700 clamp(22px, 2.4vw, 28px)/1.1 var(--font-display);
-  letter-spacing: -0.025em;
-  color: var(--ink);
+.onepage__strip.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 680px;
 }
 
-/* Featured lead screening */
-.vid-feat {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: clamp(20px, 3vw, 40px);
-  align-items: center;
-  text-decoration: none;
-  color: var(--ink);
-  padding: clamp(12px, 1.4vw, 18px);
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  background: var(--surface-elevated);
-  transition: border-color 200ms ease, transform 220ms var(--ts-ease), box-shadow 220ms ease;
-}
-.vid-feat:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
-}
-.vid-feat__media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #000;
-}
-.vid-feat__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 380ms var(--ts-ease);
-}
-.vid-feat:hover .vid-feat__img { transform: scale(1.03); }
-
-.vid-feat__info {
-  display: grid;
-  gap: 12px;
-  padding: 6px 8px 6px 0;
-  justify-items: start;
-}
-.vid-feat__title {
-  margin: 0;
-  font: 700 clamp(26px, 3.2vw, 40px)/1.04 var(--font-display);
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.vid-feat__dek {
-  margin: 0;
-  font: 400 15px/1.55 var(--font-ui);
-  color: var(--ink-soft);
-}
-.vid-feat__cta {
-  margin-top: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: 600 13.5px/1 var(--font-ui);
-}
-.vid-arr {
-  width: 14px;
-  height: 14px;
-  transition: transform 180ms var(--ts-ease);
-}
-.vid-feat:hover .vid-arr { transform: translateX(3px); }
-
-/* Balanced Poster Grids */
-.vid-grid {
-  display: grid;
-  gap: clamp(16px, 2vw, 24px);
-}
-.vid-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.vid-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-.vid-card {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--ink);
-  padding: 10px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface-elevated);
-  transition: border-color 180ms ease, transform 200ms var(--ts-ease), box-shadow 200ms ease;
-}
-.vid-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
-}
-.vid-card__media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: 9px;
-  overflow: hidden;
-  background: #000;
-}
-.vid-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 360ms var(--ts-ease);
-}
-.vid-card:hover .vid-card__img { transform: scale(1.04); }
-
-.vid-card__body {
+.op-tile {
   display: grid;
   gap: 6px;
-  padding: 0 4px 6px;
-}
-.vid-card__k { font-size: 10.5px; }
-.vid-card__title {
-  margin: 0;
-  font: 700 clamp(17px, 1.5vw, 21px)/1.18 var(--font-display);
-  letter-spacing: -0.02em;
+  text-decoration: none;
   color: var(--ink);
+  min-width: 0;
+  transition: transform 180ms var(--ts-ease);
 }
-.vid-card__dek {
-  margin: 0;
-  font: 400 13.5px/1.45 var(--font-ui);
-  color: var(--ink-soft);
+.op-tile:hover {
+  transform: translateY(-2px);
 }
 
-/* Shared play & duration overlays */
-.vid-play {
+.op-tile__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #000;
+  transition: border-color 160ms ease;
+}
+.op-tile:hover .op-tile__media {
+  border-color: var(--ink);
+}
+
+.op-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms var(--ts-ease);
+}
+.op-tile:hover .op-tile__img {
+  transform: scale(1.06);
+}
+
+.op-tile__play {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) scale(0.94);
-  width: 56px;
-  height: 56px;
+  transform: translate(-50%, -50%) scale(0.88);
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.94);
   color: #000;
   display: grid;
   place-items: center;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  opacity: 0.92;
-  transition: transform 200ms var(--ts-ease), opacity 200ms ease;
-}
-.vid-play--sm {
-  width: 46px;
-  height: 46px;
   opacity: 0;
+  transition: opacity 160ms ease, transform 160ms var(--ts-ease);
 }
-.vid-feat:hover .vid-play,
-.vid-card:hover .vid-play--sm {
+.op-tile:hover .op-tile__play {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1.04);
-}
-.vid-dur {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.78);
-  color: #FFFFFF;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.04em;
+  transform: translate(-50%, -50%) scale(1);
 }
 
-@media (max-width: 980px) {
-  .vid-feat { grid-template-columns: 1fr; }
-  .vid-feat__info { padding: 4px 6px 6px; }
-  .vid-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.op-tile__dur {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #FFFFFF;
+  font: 500 9.5px/1 var(--font-mono);
 }
+
+.op-tile__title {
+  font: 500 11.5px/1.22 var(--font-ui);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 150ms ease;
+}
+.op-tile:hover .op-tile__title {
+  color: var(--ink);
+}
+
+@media (max-width: 1080px) {
+  .onepage__strip,
+  .onepage__strip.cols-5,
+  .onepage__strip.cols-3 {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 2px;
+    max-width: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .onepage__strip::-webkit-scrollbar { display: none; }
+  .op-tile {
+    flex: 0 0 148px;
+    scroll-snap-align: start;
+  }
+}
+
 @media (max-width: 640px) {
-  .vid-hero { min-height: auto; padding-block: 16px 32px; }
-  .vid-hero__foot { margin-top: -12px; }
-  .vid-grid--2,
-  .vid-grid--3 { grid-template-columns: 1fr; }
+  .onepage__meta { display: none; }
+  .onepage__dock { padding: 8px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
+  .op-tile { flex: 0 0 132px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .vid-scroll-cue { animation: none; }
-}
-html[data-reduce-motion="on"] .vid-scroll-cue { animation: none; }
 </style>

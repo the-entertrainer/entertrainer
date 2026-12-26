@@ -70,7 +70,7 @@ onBeforeUnmount(() => theme.dispose())
       <main id="main" tabindex="-1">
         <NuxtPage />
       </main>
-      <EdFooter />
+      <EdFooter v-if="r.path !== '/'" />
     </div>
     <EdIndexPalette />
   </div>

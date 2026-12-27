@@ -105,12 +105,8 @@ onMounted(() => {
     // Delayed head bloom prevents inner curve pass from clipping the snout early.
     headReveal.value = easeOutCubic(clamp((p - 0.72) / 0.28, 0, 1))
 
-    // Organic subtle scale ripple that settles cleanly into photographic stillness.
-    const settle = 1 - easeOutCubic(clamp((el - 150) / 1150, 0, 1))
-    turbScale.value = Number((settle * 7.5 * Math.sin(el * 0.011 + 0.6)).toFixed(2))
-    const fx = (0.011 + 0.002 * Math.sin(el * 0.005)).toFixed(4)
-    const fy = (0.015 + 0.002 * Math.cos(el * 0.006)).toFixed(4)
-    turbFreq.value = `${fx} ${fy}`
+    // Keep preloader silky-smooth while Three.js streams & compiles the 3D viper underneath.
+    turbScale.value = 0
 
     // Soft silver rim sheen sweeping across the real scales once formed.
     if (el >= 760 && el <= 1780) {
@@ -243,7 +239,8 @@ onBeforeUnmount(() => {
           cy="512"
           :r="RING_R"
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="currentColor"
+          stroke-opacity="0.12"
           stroke-width="1.5"
         />
         <circle
@@ -251,7 +248,8 @@ onBeforeUnmount(() => {
           cy="512"
           :r="RING_R"
           fill="none"
-          stroke="rgba(255,255,255,0.72)"
+          stroke="currentColor"
+          stroke-opacity="0.76"
           stroke-width="1.75"
           stroke-linecap="round"
           :stroke-dasharray="RING_CIRC"
@@ -305,7 +303,8 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #000000;
+  background: var(--paper, #000000);
+  color: var(--ink, #ffffff);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -357,7 +356,7 @@ onBeforeUnmount(() => {
   font: 600 12px/1 var(--font-mono);
   letter-spacing: 0.36em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.76);
+  color: color-mix(in srgb, var(--ink, #ffffff) 78%, transparent);
   padding-left: 0.36em;
   transition: opacity 260ms ease;
 }

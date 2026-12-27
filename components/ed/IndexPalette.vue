@@ -40,13 +40,23 @@ function isTyping(el: Element | null) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el as HTMLElement).isContentEditable
 }
 
+watch(open, async (isOpen) => {
+  if (isOpen) {
+    if (!opener) opener = document.activeElement as HTMLElement | null
+    query.value = ''
+    active.value = 0
+    document.documentElement.setAttribute('data-overlay-open', 'true')
+    playPress('tap')
+    await nextTick()
+    input.value?.focus()
+  } else {
+    document.documentElement.removeAttribute('data-overlay-open')
+  }
+})
+
 async function show() {
   opener = document.activeElement as HTMLElement | null
-  query.value = ''
   open.value = true
-  playPress('tap')
-  await nextTick()
-  input.value?.focus()
 }
 function hide(restore = true) {
   open.value = false
@@ -120,12 +130,12 @@ const optId = (e: IndexEntry) => `dp-index-opt-${e.id}`
               aria-expanded="true"
               aria-controls="dpx-list"
               :aria-activedescendant="results[active] ? optId(results[active]) : undefined"
-              placeholder="Search essays, tools, games, courses"
+              placeholder="Search films, series, languages"
               autocomplete="off"
               spellcheck="false"
               @keydown="onInputKey"
             >
-            <kbd class="dpx__esc">Esc</kbd>
+            <button type="button" class="dpx__close" aria-label="Close search" @click="hide()">Esc</button>
           </div>
           <ul id="dpx-list" ref="listEl" class="dpx__list" role="listbox" aria-label="Results">
             <li
@@ -147,7 +157,7 @@ const optId = (e: IndexEntry) => `dp-index-opt-${e.id}`
             </li>
           </ul>
           <p v-if="!results.length" class="dpx__empty" role="status">
-            Nothing matches “{{ query }}”. Try <em>mind</em>, <em>skill</em>, <em>stack</em>, or <em>word</em>.
+            Nothing matches “{{ query }}”. Try <em>mind</em>, <em>shark</em>, <em>willow</em>, or <em>mythos</em>.
           </p>
           <p class="dpx__foot" aria-hidden="true">
             <span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> or <kbd>/</kbd> anywhere</span>
@@ -204,13 +214,19 @@ const optId = (e: IndexEntry) => `dp-index-opt-${e.id}`
 }
 .dpx__input::placeholder { color: var(--muted); }
 .dpx__input:focus-visible { outline: none; box-shadow: none; }
-.dpx__esc, .dpx__foot kbd {
+.dpx__close, .dpx__foot kbd {
   font: 500 10.5px/1 var(--font-mono);
-  padding: 4px 7px;
+  padding: 6px 10px;
+  min-height: 32px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   color: var(--muted);
   background: var(--surface);
+  cursor: pointer;
+}
+.dpx__close:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .dpx__list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
 .dpx__opt {

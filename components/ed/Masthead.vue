@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useThemeStore } from '~/stores/theme'
+import { playPress } from '~/utils/pressSound'
+import { haptic } from '~/utils/haptic'
 
 const theme = useThemeStore()
 const { panelOpen, togglePanel } = useSiteSettings()
@@ -13,6 +15,22 @@ onMounted(() => {
     /* ignore */
   }
 })
+
+function onToggleTheme() {
+  theme.toggle()
+  playPress('toggle')
+  haptic(8)
+}
+function onToggleSettings() {
+  togglePanel()
+  playPress('tap')
+  haptic(6)
+}
+function onOpenSearch() {
+  indexOpen.value = true
+  playPress('tap')
+  haptic(6)
+}
 </script>
 
 <template>
@@ -29,7 +47,7 @@ onMounted(() => {
           type="button"
           class="bw-nav__btn"
           aria-label="Search videos"
-          @click="indexOpen = true"
+          @click="onOpenSearch"
         >
           <EdSignalIcon name="search" />
           <kbd class="bw-nav__kbd" aria-hidden="true">{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
@@ -42,7 +60,7 @@ onMounted(() => {
           aria-controls="site-settings-panel"
           aria-haspopup="dialog"
           :aria-label="panelOpen ? 'Close settings' : 'Open settings'"
-          @click="togglePanel()"
+          @click="onToggleSettings"
         >
           <EdSignalIcon name="settings" />
         </button>
@@ -51,7 +69,7 @@ onMounted(() => {
           type="button"
           class="bw-nav__btn bw-nav__btn--sq"
           :aria-label="`Switch to ${theme.theme === 'dark' ? 'light' : 'dark'} mode`"
-          @click="theme.toggle()"
+          @click="onToggleTheme"
         >
           <EdSignalIcon :name="theme.theme === 'dark' ? 'sun' : 'moon'" />
         </button>
@@ -141,12 +159,12 @@ onMounted(() => {
 }
 @media (max-width: 640px) {
   .bw-nav__kbd { display: none; }
-  .bw-nav__btn { padding: 0; width: 40px; height: 40px; }
+  .bw-nav__btn { padding: 0; width: 44px; height: 44px; min-width: 44px; }
 }
 @media (max-width: 380px) {
-  .bw-nav__in { gap: 8px; }
-  .bw-nav__actions { gap: 6px; }
-  .bw-nav__brand :deep(.wm__word) { font-size: 20px; }
-  .bw-nav__btn { width: 38px; height: 38px; min-width: 38px; }
+  .bw-nav__in { gap: 6px; }
+  .bw-nav__actions { gap: 4px; }
+  .bw-nav__brand :deep(.wm__word) { font-size: 19px; }
+  .bw-nav__btn { width: 40px; height: 40px; min-width: 40px; }
 }
 </style>

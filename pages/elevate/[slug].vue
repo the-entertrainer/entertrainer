@@ -10,6 +10,28 @@ const video = computed(() => found.value!)
 const epNumber = computed(() => Math.max(1, ELEVATE_VIDEOS.findIndex((v) => v.slug === video.value.slug) + 1))
 const others = computed(() => ELEVATE_VIDEOS.filter((v) => v.slug !== video.value.slug))
 
+const playerRef = ref<{ seekTo: (sec: number) => void; currentTime: number } | null>(null)
+const activeChapterIdx = computed(() => {
+  const chs = video.value.chapters
+  if (!chs || !chs.length) return -1
+  const t = playerRef.value?.currentTime ?? 0
+  let hit = 0
+  for (let i = 0; i < chs.length; i++) {
+    if (t >= chs[i]!.time - 0.15) hit = i
+  }
+  return hit
+})
+
+function fmtSec(s: number) {
+  const m = Math.floor(s / 60)
+  const r = Math.floor(s % 60)
+  return `${m}:${String(r).padStart(2, '0')}`
+}
+
+function jumpChapter(time: number) {
+  playerRef.value?.seekTo(time)
+}
+
 useSeoMeta({
   title: () => `${video.value.title} · Entertrainer`,
   description: () => video.value.dek,
@@ -31,6 +53,7 @@ async function shareThisVideo() {
         text: video.value.dek,
         url
       })
+      playPress('success')
       return
     }
   } catch {
@@ -39,6 +62,8 @@ async function shareThisVideo() {
   try {
     await navigator.clipboard.writeText(url)
     shareMsg.value = 'Link copied'
+    playPress('success')
+    haptic([10, 40, 10])
     clearTimeout(shareTimer)
     shareTimer = setTimeout(() => { shareMsg.value = '' }, 2400)
   } catch {
@@ -53,9 +78,9 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   <div class="ep" data-fx="off">
     <div class="ep__wrap">
       <div class="ep__top">
-        <NuxtLink to="/" class="ep__back">
+        <NuxtLink to="/" class="ep__back" @click="playPress('page')">
           <EdSignalIcon name="arrow-left" />
-          <span>All videos</span>
+          <span>Back to 3D space</span>
         </NuxtLink>
 
         <button type="button" class="ep__share" @click="shareThisVideo">
@@ -64,7 +89,22 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
         </button>
       </div>
 
-      <EdElevateVideoPlayer :key="video.slug" :video="video" />
+      <EdElevateVideoPlayer ref="playerRef" :key="video.slug" :video="video" />
+
+      <!-- Tappable Story Chapters -->
+      <nav v-if="video.chapters?.length" class="ep__chapters" aria-label="Chapters">
+        <button
+          v-for="(ch, idx) in video.chapters"
+          :key="ch.time"
+          type="button"
+          class="ep__ch"
+          :class="{ 'is-active': idx === activeChapterIdx }"
+          @click="jumpChapter(ch.time)"
+        >
+          <span class="ep__ch-t">{{ fmtSec(ch.time) }}</span>
+          <span class="ep__ch-l">{{ ch.label }}</span>
+        </button>
+      </nav>
 
       <header class="ep__head">
         <span class="ep__tag">{{ video.seriesLabel }} · {{ String(epNumber).padStart(2, '0') }} · {{ video.tracks.en.duration }}{{ video.tracks.hi ? ' · EN / हिन्दी' : ' · EN' }}</span>
@@ -80,6 +120,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
             :key="item.slug"
             :to="`/elevate/${item.slug}`"
             class="ep__row"
+            @click="playPress('page')"
           >
             <img :src="item.poster" :alt="item.title" width="128" height="72" loading="lazy" />
             <div class="ep__row-info">
@@ -107,7 +148,7 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   max-width: 960px;
   margin: 0 auto;
   display: grid;
-  gap: 22px;
+  gap: 20px;
 }
 .ep__top {
   display: flex;
@@ -119,8 +160,8 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
-  padding: 0 16px 0 12px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: transparent;
@@ -138,8 +179,8 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding: 0 20px;
   border-radius: 999px;
   border: 1px solid var(--accent);
   background: var(--accent);
@@ -150,6 +191,36 @@ onBeforeUnmount(() => clearTimeout(shareTimer))
 }
 .ep__share :deep(.ps-icon) { width: 15px; height: 15px; }
 .ep__share:hover { opacity: 0.88; }
+
+.ep__chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ep__ch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 13px/1 var(--font-ui);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.ep__ch:hover { border-color: var(--ink); color: var(--ink); }
+.ep__ch.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.ep__ch-t {
+  font: 500 11px/1 var(--font-mono);
+  opacity: 0.72;
+}
 
 .ep__head { display: grid; gap: 10px; }
 .ep__tag {

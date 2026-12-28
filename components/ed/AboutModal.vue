@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 9240;
-  background: var(--backdrop);
+  background: color-mix(in srgb, var(--paper) 52%, transparent);
   display: grid;
   place-items: center;
   padding: 16px;

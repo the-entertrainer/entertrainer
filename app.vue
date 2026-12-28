@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useThemeStore } from '~/stores/theme'
 import { getSocialImage, getSocialPreview, SITE_URL } from '~/content/social-previews'
 
 const r = useRoute()
-const theme = useThemeStore()
-const siteSettings = useSiteSettings()
 
 const PRELOADER_DONE_KEY = 'entertrainer.preloader-done'
 function shouldRunPreloader(path: string) {
@@ -55,58 +52,36 @@ useHead({
 })
 
 onMounted(() => {
-  theme.init()
-  siteSettings.hydrate()
   if (showPreloader.value && !shouldRunPreloader(r.path)) showPreloader.value = false
 })
-onBeforeUnmount(() => theme.dispose())
 </script>
 
 <template>
   <div id="app-root">
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
-    <EdSettingsPanel />
-    <div class="dp-site">
-      <EdMasthead />
-      <main id="main" tabindex="-1">
-        <NuxtPage />
-      </main>
-      <EdFooter v-if="r.path !== '/'" />
-    </div>
-    <EdIndexPalette />
+    <!-- One living scene for the whole site; pages open inside it. -->
+    <EdSnakeSpaceScene :veiled="r.path !== '/' || aboutOpen" @open-about="aboutOpen = true" />
+    <main id="main" tabindex="-1">
+      <NuxtPage />
+    </main>
     <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 
 <style>
 :root {
-  --ts-gut: clamp(20px, 5.55vw, 80px);
-  --ts-wrap: min(calc(100% - 2 * var(--ts-gut)), 1280px);
-  --ts-nav-h: 64px;
   --ts-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ts-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (max-width: 760px) {
-  :root {
-    --ts-gut: 18px;
-    --ts-nav-h: 58px;
-  }
-}
 
 html.pl-skip .preloader { display: none !important; }
+html, body { overflow: hidden; }
 
 #app-root {
-  min-height: 100svh;
-  background: var(--paper);
+  position: fixed;
+  inset: 0;
   color: var(--ink);
-  display: flex;
-  flex-direction: column;
 }
-#main {
-  flex: 1;
-}
-.ts-wrap {
-  width: var(--ts-wrap);
-  margin-inline: auto;
-}
+/* Pages float above the scene; the empty home page lets touches through. */
+#main { position: relative; z-index: 1; }
 </style>

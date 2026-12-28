@@ -6,28 +6,12 @@ import { playPress } from '~/utils/pressSound'
 import { haptic } from '~/utils/haptic'
 import { createViper, VIPER_REACH, type Viper } from '~/utils/viperModel'
 
-export type SpaceFilter = 'all' | 'mind-glitch' | 'shorts' | 'pages'
-
-export interface SpaceFrontInfo {
-  index: number
-  total: number
-  title: string
-  meta: string
-  kind: 'video' | 'page'
-  to?: string
-  action?: 'about' | 'search' | 'settings'
-}
-
 const props = withDefaults(defineProps<{
-  filter?: SpaceFilter
-}>(), { filter: 'all' })
+  /** Something is open in front: the cards draw back and input rests. */
+  veiled?: boolean
+}>(), { veiled: false })
 
-const emit = defineEmits<{
-  openAbout: []
-  openSearch: []
-  openSettings: []
-  frontChange: [info: SpaceFrontInfo | null]
-}>()
+const emit = defineEmits<{ openAbout: [] }>()
 
 const theme = useThemeStore()
 const router = useRouter()
@@ -36,7 +20,6 @@ type SpaceItem =
   | {
       kind: 'video'
       id: string
-      group: 'mind-glitch' | 'shorts'
       title: string
       dek: string
       meta: string
@@ -45,21 +28,17 @@ type SpaceItem =
       to: string
     }
   | {
-      kind: 'page'
+      kind: 'about'
       id: string
-      group: 'pages'
       title: string
       dek: string
       meta: string
-      icon: 'search' | 'settings' | 'info'
-      action: 'about' | 'search' | 'settings'
     }
 
-const allItems: SpaceItem[] = [
+const items: SpaceItem[] = [
   ...ELEVATE_VIDEOS.map((v: ElevateVideo): SpaceItem => ({
     kind: 'video',
     id: v.slug,
-    group: v.series,
     title: v.title,
     dek: v.dek,
     meta: `${v.tracks.en.duration}${v.tracks.hi ? ' · EN/HI' : ''}`,
@@ -68,41 +47,13 @@ const allItems: SpaceItem[] = [
     to: `/elevate/${v.slug}`
   })),
   {
-    kind: 'page',
-    id: 'page-about',
-    group: 'pages',
-    title: 'About',
+    kind: 'about',
+    id: 'about',
+    title: 'About me',
     dek: 'I make ideas stick. Meet the person behind the films.',
-    meta: 'Naveen Jose',
-    icon: 'info',
-    action: 'about'
-  },
-  {
-    kind: 'page',
-    id: 'page-search',
-    group: 'pages',
-    title: 'Search',
-    dek: 'Jump directly to any film, chapter, or language edition.',
-    meta: 'Ctrl K',
-    icon: 'search',
-    action: 'search'
-  },
-  {
-    kind: 'page',
-    id: 'page-settings',
-    group: 'pages',
-    title: 'Settings',
-    dek: 'Tune motion intensity, monochrome theme, and tactile press sound.',
-    meta: 'Motion',
-    icon: 'settings',
-    action: 'settings'
+    meta: 'Naveen Jose'
   }
 ]
-
-const visibleItems = computed(() => {
-  if (props.filter === 'all') return allItems
-  return allItems.filter((it) => it.group === props.filter)
-})
 
 const QUOTES = [
   'Lead me from the unreal to the real, from darkness to light.',
@@ -134,7 +85,7 @@ const quoteIdx = ref(0)
 
 const caption = computed(() => {
   const id = hoveredId.value ?? focusedId.value
-  return visibleItems.value.find((it) => it.id === id)?.dek ?? QUOTES[quoteIdx.value]!
+  return items.find((it) => it.id === id)?.dek ?? QUOTES[quoteIdx.value]!
 })
 
 interface Panel {
@@ -174,12 +125,16 @@ let preview: { video: HTMLVideoElement; mesh: THREE_NS.Mesh; texture: THREE_NS.V
 let previewTimer: ReturnType<typeof setTimeout> | undefined
 /** The ring the cards ride, in screen-plane units at the snake's depth. */
 const orbit = { rx: 3, ry: 1.5, cy: 0, card: 1.2 }
+/** The snake's resting scale, and the visible world size at its depth. */
+const home = { scale: 1, w: 8, h: 4.55 }
 const RING_DEPTH = 1.7
 /** Spreads the cards near the front and gathers them at the back. */
 const WARP = 0.22
 const CARD_RATIO = CARD_H / CARD_W
 
 let angle = 0
+/** 0 on the home view, 1 once something is open in front. */
+let away = 0
 let spin = 0
 let goal: number | null = null
 let raf = 0
@@ -257,7 +212,7 @@ function drawCard(p: Panel) {
     x.fillStyle = soft
     x.font = '500 30px "IBM Plex Mono", monospace'
     x.fillText(p.item.meta, 24, 434)
-  } else if (p.item.action === 'about') {
+  } else {
     x.save()
     x.beginPath()
     x.roundRect(16, 16, 592, 333, 14)
@@ -269,41 +224,10 @@ function drawCard(p: Panel) {
     x.textAlign = 'left'
     x.fillStyle = ink
     x.font = '600 42px Archivo, sans-serif'
-    x.fillText('About me', 24, 396)
+    x.fillText(p.item.title, 24, 396)
     x.fillStyle = soft
     x.font = '500 30px "IBM Plex Mono", monospace'
-    x.fillText('Naveen Jose', 24, 434)
-  } else {
-    x.textAlign = 'center'
-    x.strokeStyle = ink
-    x.lineWidth = 8
-    x.lineCap = 'round'
-    x.beginPath()
-    if (p.item.icon === 'search') {
-      x.arc(308, 148, 52, 0, Math.PI * 2)
-      x.moveTo(346, 186)
-      x.lineTo(388, 228)
-    } else if (p.item.icon === 'settings') {
-      for (const [y, knob] of [[112, 360], [164, 280], [216, 344]] as const) {
-        x.moveTo(240, y)
-        x.lineTo(400, y)
-        x.moveTo(knob, y - 18)
-        x.lineTo(knob, y + 18)
-      }
-    } else {
-      x.arc(320, 164, 72, 0, Math.PI * 2)
-      x.moveTo(320, 156)
-      x.lineTo(320, 202)
-      x.moveTo(320, 124)
-      x.lineTo(320, 126)
-    }
-    x.stroke()
-    x.fillStyle = ink
-    x.font = '600 56px Archivo, sans-serif'
-    x.fillText(p.item.title, 320, 338)
-    x.fillStyle = soft
-    x.font = '500 30px "IBM Plex Mono", monospace'
-    x.fillText(p.item.meta, 320, 396)
+    x.fillText(p.item.meta, 24, 434)
   }
   p.texture.needsUpdate = true
 }
@@ -318,8 +242,8 @@ function makePanel(item: SpaceItem): Panel {
   const material = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, toneMapped: false, side: THREE.DoubleSide })
   const mesh = new THREE.Mesh(panelGeo, material)
   const panel: Panel = { item, mesh, canvas, texture, poster: null, lift: 0 }
-  const art = item.kind === 'video' ? item.poster : item.action === 'about' ? '/brand/naveen-jose.webp' : null
-  if (art) {
+  const art = item.kind === 'video' ? item.poster : '/brand/naveen-jose.webp'
+  {
     const img = new Image()
     img.onload = () => { drawCard(panel); requestFrame() }
     img.src = art
@@ -467,7 +391,7 @@ function onRing(a: number) {
  * fits wholly inside it. Solved per screen shape and card count.
  */
 function fitRing(viewW: number, viewH: number) {
-  const n = panels.length || allItems.length
+  const n = panels.length || items.length
   const step = (Math.PI * 2) / n
   const tall = viewW < viewH
   const smallest = Math.min(viewW, viewH) * (tall ? 0.29 : 0.2)
@@ -499,49 +423,31 @@ function fitRing(viewW: number, viewH: number) {
     if (clear && room >= smallest) break
   }
   // VIPER_REACH already allows for the near coils and the slow sway.
-  viper?.group.scale.setScalar(room / VIPER_REACH)
-  viper?.group.position.set(0, orbit.cy, 0)
+  Object.assign(home, { scale: room / VIPER_REACH, w: viewW, h: viewH })
 }
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
 function place(dt: number) {
   const n = panels.length || 1
-  let front = 0
-  let best = -Infinity
   const lens = camera.position.z
+  const target = props.veiled ? 1 : 0
+  away = reduced.value ? target : away + (target - away) * Math.min(1, dt * 3.5)
+  // The ring opens out past the edges and the cards fall back into the distance.
+  const spread = 1 + away * 0.95
   panels.forEach((p, i) => {
     const a = wrapAngle(angle + (i / n) * Math.PI * 2)
-    if (Math.cos(a) > best) { best = Math.cos(a); front = i }
     const active = p.item.id === hoveredId.value || p.item.id === focusedId.value
     const want = active ? 1 : 0
     p.lift = reduced.value ? want : p.lift + (want - p.lift) * Math.min(1, dt * 9)
     const at = onRing(a)
-    const z = Math.cos(at.b) * RING_DEPTH + p.lift * 0.3
+    const z = Math.cos(at.b) * RING_DEPTH + p.lift * 0.3 - away * 2.4
     // Placed by where it should appear: depth changes the light, not the spacing.
     const k = (lens - z) / lens
-    p.mesh.position.set(at.x * k, at.y * k, z)
+    p.mesh.position.set(at.x * spread * k, (orbit.cy + (at.y - orbit.cy) * spread) * k, z)
     p.mesh.scale.setScalar(at.size * k * (1 + p.lift * 0.06))
     // Each card leans with the ring, as if it were wrapped around the coil.
     p.mesh.rotation.set(0, -Math.sin(at.b) * 0.42 * (1 - p.lift), 0)
-  })
-  emitFront(front)
-}
-
-function emitFront(index: number) {
-  const item = panels[index]?.item
-  if (!item) return
-  const key = `${item.id}:${panels.length}`
-  if (key === lastFront) return
-  lastFront = key
-  emit('frontChange', {
-    index,
-    total: panels.length,
-    title: item.title,
-    meta: item.meta,
-    kind: item.kind,
-    to: item.kind === 'video' ? item.to : undefined,
-    action: item.kind === 'page' ? item.action : undefined
   })
 }
 
@@ -561,6 +467,11 @@ function draw(dt: number) {
     Math.sin(drift * 0.057) * 0.05 * amp
   )
   place(dt)
+  // With something open in front, the snake slides out from behind it and
+  // keeps watch from a lower corner.
+  const tall = home.w < home.h
+  viper.group.position.set((tall ? 0 : home.w * 0.34) * away, orbit.cy + (-home.h * (tall ? 0.33 : 0.25) - orbit.cy) * away, 0)
+  viper.group.scale.setScalar(home.scale * (1 - away * (tall ? 0.05 : 0.1)))
   moveStars(dt)
   renderer.render(scene, camera)
 }
@@ -584,12 +495,12 @@ function frame(now: number) {
     } else {
       angle += spin
       spin *= Math.pow(0.04, dt)
-      if (!still && !hoveredId.value && !focusedId.value) angle += dt * (calm.value ? 0.025 : 0.07)
+      if (!still && !props.veiled && !hoveredId.value && !focusedId.value) angle += dt * (calm.value ? 0.025 : 0.07)
     }
   }
   draw(dt)
   // Under reduced motion or pause, frames are only drawn on demand.
-  if (!still || goal !== null || Math.abs(spin) > 0.0002 || pointerDown) requestFrame()
+  if (!still || Math.abs(away - (props.veiled ? 1 : 0)) > 0.002 || goal !== null || Math.abs(spin) > 0.0002 || pointerDown) requestFrame()
 }
 
 function requestFrame() {
@@ -672,7 +583,7 @@ function onPointerLeave() {
 }
 
 function onWheel(e: WheelEvent) {
-  if (!ready.value || e.ctrlKey) return
+  if (!ready.value || props.veiled || e.ctrlKey) return
   e.preventDefault()
   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
   goal = null
@@ -709,6 +620,7 @@ function step(dir: number) {
 }
 
 function onKeydown(e: KeyboardEvent) {
+  if (props.veiled) return
   if (document.querySelector('[data-overlay-open="true"]')) return
   const tag = (document.activeElement?.tagName || '').toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return
@@ -730,9 +642,7 @@ function activate(item: SpaceItem) {
   stopPreview()
   hoveredId.value = null
   if (item.kind === 'video') void router.push(item.to)
-  else if (item.action === 'about') emit('openAbout')
-  else if (item.action === 'search') emit('openSearch')
-  else emit('openSettings')
+  else emit('openAbout')
 }
 
 /* ── Scene ────────────────────────────────────────────────────── */
@@ -744,12 +654,11 @@ function buildPanels() {
     p.mesh.material.dispose()
     p.texture.dispose()
   }
-  panels = visibleItems.value.map(makePanel)
+  panels = items.map(makePanel)
   for (const p of panels) scene.add(p.mesh)
   angle = 0
   spin = 0
   goal = null
-  lastFront = ''
   hoveredId.value = null
   resize()
 }
@@ -799,7 +708,14 @@ async function initScene() {
   resize()
 }
 
-watch(() => props.filter, () => { if (ready.value) buildPanels() })
+watch(() => props.veiled, () => {
+  stopPreview()
+  hoveredId.value = null
+  focusedId.value = null
+  overPanel.value = false
+  last = performance.now()
+  requestFrame()
+})
 
 onMounted(() => {
   readMotionPrefs()
@@ -824,7 +740,6 @@ onMounted(() => {
   initScene().catch((err) => {
     console.warn('3D studio unavailable', err)
     failed.value = true
-    emit('frontChange', null)
   })
 })
 
@@ -841,7 +756,8 @@ onBeforeUnmount(() => {
   <div
     ref="stageEl"
     class="studio"
-    :class="{ 'is-dragging': dragging, 'is-over': overPanel }"
+    :class="{ 'is-dragging': dragging, 'is-over': overPanel, 'is-veiled': veiled }"
+    :inert="veiled || undefined"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -859,17 +775,20 @@ onBeforeUnmount(() => {
     <p v-if="!ready && !failed" class="studio__loading" role="status">Settling in</p>
 
     <!-- Keyboard and screen reader path to every flying panel. -->
-    <ul v-if="!failed" class="dp-sr" aria-label="Films and pages">
-      <li v-for="item in visibleItems" :key="item.id">
-        <button type="button" @focus="onItemFocus(item.id)" @blur="onItemBlur" @click="activate(item)">
-          {{ item.kind === 'video' ? `Watch ${item.title}, ${item.meta}` : `Open ${item.title}` }}
+    <ul v-if="!failed" class="dp-sr" aria-label="Films">
+      <li v-for="item in items" :key="item.id">
+        <NuxtLink v-if="item.kind === 'video'" :to="item.to" @focus="onItemFocus(item.id)" @blur="onItemBlur">
+          Watch {{ item.title }}, {{ item.meta }}
+        </NuxtLink>
+        <button v-else type="button" @focus="onItemFocus(item.id)" @blur="onItemBlur" @click="activate(item)">
+          About me
         </button>
       </li>
     </ul>
 
     <!-- Plain grid when WebGL cannot start. -->
     <ul v-else class="studio__grid">
-      <li v-for="item in visibleItems" :key="item.id">
+      <li v-for="item in items" :key="item.id">
         <button type="button" class="studio__card" @click="activate(item)">
           <img v-if="item.kind === 'video'" :src="item.poster" alt="" width="320" height="180" loading="lazy" />
           <span>{{ item.title }}</span>
@@ -894,6 +813,9 @@ onBeforeUnmount(() => {
   user-select: none;
 }
 .studio.is-over { cursor: pointer; }
+.studio.is-veiled { cursor: default; }
+.studio.is-veiled .studio__caption,
+.studio.is-veiled .studio__grid { visibility: hidden; }
 .studio.is-dragging { cursor: grabbing; }
 
 .studio__canvas {
@@ -947,6 +869,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .studio__pause:hover { border-color: var(--ink); }
+.studio__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .studio__pause :deep(.ps-icon) { width: 15px; height: 15px; }
 
 .studio__grid {
@@ -958,7 +881,7 @@ onBeforeUnmount(() => {
   align-content: start;
   gap: 12px;
   margin: 0;
-  padding: 72px 18px 18px;
+  padding: 72px 18px max(18px, env(safe-area-inset-bottom, 0px));
   list-style: none;
   cursor: default;
   touch-action: pan-y;

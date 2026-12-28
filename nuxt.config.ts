@@ -5,13 +5,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/fonts.css', '~/assets/css/main.css', '~/assets/css/brand.css'],
   app: {
     head: {
-      htmlAttrs: { lang: 'en' },
+      htmlAttrs: { lang: 'en', 'data-theme': 'light' },
       title: 'Entertrainer',
       script: [
-        {
-          // Default to the cream illustrated theme; respect the session override.
-          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='light';})();`
-        },
         {
           // Before first paint: skip the preloader for returning visitors in this tab and apply Settings.
           innerHTML: `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('entertrainer.preloader-done')==='1')h.classList.add('pl-skip')}catch(e){}try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`

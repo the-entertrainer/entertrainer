@@ -4,7 +4,7 @@ import { useThemeStore } from '~/stores/theme'
 import { ELEVATE_VIDEOS, type ElevateVideo } from '~/content/elevate-videos'
 import { playPress } from '~/utils/pressSound'
 import { haptic } from '~/utils/haptic'
-import { createViper, type Viper } from '~/utils/viperModel'
+import { createViper, VIPER_REACH, type Viper } from '~/utils/viperModel'
 
 export type SpaceFilter = 'all' | 'mind-glitch' | 'shorts' | 'pages'
 
@@ -172,7 +172,12 @@ const FLECK: Record<string, [number, number, number]> = {
 const starData = new Float32Array(STAR_COUNT * 4)
 let preview: { video: HTMLVideoElement; mesh: THREE_NS.Mesh; texture: THREE_NS.VideoTexture; id: string } | null = null
 let previewTimer: ReturnType<typeof setTimeout> | undefined
-const orbit = { rx: 3, ry: 1.3, rz: 1.5, card: 1.2 }
+/** The ring the cards ride, in screen-plane units at the snake's depth. */
+const orbit = { rx: 3, ry: 1.5, cy: 0, card: 1.2 }
+const RING_DEPTH = 1.7
+/** Spreads the cards near the front and gathers them at the back. */
+const WARP = 0.22
+const CARD_RATIO = CARD_H / CARD_W
 
 let angle = 0
 let spin = 0
@@ -396,7 +401,7 @@ function moveStars(dt: number) {
   const light = theme.theme === 'light'
   const moving = !reduced.value && !paused.value
   // Spinning the cards throws the studio into a faster jump.
-  const speed = moving ? (calm.value ? 1.2 : 4) + Math.min(14, Math.abs(spin) * 260) : 0
+  const speed = moving ? (calm.value ? 0.6 : 1.4) + Math.min(14, Math.abs(spin) * 260) : 0
   for (let i = 0; i < STAR_COUNT; i++) {
     const k = i * 4
     let z = starData[k + 2]! + speed * starData[k + 3]! * dt
@@ -438,15 +443,64 @@ function resize() {
   camera.aspect = aspect
   camera.position.set(0, 0, viewH / 2 / Math.tan((camera.fov * Math.PI) / 360))
   const fog = scene.fog as THREE_NS.Fog
-  fog.near = camera.position.z + 0.4
-  fog.far = camera.position.z + 8
+  fog.near = camera.position.z + 0.3
+  fog.far = camera.position.z + 7
   camera.updateProjectionMatrix()
-  orbit.card = tall ? Math.min(1.3, viewW * 0.36) : Math.min(1.22, viewW * 0.17)
-  orbit.rx = tall ? viewW * 0.43 : Math.min(3.55, viewW / 2 - orbit.card * 0.72)
-  orbit.ry = tall ? Math.min(2.35, viewH / 2 / 1.18 - orbit.card * 0.42) : Math.min(1.38, viewH / 2 / 1.3 - orbit.card * 0.45)
-  orbit.rz = tall ? 1.25 : 1.55
-  viper?.layout(viewW / 2, viewH / 2)
+  fitRing(viewW, viewH)
   requestFrame()
+}
+
+/** Where card `a` (radians from the front) sits on screen, and how large. */
+function onRing(a: number) {
+  const b = a + WARP * Math.sin(a)
+  const u = (1 + Math.cos(b)) / 2
+  return {
+    b,
+    x: orbit.rx * Math.sin(b),
+    y: orbit.cy - orbit.ry * Math.cos(b),
+    size: orbit.card * (0.6 + 0.4 * u * u)
+  }
+}
+
+/**
+ * Sizes the ring so that, at every turn, no card touches another and the snake
+ * fits wholly inside it. Solved per screen shape and card count.
+ */
+function fitRing(viewW: number, viewH: number) {
+  const n = panels.length || allItems.length
+  const step = (Math.PI * 2) / n
+  const tall = viewW < viewH
+  const smallest = Math.min(viewW, viewH) * (tall ? 0.29 : 0.2)
+  orbit.cy = -viewH * 0.04
+  let card = Math.min(1.15, viewW * (tall ? 0.36 : 0.18))
+  let room = 0
+  for (; card > 0.3; card -= 0.02) {
+    orbit.card = card
+    // On a phone the side cards slip partly off screen, to leave the snake room.
+    orbit.rx = tall ? viewW * 0.52 : Math.min(viewH * 0.82, viewW / 2 - card * 0.45)
+    orbit.ry = viewH / 2 - card * CARD_RATIO * 0.5 - viewH * 0.05
+    let clear = true
+    room = Infinity
+    for (let turn = 0; turn < 24 && clear; turn++) {
+      const at = Array.from({ length: n }, (_, i) => onRing(wrapAngle((turn / 24 + i) * step)))
+      for (let i = 0; i < n; i++) {
+        const p = at[i]!
+        // Distance from the ring centre to the nearest point of this card.
+        const dx = Math.max(0, Math.abs(p.x) - p.size / 2)
+        const dy = Math.max(0, Math.abs(p.y - orbit.cy) - (p.size * CARD_RATIO) / 2)
+        room = Math.min(room, Math.hypot(dx, dy))
+        for (let j = i + 1; j < n; j++) {
+          const q = at[j]!
+          const reach = (p.size + q.size) / 2 + 0.03
+          if (Math.abs(p.x - q.x) < reach && Math.abs(p.y - q.y) < reach * CARD_RATIO) clear = false
+        }
+      }
+    }
+    if (clear && room >= smallest) break
+  }
+  // VIPER_REACH already allows for the near coils and the slow sway.
+  viper?.group.scale.setScalar(room / VIPER_REACH)
+  viper?.group.position.set(0, orbit.cy, 0)
 }
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -455,42 +509,21 @@ function place(dt: number) {
   const n = panels.length || 1
   let front = 0
   let best = -Infinity
+  const lens = camera.position.z
   panels.forEach((p, i) => {
-    const a = angle + (i / n) * Math.PI * 2
-    const cos = Math.cos(a)
-    const sin = Math.sin(a)
-    if (cos > best) { best = cos; front = i }
+    const a = wrapAngle(angle + (i / n) * Math.PI * 2)
+    if (Math.cos(a) > best) { best = Math.cos(a); front = i }
     const active = p.item.id === hoveredId.value || p.item.id === focusedId.value
     const want = active ? 1 : 0
     p.lift = reduced.value ? want : p.lift + (want - p.lift) * Math.min(1, dt * 9)
-    // Each card has its own altitude and wander; only the one arriving at the
-    // front settles into the reading spot below the snake.
-    const t = reduced.value ? 0 : clock
-    const lane = ((i * 0.618034) % 1) * 2 - 1
-    const dock = Math.min(1, Math.max(0, (cos - 0.35) / 0.6))
-    const settle = dock * dock * (3 - 2 * dock)
-    const drift = 1 - settle * 0.85
-    const reach = 1 + Math.sin(i * 2.4) * 0.1 * (1 - settle)
-    const x = sin * orbit.rx * reach * (cos < 0 ? 1 - cos * 0.22 : 1) + Math.sin(t * 0.37 + i * 2.1) * 0.16 * drift
-    const high = lane * orbit.ry * 1.12
-    const y = high + (-orbit.ry - high) * settle + Math.sin(t * 0.53 + i * 1.7) * 0.17 * drift
-    // The far side falls away much deeper than the near side comes forward.
-    const z = cos * orbit.rz * (cos < 0 ? 2.3 : 1) + Math.sin(t * 0.29 + i * 3.3) * 0.45 * drift
-    // The arriving card comes a step forward so no neighbour can cover it.
-    const near = z + p.lift * 0.3
-    // Only the card that has arrived steps forward, not its neighbours.
-    const arrived = Math.max(0, (cos - 0.9) / 0.1)
-    const forward = near + arrived * (camera.aspect < 1 ? 0.55 : 0.25)
-    // Scale toward the lens so the card keeps its place on screen.
-    const keep = (camera.position.z - forward) / (camera.position.z - near)
-    p.mesh.position.set(x * keep, y * keep, forward)
-    const free = (1 - p.lift) * drift
-    p.mesh.rotation.set(
-      (lane * 0.22 + Math.sin(t * 0.41 + i) * 0.12) * free,
-      -sin * 0.6 * (1 - p.lift) + Math.sin(t * 0.33 + i * 1.3) * 0.16 * free,
-      (-sin * 0.07 + Math.sin(t * 0.27 + i * 2.7) * 0.1) * free
-    )
-    p.mesh.scale.setScalar(orbit.card * (1 + p.lift * 0.12))
+    const at = onRing(a)
+    const z = Math.cos(at.b) * RING_DEPTH + p.lift * 0.3
+    // Placed by where it should appear: depth changes the light, not the spacing.
+    const k = (lens - z) / lens
+    p.mesh.position.set(at.x * k, at.y * k, z)
+    p.mesh.scale.setScalar(at.size * k * (1 + p.lift * 0.06))
+    // Each card leans with the ring, as if it were wrapped around the coil.
+    p.mesh.rotation.set(0, -Math.sin(at.b) * 0.42 * (1 - p.lift), 0)
   })
   emitFront(front)
 }
@@ -520,8 +553,13 @@ function draw(dt: number) {
   const since = clock - stirAt
   const stir = reduced.value || since < 0 || since > 2.4 ? 0 : Math.sin((since / 2.4) * Math.PI) ** 2
   viper.update(clock, paused.value ? 0 : dt, calm.value ? 0.5 : 1, amp, stir)
-  // A light parallax only: the route already spans the whole screen.
-  viper.group.rotation.set(-lookY * 0.035 * amp, lookX * 0.05 * amp, 0)
+  // A slow sway shows the coil from either side, like something breathing in water.
+  const drift = reduced.value ? 0 : clock
+  viper.group.rotation.set(
+    (Math.sin(drift * 0.11) * 0.16 - lookY * 0.06) * amp,
+    (Math.sin(drift * 0.083) * 0.34 + lookX * 0.1) * amp,
+    Math.sin(drift * 0.057) * 0.05 * amp
+  )
   place(dt)
   moveStars(dt)
   renderer.render(scene, camera)
@@ -546,7 +584,7 @@ function frame(now: number) {
     } else {
       angle += spin
       spin *= Math.pow(0.04, dt)
-      if (!still && !hoveredId.value && !focusedId.value) angle += dt * (calm.value ? 0.035 : 0.1)
+      if (!still && !hoveredId.value && !focusedId.value) angle += dt * (calm.value ? 0.025 : 0.07)
     }
   }
   draw(dt)
@@ -713,8 +751,7 @@ function buildPanels() {
   goal = null
   lastFront = ''
   hoveredId.value = null
-  place(1)
-  requestFrame()
+  resize()
 }
 
 async function initScene() {
@@ -722,6 +759,7 @@ async function initScene() {
   if (disposed || !canvasEl.value) return
   renderer = new THREE.WebGLRenderer({ canvas: canvasEl.value, alpha: true, antialias: true })
   renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60)
   // Distance is drawn as fading into the paper, not as shadow.
@@ -732,7 +770,7 @@ async function initScene() {
   scene.add(stars)
   cleanup.push(() => { stars.geometry.dispose(); stars.material.dispose() })
 
-  viper = createViper(THREE)
+  viper = createViper(THREE, renderer)
   scene.add(viper.group)
   panelGeo = new THREE.PlaneGeometry(1, CARD_H / CARD_W)
 

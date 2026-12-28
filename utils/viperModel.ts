@@ -15,6 +15,13 @@ export interface Viper {
   /** Distance along the ray to the body, or Infinity. */
   hit: (ray: THREE_NS.Ray) => number
   setTheme: (light: boolean) => void
+  /** Swap the looping route for an open one of your own. Returns its length. */
+  follow: (curve: THREE_NS.Curve<THREE_NS.Vector3>) => number
+  /** Put the head at `dist` along the followed route. */
+  ride: (dist: number, t: number, amp: number) => void
+  /** The `e` resting coil, tail to head, for building routes that start there. */
+  coil: () => THREE_NS.Vector3[]
+  length: number
   /** t and dt in seconds, pace of travel, amp 0..1 motion strength, stir 0..1 */
   update: (t: number, dt: number, pace: number, amp: number, stir: number) => void
   dispose: () => void
@@ -290,7 +297,7 @@ export function createViper(THREE: Three, renderer: THREE_NS.WebGLRenderer): Vip
 
   /* ── The winding route ─────────────────────────────────────── */
 
-  const SAMPLES = 2048
+  const SAMPLES = 4096
   const data = new Float32Array(SAMPLES * 3 * 4)
   const pathTex = new THREE.DataTexture(data, SAMPLES, 3, THREE.RGBAFormat, THREE.FloatType)
   const UP = new THREE.Vector3(0, 0, 1)
@@ -382,8 +389,12 @@ export function createViper(THREE: Three, renderer: THREE_NS.WebGLRenderer): Vip
           vec3 pathRow(float s, int row) {
             float x = fract(s) * ${SAMPLES}.0;
             int i = int(x);
-            return mix(texelFetch(uPath, ivec2(i, row), 0).xyz,
-              texelFetch(uPath, ivec2((i + 1) % ${SAMPLES}, row), 0).xyz, fract(x));
+            float f = fract(x);
+            vec3 a = texelFetch(uPath, ivec2((i + ${SAMPLES} - 1) % ${SAMPLES}, row), 0).xyz;
+            vec3 b = texelFetch(uPath, ivec2(i, row), 0).xyz;
+            vec3 c = texelFetch(uPath, ivec2((i + 1) % ${SAMPLES}, row), 0).xyz;
+            vec3 d = texelFetch(uPath, ivec2((i + 2) % ${SAMPLES}, row), 0).xyz;
+            return b + 0.5 * f * (c - a + f * (2.0 * a - 5.0 * b + 4.0 * c - d + f * (3.0 * (b - c) + d - a)));
           }`)
         .replace('#include <beginnormal_vertex>', `
           float aU = clamp(-position.z / uLength, 0.0, 1.0);
@@ -489,6 +500,38 @@ export function createViper(THREE: Three, renderer: THREE_NS.WebGLRenderer): Vip
         if (ray.distanceSqToPoint(probe) < reach * reach) best = Math.min(best, ray.origin.distanceTo(probe))
       }
       return best
+    },
+    length: LENGTH,
+    coil: () => brand.getSpacedPoints(90),
+    follow(curve) {
+      const points = curve.getSpacedPoints(SAMPLES - 1)
+      loop = curve.getLength()
+      // Carry the back of the snake along the route without ever flipping it.
+      const up = new THREE.Vector3(0, 0, 1)
+      const sky = new THREE.Vector3(0, 1, 0)
+      for (let i = 0; i < SAMPLES; i++) {
+        const t = points[Math.min(SAMPLES - 1, i + 1)]!.clone().sub(points[Math.max(0, i - 1)]!).normalize()
+        const d = (i / (SAMPLES - 1)) * loop
+        up.lerp(sky, smooth(LENGTH, LENGTH + 8, d) * 0.06)
+        up.addScaledVector(t, -up.dot(t)).normalize()
+        const side = new THREE.Vector3().crossVectors(t, up).normalize()
+        const p = points[i]!
+        data.set([p.x, p.y, p.z, 1], i * 4)
+        data.set([side.x, side.y, side.z, 0], (SAMPLES + i) * 4)
+        data.set([up.x, up.y, up.z, 0], (SAMPLES * 2 + i) * 4)
+      }
+      pathTex.needsUpdate = true
+      uniforms.uBody.value = LENGTH / loop
+      return loop
+    },
+    ride(dist, t, amp) {
+      travelled = Math.min(loop - 0.05, Math.max(LENGTH + (loop / SAMPLES) * 3, dist))
+      uniforms.uHead.value = travelled / loop
+      uniforms.uTime.value = t
+      uniforms.uAmp.value = amp
+      uniforms.uStir.value = 0
+      const climb = (t + 9) % 14
+      uniforms.uRise.value = amp > 0 && climb < 6 ? -0.15 + (climb / 6) * 1.3 : -1
     },
     setTheme(light) {
       skin.envMap = light ? day.texture : night.texture

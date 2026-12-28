@@ -18,6 +18,7 @@ function shouldRunPreloader(path: string) {
 
 const aboutOpen = useState<boolean>('dp-about-open', () => false)
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
+
 function onPreloaderComplete() {
   showPreloader.value = false
   if (!import.meta.client) return
@@ -60,7 +61,7 @@ onMounted(() => {
   <div id="app-root">
     <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
     <!-- One living scene for the whole site; pages open inside it. -->
-    <EdSnakeSpaceScene :veiled="r.path !== '/' || aboutOpen" @open-about="aboutOpen = true" />
+    <EdSnakeSpaceScene v-if="r.path !== '/journey'" :veiled="r.path !== '/' || aboutOpen" @open-about="aboutOpen = true" />
     <main id="main" tabindex="-1">
       <NuxtPage />
     </main>

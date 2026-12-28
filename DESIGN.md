@@ -1,53 +1,54 @@
 # Entertrainer Brand Guide
 
-One immersive site, one story, told with as little as possible.
+One serpent, too large to see whole. The site is what you see as you travel along it.
 
-## The story
-Kundalini, the serpent, sleeps in three and a half coils at the foot of a pillar. You wake it and climb together. There are eight centres, root to crown, and one film at each. Past the crown it is first light, and the serpent closes into a circle around Naveen's portrait.
+## The idea
+You are in the hollow of the serpent's coils. Its body fills the screen, slides, breathes and lifts its scales under your hand. Eight films hang beside it, and each one is truly mirrored in the scales around it. The journey ends at the eye: the pupil opens and Naveen's portrait looks out.
 
-The timeless being is only ever hinted at. Never draw a human body, organs or bones. The pillar is 33 stones in the measure of a spine (4, 5, 5, 12, 7) on its four natural curves (`utils/pillar.ts`).
+- Never show the whole snake. Parts only.
+- The steel has no colour of its own. Colour comes from the films, the portrait and the amber eye.
+- Light falls dark where the words sit. Never put words on bright scales.
 
-## Restraint
-- One subject, one colour of air, one light. If something can go, it goes.
-- The serpent has one side of the screen to itself and the film the other.
-- One ring of light opens at the centre you have reached (chakra means wheel). Lamps between the stones light once the serpent has passed.
-- Films are muted to the mist until you point at them. Touch screens keep some colour.
-- Words: a title and a play button. The description lives on the film page.
+## The body (`utils/colossus.ts`)
+- Every scale is its own domed plate: 27 staggered rows, one row of wide belly plates, free edges to the tail, each lying over the next. Dark saddles run down the back.
+- The studio it mirrors is drawn in the shader: bright sky, hard horizon, dark floor, a few softboxes. That contrast is what reads as polished metal.
+- The scales part around the eye, and the body closes into a snout beyond it.
+- Phones get lighter geometry and the same shading. Slow devices lose sharpness before smoothness.
+
+## Motion
+- Next or previous: you sweep in close and look along the skin as it runs by, then settle.
+- Long jumps: the scales close over the screen and open somewhere else.
+- Opening a film: it flies from its place on the serpent into the page's own player, and back when you close it.
+- Your pointer lifts the scales it is over. A tap sends a ring through them.
+- Every move starts and ends at rest. One gesture is one step.
+- With OS `prefers-reduced-motion`, stops cross-fade, films do not play by themselves and nothing drifts.
+- Keyboard users get a pause button that appears on focus.
+
+## Navigation
+Scroll, swipe, arrow keys, Home and End. At the foot: back, ten small scales (each names its place when you point at it), next.
 
 ## Colour
 | Use | Value |
 |---|---|
-| Mist, high to low | `#7D909D` to `#B4C1C9` |
-| First light | `#EBE0CA` |
-| Ink | `#17181B` |
-| Lamp | warm white, only as light |
+| Ink (ground) | `#0A0F14` |
+| Words | `#F0EADB`, quieter `#C6CBCC` |
+| Steel | reflection only |
+| Eye | amber, once, at the end |
 
 The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
-
-## The serpent (`utils/serpentModel.ts`)
-- One rigid skull on a chain of 180 vertebrae. Links never stretch, no joint passes its limit, and the head can never deform.
-- The body follows the path of its own head, belly to the surface. Only the last 30 joints pose, to lift and turn the head.
-- 25 rows of scales, a single row of belly plates, crown shields, seven lip plates a side, round pupils, no eyelids, forked tongue. The hood opens only from the brow upward.
-- Polished steel.
-
-## Motion
-- One thing leads at a time. Every move starts and ends at rest (two damped springs in a row).
-- The horizon never tilts. One gesture is one step. Long jumps dissolve instead of racing.
-- With OS `prefers-reduced-motion`, stops cross-fade, films do not play by themselves and nothing drifts.
-- Keyboard users get a pause button that appears on focus.
 
 ## Type
 - Display: `Fraunces`, weight 400, `opsz` 144, `SOFT` 40, `WONK` 0.
 - Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
 
 ## Mark and preloader
-The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it once per tab session on the same mist, then dissolves into the sleeping serpent. Run `node scripts/refresh-brand-icons.mjs` after changing it.
+The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it in steel once per tab session, then light finds the scales. Run `node scripts/refresh-brand-icons.mjs` after changing it.
 
 ## Routes
 | Route | What it is |
 |---|---|
-| `/` | The climb, ending at the portrait and LinkedIn link |
-| `/elevate/[slug]` | A film with sound, subtitles and Hindi, over the same world |
-| anything else | A real 404 over the sleeping serpent |
+| `/` | The journey along the serpent, ending at the eye |
+| `/elevate/[slug]` | A film with sound, subtitles and Hindi, over the dimmed serpent |
+| anything else | A real 404 over the scales |
 
 Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts and brand marks, never videos.

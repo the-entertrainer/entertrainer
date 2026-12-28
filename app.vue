@@ -76,19 +76,19 @@ onMounted(() => {
 }
 
 html.pl-skip .preloader { display: none !important; }
-html, body { overflow: hidden; background: #a3b2bb; }
+html, body { overflow: hidden; background: #0a0f14; }
 
 #app-root {
   position: fixed;
   inset: 0;
-  color: #17181b;
-  background: linear-gradient(#8496a2, #b4c1c9 62%, #aab8c0);
+  color: #f0eadb;
+  background: radial-gradient(120% 90% at 50% 20%, #151e26, #0a0f14 70%);
 }
 /* Pages float above the scene; the empty home page lets touches through. */
 #main { position: relative; z-index: 1; }
 
-/* A film opens as mist closing in, never as a cut. */
-.veil-enter-active { transition: opacity 700ms ease; }
-.veil-leave-active { transition: opacity 420ms ease; }
+/* The film flies to its place in 3D first, then the page appears around it. */
+.veil-enter-active { transition: opacity 420ms ease 620ms; }
+.veil-leave-active { transition: opacity 260ms ease; }
 .veil-enter-from, .veil-leave-to { opacity: 0; }
 </style>

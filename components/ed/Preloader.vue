@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Once per tab session: the brand snake is drawn in ink, tail to head, on the
- * same mist the 3D world begins in, then dissolves into the serpent asleep.
+ * Once per tab session: the brand snake is drawn in steel, tail to head, in the
+ * same dark the 3D world begins in. Then light finds the serpent's scales.
  * Tap, click, or press Escape / Space / Enter to skip.
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
@@ -59,8 +59,8 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: linear-gradient(#8496a2, #b4c1c9 62%, #aab8c0);
-  color: #17181b;
+  background: radial-gradient(120% 90% at 50% 20%, #151e26, #0a0f14 70%);
+  color: #dfe6ea;
   display: grid;
   place-items: center;
   cursor: pointer;

@@ -9,7 +9,7 @@ useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error 
 
 <template>
   <div class="err">
-    <EdSnakeWorld veiled />
+    <EdSnakeWorld veiled lit />
     <main id="main" class="err__body" tabindex="-1">
       <h1 class="err__title">{{ title }}</h1>
       <!-- A full load is the simplest way out of the error state. -->
@@ -19,7 +19,7 @@ useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error 
 </template>
 
 <style scoped>
-.err { position: fixed; inset: 0; color: #17181b; background: linear-gradient(#8496a2, #b4c1c9 62%, #aab8c0); }
+.err { position: fixed; inset: 0; color: #f0eadb; background: radial-gradient(120% 90% at 50% 20%, #151e26, #0a0f14 70%); }
 .err #main {
   position: absolute;
   inset: auto 0 max(9vh, 40px);

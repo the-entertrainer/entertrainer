@@ -35,7 +35,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="ep" data-fx="off" data-theme="light">
+  <div class="ep" data-fx="off" data-theme="dark">
     <NuxtLink to="/" class="ep__close" aria-label="Close the film and return to the journey" @click="playPress('page')">
       <EdSignalIcon name="close" />
     </NuxtLink>
@@ -48,21 +48,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </template>
 
 <style scoped>
-/* The world stays behind the film, lost in its own mist. */
+/* The serpent stays behind the film, dimmed by SnakeWorld itself. */
 .ep {
-  --ink: #17181b;
-  --ink-soft: #33383d;
-  --muted: #3f474d;
+  --ink: #f0eadb;
+  --ink-soft: #c6cbcc;
+  --muted: #a9b2b7;
   --surface: transparent;
-  --line-strong: #17181b4d;
-  --accent: #17181b;
-  --accent-ink: #f2ecdd;
+  --line-strong: #f0eadb59;
+  --accent: #f0eadb;
+  --accent-ink: #0a0f14;
   position: fixed;
   inset: 0;
   overflow-y: auto;
   display: grid;
   padding: max(68px, env(safe-area-inset-top, 0px)) 20px max(28px, env(safe-area-inset-bottom, 0px));
-  background: #b4c1c9f0;
   color: var(--ink);
 }
 .ep__close {
@@ -77,10 +76,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   border-radius: 50%;
   border: 1px solid var(--line-strong);
   color: var(--ink);
-  background: #b4c1c9;
+  background: #0a0f14;
   transition: background-color 400ms ease, color 400ms ease;
 }
-.ep__close:hover { background: var(--ink); color: #f2ecdd; }
+.ep__close:hover { background: var(--ink); color: #0a0f14; }
 .ep__close :deep(.ps-icon) { width: 16px; height: 16px; }
 .ep__film {
   margin: auto;
@@ -88,7 +87,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   width: min(100%, 1080px, max(320px, (100svh - 300px) * 16 / 9));
   display: grid;
   gap: 14px;
-  animation: ep-arrive 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .ep__film :deep(.evp__stage) { border: 0; }
 .ep__title {
@@ -98,7 +96,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   letter-spacing: -0.03em;
 }
 .ep__dek { margin: 0; font: 400 16.5px/1.6 var(--font-ui); color: var(--ink-soft); max-width: 60ch; text-wrap: pretty; }
-@keyframes ep-arrive { from { opacity: 0; transform: translateY(20px) scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .ep__film { animation: none; } }
-html[data-reduce-motion="on"] .ep__film { animation: none; }
 </style>

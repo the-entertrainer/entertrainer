@@ -16,7 +16,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Short psychology films, explainers, and animated shorts by Naveen Jose.' },
-        { name: 'theme-color', content: '#E8E1CF' },
+        { name: 'theme-color', content: '#A3B2BB' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
@@ -37,7 +37,7 @@ export default defineNuxtConfig({
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
     },
-    pageTransition: false,
+    pageTransition: { name: 'veil' },
     layoutTransition: false
   },
   pwa: {
@@ -46,8 +46,8 @@ export default defineNuxtConfig({
       name: 'Entertrainer',
       short_name: 'Entertrainer',
       description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
-      theme_color: '#E8E1CF',
-      background_color: '#E8E1CF',
+      theme_color: '#A3B2BB',
+      background_color: '#A3B2BB',
       display: 'standalone',
       orientation: 'any',
       scope: '/',
@@ -84,7 +84,8 @@ export default defineNuxtConfig({
     devOptions: { enabled: false }
   },
   ssr: true,
-  experimental: { viewTransition: true },
+  // View transitions freeze the canvas; pages fade over the living scene instead.
+  experimental: { viewTransition: false },
   routeRules: {
     // Redirect removed non-video routes cleanly to the video library.
     '/elevate': { redirect: { to: '/', statusCode: 301 } },

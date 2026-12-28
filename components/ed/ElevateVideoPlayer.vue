@@ -143,7 +143,7 @@ defineExpose({ seekTo, currentTime })
         @click="toggleCaptions"
       >
         <EdSignalIcon name="captions" />
-        <span>{{ captionsOn ? 'CC On' : 'CC' }}</span>
+        <span>Subtitles</span>
       </button>
 
       <div v-if="hasHindi" class="evp__lang-bar" role="group" aria-label="Audio language">
@@ -155,7 +155,7 @@ defineExpose({ seekTo, currentTime })
             :class="{ 'is-active': lang === 'en' }"
             @click="switchLang('en')"
           >
-            EN
+            English
           </button>
           <button
             type="button"
@@ -208,10 +208,9 @@ defineExpose({ seekTo, currentTime })
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink-soft);
-  font: 600 12px/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 13px/1 var(--font-ui);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease;
 }
 .evp__cc :deep(.ps-icon) { width: 15px; height: 15px; }
 .evp__cc:hover { border-color: var(--ink); color: var(--ink); }
@@ -222,9 +221,7 @@ defineExpose({ seekTo, currentTime })
 }
 .evp__lang-bar { display: flex; align-items: center; gap: 10px; }
 .evp__lang-label {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--font-ui);
   color: var(--muted);
 }
 .evp__lang-pills {
@@ -244,7 +241,7 @@ defineExpose({ seekTo, currentTime })
   color: var(--ink-soft);
   font: 600 12.5px/1 var(--font-ui);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 400ms ease, color 400ms ease;
 }
 .evp__lang-btn:hover { color: var(--ink); }
 .evp__lang-btn.is-active { background: var(--accent); color: var(--accent-ink); }

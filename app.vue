@@ -16,7 +16,9 @@ function shouldRunPreloader(path: string) {
   return true
 }
 
-const aboutOpen = useState<boolean>('dp-about-open', () => false)
+/** The world behind every page. Film pages pull it to their own stop. */
+const slug = computed(() => (r.path.startsWith('/elevate/') ? String(r.params.slug ?? '') : undefined))
+const worldReady = ref(false)
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
 
 function onPreloaderComplete() {
@@ -59,13 +61,11 @@ onMounted(() => {
 
 <template>
   <div id="app-root">
-    <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
-    <!-- One living scene for the whole site; pages open inside it. -->
-    <EdSnakeSpaceScene v-if="r.path !== '/journey'" :veiled="r.path !== '/' || aboutOpen" @open-about="aboutOpen = true" />
+    <EdPreloader v-if="showPreloader" :world-ready="worldReady" @complete="onPreloaderComplete" />
+    <EdSnakeWorld :slug="slug" :veiled="r.path !== '/' || showPreloader" @ready="worldReady = true" />
     <main id="main" tabindex="-1">
       <NuxtPage />
     </main>
-    <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 
@@ -76,13 +76,19 @@ onMounted(() => {
 }
 
 html.pl-skip .preloader { display: none !important; }
-html, body { overflow: hidden; }
+html, body { overflow: hidden; background: #a3b2bb; }
 
 #app-root {
   position: fixed;
   inset: 0;
-  color: var(--ink);
+  color: #17181b;
+  background: linear-gradient(#8496a2, #b4c1c9 62%, #aab8c0);
 }
 /* Pages float above the scene; the empty home page lets touches through. */
 #main { position: relative; z-index: 1; }
+
+/* A film opens as mist closing in, never as a cut. */
+.veil-enter-active { transition: opacity 700ms ease; }
+.veil-leave-active { transition: opacity 420ms ease; }
+.veil-enter-from, .veil-leave-to { opacity: 0; }
 </style>

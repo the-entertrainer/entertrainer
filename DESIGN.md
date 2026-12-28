@@ -1,48 +1,53 @@
 # Entertrainer Brand Guide
 
-Unified Dec 2026 identity for **Entertrainer**, a kinetic cognitive science and instructional design studio.
+One immersive site, one story, told with as little as possible.
 
-## Manifesto
-"Entertrainer is not a typo. It's a manifesto. If it doesn't hold attention, it can't transfer knowledge."
+## The story
+Kundalini, the serpent, sleeps in three and a half coils at the foot of a pillar. You wake it and climb together. There are eight centres, root to crown, and one film at each. Past the crown it is first light, and the serpent closes into a circle around Naveen's portrait.
 
-## Coiled snake mark and wordmark
-Single source of truth: [`utils/brandMark.ts`](utils/brandMark.ts).
-- **Mark**: The coiled ouroboros snake forming a lowercase `e` with diamond dorsal scales and a Signal Ember (`#FF4D2A`) forked tongue.
-- **Wordmark** (`components/ed/Wordmark.vue`): Coiled snake mark paired with lowercase `entertrainer` in `Archivo` 800 (`-0.055em` tracking). In dark mode the snake turns `#FFD43B` with `#111114` scales and eye.
-- **Preloader** (`components/ed/Preloader.vue`): Procedural Canvas2D coiled snake animation on `#09090B` (home `/` only, once per tab session, static SVG fallback for reduced motion).
-- **Family marks** (`components/brand/Mark.vue`): 48×48 sun disc with 3px strokes for games (`stack`, `afterimage`, `mind-reader`, and snake-`e` fallback).
+The timeless being is only ever hinted at. Never draw a human body, organs or bones. The pillar is 33 stones in the measure of a spine (4, 5, 5, 12, 7) on its four natural curves (`utils/pillar.ts`).
 
-## Palette
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--paper` | `#FAF9F5` | `#09090B` | Primary ground (Gallery Chalk / Studio Obsidian) |
-| `--surface-elevated` | `#FFFFFF` | `#17171C` | Cards and interactive stages |
-| `--ink` | `#111114` | `#F5F2EA` | Primary type and structural rules |
-| `--accent` | `#FFD43B` | `#FFD43B` | Solar Gold fill and active state (never text on light) |
-| `--accent-text` | `#855E00` | `#FFD43B` | Accessible yellow-family text |
-| `--cobalt` | `#2E5BFF` | `#759BFF` | Storyline 360 and instructional design blueprint callouts |
-| `--ember` | `#FF4D2A` | `#FF6347` | Snake tongue, overload states, and live markers |
+## Restraint
+- One subject, one colour of air, one light. If something can go, it goes.
+- The serpent has one side of the screen to itself and the film the other.
+- One ring of light opens at the centre you have reached (chakra means wheel). Lamps between the stones light once the serpent has passed.
+- Films are muted to the mist until you point at them. Touch screens keep some colour.
+- Words: a title and a play button. The description lives on the film page.
 
-## Typography
-- **Display**: `Fraunces` (variable `opsz` 144, `SOFT`, `WONK`) for Vedic verses and headlines
-- **Interface & Wordmark**: `Archivo` (variable `100–900`) for wordmark, UI copy, and kinetic motion
-- **Meta & Code**: `IBM Plex Mono` (`400`, `500`, `600`) for `.br-meta` tags and Storyline 360 JavaScript snippets
-- **Devanagari**: `Noto Sans Devanagari` for Hindi titles and subtitles
+## Colour
+| Use | Value |
+|---|---|
+| Mist, high to low | `#7D909D` to `#B4C1C9` |
+| First light | `#EBE0CA` |
+| Ink | `#17181B` |
+| Lamp | warm white, only as light |
+
+The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
+
+## The serpent (`utils/serpentModel.ts`)
+- One rigid skull on a chain of 180 vertebrae. Links never stretch, no joint passes its limit, and the head can never deform.
+- The body follows the path of its own head, belly to the surface. Only the last 30 joints pose, to lift and turn the head.
+- 25 rows of scales, a single row of belly plates, crown shields, seven lip plates a side, round pupils, no eyelids, forked tongue. The hood opens only from the brow upward.
+- Polished steel.
 
 ## Motion
-- Hero sun (`components/brand/Sun.vue`): Three.js GLSL photosphere, corona, and embers, paused offscreen, when tab is hidden, or under reduced motion.
-- Rotating verse (`components/brand/SunQuote.vue`): 56 Vedic verses cycling with heat-haze dissolve on desktop and blur/rise on phones; pause button included.
-- Kinetic showcase (`pages/index.vue`, `components/ed/CogSciPlayground.vue`, `components/ed/StorylineStudio.vue`): GSAP + ScrollTrigger reveals and interactive cognitive science labs, respecting OS `prefers-reduced-motion` and Settings -> Motion (`Full / Calm / Off`).
+- One thing leads at a time. Every move starts and ends at rest (two damped springs in a row).
+- The horizon never tilts. One gesture is one step. Long jumps dissolve instead of racing.
+- With OS `prefers-reduced-motion`, stops cross-fade, films do not play by themselves and nothing drifts.
+- Keyboard users get a pause button that appears on focus.
 
-## Live routes
-| Section | Routes |
+## Type
+- Display: `Fraunces`, weight 400, `opsz` 144, `SOFT` 40, `WONK` 0.
+- Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
+
+## Mark and preloader
+The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it once per tab session on the same mist, then dissolves into the sleeping serpent. Run `node scripts/refresh-brand-icons.mjs` after changing it.
+
+## Routes
+| Route | What it is |
 |---|---|
-| Home | `/` (Sun hero + interactive CogSci playground + 3 studio showcases) |
-| Elevate | `/elevate`, `/elevate/[slug]` (5 *Mind Glitch* shorts EN / HI + ID playbooks) |
-| Empower | `/empower`, `/empower/[slug]` (Storyline 360 Studio + 5 portable `SKILL.md` guides) |
-| Engage | `/engage`, `/engage/stack`, `/engage/word-of-the-day`, `/engage/afterimage`, `/engage/read-my-mind` |
+| `/` | The climb, ending at the portrait and LinkedIn link |
+| `/elevate/[slug]` | A film with sound, subtitles and Hindi, over the same world |
+| anything else | A real 404 over the sleeping serpent |
 
-## Social & PWA
-- Canonical origin: `https://www.entertrainer.in`
-- App icons are rasterized from `utils/brandMark.ts` via `server/routes/brand/[file].ts` and `scripts/refresh-brand-icons.mjs`.
-- Workbox precaches only the app shell, fonts, and `favicon.svg`, never videos or large media.
+Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts and brand marks, never videos.

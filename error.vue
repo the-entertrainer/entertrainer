@@ -9,37 +9,31 @@ useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error 
 
 <template>
   <div class="err">
-    <EdSnakeSpaceScene veiled />
+    <EdSnakeWorld veiled />
     <main id="main" class="err__body" tabindex="-1">
       <h1 class="err__title">{{ title }}</h1>
       <!-- A full load is the simplest way out of the error state. -->
-      <a href="/" class="err__back">Back to the studio</a>
+      <a href="/" class="err__back">Go back to the start</a>
     </main>
   </div>
 </template>
 
 <style scoped>
-.err { position: fixed; inset: 0; color: var(--ink); }
+.err { position: fixed; inset: 0; color: #17181b; background: linear-gradient(#8496a2, #b4c1c9 62%, #aab8c0); }
 .err #main {
   position: absolute;
-  inset: 0;
+  inset: auto 0 max(9vh, 40px);
   display: grid;
-  place-content: start center;
   justify-items: center;
-  gap: 16px;
-  padding: max(16vh, env(safe-area-inset-top, 0px)) 24px 24px;
+  gap: 12px;
+  padding: 0 24px;
   text-align: center;
 }
-.err__title { margin: 0; font: 700 clamp(32px, 6vw, 56px)/1 var(--font-display); letter-spacing: -0.03em; }
-.err__back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: 600 14px/1 var(--font-ui);
-  text-decoration: none;
+.err__title {
+  margin: 0;
+  font: 400 clamp(38px, 4.4vw, 68px)/1 var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0;
+  letter-spacing: -0.032em;
 }
+.err__back { display: inline-flex; align-items: center; min-height: 48px; color: inherit; font: 500 15.5px/1 var(--font-ui); text-underline-offset: 6px; text-decoration-thickness: 1px; }
 </style>

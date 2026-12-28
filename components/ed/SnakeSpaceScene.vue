@@ -408,6 +408,7 @@ function resize() {
   orbit.rx = tall ? viewW * 0.43 : Math.min(3.55, viewW / 2 - orbit.card * 0.72)
   orbit.ry = tall ? Math.min(2.35, viewH / 2 / 1.18 - orbit.card * 0.42) : Math.min(1.38, viewH / 2 / 1.3 - orbit.card * 0.45)
   orbit.rz = tall ? 1.25 : 1.55
+  viper?.layout(viewW / 2, viewH / 2)
   requestFrame()
 }
 
@@ -478,9 +479,9 @@ function draw(dt: number) {
   // A tap makes the sleeper stir, then settle again.
   const since = clock - stirAt
   const stir = reduced.value || since < 0 || since > 2.4 ? 0 : Math.sin((since / 2.4) * Math.PI) ** 2
-  viper.update(clock, amp, stir)
-  viper.group.scale.setScalar(1.06)
-  viper.group.rotation.set(-0.2 - lookY * 0.08 * amp, lookX * 0.18 * amp + Math.sin(clock * 0.17) * 0.07 * amp, 0)
+  viper.update(clock, paused.value ? 0 : dt, calm.value ? 0.5 : 1, amp, stir)
+  // A light parallax only: the route already spans the whole screen.
+  viper.group.rotation.set(-lookY * 0.035 * amp, lookX * 0.05 * amp, 0)
   place(dt)
   moveStars(dt)
   renderer.render(scene, camera)
@@ -526,11 +527,11 @@ function pick(e: PointerEvent): { panel: Panel | null; snake: boolean } {
   const ray = new THREE.Raycaster()
   ray.setFromCamera(ndc, camera)
   const card = ray.intersectObjects(panels.map((p) => p.mesh), false)[0]
-  const body = ray.intersectObject(viper.hit, false)[0]
-  if (card && (!body || card.distance < body.distance)) {
+  const body = viper.hit(ray.ray)
+  if (card && card.distance < body) {
     return { panel: panels.find((p) => p.mesh === card.object) ?? null, snake: false }
   }
-  return { panel: null, snake: Boolean(body) }
+  return { panel: null, snake: body < Infinity }
 }
 
 function onPointerDown(e: PointerEvent) {

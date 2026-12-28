@@ -1,5 +1,6 @@
 /**
- * A sleeping, polished-metal snake coiled into the Entertrainer `e`.
+ * A polished-metal snake, eyes shut, that forever winds around the studio and
+ * returns to coil into the Entertrainer `e`.
  * The spine is derived from SNAKE_BODY_PATH (utils/brandMark.ts), so the 3D
  * animal and the flat mark always share one silhouette. Scales, closed lids
  * and all motion are generated here (no model download).
@@ -11,15 +12,17 @@ type Three = typeof THREE_NS
 
 export interface Viper {
   group: THREE_NS.Group
-  /** Low-poly stand-in used for pointer hit testing. */
-  hit: THREE_NS.Mesh
+  /** Fit the winding route to the visible half width and height. */
+  layout: (halfW: number, halfH: number) => void
+  /** Distance along the ray to the body, or Infinity. */
+  hit: (ray: THREE_NS.Ray) => number
   setTheme: (light: boolean) => void
-  /** t in seconds, amp 0..1 motion strength, stir 0..1 when disturbed in its sleep */
-  update: (t: number, amp: number, stir: number) => void
+  /** t and dt in seconds, pace of travel, amp 0..1 motion strength, stir 0..1 */
+  update: (t: number, dt: number, pace: number, amp: number, stir: number) => void
   dispose: () => void
 }
 
-const BODY_RADIUS = 0.163
+const BODY_RADIUS = 0.175
 const TEX_W = 4096
 const TEX_H = 512
 /** Fraction of the spine occupied by the head. */
@@ -217,19 +220,12 @@ function scaleTextures(THREE: Three) {
 }
 
 export function createViper(THREE: Three): Viper {
-  const curve = brandSpine(THREE)
+  const brand = brandSpine(THREE)
+  /** Body length: exactly the `e` spine, so the coil closes on the brand mark. */
+  const LENGTH = brand.getLength()
   const group = new THREE.Group()
   const SEG = 760
-  const RAD = 96
-  const UP = new THREE.Vector3(0, 0, 1)
-
-  // The head is laid to rest on the coil beneath it.
-  const centre = (u: number) => {
-    const p = curve.getPointAt(u)
-    p.z += smooth(0.82, 0.96, u) * 0.27
-    p.z += Math.sin(u * 22) * 0.012 - (1 - u) * 0.06
-    return p
-  }
+  const RAD = 72
 
   const headT = (u: number) => (u - HEAD_FROM) / (1 - HEAD_FROM)
 
@@ -246,53 +242,39 @@ export function createViper(THREE: Three): Viper {
     return [BODY_RADIUS * w * round, BODY_RADIUS * h * round]
   }
 
-  const frame = (u: number) => {
-    const e = 0.0015
-    const tangent = centre(Math.min(1, u + e)).sub(centre(Math.max(0, u - e))).normalize()
-    const side = new THREE.Vector3().crossVectors(tangent, UP).normalize()
-    const up = new THREE.Vector3().crossVectors(side, tangent).normalize()
-    return { p: centre(u), side, up, tangent }
-  }
-
-  /** Surface point at spine position u and angle th (0 = top of the back). */
-  const surface = (u: number, th: number, f = frame(u)) => {
+  /**
+   * Surface point of a perfectly straight snake: x across, y up, z = -length
+   * travelled from the tail. The vertex shader bends this along the path.
+   */
+  const surface = (u: number, th: number) => {
     const [w, h] = size(u)
     const s = Math.sin(th)
     const c = Math.cos(th)
-    const onHead = u > HEAD_FROM
     let up = c * h * (c < 0 ? 0.72 : 1)
     let across = s * w
-    if (onHead) {
+    if (u > HEAD_FROM) {
       // Soft domes where the eyes are shut.
       const t = headT(u)
       const lid = Math.exp(-(((t - 0.6) / 0.11) ** 2) - (((Math.abs(th) - 0.6) / 0.28) ** 2))
       up += lid * 0.016
       across *= 1 + lid * 0.05
     } else {
-      up += Math.exp(-((Math.atan2(Math.sin(th), c) / 0.28) ** 2)) * h * 0.05
+      up += Math.exp(-((Math.atan2(s, c) / 0.28) ** 2)) * h * 0.05
     }
-    return f.p.clone().addScaledVector(f.side, across).addScaledVector(f.up, up)
+    return new THREE.Vector3(across, up, -u * LENGTH)
   }
 
   const count = (SEG + 1) * (RAD + 1)
   const pos = new Float32Array(count * 3)
-  const ctr = new Float32Array(count * 3)
   const uv = new Float32Array(count * 2)
-  const sides = new Float32Array(count * 3)
-  const along = new Float32Array(count)
   const index: number[] = []
   let k = 0
   for (let i = 0; i <= SEG; i++) {
     const u = i / SEG
-    const f = frame(u)
     for (let j = 0; j <= RAD; j++) {
-      const th = (j / RAD - 0.5) * Math.PI * 2
-      const p = surface(u, th, f)
+      const p = surface(u, (j / RAD - 0.5) * Math.PI * 2)
       pos.set([p.x, p.y, p.z], k * 3)
-      ctr.set([f.p.x, f.p.y, f.p.z], k * 3)
       uv.set([u, j / RAD], k * 2)
-      sides.set([f.side.x, f.side.y, f.side.z], k * 3)
-      along[k] = u
       k++
       if (i < SEG && j < RAD) {
         const a = i * (RAD + 1) + j
@@ -304,20 +286,154 @@ export function createViper(THREE: Three): Viper {
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-  geo.setAttribute('aCentre', new THREE.BufferAttribute(ctr, 3))
-  geo.setAttribute('aU', new THREE.BufferAttribute(along, 1))
-  geo.setAttribute('aSide', new THREE.BufferAttribute(sides, 3))
   geo.setIndex(index)
   geo.computeVertexNormals()
 
-  const { map, normalMap } = scaleTextures(THREE)
+  /* ── The winding route ─────────────────────────────────────── */
+
+  const SAMPLES = 2048
+  const data = new Float32Array(SAMPLES * 3 * 4)
+  const pathTex = new THREE.DataTexture(data, SAMPLES, 3, THREE.RGBAFormat, THREE.FloatType)
+  const UP = new THREE.Vector3(0, 0, 1)
+  let loop = LENGTH * 3
+  let travelled = LENGTH
+
   const uniforms = {
+    uPath: { value: pathTex },
+    uHead: { value: 0 },
+    uBody: { value: 0 },
+    uLength: { value: LENGTH },
     uTime: { value: 0 },
     uAmp: { value: 0 },
     uStir: { value: 0 },
-    uHead: { value: new THREE.Vector3() }
+    uRise: { value: -1 }
   }
-  const skin = new THREE.MeshPhysicalMaterial({
+
+  /**
+   * One closed route: the brand `e`, then up out of its heart, a wide serpentine
+   * tour of the screen, and back in at the tail so it can coil again.
+   */
+  function layout(halfW: number, halfH: number) {
+    const e = brand.getSpacedPoints(120)
+    e.forEach((p, i) => { p.z = smooth(0.82, 1, i / 120) * 0.3 })
+    const far = (x: number, y: number, z: number) => new THREE.Vector3(x * halfW, y * halfH, z)
+    const heart = e[e.length - 1]!
+    const route = new THREE.CatmullRomCurve3([
+      ...e,
+      new THREE.Vector3(heart.x - 0.55, heart.y - 0.1, 0.6),
+      far(-0.72, -0.34, 0.7),
+      far(-0.86, 0.16, 0.1),
+      far(-0.7, 0.68, -0.45),
+      far(-0.3, 0.6, -0.7),
+      far(0.08, 0.8, -0.45),
+      far(0.52, 0.66, -0.1),
+      far(0.84, 0.36, 0.4),
+      far(0.7, -0.04, 0.1),
+      far(0.88, -0.44, -0.4),
+      far(0.62, -0.76, -0.2),
+      new THREE.Vector3(0.75, -1.55, -0.05),
+      new THREE.Vector3(0.3, -1.4, -0.06)
+    ], true, 'centripetal')
+    route.arcLengthDivisions = 3000
+    const points = route.getSpacedPoints(SAMPLES).slice(0, SAMPLES)
+    loop = route.getLength()
+
+    // Round off joins in the route: a polished body shows any change of slope.
+    const ease = (axis: 'x' | 'y' | 'z', reach: number) => {
+      for (let pass = 0; pass < 3; pass++) {
+        const was = points.map((p) => p[axis])
+        for (let i = 0; i < SAMPLES; i++) {
+          let sum = 0
+          for (let o = -reach; o <= reach; o++) sum += was[(i + o + SAMPLES) % SAMPLES]!
+          points[i]![axis] = sum / (reach * 2 + 1)
+        }
+      }
+    }
+    ease('x', 4)
+    ease('y', 4)
+    ease('z', 28)
+
+    // The S-curves live in the route, so the body follows its head through them.
+    const bent = points.map((p, i) => {
+      const d = (i / SAMPLES) * loop
+      const free = smooth(LENGTH + 0.2, LENGTH + 2, d) * (1 - smooth(loop - 2.5, loop - 0.6, d))
+      const t = points[(i + 1) % SAMPLES]!.clone().sub(points[(i + SAMPLES - 1) % SAMPLES]!).normalize()
+      const side = new THREE.Vector3().crossVectors(t, UP).normalize()
+      return p.clone().addScaledVector(side, Math.sin(d * 3.4) * 0.13 * free)
+    })
+    for (let i = 0; i < SAMPLES; i++) {
+      const p = bent[i]!
+      const t = bent[(i + 1) % SAMPLES]!.clone().sub(bent[(i + SAMPLES - 1) % SAMPLES]!).normalize()
+      const side = new THREE.Vector3().crossVectors(t, UP).normalize()
+      const up = new THREE.Vector3().crossVectors(side, t).normalize()
+      data.set([p.x, p.y, p.z, 1], i * 4)
+      data.set([side.x, side.y, side.z, 0], (SAMPLES + i) * 4)
+      data.set([up.x, up.y, up.z, 0], (SAMPLES * 2 + i) * 4)
+    }
+    pathTex.needsUpdate = true
+    uniforms.uBody.value = LENGTH / loop
+  }
+
+  /** Bends any geometry authored in straight-snake space along the route. */
+  const bend = (material: THREE_NS.MeshStandardMaterial, glow: boolean) => {
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms)
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>
+          uniform highp sampler2D uPath;
+          uniform float uHead, uBody, uLength, uTime, uAmp, uStir;
+          varying float vAlong;
+          vec3 pathRow(float s, int row) {
+            float x = fract(s) * ${SAMPLES}.0;
+            int i = int(x);
+            return mix(texelFetch(uPath, ivec2(i, row), 0).xyz,
+              texelFetch(uPath, ivec2((i + 1) % ${SAMPLES}, row), 0).xyz, fract(x));
+          }`)
+        .replace('#include <beginnormal_vertex>', `
+          float aU = clamp(-position.z / uLength, 0.0, 1.0);
+          float s = uHead - (1.0 - aU) * uBody;
+          vec3 side = normalize(pathRow(s, 1));
+          vec3 up = normalize(pathRow(s, 2));
+          vec3 ahead = cross(up, side);
+          vec3 objectNormal = side * normal.x + up * normal.y - ahead * normal.z;`)
+        .replace('#include <begin_vertex>', `
+          // Slow breath that rolls from the chest toward the tail.
+          float phase = uTime * 1.25 - (1.0 - aU) * 2.2;
+          float breath = sin(phase + 0.55 * sin(phase));
+          float chest = smoothstep(0.12, 0.5, aU) * (1.0 - smoothstep(0.62, 0.86, aU));
+          float ripple = pow(max(0.0, sin(aU * 17.0 - uTime * 0.7)), 6.0);
+          vec2 ring = position.xy * (1.0 + (breath * 0.1 * chest + ripple * 0.06 * chest) * uAmp);
+          float free = smoothstep(0.02, 0.14, aU) * (1.0 - smoothstep(0.72, 0.84, aU));
+          float shift = sin(aU * 19.0 - uTime * 0.8) * 0.014 + sin(aU * 34.0 - uTime * 6.0) * 0.035 * uStir;
+          float tail = 1.0 - smoothstep(0.02, 0.26, aU);
+          shift = shift * free + sin(uTime * 1.6 - aU * 30.0) * 0.055 * tail * tail;
+          vec3 transformed = pathRow(s, 0) + side * (ring.x + shift * uAmp) + up * ring.y;
+          // The raised crown lifts a little with each breath.
+          transformed.z += (breath * 0.018 + uStir * 0.07) * uAmp * smoothstep(0.8, ${HEAD_FROM.toFixed(3)}, aU);
+          vAlong = aU;`)
+      if (!glow) return
+      // A quiet light that climbs from the root of the spine to the crown,
+      // passing through seven colours on the way.
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+          uniform float uRise;
+          varying float vAlong;
+          vec3 seven(float x) {
+            vec3 c[7] = vec3[7](vec3(1.0, 0.08, 0.05), vec3(1.0, 0.4, 0.02), vec3(1.0, 0.82, 0.08),
+              vec3(0.1, 0.85, 0.3), vec3(0.05, 0.55, 1.0), vec3(0.22, 0.2, 1.0), vec3(0.65, 0.25, 1.0));
+            float f = clamp(x, 0.0, 1.0) * 6.0;
+            int i = int(min(f, 5.0));
+            return mix(c[i], c[i + 1], f - float(i));
+          }`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          float band = exp(-pow((vAlong - uRise) / 0.075, 2.0));
+          totalEmissiveRadiance += seven(vAlong) * band * 0.4;`)
+    }
+    return material
+  }
+
+  const { map, normalMap } = scaleTextures(THREE)
+  const skin = bend(new THREE.MeshPhysicalMaterial({
     map,
     normalMap,
     normalScale: new THREE.Vector2(0.45, 0.45),
@@ -327,99 +443,76 @@ export function createViper(THREE: Three): Viper {
     clearcoatRoughness: 0.08,
     iridescence: 0.12,
     iridescenceIOR: 1.6
-  })
-  skin.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms)
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute vec3 aCentre; attribute vec3 aSide; attribute float aU;
-        uniform float uTime; uniform float uAmp; uniform float uStir; uniform vec3 uHead;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        // Slow sleeping breath that rolls from the chest toward the tail.
-        float phase = uTime * 1.25 - (1.0 - aU) * 2.2;
-        float breath = sin(phase + 0.55 * sin(phase));
-        float chest = smoothstep(0.12, 0.5, aU) * (1.0 - smoothstep(0.62, 0.86, aU));
-        float ripple = pow(max(0.0, sin(aU * 17.0 - uTime * 0.7)), 6.0);
-        transformed += (position - aCentre) * (breath * 0.11 * chest + ripple * 0.07 * chest) * uAmp;
-        // Muscles shifting the coil as it sleeps.
-        float free = smoothstep(0.02, 0.14, aU) * (1.0 - smoothstep(0.72, 0.84, aU));
-        float slide = sin(aU * 19.0 - uTime * 0.8) * 0.02 + sin(aU * 8.0 + uTime * 0.45) * 0.014;
-        transformed += aSide * (slide + sin(aU * 34.0 - uTime * 6.0) * 0.03 * uStir) * free * uAmp;
-        // The tail tip curls and twitches now and then.
-        float tail = 1.0 - smoothstep(0.02, 0.26, aU);
-        float twitch = pow(max(0.0, sin(uTime * 0.55)), 14.0);
-        transformed += aSide * sin(uTime * 7.0 - aU * 30.0) * 0.07 * tail * tail * twitch * uAmp;
-        transformed += aSide * sin(uTime * 0.9 + aU * 24.0) * 0.045 * tail * uAmp;
-        transformed += uHead * smoothstep(0.8, ${HEAD_FROM.toFixed(3)}, aU);`)
+  }), true) as THREE_NS.MeshPhysicalMaterial
+  const lidMat = bend(new THREE.MeshStandardMaterial({ color: 0x0b0c10, metalness: 0.6, roughness: 0.5 }), false)
+
+  const parts: THREE_NS.BufferGeometry[] = [geo]
+  const addPart = (g: THREE_NS.BufferGeometry, m: THREE_NS.Material) => {
+    const mesh = new THREE.Mesh(g, m)
+    mesh.frustumCulled = false
+    group.add(mesh)
   }
-  const body = new THREE.Mesh(geo, skin)
-  body.frustumCulled = false
-  body.castShadow = true
-  body.receiveShadow = true
-  group.add(body)
+  addPart(geo, skin)
 
-  // Lids and nostrils ride in one group that follows the head.
-  const head = new THREE.Group()
-  group.add(head)
-
-  const lidMat = new THREE.MeshStandardMaterial({ color: 0x0b0c10, metalness: 0.6, roughness: 0.5 })
-  const lidGeos: THREE_NS.BufferGeometry[] = []
   for (const sign of [-1, 1]) {
     // A shut eye: one gentle downturned seam across each dome.
-    const pts = Array.from({ length: 12 }, (_, i) => {
+    const seam = Array.from({ length: 12 }, (_, i) => {
       const a = i / 11
-      const t = 0.5 + 0.22 * a
-      const u = HEAD_FROM + (1 - HEAD_FROM) * t
-      const th = sign * (0.48 + 0.26 * 4 * a * (1 - a))
-      const f = frame(u)
-      const q = surface(u, th, f)
-      return q.addScaledVector(q.clone().sub(f.p).normalize(), 0.009)
+      const u = HEAD_FROM + (1 - HEAD_FROM) * (0.5 + 0.22 * a)
+      const q = surface(u, sign * (0.48 + 0.26 * 4 * a * (1 - a)))
+      return q.add(new THREE.Vector3(q.x, q.y, 0).normalize().multiplyScalar(0.009))
     })
-    const lidGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0095, 8, false)
-    lidGeos.push(lidGeo)
-    head.add(new THREE.Mesh(lidGeo, lidMat))
+    const lid = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam), 24, 0.0095, 8, false)
+    const n = surface(HEAD_FROM + (1 - HEAD_FROM) * 0.87, sign * 0.72)
+    const nostril = new THREE.SphereGeometry(0.011, 10, 8).translate(n.x, n.y, n.z)
+    for (const g of [lid, nostril]) {
+      parts.push(g)
+      addPart(g, lidMat)
+    }
   }
 
-  const nostrilGeo = new THREE.SphereGeometry(0.011, 10, 8)
-  const nostrilMat = new THREE.MeshBasicMaterial({ color: 0x020203 })
-  const snoutU = HEAD_FROM + (1 - HEAD_FROM) * 0.87
-  for (const sign of [-1, 1]) {
-    const n = new THREE.Mesh(nostrilGeo, nostrilMat)
-    n.position.copy(surface(snoutU, sign * 0.72))
-    head.add(n)
-  }
+  layout(4, 2.3)
 
-  const hitGeo = new THREE.TubeGeometry(curve, 90, BODY_RADIUS * 1.15, 8, false)
-  const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial())
-  hit.visible = false
-  group.add(hit)
+  const probe = new THREE.Vector3()
 
   return {
     group,
-    hit,
+    layout,
+    hit(ray) {
+      let best = Infinity
+      for (let i = 0; i <= 70; i++) {
+        const u = i / 70
+        const d = travelled - (1 - u) * LENGTH
+        const s = Math.floor(((((d / loop) % 1) + 1) % 1) * SAMPLES)
+        probe.set(data[s * 4]!, data[s * 4 + 1]!, data[s * 4 + 2]!).applyMatrix4(group.matrixWorld)
+        const reach = Math.max(0.07, size(u)[0] * 1.4)
+        if (ray.distanceSqToPoint(probe) < reach * reach) best = Math.min(best, ray.origin.distanceTo(probe))
+      }
+      return best
+    },
     setTheme(light) {
       skin.color.setHex(light ? 0xc4c8d2 : 0xffffff)
       skin.envMapIntensity = light ? 1.1 : 1.35
     },
-    update(t, amp, stir) {
+    update(t, dt, pace, amp, stir) {
+      // Never still: it creeps while coiled as the `e`, then glides out.
+      if (amp === 0) travelled = LENGTH
+      else {
+        const gap = Math.abs(((((travelled - LENGTH) % loop) + loop * 1.5) % loop) - loop / 2)
+        travelled = (travelled + dt * pace * (0.07 + 0.4 * smooth(0, 3, gap))) % loop
+      }
+      uniforms.uHead.value = travelled / loop
       uniforms.uTime.value = t
       uniforms.uAmp.value = amp
       uniforms.uStir.value = stir
-      // The head rises with each breath, and every so often it nuzzles and resettles.
-      const breath = Math.sin(t * 1.25 + 0.55 * Math.sin(t * 1.25))
-      const nuzzle = Math.pow(Math.max(0, Math.sin(t * 0.29)), 8)
-      const offset = uniforms.uHead.value
-      offset.set(
-        (Math.sin(t * 0.37) * 0.012 + Math.sin(t * 1.9) * 0.02 * nuzzle) * amp,
-        (breath * 0.012 + Math.sin(t * 0.9) * 0.03 * nuzzle + stir * 0.05) * amp,
-        (breath * 0.022 + nuzzle * 0.03 + stir * 0.08) * amp
-      )
-      head.position.copy(offset)
+      // Every fourteen seconds the light makes one unhurried ascent.
+      const climb = (t + 9) % 14
+      uniforms.uRise.value = amp > 0 && climb < 6 ? -0.15 + (climb / 6) * 1.3 : -1
     },
     dispose() {
-      for (const g of [geo, nostrilGeo, hitGeo, ...lidGeos]) g.dispose()
-      for (const m of [skin, lidMat, nostrilMat, hit.material as THREE_NS.Material]) m.dispose()
-      for (const t of [map, normalMap]) t.dispose()
+      for (const g of parts) g.dispose()
+      for (const m of [skin, lidMat]) m.dispose()
+      for (const t of [map, normalMap, pathTex]) t.dispose()
     }
   }
 }

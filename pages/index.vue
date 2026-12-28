@@ -56,7 +56,7 @@ const frontIndexLabel = computed(() => {
   <div class="space-home" data-fx="off">
     <h1 class="dp-sr">Entertrainer</h1>
 
-    <section class="space-home__stage" aria-label="Studio: films flying around the Entertrainer viper">
+    <section class="space-home__stage" aria-label="Studio: films flying around the sleeping Entertrainer snake">
       <EdSnakeSpaceScene
         :filter="filter"
         @open-about="aboutOpen = true"

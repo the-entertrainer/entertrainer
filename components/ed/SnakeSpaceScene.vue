@@ -156,6 +156,12 @@ let camera: THREE_NS.PerspectiveCamera
 let viper: Viper
 let panels: Panel[] = []
 let panelGeo: THREE_NS.PlaneGeometry
+let stars: THREE_NS.LineSegments<THREE_NS.BufferGeometry, THREE_NS.LineBasicMaterial>
+const STAR_COUNT = 700
+const STAR_FAR = -34
+const STAR_NEAR = 6
+/** x, y, z, speed for every streak. */
+const starData = new Float32Array(STAR_COUNT * 4)
 let preview: { video: HTMLVideoElement; mesh: THREE_NS.Mesh; texture: THREE_NS.VideoTexture; id: string } | null = null
 let previewTimer: ReturnType<typeof setTimeout> | undefined
 const orbit = { rx: 3, ry: 1.3, rz: 1.5, card: 1.2 }
@@ -167,7 +173,7 @@ let raf = 0
 let last = 0
 let clock = 0
 let quoteClock = 0
-let flickAt = -9
+let stirAt = -9
 let lookX = 0
 let lookY = 0
 let ptrX = 0
@@ -333,6 +339,54 @@ watch(hoveredId, (id) => {
   }, 260)
 })
 
+/* ── Hyperspace ───────────────────────────────────────────────── */
+
+function makeStars() {
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const a = Math.random() * Math.PI * 2
+    // A clear tube down the middle keeps streaks off the snake's head.
+    const r = 1.9 + Math.pow(Math.random(), 0.7) * 9
+    starData.set([
+      Math.cos(a) * r,
+      Math.sin(a) * r,
+      STAR_FAR + Math.random() * (STAR_NEAR - STAR_FAR),
+      0.6 + Math.random() * 0.8
+    ], i * 4)
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STAR_COUNT * 6), 3))
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(STAR_COUNT * 6), 3))
+  const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
+  stars = new THREE.LineSegments(geo, mat)
+  stars.frustumCulled = false
+}
+
+function moveStars(dt: number) {
+  const pos = stars.geometry.attributes.position!.array as Float32Array
+  const col = stars.geometry.attributes.color!.array as Float32Array
+  const light = theme.theme === 'light'
+  const moving = !reduced.value && !paused.value
+  // Spinning the cards throws the studio into a faster jump.
+  const speed = moving ? (calm.value ? 1.2 : 4) + Math.min(14, Math.abs(spin) * 260) : 0
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const k = i * 4
+    let z = starData[k + 2]! + speed * starData[k + 3]! * dt
+    if (z > STAR_NEAR) z -= STAR_NEAR - STAR_FAR
+    starData[k + 2] = z
+    const x = starData[k]!
+    const y = starData[k + 1]!
+    const tail = 0.05 + speed * starData[k + 3]! * 0.16
+    pos.set([x, y, z, x, y, z - tail], i * 6)
+    // Fade in from the far end. The vertex colour blends into the page ground.
+    const glow = Math.min(1, (z - STAR_FAR) / 16)
+    const head = light ? 1 - glow * 0.55 : glow * 0.6
+    const end = light ? 1 : 0
+    col.set([head, head, head, end, end, end], i * 6)
+  }
+  stars.geometry.attributes.position!.needsUpdate = true
+  stars.geometry.attributes.color!.needsUpdate = true
+}
+
 /* ── Layout and frame loop ────────────────────────────────────── */
 
 function resize() {
@@ -371,10 +425,26 @@ function place(dt: number) {
     const active = p.item.id === hoveredId.value || p.item.id === focusedId.value
     const want = active ? 1 : 0
     p.lift = reduced.value ? want : p.lift + (want - p.lift) * Math.min(1, dt * 9)
-    const bob = reduced.value ? 0 : Math.sin(clock * 0.9 + i * 1.7) * 0.045
-    p.mesh.position.set(sin * orbit.rx, -cos * orbit.ry + bob, cos * orbit.rz + p.lift * 0.3)
-    // Cards bank into the turn like they are flying the ring.
-    p.mesh.rotation.set(cos * 0.08, -sin * 0.55 * (1 - p.lift), -sin * 0.09 * (1 - p.lift))
+    // Each card has its own altitude and wander; only the one arriving at the
+    // front settles into the reading spot below the snake.
+    const t = reduced.value ? 0 : clock
+    const lane = ((i * 0.618034) % 1) * 2 - 1
+    const dock = Math.min(1, Math.max(0, (cos - 0.35) / 0.6))
+    const settle = dock * dock * (3 - 2 * dock)
+    const drift = 1 - settle * 0.85
+    const reach = 1 + Math.sin(i * 2.4) * 0.1 * (1 - settle)
+    const x = sin * orbit.rx * reach * (cos < 0 ? 1 - cos * 0.22 : 1) + Math.sin(t * 0.37 + i * 2.1) * 0.16 * drift
+    const high = lane * orbit.ry * 1.12
+    const y = high + (-orbit.ry - high) * settle + Math.sin(t * 0.53 + i * 1.7) * 0.17 * drift
+    // The far side falls away much deeper than the near side comes forward.
+    const z = cos * orbit.rz * (cos < 0 ? 2.3 : 1) + Math.sin(t * 0.29 + i * 3.3) * 0.45 * drift
+    p.mesh.position.set(x, y, z + p.lift * 0.3)
+    const free = (1 - p.lift) * drift
+    p.mesh.rotation.set(
+      (lane * 0.22 + Math.sin(t * 0.41 + i) * 0.12) * free,
+      -sin * 0.6 * (1 - p.lift) + Math.sin(t * 0.33 + i * 1.3) * 0.16 * free,
+      (-sin * 0.07 + Math.sin(t * 0.27 + i * 2.7) * 0.1) * free
+    )
     p.mesh.scale.setScalar(orbit.card * (1 + p.lift * 0.12))
     const depth = (cos + 1) / 2
     const shade = active ? 1 : 0.34 + depth * 0.66
@@ -405,15 +475,14 @@ function draw(dt: number) {
   const amp = reduced.value ? 0 : calm.value ? 0.4 : 1
   lookX += (ptrX - lookX) * 0.05
   lookY += (ptrY - lookY) * 0.05
-  // Tongue: a quick double dart every few seconds, or on tap.
-  const since = clock - flickAt
-  const ambient = !calm.value && clock % 6.5 > 5.6 ? clock % 6.5 - 5.6 : -1
-  const at = since >= 0 && since < 0.7 ? since : ambient
-  const flick = reduced.value || at < 0 || at > 0.7 ? 0 : Math.abs(Math.sin((at / 0.7) * Math.PI * 2))
-  viper.update(clock, amp, lookX, lookY, flick)
+  // A tap makes the sleeper stir, then settle again.
+  const since = clock - stirAt
+  const stir = reduced.value || since < 0 || since > 2.4 ? 0 : Math.sin((since / 2.4) * Math.PI) ** 2
+  viper.update(clock, amp, stir)
   viper.group.scale.setScalar(1.06)
-  viper.group.rotation.set(-0.2 - lookY * 0.1 * amp, lookX * 0.24 * amp + Math.sin(clock * 0.22) * 0.09 * amp, 0)
+  viper.group.rotation.set(-0.2 - lookY * 0.08 * amp, lookX * 0.18 * amp + Math.sin(clock * 0.17) * 0.07 * amp, 0)
   place(dt)
+  moveStars(dt)
   renderer.render(scene, camera)
 }
 
@@ -507,7 +576,7 @@ function onPointerUp(e: PointerEvent) {
     const hit = pick(e)
     if (hit.panel) activate(hit.panel.item)
     else if (hit.snake) {
-      flickAt = clock
+      stirAt = clock
       playPress('tap')
       haptic(10)
     }
@@ -634,6 +703,9 @@ async function initScene() {
   softbox(1.2, 10, -6.5, 0.5, 1, 4)
   softbox(1.4, 9, 6.5, -1, 1.5, 2.2)
   softbox(8, 2, 0, -5.5, 4, 0.9)
+  softbox(7, 3, 2, 3.5, 7, 1.1)
+  softbox(2.5, 6, -4, -1, 6, 0.7)
+  softbox(10, 1, 0, 1.5, -7, 1.6)
   const envTarget = pmrem.fromScene(env, 0.04)
   scene.environment = envTarget.texture
 
@@ -647,9 +719,13 @@ async function initScene() {
   key.shadow.normalBias = 0.015
   const rim = new THREE.DirectionalLight(0xdfe6ff, 2.6)
   rim.position.set(3, 1.5, -1.2)
-  const warm = new THREE.DirectionalLight(0xffd43b, 0.5)
+  const warm = new THREE.DirectionalLight(0xffd43b, 0.9)
   warm.position.set(1, -3, 1.5)
   scene.add(hemi, key, rim, warm)
+
+  makeStars()
+  scene.add(stars)
+  cleanup.push(() => { stars.geometry.dispose(); stars.material.dispose() })
 
   viper = createViper(THREE)
   scene.add(viper.group)
@@ -733,7 +809,7 @@ onBeforeUnmount(() => {
     @pointercancel="onPointerUp"
     @pointerleave="onPointerLeave"
   >
-    <div class="studio__floor" aria-hidden="true" />
+    <div class="studio__glow" aria-hidden="true" />
 
     <canvas v-show="!failed" ref="canvasEl" class="studio__canvas" :class="{ 'is-ready': ready }" aria-hidden="true" />
 
@@ -743,7 +819,7 @@ onBeforeUnmount(() => {
       </Transition>
     </p>
 
-    <p v-if="!ready && !failed" class="studio__loading" role="status">Waking the viper</p>
+    <p v-if="!ready && !failed" class="studio__loading" role="status">Settling in</p>
 
     <!-- Keyboard and screen reader path to every flying panel. -->
     <ul v-if="!failed" class="dp-sr" aria-label="Films and pages">
@@ -783,14 +859,12 @@ onBeforeUnmount(() => {
 .studio.is-over { cursor: pointer; }
 .studio.is-dragging { cursor: grabbing; }
 
-/* Flat studio backdrop: an overhead pool of light and its spill on the floor. */
-.studio__floor {
+/* A soft core of light where the hyperspace streaks converge. */
+.studio__glow {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 46% 9% at 50% 86%, color-mix(in srgb, var(--ink) 9%, transparent), transparent 70%),
-    radial-gradient(ellipse 56% 62% at 50% 44%, color-mix(in srgb, var(--ink) 10%, transparent), transparent 72%);
+  background: radial-gradient(ellipse 56% 62% at 50% 46%, color-mix(in srgb, var(--ink) 10%, transparent), transparent 72%);
 }
 
 .studio__canvas {

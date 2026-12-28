@@ -1,8 +1,8 @@
 /**
- * Procedural pit viper coiled into the Entertrainer `e`.
+ * A sleeping, polished-metal snake coiled into the Entertrainer `e`.
  * The spine is derived from SNAKE_BODY_PATH (utils/brandMark.ts), so the 3D
- * animal and the flat mark always share one silhouette. Scales, saddle
- * pattern, eyes and tongue are all generated here (no model download).
+ * animal and the flat mark always share one silhouette. Scales, closed lids
+ * and all motion are generated here (no model download).
  */
 import type * as THREE_NS from 'three'
 import { SNAKE_BODY_PATH } from '~/utils/brandMark'
@@ -14,8 +14,8 @@ export interface Viper {
   /** Low-poly stand-in used for pointer hit testing. */
   hit: THREE_NS.Mesh
   setTheme: (light: boolean) => void
-  /** t in seconds, amp 0..1 motion strength, look -1..1, flick 0..1 */
-  update: (t: number, amp: number, lookX: number, lookY: number, flick: number) => void
+  /** t in seconds, amp 0..1 motion strength, stir 0..1 when disturbed in its sleep */
+  update: (t: number, amp: number, stir: number) => void
   dispose: () => void
 }
 
@@ -92,7 +92,7 @@ function seeded(seed: number) {
   }
 }
 
-/** Albedo and normal maps: keeled dorsal scales, saddle blotches, belly scutes. */
+/** Albedo and normal maps: smooth overlapping scales and belly scutes. */
 function scaleTextures(THREE: Three) {
   const make = () => {
     const c = document.createElement('canvas')
@@ -106,7 +106,7 @@ function scaleTextures(THREE: Three) {
   const h = height.getContext('2d', { willReadFrequently: true })!
   const rand = seeded(7919)
 
-  a.fillStyle = '#101113'
+  a.fillStyle = '#8e9098'
   a.fillRect(0, 0, TEX_W, TEX_H)
   h.fillStyle = '#000'
   h.fillRect(0, 0, TEX_W, TEX_H)
@@ -132,18 +132,10 @@ function scaleTextures(THREE: Three) {
       const across = Math.abs(y / TEX_H - 0.5) * 2
       if (across > 0.74) continue
       const d = saddle(x, y)
-      let tone = 74 + rand() * 30
-      if (d < 0.66) tone = 24 + rand() * 16
-      else if (d < 0.86) tone = 150 + rand() * 46
-      else if (across > 0.56 && rand() > 0.6) tone = 34
-      if (x > headX) {
-        // Dark eye stripe and pale lip scales on the head.
-        const side = Math.abs(y / TEX_H - 0.5)
-        tone = 56 + rand() * 34
-        if (side > 0.2 && side < 0.27) tone = 18
-        else if (side >= 0.27) tone = 168 + rand() * 40
-        else if (side < 0.05) tone *= 0.75
-      }
+      // Polished silver with faint champagne saddles.
+      let tone = 196 + rand() * 40
+      let warm = 1
+      if (d < 0.7 && x < headX) { tone = 150 + rand() * 30; warm = 1.05 }
       const shape = (ctx: CanvasRenderingContext2D) => {
         ctx.beginPath()
         ctx.moveTo(x - cellW * 0.66, y)
@@ -152,10 +144,10 @@ function scaleTextures(THREE: Three) {
         ctx.closePath()
       }
       shape(a)
-      a.fillStyle = `rgb(${tone | 0},${tone | 0},${(tone * 1.04) | 0})`
+      a.fillStyle = `rgb(${Math.min(255, tone * warm) | 0},${tone | 0},${Math.min(255, (tone * 1.05) / warm) | 0})`
       a.fill()
       a.lineWidth = 1.4
-      a.strokeStyle = 'rgba(0,0,0,0.75)'
+      a.strokeStyle = 'rgba(40,44,56,0.22)'
       a.stroke()
 
       shape(h)
@@ -171,8 +163,8 @@ function scaleTextures(THREE: Three) {
       h.beginPath()
       h.moveTo(x - cellW * 0.3, y)
       h.lineTo(x + cellW * 0.5, y)
-      h.strokeStyle = '#fff'
-      h.lineWidth = 1.8
+      h.strokeStyle = '#d8d8d8'
+      h.lineWidth = 1.2
       h.stroke()
     }
   }
@@ -181,7 +173,7 @@ function scaleTextures(THREE: Three) {
   const bellyH = TEX_H * 0.13
   for (let x = 0; x < TEX_W; x += 21) {
     for (const top of [0, TEX_H - bellyH]) {
-      const tone = 122 + rand() * 26
+      const tone = 190 + rand() * 30
       a.fillStyle = `rgb(${tone | 0},${(tone * 0.99) | 0},${(tone * 0.95) | 0})`
       a.fillRect(x, top, 20, bellyH)
       const g = h.createLinearGradient(x, 0, x + 21, 0)
@@ -224,29 +216,6 @@ function scaleTextures(THREE: Three) {
   return { map, normalMap }
 }
 
-function eyeTexture(THREE: Three) {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const x = c.getContext('2d')!
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 64)
-  g.addColorStop(0, '#ffe27a')
-  g.addColorStop(0.55, '#d99a0c')
-  g.addColorStop(1, '#3a2602')
-  x.fillStyle = g
-  x.fillRect(0, 0, 128, 128)
-  x.fillStyle = '#050403'
-  x.beginPath()
-  x.ellipse(64, 64, 9, 46, 0, 0, Math.PI * 2)
-  x.fill()
-  x.fillStyle = 'rgba(255,255,255,0.92)'
-  x.beginPath()
-  x.arc(48, 42, 8, 0, Math.PI * 2)
-  x.fill()
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
 export function createViper(THREE: Three): Viper {
   const curve = brandSpine(THREE)
   const group = new THREE.Group()
@@ -254,10 +223,10 @@ export function createViper(THREE: Three): Viper {
   const RAD = 96
   const UP = new THREE.Vector3(0, 0, 1)
 
-  // Raise the head off the coil toward the viewer.
+  // The head is laid to rest on the coil beneath it.
   const centre = (u: number) => {
     const p = curve.getPointAt(u)
-    p.z += smooth(0.82, 0.96, u) * 0.42
+    p.z += smooth(0.82, 0.96, u) * 0.27
     p.z += Math.sin(u * 22) * 0.012 - (1 - u) * 0.06
     return p
   }
@@ -272,8 +241,8 @@ export function createViper(THREE: Three): Viper {
     }
     const t = headT(u)
     const round = t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1
-    const w = ramp([[0, 0.64], [0.16, 1.02], [0.36, 1.34], [0.62, 0.92], [0.86, 0.6], [1, 0.52]], t)
-    const h = ramp([[0, 0.576], [0.36, 0.72], [0.62, 0.58], [0.86, 0.42], [1, 0.38]], t)
+    const w = ramp([[0, 0.64], [0.2, 0.9], [0.42, 1.04], [0.66, 0.9], [0.86, 0.68], [1, 0.58]], t)
+    const h = ramp([[0, 0.576], [0.36, 0.7], [0.62, 0.62], [0.86, 0.48], [1, 0.42]], t)
     return [BODY_RADIUS * w * round, BODY_RADIUS * h * round]
   }
 
@@ -288,24 +257,19 @@ export function createViper(THREE: Three): Viper {
   /** Surface point at spine position u and angle th (0 = top of the back). */
   const surface = (u: number, th: number, f = frame(u)) => {
     const [w, h] = size(u)
-    let s = Math.sin(th)
-    let c = Math.cos(th)
-    // Vipers have a flat belly and a flat crown.
+    const s = Math.sin(th)
+    const c = Math.cos(th)
     const onHead = u > HEAD_FROM
     let up = c * h * (c < 0 ? 0.72 : 1)
-    if (onHead && c > 0) {
-      up = Math.sign(c) * Math.pow(c, 1.35) * h
-      s = Math.sign(s) * Math.pow(Math.abs(s), 0.82)
-    }
     let across = s * w
     if (onHead) {
-      // Brow ridge shading each eye.
+      // Soft domes where the eyes are shut.
       const t = headT(u)
-      const brow = Math.exp(-(((t - 0.6) / 0.13) ** 2) - (((Math.abs(th) - 0.3) / 0.18) ** 2))
-      up += brow * 0.03
-      across *= 1 + brow * 0.08
+      const lid = Math.exp(-(((t - 0.6) / 0.11) ** 2) - (((Math.abs(th) - 0.6) / 0.28) ** 2))
+      up += lid * 0.016
+      across *= 1 + lid * 0.05
     } else {
-      up += Math.exp(-((Math.atan2(Math.sin(th), c) / 0.28) ** 2)) * h * 0.07
+      up += Math.exp(-((Math.atan2(Math.sin(th), c) / 0.28) ** 2)) * h * 0.05
     }
     return f.p.clone().addScaledVector(f.side, across).addScaledVector(f.up, up)
   }
@@ -314,6 +278,7 @@ export function createViper(THREE: Three): Viper {
   const pos = new Float32Array(count * 3)
   const ctr = new Float32Array(count * 3)
   const uv = new Float32Array(count * 2)
+  const sides = new Float32Array(count * 3)
   const along = new Float32Array(count)
   const index: number[] = []
   let k = 0
@@ -326,6 +291,7 @@ export function createViper(THREE: Three): Viper {
       pos.set([p.x, p.y, p.z], k * 3)
       ctr.set([f.p.x, f.p.y, f.p.z], k * 3)
       uv.set([u, j / RAD], k * 2)
+      sides.set([f.side.x, f.side.y, f.side.z], k * 3)
       along[k] = u
       k++
       if (i < SEG && j < RAD) {
@@ -340,6 +306,7 @@ export function createViper(THREE: Three): Viper {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   geo.setAttribute('aCentre', new THREE.BufferAttribute(ctr, 3))
   geo.setAttribute('aU', new THREE.BufferAttribute(along, 1))
+  geo.setAttribute('aSide', new THREE.BufferAttribute(sides, 3))
   geo.setIndex(index)
   geo.computeVertexNormals()
 
@@ -347,29 +314,42 @@ export function createViper(THREE: Three): Viper {
   const uniforms = {
     uTime: { value: 0 },
     uAmp: { value: 0 },
+    uStir: { value: 0 },
     uHead: { value: new THREE.Vector3() }
   }
   const skin = new THREE.MeshPhysicalMaterial({
     map,
     normalMap,
-    normalScale: new THREE.Vector2(1.1, 1.1),
-    roughness: 0.46,
-    metalness: 0.08,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.38
+    normalScale: new THREE.Vector2(0.45, 0.45),
+    metalness: 1,
+    roughness: 0.2,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    iridescence: 0.12,
+    iridescenceIOR: 1.6
   })
   skin.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec3 aCentre; attribute float aU;
-        uniform float uTime; uniform float uAmp; uniform vec3 uHead;`)
+        attribute vec3 aCentre; attribute vec3 aSide; attribute float aU;
+        uniform float uTime; uniform float uAmp; uniform float uStir; uniform vec3 uHead;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        float belly = smoothstep(0.2, 0.5, aU) * (1.0 - smoothstep(0.6, 0.85, aU));
-        transformed += (position - aCentre) * sin(uTime * 1.5) * 0.045 * belly * uAmp;
-        float tail = 1.0 - smoothstep(0.02, 0.3, aU);
-        transformed.xy += vec2(sin(uTime * 1.3 + aU * 26.0), cos(uTime * 1.1 + aU * 21.0)) * 0.035 * tail * uAmp;
-        transformed.z += sin(uTime * 1.7 - aU * 40.0) * 0.012 * uAmp * (1.0 - smoothstep(0.8, 0.9, aU));
+        // Slow sleeping breath that rolls from the chest toward the tail.
+        float phase = uTime * 1.25 - (1.0 - aU) * 2.2;
+        float breath = sin(phase + 0.55 * sin(phase));
+        float chest = smoothstep(0.12, 0.5, aU) * (1.0 - smoothstep(0.62, 0.86, aU));
+        float ripple = pow(max(0.0, sin(aU * 17.0 - uTime * 0.7)), 6.0);
+        transformed += (position - aCentre) * (breath * 0.11 * chest + ripple * 0.07 * chest) * uAmp;
+        // Muscles shifting the coil as it sleeps.
+        float free = smoothstep(0.02, 0.14, aU) * (1.0 - smoothstep(0.72, 0.84, aU));
+        float slide = sin(aU * 19.0 - uTime * 0.8) * 0.02 + sin(aU * 8.0 + uTime * 0.45) * 0.014;
+        transformed += aSide * (slide + sin(aU * 34.0 - uTime * 6.0) * 0.03 * uStir) * free * uAmp;
+        // The tail tip curls and twitches now and then.
+        float tail = 1.0 - smoothstep(0.02, 0.26, aU);
+        float twitch = pow(max(0.0, sin(uTime * 0.55)), 14.0);
+        transformed += aSide * sin(uTime * 7.0 - aU * 30.0) * 0.07 * tail * tail * twitch * uAmp;
+        transformed += aSide * sin(uTime * 0.9 + aU * 24.0) * 0.045 * tail * uAmp;
         transformed += uHead * smoothstep(0.8, ${HEAD_FROM.toFixed(3)}, aU);`)
   }
   const body = new THREE.Mesh(geo, skin)
@@ -378,33 +358,26 @@ export function createViper(THREE: Three): Viper {
   body.receiveShadow = true
   group.add(body)
 
-  // Eyes and tongue ride in one group that follows the head offset.
+  // Lids and nostrils ride in one group that follows the head.
   const head = new THREE.Group()
   group.add(head)
 
-  const iris = eyeTexture(THREE)
-  const eyeMat = new THREE.MeshPhysicalMaterial({
-    map: iris,
-    emissiveMap: iris,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.4,
-    roughness: 0.06,
-    clearcoat: 1
-  })
-  const eyeGeo = new THREE.SphereGeometry(0.033, 32, 24)
-  const eyeU = HEAD_FROM + (1 - HEAD_FROM) * 0.6
-  const eyeFrame = frame(eyeU)
+  const lidMat = new THREE.MeshStandardMaterial({ color: 0x0b0c10, metalness: 0.6, roughness: 0.5 })
+  const lidGeos: THREE_NS.BufferGeometry[] = []
   for (const sign of [-1, 1]) {
-    const eye = new THREE.Mesh(eyeGeo, eyeMat)
-    const p = surface(eyeU, sign * 0.72, eyeFrame)
-    const out = p.clone().sub(eyeFrame.p).normalize()
-    eye.position.copy(p).addScaledVector(out, 0.012)
-    // Turn the iris (centred on +X of the sphere's UVs) outward and a touch toward the viewer.
-    const gaze = out.clone().multiplyScalar(0.55).addScaledVector(UP, 0.75).addScaledVector(eyeFrame.tangent, 0.25).normalize()
-    const right = new THREE.Vector3().crossVectors(gaze, eyeFrame.tangent).normalize()
-    const top = new THREE.Vector3().crossVectors(right, gaze).normalize()
-    eye.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(gaze, right, top.negate()))
-    head.add(eye)
+    // A shut eye: one gentle downturned seam across each dome.
+    const pts = Array.from({ length: 12 }, (_, i) => {
+      const a = i / 11
+      const t = 0.5 + 0.22 * a
+      const u = HEAD_FROM + (1 - HEAD_FROM) * t
+      const th = sign * (0.48 + 0.26 * 4 * a * (1 - a))
+      const f = frame(u)
+      const q = surface(u, th, f)
+      return q.addScaledVector(q.clone().sub(f.p).normalize(), 0.009)
+    })
+    const lidGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0095, 8, false)
+    lidGeos.push(lidGeo)
+    head.add(new THREE.Mesh(lidGeo, lidMat))
   }
 
   const nostrilGeo = new THREE.SphereGeometry(0.011, 10, 8)
@@ -416,27 +389,6 @@ export function createViper(THREE: Three): Viper {
     head.add(n)
   }
 
-  const tip = frame(1)
-  const tongueMat = new THREE.MeshStandardMaterial({ color: 0xff4d2a, roughness: 0.35, emissive: 0x3a0a02 })
-  const tongue = new THREE.Group()
-  const stemCurve = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.2, 0, 0))
-  const stemGeo = new THREE.TubeGeometry(stemCurve, 4, 0.011, 8, false)
-  tongue.add(new THREE.Mesh(stemGeo, tongueMat))
-  const forkGeos: THREE_NS.BufferGeometry[] = []
-  for (const sign of [-1, 1]) {
-    const fork = new THREE.TubeGeometry(
-      new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(0.2, 0, 0),
-        new THREE.Vector3(0.25, sign * 0.012, 0),
-        new THREE.Vector3(0.3, sign * 0.055, 0)
-      ), 10, 0.0075, 6, false)
-    forkGeos.push(fork)
-    tongue.add(new THREE.Mesh(fork, tongueMat))
-  }
-  tongue.position.copy(tip.p).addScaledVector(tip.tangent, -0.03)
-  tongue.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), tip.tangent)
-  head.add(tongue)
-
   const hitGeo = new THREE.TubeGeometry(curve, 90, BODY_RADIUS * 1.15, 8, false)
   const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial())
   hit.visible = false
@@ -446,28 +398,28 @@ export function createViper(THREE: Three): Viper {
     group,
     hit,
     setTheme(light) {
-      skin.color.setHex(light ? 0xb9bcc4 : 0xffffff)
-      skin.envMapIntensity = light ? 0.8 : 1.15
+      skin.color.setHex(light ? 0xc4c8d2 : 0xffffff)
+      skin.envMapIntensity = light ? 1.1 : 1.35
     },
-    update(t, amp, lookX, lookY, flick) {
+    update(t, amp, stir) {
       uniforms.uTime.value = t
       uniforms.uAmp.value = amp
+      uniforms.uStir.value = stir
+      // The head rises with each breath, and every so often it nuzzles and resettles.
+      const breath = Math.sin(t * 1.25 + 0.55 * Math.sin(t * 1.25))
+      const nuzzle = Math.pow(Math.max(0, Math.sin(t * 0.29)), 8)
       const offset = uniforms.uHead.value
       offset.set(
-        (lookX * 0.05 + Math.sin(t * 0.6) * 0.012) * amp,
-        (lookY * 0.045 + Math.sin(t * 0.83) * 0.016) * amp,
-        Math.sin(t * 0.47) * 0.03 * amp
+        (Math.sin(t * 0.37) * 0.012 + Math.sin(t * 1.9) * 0.02 * nuzzle) * amp,
+        (breath * 0.012 + Math.sin(t * 0.9) * 0.03 * nuzzle + stir * 0.05) * amp,
+        (breath * 0.022 + nuzzle * 0.03 + stir * 0.08) * amp
       )
       head.position.copy(offset)
-      // The tongue rests just inside the snout and darts out on flick.
-      const out = Math.max(0.001, flick)
-      tongue.scale.set(out, 1, 1)
-      tongue.visible = flick > 0.02
     },
     dispose() {
-      for (const g of [geo, eyeGeo, nostrilGeo, stemGeo, hitGeo, ...forkGeos]) g.dispose()
-      for (const m of [skin, eyeMat, nostrilMat, tongueMat, hit.material as THREE_NS.Material]) m.dispose()
-      for (const t of [map, normalMap, iris]) t.dispose()
+      for (const g of [geo, nostrilGeo, hitGeo, ...lidGeos]) g.dispose()
+      for (const m of [skin, lidMat, nostrilMat, hit.material as THREE_NS.Material]) m.dispose()
+      for (const t of [map, normalMap]) t.dispose()
     }
   }
 }

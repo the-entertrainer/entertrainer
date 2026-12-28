@@ -9,6 +9,7 @@ shared by guid.
 Space: x is the character's left/right, y is up, z is toward the viewer at
 turn 0. Positive turn faces the character to screen right.
 """
+import contextlib
 import hashlib
 import math
 
@@ -97,6 +98,20 @@ def vsub(a, b, s):
     return Node('subtract', 'vector', lhs=a, rhs=b, scalar=s)
 
 
+def soft(v, typ='real'):
+    """A bare dial cannot be a layer parameter; wrap it in a node."""
+    return Node('scale', typ, link=v, scalar=1.0) if isinstance(v, Dial) else v
+
+
+def recip(v):
+    return Node('reciprocal', 'real', link=v, epsilon=1e-6, infinite=1e6)
+
+
+def mag(v):
+    """Absolute value."""
+    return Node('range', 'real', min=mul(v, -1.0), max=1e6, link=v)
+
+
 def hexrgb(h):
     return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
 
@@ -127,7 +142,7 @@ class Rig:
             t = 'real'
             if v.tag in ('sine', 'cos') and k == 'angle':
                 t = 'angle'
-            elif v.typ == 'angle' and v.tag in ('add', 'range') and k != 'scalar':
+            elif v.typ == 'angle' and v.tag in ('add', 'range', 'scale') and k != 'scalar':
                 t = 'angle'
             body += f'<{k}>{self.x(c, t)}</{k}>'
         self.seen.add(v.key)
@@ -177,7 +192,7 @@ class Rig:
             w = [1 + swell * math.cos(2 * math.pi * i / n * (2 if n > 9 else 1) + .6) for i in range(n)]
             self.line(desc + ' ink', pts, INK, add(depth, .0004), ink, w, smooth, True, corners)
         z = self.param('z_depth', mul(depth, -DEPTH))
-        body = self.color(color) + self.param('amount', alpha)
+        body = self.color(color) + self.param('amount', soft(alpha))
         if evenodd:
             body += '<param name="winding_style"><integer value="1"/></param>'
         body += self.bline(pts, True, smooth, corners)
@@ -191,7 +206,7 @@ class Rig:
             self.line(desc + ' ink', [(add(p[0], ink * .22), add(p[1], -ink * .22)) for p in pts], INK, add(depth, -behind), fat,
                       [(width * b + 2 * ink) / fat for b in base], smooth, loop, corners, 1.0, round_ends)
         z = self.param('z_depth', mul(depth, -DEPTH))
-        body = self.color(color) + self.param('amount', alpha) + self.bline(pts, loop, smooth, corners, widths) + self.param('width', width * (self.scale[0] if self.scale else 1))
+        body = self.color(color) + self.param('amount', soft(alpha)) + self.bline(pts, loop, smooth, corners, widths) + self.param('width', width * (self.scale[0] if self.scale else 1))
         caps = ''.join(f'<param name="{c}"><bool value="{str(round_ends).lower()}"/></param>' for c in ('round_tip[0]', 'round_tip[1]'))
         body += caps + '<param name="sharp_cusps"><bool value="false"/></param>'
         self.layers.append(f'<layer type="outline" active="true" version="0.3" desc="{desc}">{z}{body}</layer>')
@@ -200,8 +215,31 @@ class Rig:
         if ink:
             self.dot(desc + ' ink', (add(p[0], ink * .22), add(p[1], -ink * .22)), r + ink, INK, add(depth, -behind))
         z = self.param('z_depth', mul(depth, -DEPTH))
-        body = self.color(color) + self.param('amount', alpha) + self.param('radius', r * (self.scale[0] if self.scale else 1)) + f'<param name="origin">{self.x(vec(*self.sized(p)))}</param>'
+        body = self.color(color) + self.param('amount', soft(alpha)) + self.param('radius', r * (self.scale[0] if self.scale else 1)) + f'<param name="origin">{self.x(vec(*self.sized(p)))}</param>'
         self.layers.append(f'<layer type="circle" active="true" version="0.2" desc="{desc}">{z}{body}</layer>')
+
+    @contextlib.contextmanager
+    def group(self, desc, depth=0.0, offset=(0.0, 0.0), angle=0.0, scale=(1.0, 1.0), amount=1.0, blend=0, blur=0, blur_type=1):
+        """Everything drawn inside moves, fades, blends and blurs as one. blur is in the group's outer units."""
+        head = self.param('z_depth', mul(depth, -DEPTH)) + self.param('amount', soft(amount)) + f'<param name="blend_method"><integer value="{blend}"/></param>'
+        tr = (f'<param name="transformation"><composite type="transformation"><offset>{self.x(vec(*offset))}</offset><angle>{self.x(soft(angle, "angle"), "angle")}</angle>'
+              f'<skew_angle><angle value="0"/></skew_angle><scale>{self.x(vec(*scale))}</scale></composite></param>')
+        keep, self.layers = self.layers, []
+        try:
+            yield self
+            inner, self.layers = self.layers, keep
+        except BaseException:
+            self.layers = keep
+            raise
+        body = '\n'.join(inner)
+        if num(blur) and blur == 0:
+            self.layers.append(f'<layer type="group" active="true" version="0.3" desc="{desc}">{head}{tr}<param name="canvas"><canvas>{body}</canvas></param></layer>')
+            return
+        size = self.x(vec(blur, blur))
+        lens = (f'<layer type="blur" active="true" version="0.3" desc="lens blur"><param name="z_depth"><real value="-90000000000"/></param><param name="blend_method"><integer value="1"/></param>'
+                f'<param name="size">{size}</param><param name="type"><integer value="{blur_type}"/></param></layer>')
+        self.layers.append(f'<layer type="group" active="true" version="0.3" desc="{desc}">{head}<param name="canvas"><canvas>'
+                           f'<layer type="group" active="true" version="0.3" desc="{desc} art">{tr}<param name="canvas"><canvas>{body}</canvas></param></layer>{lens}</canvas></param></layer>')
 
     def key(self, name, frames):
         """frames: [(frame, value)] or [(frame, value, 'linear')]"""

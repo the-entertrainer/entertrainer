@@ -102,6 +102,7 @@ class Rig:
     def __init__(self, w=1920, h=1080, fps=24, bg='#C8B8FF', view=4.5):
         self.w, self.h, self.fps, self.bg, self.view = w, h, fps, bg, view
         self.layers, self.dials, self.keys, self.seen = [], {}, {}, set()
+        self.scale = None  # (size, pivot y, lift): shrinks a whole part, line widths included
 
     def dial(self, name, typ='real', rest=0.0):
         self.dials[name] = Dial(name, typ, rest)
@@ -140,7 +141,7 @@ class Rig:
 
     def bline(self, pts, loop, smooth, corners=(), widths=None):
         n = len(pts)
-        P = [vec(*p) for p in pts]
+        P = [vec(*self.sized(p)) for p in pts]
         out = f'<param name="bline"><bline type="bline_point" loop="{str(loop).lower()}">'
         for i in range(n):
             here = self.x(P[i])  # first, because shared nodes must be defined where they first appear
@@ -160,6 +161,12 @@ class Rig:
         return out + '</bline></param>'
 
     # Note: x() records emission order, so layers must be written as they are made.
+    def sized(self, p):
+        if not self.scale:
+            return p
+        k, py, up = self.scale
+        return mul(p[0], k), add(mul(p[1], k), py * (1 - k) + up)
+
     def fill(self, desc, pts, color, depth, smooth=True, corners=(), alpha=1.0, evenodd=False):
         z = self.param('z_depth', mul(depth, -DEPTH))
         body = self.color(color) + self.param('amount', alpha)
@@ -170,14 +177,14 @@ class Rig:
 
     def line(self, desc, pts, color, depth, width, widths=None, smooth=True, loop=False, corners=(), alpha=1.0, round_ends=True):
         z = self.param('z_depth', mul(depth, -DEPTH))
-        body = self.color(color) + self.param('amount', alpha) + self.bline(pts, loop, smooth, corners, widths) + self.param('width', width)
+        body = self.color(color) + self.param('amount', alpha) + self.bline(pts, loop, smooth, corners, widths) + self.param('width', width * (self.scale[0] if self.scale else 1))
         caps = ''.join(f'<param name="{c}"><bool value="{str(round_ends).lower()}"/></param>' for c in ('round_tip[0]', 'round_tip[1]'))
         body += caps + '<param name="sharp_cusps"><bool value="false"/></param>'
         self.layers.append(f'<layer type="outline" active="true" version="0.3" desc="{desc}">{z}{body}</layer>')
 
     def dot(self, desc, p, r, color, depth, alpha=1.0):
         z = self.param('z_depth', mul(depth, -DEPTH))
-        body = self.color(color) + self.param('amount', alpha) + self.param('radius', r) + f'<param name="origin">{self.x(vec(*p))}</param>'
+        body = self.color(color) + self.param('amount', alpha) + self.param('radius', r * (self.scale[0] if self.scale else 1)) + f'<param name="origin">{self.x(vec(*self.sized(p)))}</param>'
         self.layers.append(f'<layer type="circle" active="true" version="0.2" desc="{desc}">{z}{body}</layer>')
 
     def key(self, name, frames):

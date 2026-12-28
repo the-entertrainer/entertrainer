@@ -1,34 +1,17 @@
 """The Entertrainer: the character, as 3D points on a live Synfig rig."""
-import math
-import re
-from pathlib import Path
+import math as m
+import random
 
 from synrig import Rig, add, aadd, cos, limb, mul, sin, wrap
 
-INK, ORANGE, FOLD, YELLOW, CREAM = '#17181B', '#FF4A1C', '#C92F0B', '#FFCF33', '#FBF1DC'
-SKIN, SHADE, LIP = '#A9704B', '#7F4E34', '#7A3B30'
-CURL = '#3B3E48'
+INK, HAIR_LIGHT = '#17181B', '#454853'
+SKIN, SHADE, LIP = '#8E5A3F', '#653B29', '#8F4B43'
+TEE, TEE_SHADE, TEE_RIB = '#272930', '#15161A', '#3B3E49'
+GREY, GREY_SHADE = '#9A9DA6', '#747781'
+GOLD, LENS, CREAM, IRIS = '#DDA63A', '#4A4F86', '#FBF1DC', '#24140E'
+SHOE, STEEL = '#2B2320', '#D5D8DE'
 PITCH = 0.09  # the camera looks down on him a touch
-
-
-def mark_points(step):
-    """The coiled snake from utils/brandMark.ts, as loops of points in -1..1."""
-    src = (Path(__file__).resolve().parents[2] / 'utils/brandMark.ts').read_text()
-    d = re.search(r"SNAKE_MARK_PATH =\s*'([^']+)'", src).group(1)
-    loops = []
-    for sub in re.findall(r'M[^M]+', d):
-        n = [float(v) for v in re.findall(r'-?\d+\.?\d*', sub)]
-        pts = [(n[0], n[1])] + [(n[i + 4], n[i + 5]) for i in range(2, len(n) - 5, 6)]
-        out, run, last = [pts[0]], 0, pts[0]
-        for p in pts[1:]:
-            run += math.dist(p, last)
-            last = p
-            if run >= step:
-                out.append(p)
-                run = 0
-        if len(out) > 3:
-            loops.append([((x - 120) / 120, (120 - y) / 120) for x, y in out])
-    return loops
+HEAD_SIZE = .76
 
 
 def build(bg='#C8B8FF', **kw):
@@ -39,10 +22,10 @@ def build(bg='#C8B8FF', **kw):
     tilt = R.dial('head_tilt')
     bob = R.dial('bob')
     blink = R.dial('blink', rest=.2)
+    look = R.dial('look')
     brow = R.dial('brow')
     mouth = R.dial('mouth')
     smile = R.dial('smile')
-    glow = R.dial('glow', rest=0.0)
     arm = {}
     for s, n in ((-1, 'arm_a'), (1, 'arm_b')):
         arm[s] = [R.dial(f'{n}_{p}', 'angle', r) for p, r in (('raise', 13), ('swing', 0), ('fore_raise', 5), ('fore_swing', 16))]
@@ -81,6 +64,8 @@ def build(bg='#C8B8FF', **kw):
     def skin_pt(t, phi, row, head=False, lift=1.0):
         """A point painted on a form at angle phi, held at the edge once it turns away."""
         a, b, zc, y = row
+        if t in (BACK, HBACK):
+            zc = -zc  # rows lean toward the front, whichever side we paint
         q = limb(aadd(t, phi))
         X = add(sin(q, mul(half(t, a, b), lift)), sin(t, zc))
         Z = add(cos(q, b * lift), cos(t, zc))
@@ -107,6 +92,8 @@ def build(bg='#C8B8FF', **kw):
             L_.append(place(add(c, w, f), y, 0.0, head))
         return xy(R_ + L_[::-1])
 
+    face = lambda t, d: add(cos(t, d * 1.25), -d * .25)
+
     num_ = lambda v: isinstance(v, (int, float))
 
     def interp(rows, y):
@@ -118,225 +105,239 @@ def build(bg='#C8B8FF', **kw):
                 return tuple(r0[i] + (r1[i] - r0[i]) * k for i in range(4))
 
     # ── floor shadow ────────────────────────────────────────────
-    import math as m
-    R.fill('shadow', [(1.55 * m.cos(a) + .25, .02 + .2 * m.sin(a)) for a in [i * m.pi / 6 for i in range(12)]], INK, -50, alpha=.16)
+    R.fill('shadow', [(1.6 * m.cos(a) + .25, -.70 + .2 * m.sin(a)) for a in [i * m.pi / 6 for i in range(12)]], INK, -50, alpha=.16)
 
-    # ── legs ────────────────────────────────────────────────────
+    # ── grey slacks, black shoes ────────────────────────────────
     for s in (-1, 1):
         th, sh = leg[s]
         nm = 'A' if s < 0 else 'B'
-        hip = (s * .40, 2.15, 0.0)
-        knee = (s * .47, add(hip[1], cos(th, -.92)), sin(th, .92))
-        ank = (s * .54, add(knee[1], cos(sh, -.74)), add(knee[2], sin(sh, .74)))
+        hip = (s * .42, 1.95, 0.0)
+        knee = (s * .47, add(hip[1], cos(th, -1.15)), sin(th, 1.15))
+        ank = (s * .53, add(knee[1], cos(sh, -1.02)), add(knee[2], sin(sh, 1.02)))
         H, K, A = (place(*(lambda q: (q[0], p[1], q[2]))(free((p[0], 0.0, p[2]))), False) for p in (hip, knee, ank))
         order = mul(H[2], .1)
         pts = xy([H, K, A])
-        off = [(add(p[0], .05), p[1]) for p in pts]
-        W = [1.0, .80, .66]
-        R.line(f'leg {nm} fold', off, FOLD, add(order, -.31), .78, W)
-        R.line(f'leg {nm}', [(add(p[0], -.02), p[1]) for p in pts], ORANGE, add(order, -.305), .70, W)
+        W = [1.0, .84, .72]
+        R.line(f'leg {nm} shade', [(add(p[0], .05), p[1]) for p in pts], GREY_SHADE, add(order, -.31), .86, W)
+        R.line(f'leg {nm}', [(add(p[0], -.025), p[1]) for p in pts], GREY, add(order, -.305), .77, W)
 
         def foot(dx, dy, dz):
-            p = (add(ank[0], dx), 0.0, add(ank[2], dz))
-            q = free(p)
-            return place(q[0], add(ank[1], dy - .16), q[2], False)
+            q = free((add(ank[0], dx), 0.0, add(ank[2], dz)))
+            return place(q[0], add(ank[1], dy - .13), q[2], False)
         # over the trouser leg when he faces us, under it when he faces away
         shoe = add(add(order, -.308), cos(BODY, .02))
-        R.line(f'sole {nm}', xy([foot(0, -.20, -.12), foot(s * .05, -.20, .5)]), INK, add(shoe, -.0005), .42, smooth=False)
-        R.line(f'shoe {nm}', xy([foot(0, -.09, -.12), foot(s * .02, -.10, .2), foot(s * .05, -.13, .48)]), CREAM, shoe, .42, [1.0, 1.0, .9])
+        R.line(f'sole {nm}', xy([foot(0, -.19, -.14), foot(s * .05, -.19, .56)]), INK, add(shoe, -.0005), .36, smooth=False)
+        R.line(f'shoe {nm}', xy([foot(0, -.11, -.12), foot(s * .02, -.12, .2), foot(s * .05, -.16, .54)]), SHOE, shoe, .36, [1.0, 1.0, .84])
 
-    # ── torso ───────────────────────────────────────────────────
-    JACKET = [(.36, .34, -.04, 4.56), (.66, .42, -.04, 4.44), (1.04, .50, -.03, 4.23), (1.17, .57, 0, 3.90), (1.02, .60, .02, 3.3),
-              (.86, .56, .02, 2.8), (.88, .58, .01, 2.3), (.94, .62, 0, 1.92)]
-    J = lambda y: interp(JACKET, y)
-    R.fill('jacket', silhouette(JACKET, BODY), ORANGE, 0, corners=(7, 8))
-    R.fill('jacket shade', shade(JACKET, BODY, [.9, .8, .72, .66, .62, .60, .60, .58]), FOLD, .001, corners=(7, 8))
+    # ── torso: broad and solid ──────────────────────────────────
+    HIPS = [(.92, .60, .02, 2.16), (.92, .60, .02, 2.02), (.89, .53, 0, 1.75), (.80, .43, 0, 1.5)]
+    R.fill('hips', silhouette(HIPS, BODY), GREY, -.02, corners=(0, 3, 4, 7))
+    R.fill('hips shade', shade(HIPS, BODY, [.60, .60, .66, .86]), GREY_SHADE, -.019, corners=(0, 3, 4, 7))
+    # ── a plain fitted black tee: broad chest, narrower waist ───
+    TORSO = [(.44, .40, -.05, 4.58), (.76, .46, -.05, 4.42), (1.09, .54, -.03, 4.20), (1.22, .65, .02, 3.85), (1.14, .70, .06, 3.35),
+             (.94, .63, .05, 2.85), (.88, .60, .03, 2.4), (.93, .62, .02, 1.94)]
+    J = lambda y: interp(TORSO, y)
 
-    # black tee showing in the open jacket
-    tee = [(-44, 4.44), (-36, 4.2), (-31, 3.85), (-26, 3.3), (-18, 2.8), (-17, 2.3), (-23, 1.96), (23, 1.96), (17, 2.3), (18, 2.8), (26, 3.3), (31, 3.85), (36, 4.2), (44, 4.44)]
-    R.fill('tee', xy([skin_pt(BODY, f, J(y), lift=.985) for f, y in tee]), INK, .01, corners=(6, 7, 0, 13))
-    for s in (-1, 1):
-        lap = [(42, 4.46), (58, 4.44), (58, 4.02), (44, 3.90), (48, 3.72), (19, 2.84), (25, 3.3), (30, 3.85)]
-        R.fill('lapel', xy([skin_pt(BODY, s * f, J(y), lift=.985) for f, y in lap]), '#A82405' if s > 0 else '#E33C12', .02, smooth=.35, corners=(2, 3, 4, 5))
-        R.line('pocket', xy([skin_pt(BODY, s * f, J(2.42), lift=1.0) for f in (40, 52, 64)]), FOLD if s < 0 else '#A82405', cos(aadd(BODY, s * 52), .021), .055)
-    sq = [(44, 3.52), (62, 3.55), (60, 3.68), (55, 3.63), (51, 3.73), (46, 3.65)]
-    R.fill('pocket square', xy([skin_pt(BODY, f, J(y), lift=1.01) for f, y in sq]), YELLOW, .022, smooth=False)
-    # the back: centre seam, vent and collar
-    R.line('back seam', xy([skin_pt(BACK, 0, J(y), lift=.965) for y in (4.2, 3.85, 3.3, 2.8)]), FOLD, cos(BACK, .015), .035)
-    R.line('back vent', xy([skin_pt(BACK, f, J(y), lift=.94) for f, y in ((0, 2.8), (1, 2.3), (5, 1.97))]), FOLD, cos(BACK, .015), .07)
-    col = [(-116, 4.46), (-60, 4.66), (0, 4.70), (60, 4.66), (116, 4.46), (100, 4.34), (50, 4.30), (0, 4.28), (-50, 4.30), (-100, 4.34)]
-    R.fill('collar', xy([skin_pt(BACK, f, J(min(y, 4.55))[:3] + (y,), lift=1.06) for f, y in col]), FOLD, .03, corners=(0, 4))
+    def patch(name, pts, color, depth, t=BODY, lift=.985, **k):
+        R.fill(name, xy([skin_pt(t, f, J(y)[:3] + (y,), lift=lift) for f, y in pts]), color, depth, **k)
 
-    # the glowing mark
-    c = (0.0, 3.50, .60)
-    disc = [(c[0] + .30 * m.cos(i * m.pi / 5), c[1] + .30 * m.sin(i * m.pi / 5), c[2]) for i in range(10)]
-    fz = free(c)[2]
-    halo = [(c[0] + .43 * m.cos(i * m.pi / 5), c[1] + .43 * m.sin(i * m.pi / 5), c[2]) for i in range(10)]
-    R.fill('mark glow', xy([free(p) for p in halo]), YELLOW, mul(fz, .05), alpha=add(.22, glow, .4))
-    R.fill('mark disc', xy([free(p) for p in disc]), YELLOW, mul(fz, .052))
-    for i, lp in enumerate(mark_points(9)):
-        R.fill('snake mark', xy([free((c[0] + x * .235, c[1] + y * .235, c[2])) for x, y in lp]), INK if i == 0 else YELLOW, mul(fz, .054 + .001 * i), smooth=.7)
+    R.fill('tee', silhouette(TORSO, BODY), TEE, 0, corners=(7, 8))
+    R.fill('tee shade', shade(TORSO, BODY, [.9, .8, .74, .68, .64, .62, .60, .60]), TEE_SHADE, .001, corners=(7, 8))
+    patch('neckline', [(-62, 4.54), (-40, 4.42), (-18, 4.33), (0, 4.31), (18, 4.33), (40, 4.42), (62, 4.54)], SHADE, .0132, corners=(0, 6))
+    R.line('collar', xy([skin_pt(BODY, f, J(y)[:3] + (y,), lift=.99) for f, y in ((-88, 4.56), (-62, 4.51), (-40, 4.41), (-18, 4.32), (0, 4.30), (18, 4.32), (40, 4.41), (62, 4.51), (88, 4.56))]), TEE_RIB, .014, .075)
+    R.line('collar back', xy([skin_pt(BACK, f, J(y)[:3] + (y,), lift=1.0) for f, y in ((-88, 4.52), (-60, 4.42), (-28, 4.37), (0, 4.36), (28, 4.37), (60, 4.42), (88, 4.52))]), TEE_RIB, face(BACK, .018), .08)
+    for s in (-1, 1):  # the fold under the chest, and one at the waist
+        R.line('chest fold', xy([skin_pt(BODY, s * f, J(y), lift=.97) for f, y in ((9, 3.42), (26, 3.33), (44, 3.40), (56, 3.56))]), TEE_SHADE if s < 0 else TEE, face(aadd(BODY, s * 30), .02), .05, [.1, 1, 1, .1])
+        R.line('waist fold', xy([skin_pt(BODY, s * f, J(y), lift=.97) for f, y in ((62, 2.62), (44, 2.50), (30, 2.47))]), TEE_SHADE if s < 0 else TEE, face(aadd(BODY, s * 45), .02), .045, [.8, 1, .1])
+        R.line('shoulder blade', xy([skin_pt(BACK, s * f, J(y), lift=.97) for f, y in ((40, 3.95), (30, 3.65), (34, 3.38))]), TEE_SHADE if s < 0 else TEE_RIB, face(aadd(BACK, s * 32), .02), .045, [.1, 1, .1])
 
     # ── neck ────────────────────────────────────────────────────
-    NK = [(.37, .36, .06, 5.0), (.35, .34, .03, 4.7), (.40, .38, 0, 4.42), (.30, .30, .06, 4.30)]
-    R.fill('neck', silhouette(NK, BODY), SHADE, .025)
+    NK = [(.47, .45, .05, 5.0), (.46, .44, .03, 4.72), (.50, .42, -.02, 4.50), (.40, .34, .02, 4.36)]
+    R.fill('neck', silhouette(NK, BODY), SHADE, .0135)
 
     # ── arms ────────────────────────────────────────────────────
     for s in (-1, 1):
         r1, s1, r2, s2 = arm[s]
         nm = 'A' if s < 0 else 'B'
-        L1, L2 = 1.0, .86
+        L1, L2 = 1.05, .92
 
         def step(o, r, w, L):
-            return (add(o[0], sin(r, s * L)), add(o[1], cos(w, cos(r, -L))), add(o[2], sin(w, cos(r, L))))
-        S = (s * .98, 3.86, 0.0)
+            return (add(o[0], sin(r, mul(L, s))), add(o[1], cos(w, cos(r, mul(L, -1.0)))), add(o[2], sin(w, cos(r, L))))
+        S = (s * 1.06, 3.86, 0.0)
         E_ = step(S, r1, s1, L1)
-        Wr = step(E_, r2, s2, L2)
-        Hd = step(E_, r2, s2, L2 + .30)
-        Tp = step(E_, r2, s2, L2 + .44)
+        along = lambda L: step(E_, r2, s2, L)
 
-        def put(p, dx=0):
-            q = free((add(p[0], dx), 0.0, p[2]))
+        def put(p):
+            q = free((p[0], 0.0, p[2]))
             return place(q[0], p[1], q[2], False)
-        s_, e_, w_, h_, t_ = (put(p) for p in (S, E_, Wr, Hd, Tp))
+        s_, e_, w_, palm = put(S), put(E_), put(along(L2)), along(L2 + .27)
+        h_ = put(palm)
+        du = add(mul(e_[2], .5), .08)
         d = add(add(mul(e_[2], .3), mul(w_[2], .7)), .06)
         out = mul(add(h_[2], e_[2], -1.0), .03)  # a hand held out to us comes in front of its sleeve
-        arm_pts = xy([s_, e_, w_])
-        R.line(f'arm {nm} fold', [(add(x, .045), y) for x, y in arm_pts], FOLD, d, .58, [.94, .86, .76], smooth=.6)
-        R.line(f'arm {nm}', [(add(x, -.03), y) for x, y in arm_pts], ORANGE, add(d, .002), .50, [.94, .86, .76], smooth=.6)
-        # hand: palm, fingers, thumb
-        R.line(f'cuff {nm}', xy([put(step(E_, r2, s2, L2 + .08)), put(step(E_, r2, s2, L2 + .19))]), INK, add(add(d, .0025), out, .9), .38, smooth=False, round_ends=False)
-        R.line(f'hand {nm}', xy([put(step(E_, r2, s2, L2 + .2)), h_, t_]), SKIN, add(add(d, -.002), out), .36, [.8, 1.08, .92])
-        th0, th1 = step(E_, r2, s2, L2 + .14), step(E_, r2, s2, L2 + .36)
-        R.line(f'thumb {nm}', xy([put(th0), put((th1[0], th1[1], add(th1[2], .19)))]), SKIN, add(add(d, -.0021), out), .14)
+        a_, b_ = TEE, TEE_SHADE
+        up = xy([s_, put(step(S, r1, s1, L1 * .5)), e_])
+        R.line(f'upper arm {nm} shade', [(add(x, .045), y) for x, y in up], b_, du, .64, [.92, 1.0, .80])
+        R.line(f'upper arm {nm}', [(add(x, -.03), y) for x, y in up], a_, add(du, .002), .56, [.92, 1.0, .80])
+        fore = xy([put(along(.30)), put(along(L2 * .5)), w_])
+        R.line(f'forearm {nm} shade', [(add(x, .035), y) for x, y in fore], SHADE, d, .46, [.95, 1.0, .66])
+        R.line(f'forearm {nm}', [(add(x, -.025), y) for x, y in fore], SKIN, add(d, .002), .40, [.95, 1.0, .64])
+        # sleeve pushed up, just past the elbow
+        sl = xy([e_, put(along(.24))])
+        R.line(f'sleeve {nm} shade', [(add(x, .04), y) for x, y in xy([put(along(.10)), put(along(.24))])], TEE_SHADE, add(d, .003), .52, [1.0, .94], smooth=False, round_ends=False)
+        R.line(f'sleeve {nm}', [(add(x, -.028), y) for x, y in sl], TEE, add(d, .0035), .455, [1.0, .94], smooth=False, round_ends=False)
+        R.line(f'sleeve edge {nm}', xy([put(along(.20)), put(along(.27))]), TEE_RIB, add(d, .004), .51, smooth=False, round_ends=False)
+        # watch on his left wrist, beads on his right
+        band = xy([put(along(L2 - .10)), put(along(L2 - .01))])
+        if s > 0:
+            R.line('watch strap', band, STEEL, add(d, .0045), .33, smooth=False, round_ends=False)
+            f0 = along(L2 - .055)
+            wq = put((add(f0[0], .12), f0[1], add(f0[2], .06)))
+            R.dot('watch', wq[:2], .125, STEEL, add(add(wq[2], w_[2], -1.0), add(d, -.05)))
+            R.dot('watch face', wq[:2], .085, INK, add(add(wq[2], w_[2], -1.0), add(d, -.049)))
+        else:
+            R.line('beads', band, INK, add(d, .0045), .31, smooth=False, round_ends=False)
+        # hand: a palm, four fingers and a thumb
+        hd = add(add(d, .003), out)
+        R.line(f'palm {nm}', xy([put(along(L2 + .06)), h_]), SKIN, hd, .30, [.84, 1.0])
+        for i, (sp, long_) in enumerate(((-16, .20), (-5, .23), (6, .21), (17, .17))):
+            side = (i - 1.5) * .062
+            root = (add(palm[0], cos(r2, side * s)), add(palm[1], cos(s2, sin(r2, side))), add(palm[2], sin(s2, sin(r2, -side))))
+            tipp = step(root, aadd(r2, sp * .7), s2, long_)
+            R.line(f'finger {nm}{i}', xy([put(root), put(tipp)]), SKIN, add(hd, .0001 * i), .108, [1.0, .82], smooth=False)
+        t0, t1 = along(L2 + .10), along(L2 + .32)
+        R.line(f'thumb {nm}', xy([put(t0), put((t1[0], t1[1], add(t1[2], .19)))]), SKIN, add(hd, -.0002), .125)
 
     # ── head ────────────────────────────────────────────────────
-    SK = [(.30, .30, .02, 6.78), (.74, .74, 0, 6.58), (.93, .95, 0, 6.15), (.94, .98, .02, 5.7), (.88, .93, .05, 5.3), (.72, .76, .13, 4.95), (.44, .44, .26, 4.68), (.16, .16, .36, 4.60)]
+    R.scale = (HEAD_SIZE, NECK_Y, .10)
+    SK = [(.30, .30, 0, 6.80), (.76, .77, 0, 6.62), (.95, .96, 0, 6.2), (.97, .99, .02, 5.7), (.95, .95, .04, 5.25), (.84, .82, .10, 4.92), (.58, .55, .20, 4.66), (.22, .20, .30, 4.56)]
     K_ = lambda y: interp(SK, y)
     H0 = .10
     fh = lambda p: free(p, HEAD, True)
     R.fill('face', silhouette(SK, HEAD, True), SKIN, H0)
-    R.fill('face shade', shade(SK, HEAD, [.97, .90, .85, .82, .80, .76, .6, .4], True), SHADE, H0 + .001)
+    R.fill('face shade', shade(SK, HEAD, [.97, .92, .86, .83, .82, .80, .7, .5], True), SHADE, H0 + .001)
 
     def on(f, y, t=HEAD, lift=1.0):
         return skin_pt(t, f, K_(y)[:3] + (y,), True, lift)
 
-    CHIN = (0, 4.74, .74)
+    # beard: full and rounded, built from volumes so it holds in profile
+    CHIN = (0, 4.77, .64)
     FD = add(H0 + .0205, mul(fh(CHIN)[2], .4))
-    # beard: one crisp shape, sideburn to sideburn
-    beard = [(-86, 5.95), (-92, 5.3), (-80, 4.88), (-52, 4.67), (-20, 4.61), (0, 4.61), (20, 4.61), (52, 4.67), (80, 4.88), (92, 5.3), (86, 5.95), (72, 5.86), (66, 5.42), (50, 5.10), (34, 5.02),
-             (27, 5.16), (13, 5.29), (0, 5.24), (-13, 5.29), (-27, 5.16), (-34, 5.02), (-50, 5.10), (-66, 5.42), (-72, 5.86)]
-    ps = [on(f, y, lift=1.045) for f, y in beard]
-    R.fill('beard', xy(ps), INK, H0 + .02, smooth=.85)
-    for s in (-1, 1):  # clean notches beside the soul patch
-        n = [(s * f, y) for f, y in ((9, 4.92), (24, 5.0), (21, 4.86), (11, 4.84))]
-        R.fill('chin notch', xy([on(f, y, lift=1.05) for f, y in n]), SKIN, add(FD, .001))
-    lip = [(-20, 5.05), (-10, 5.075), (0, 5.06), (10, 5.075), (20, 5.05)]
-    lipL = [(12, 4.99), (0, 4.965), (-12, 4.99)]
+    beard = [(-84, 5.86), (-94, 5.4), (-92, 5.04), (-70, 4.78), (-30, 4.62), (0, 4.60), (30, 4.62), (70, 4.78), (92, 5.04), (94, 5.4), (84, 5.86), (73, 5.82), (67, 5.44), (52, 5.17), (36, 5.12),
+             (27, 5.24), (13, 5.34), (0, 5.30), (-13, 5.34), (-27, 5.24), (-36, 5.12), (-52, 5.17), (-67, 5.44), (-73, 5.82)]
+    R.fill('beard', xy([on(f, y, lift=1.05) for f, y in beard]), INK, H0 + .02, smooth=.85)
+    for s in (-1, 1):
+        for x, y, z, r in ((.24, 4.75, .60, .30), (.47, 4.82, .44, .27), (.68, 4.96, .24, .20)):
+            p = fh((s * x, y, z))
+            R.dot('beard mass', p[:2], r, INK, add(H0 + .0202, mul(p[2], .4)))
+        ms = [fh(q_) for q_ in ((s * .02, 5.27, 1.11), (s * .24, 5.23, 1.05), (s * .47, 5.02, .92))]
+        R.line('moustache', [ms[0][:2], ms[1][:2], (ms[2][0], add(ms[2][1], smile, .06))], INK, add(mul(ms[1][2], .4), .0), .18, [.9, 1.15, .7])
+    R.dot('chin', fh(CHIN)[:2], .33, INK, FD)
+    lip = [(-21, 5.06), (-10, 5.09), (0, 5.075), (10, 5.09), (21, 5.06)]
+    lipL = [(13, 4.975), (0, 4.94), (-13, 4.975)]
     up = []
     for f, y in lip:
-        p = on(f, y, lift=1.06)
-        up.append((p[0], add(p[1], mul(smile, abs(f) / 20 * .10))))
+        p = on(f, y, lift=1.08)
+        up.append((p[0], add(p[1], mul(smile, abs(f) / 20 * .09))))
     dn = []
     for f, y in lipL:
-        p = on(f, y, lift=1.06)
+        p = on(f, y, lift=1.08)
         dn.append((p[0], add(add(p[1], mouth, -.17), smile, .02)))
-    R.fill('lips', up + dn, LIP, add(FD, .0015))
-    R.fill('mouth', [(mul(1.0, x), add(y, -.028)) for x, y in up[1:4]] + [(x, add(y, .035)) for x, y in dn], INK, add(FD, .002))
-    # ears
-    for s in (-1, 1):
-        ear = [(s * (.94 + .07 * m.cos(a)), 5.50 + .21 * m.sin(a), -.06 + .14 * m.cos(a)) for a in [i * m.pi / 4 for i in range(8)]]
-        q = [fh(p) for p in ear]
-        R.fill('ear', xy(q), SHADE, add(H0 + .01, mul(fh((s * .94, 5.5, 0))[2], .2)))
+    ld = add(FD, .10)
+    R.fill('lips', up + dn, LIP, ld)
+    R.fill('mouth', [(x, add(y, -.03)) for x, y in up[1:4]] + [(x, add(y, .058)) for x, y in dn], INK, add(ld, .001))
 
-    # nose, moustache and chin are volumes, so they hold up in profile
-    tip = fh((0, 5.36, 1.27))
+    # ears: his hair is tucked behind them
+    for s in (-1, 1):
+        for col, k, dd in ((SKIN if s < 0 else SHADE, 1.0, 0), (SHADE if s < 0 else '#4F2D1F', .55, .001)):
+            ear = [(s * (1.01 + .09 * m.cos(a)), 5.56 + .25 * k * m.sin(a) - .05 * (m.sin(a) < 0) * m.cos(a), -.10 - .15 * k * m.cos(a)) for a in [i * m.pi / 4 for i in range(8)]]
+            z = fh((s * .98, 5.5, 0))[2]
+            R.fill('ear', xy([fh(p) for p in ear]), col, add(H0 + .03 + dd, mul(z, 1.25)))
+
+    # nose: broad, with a rounded tip
+    tip = fh((0, 5.40, 1.27))
     nd = add(mul(tip[2], .38), .015)  # under the near lens, over the far one
-    for col, dx, k in ((SHADE, .035, 0), (SKIN, -.03, .004)):
-        g = 1.0 if k == 0 else .86
+    for col, dx, k in ((SHADE, .04, 0), (SKIN, -.03, .004)):
+        g = 1.0 if k == 0 else .87
         sh = lambda ps: [(add(p[0], dx), p[1]) for p in (fh(q_) for q_ in ps)]
         for s in (-1, 1):
-            R.dot('nostril', sh([(s * .155, 5.36, 1.0)])[0], .115 * g, col, add(nd, k))
-        R.line('nose', sh([(0, 5.84, .93), (0, 5.60, 1.06), (0, 5.42, 1.13)]), col, add(nd, k + .001), .27 * g, [.55, .8, 1.15])
-    for s in (-1, 1):
-        ms = [fh(q_) for q_ in ((s * .02, 5.235, 1.10), (s * .22, 5.20, 1.05), (s * .43, 5.02, .93))]
-        R.line('moustache', [ms[0][:2], ms[1][:2], (ms[2][0], add(ms[2][1], smile, .06))], INK, add(mul(ms[1][2], .4), .0), .17, [.9, 1.1, .5])
-    R.dot('chin', fh(CHIN)[:2], .225, INK, FD)
+            R.dot('nostril', sh([(s * .185, 5.40, .99)])[0], .122 * g, col, add(nd, k))
+        R.line('nose', sh([(0, 5.86, .94), (0, 5.64, 1.06), (0, 5.45, 1.13)]), col, add(nd, k + .001), .31 * g, [.55, .78, 1.15])
 
-    # brows, eyes, glasses
+    # eyes, brows and his squared gold aviators
+    curve = lambda x: 1.05 - .42 * abs(x) ** 1.8
+    open_ = add(1.0, blink, -.97)
     for s in (-1, 1):
-        ex, ey, r = s * .40, 5.70, .30
+        ex, ey = s * .41, 5.70
         dep = mul(fh((ex, ey, .98))[2], .5)
-        curve = lambda x: 1.05 - .42 * abs(x) ** 1.8
-        ring = [(ex + r * 1.08 * m.cos(a), ey + r * .93 * m.sin(a) - (.03 if m.sin(a) < 0 else 0), curve(ex + r * 1.08 * m.cos(a))) for a in [i * m.pi / 5 for i in range(10)]]
-        rq = xy([fh(p) for p in ring])
-        R.fill('lens', rq, YELLOW, add(dep, .03))
-        up_ = mul(brow, .13) if s > 0 else mul(brow, -.02)
-        # eye: a heavy lid and a pupil beneath it
-        lid = [fh((ex + dx, ey + .03 + .028 * (1 - (dx / .19) ** 2), curve(ex + dx))) for dx in (-.19, 0, .19)]
-        lidq = [(p[0], add(p[1], blink, -.07 * (1 if i != 1 else 1.7))) for i, p in enumerate(lid)]
-        pu = [(ex + .092 * m.cos(a), .10 * m.sin(a), curve(ex)) for a in [i * m.pi / 4 for i in range(8)]]
-        open_ = add(1.0, blink, -.98)
-        pq = []
-        for (px, dy, pz) in pu:
-            p = fh((px, ey - .035, pz))
-            pq.append((p[0], add(p[1], mul(open_, min(dy, .07)))))
-        R.fill('pupil', pq, INK, add(dep, .032))
-        R.line('eyelid', lidq, INK, add(dep, .033), .062, [.7, 1.1, .7])
-        R.line('rim', rq, INK, add(dep, .034), .055, loop=True)
-        b = [(s * .13, 6.02, 1.0), (s * .38, 6.13, .98), (s * .68, 6.01, .84)]
-        R.line('brow', [(p[0], add(p[1], up_)) for p in (fh(q_) for q_ in b)], INK, add(dep, .036), .135, [.95, 1.05, .45])
-        side = [(s * .72, 5.76, .82), (s * .92, 5.74, .42), (s * 1.0, 5.68, -.05)]
-        R.line('temple', xy([fh(p) for p in side]), INK, add(H0 + .012, mul(fh((s * .9, 5.7, .35))[2], .3)), .05)
-    R.line('bridge', xy([fh(p) for p in ((-.10, 5.72, 1.06), (0, 5.77, 1.10), (.10, 5.72, 1.06))]), INK, add(mul(fh((0, 5.7, 1.0))[2], .5), .034), .055)
 
-    # hair: a cap round the back, then curls standing off it in 3D
-    cap = [(-100, 5.95), (-104, 5.4), (-90, 4.95), (-45, 4.80), (0, 4.76), (45, 4.80), (90, 4.95), (104, 5.4), (100, 5.95), (110, 6.4), (100, 6.72), (0, 6.80), (-100, 6.72), (-110, 6.4)]
-    R.fill('hair cap', xy([on(f, y, HBACK, 1.05) for f, y in cap]), INK, H0 + .03)
-    crown = [(0, 6.72, .52, .40), (60, 6.74, .56, .42), (120, 6.74, .60, .44), (180, 6.74, .62, .46), (-120, 6.74, .60, .44), (-60, 6.74, .56, .42),
-             (95, 6.25, .84, .36), (140, 6.2, .84, .44), (180, 6.2, .84, .46), (-140, 6.2, .84, .44), (-95, 6.25, .84, .36),
-             (120, 5.6, .86, .36), (160, 5.55, .84, .40), (-160, 5.55, .84, .40), (-120, 5.6, .86, .36)]
+        def eye(dx, dy, x0=0.0):
+            p = fh((ex + dx, ey, curve(ex + dx)) if num_(x0) else (add(x0, ex + dx), ey, curve(ex)))
+            return p[0], add(p[1], mul(open_, dy))
+        white = [(-.17, -.01), (-.08, .065), (.03, .075), (.12, .05), (.18, 0), (.10, -.055), (0, -.068), (-.10, -.05)]
+        R.fill('eye white', [eye(s * x, y) for x, y in white], CREAM, add(dep, .028))
+        g_ = mul(look, .075)
+        R.fill('iris', [eye(.078 * m.cos(a), max(-.062, min(.066, .085 * m.sin(a))), g_) for a in [i * m.pi / 5 for i in range(10)]], IRIS, add(dep, .0285))
+        R.line('eyelid', [eye(s * x, y) for x, y in ((-.19, -.015), (-.08, .078), (.04, .088), (.20, .0))], INK, add(dep, .029), .05, [.6, 1.1, 1.1, .6])
+        ring = [(-.25, .17), (.0, .20), (.27, .19), (.335, .05), (.27, -.17), (.08, -.265), (-.14, -.21), (-.26, -.02)]
+        rq = xy([fh((ex + s * x, ey + y, curve(ex + s * x) + .03)) for x, y in ring])
+        R.fill('lens', rq, LENS, add(dep, .031), smooth=.8, alpha=.42)
+        topq = xy([fh((ex + s * x, ey + y, curve(ex + s * x) + .03)) for x, y in ((-.25, .17), (0, .20), (.27, .19), (.335, .05), (.0, .03), (-.26, -.0))])
+        R.fill('lens tint', topq, LENS, add(dep, .0315), smooth=.8, alpha=.38)
+        R.line('rim', rq, GOLD, add(dep, .034), .046, loop=True, smooth=.8)
+        lift_ = mul(brow, .13) if s > 0 else mul(brow, -.02)
+        b = [(s * .13, 6.00, 1.0), (s * .40, 6.08, .97), (s * .73, 5.98, .80)]
+        R.line('brow', [(p[0], add(p[1], lift_)) for p in (fh(q_) for q_ in b)], INK, add(dep, .030), .155, [.95, 1.05, .5])
+        side = [(s * .745, 5.80, .80), (s * .95, 5.78, .42), (s * 1.04, 5.72, -.05)]
+        R.line('temple', xy([fh(p) for p in side]), GOLD, add(H0 + .024, mul(fh((s * .9, 5.7, .35))[2], .9)), .042)
+    bd = add(mul(fh((0, 5.7, 1.0))[2], .5), .034)
+    R.line('bridge', xy([fh(p) for p in ((-.16, 5.70, 1.07), (0, 5.74, 1.12), (.16, 5.70, 1.07))]), GOLD, bd, .042)
+    R.line('brow bar', xy([fh(p) for p in ((-.19, 5.87, 1.06), (0, 5.885, 1.10), (.19, 5.87, 1.06))]), GOLD, bd, .042)
+
+    # ── hair: swept back from a clear forehead, curling at the nape ──
     pol = lambda az, r, y: (r * m.sin(m.radians(az)), y, r * m.cos(m.radians(az)))
-    for az, y, rad, r in crown:
+    cap = [(-88, 5.9), (-84, 5.4), (-78, 5.0), (-45, 4.86), (0, 4.82), (45, 4.86), (78, 5.0), (84, 5.4), (88, 5.9), (112, 6.2), (118, 6.55), (90, 6.76), (0, 6.80), (-90, 6.76), (-118, 6.55), (-112, 6.2)]
+    R.fill('hair cap', xy([on(f, y, HBACK, 1.05) for f, y in cap]), INK, H0 + .012)
+    for az, rad, y, r in ((0, .30, 6.74, .34), (90, .50, 6.70, .36), (-90, .50, 6.70, .36), (180, .45, 6.72, .42), (140, .70, 6.35, .44), (-140, .70, 6.35, .44), (180, .74, 6.3, .46),
+                          (150, .74, 5.75, .42), (-150, .74, 5.75, .42), (180, .72, 5.35, .42)):
         p = fh(pol(az, rad, y))
         R.dot('hair mass', p[:2], r, INK, add(p[2], .10))
+    rng = random.Random(7)
 
-    def lock(path, width, taper, shine=True, lift=.12):
-        ps = [fh(pol(*q_)) for q_ in path]
-        mid = ps[len(ps) // 2 - 1]
-        d = add(mul(add(mid[2], ps[len(ps) // 2][2]), .5), lift)
-        R.line('lock', xy(ps), INK, d, width, taper)
+    def lock(path, width, taper, lift, light=(1, 4), shine=True):
+        ps = [fh(p) for p in path]
+        n = len(ps)
+        d_ = add(mul(add(ps[n // 2 - 1][2], ps[n // 2][2]), .5), lift)
+        R.line('lock', xy(ps), INK, d_, width, taper)
         if shine:
-            # one loose stroke along the lock, so the hair reads as it turns
-            hs = [fh(pol(az + 5, r + .02, y + .05)) for az, r, y in path[1:4]]
-            R.line('lock light', xy(hs), CURL, add(d, .05), .055, [.3, 1, .3])
+            hs = [fh((x * 1.02, y + width * .28, z)) for x, y, z in path[light[0]:light[1]]]
+            R.line('lock light', xy(hs), HAIR_LIGHT, add(d_, .06), .045, [.2] + [1] * (len(hs) - 2) + [.2])
 
-    # Loose waves falling from the crown to the jaw, every one a bit different.
-    rng = __import__('random').Random(4)
-    for i, az in enumerate([80, 96, 112, 132, 152, 174, -164, -142, -122, -106, -92, -80]):
-        w = rng.uniform(5, 12)
-        front = abs(az) < 95
-        end = 5.12 + rng.uniform(-.14, .12) + (.18 if front else 0)
-        k = rng.uniform(-.05, .07)
-        lock([(az * .9, .50, 6.96 + k), (az + w, .96, 6.70 + k), (az - w, 1.12 + k * .5, 6.16), (az + w, 1.08, 5.62),
-              (az - w * .5, 1.06, end), (az - w * 1.7, 1.20, end - .16), (az - w * 2.3, 1.33, end)],
-             .52, [.8, 1.05, 1.0, .92, .74, .46, .1], shine=False)
-
-    # Curls breaking the outline, in rows that never line up.
-    def curl(az, rad, y, r, turn_):
-        c0 = fh(pol(az, rad, y))
-        d = add(c0[2], .14)
-        R.dot('curl', c0[:2], r, INK, d)
-        arc = [(add(c0[0], r * .62 * m.cos(turn_ + k)), add(c0[1], r * .62 * m.sin(turn_ + k))) for k in (0, .8, 1.6, 2.4)]
-        R.line('curl light', arc, CURL, add(d, .05), .05, [.3, 1, 1, .3])
-    for y, rad, r, n, a0 in ((6.98, .62, .30, 6, 98), (6.62, .98, .29, 8, 82), (6.18, 1.17, .28, 9, 74), (5.74, 1.20, .27, 9, 90), (5.34, 1.14, .25, 8, 84)):
+    # over the top, front to back, each one waving a little
+    for i, x0 in enumerate((-.80, -.58, -.34, -.10, .14, .38, .60, .80)):
+        w = rng.uniform(.03, .07) * (1 if i % 2 else -1)
+        h = rng.uniform(-.03, .05)
+        e = x0 * x0
+        zf = .92 * m.sqrt(max(.05, 1 - e * 1.02))
+        over = [(x0, 6.60 - .42 * e, zf), (x0 * 1.06 + w, 6.90 - .52 * e + h, zf * .72), (x0 * 1.06 - w, 7.02 - .54 * e + h, zf * .15),
+                (x0 * 1.08 + w, 6.92 - .46 * e, -.45), (x0 * 1.06 - w, 6.55 - .2 * e, -.86), (x0 + w, 6.05, -1.02)]
+        lock(over[:3] + [(x0 * 1.07, 7.0 - .53 * e, -.15)], .37, [.62, 1.0, 1.1, 1.0], .12, light=(0, 3), shine=i not in (0, 7))
+        lock(over[2:], .37, [1.0, 1.1, 1.0, .8], .30, light=(1, 4), shine=i % 2 == 0)
+    # down the sides, over the ear and out at the collar
+    for s in (-1, 1):
+        lock([(s * .85, 6.22, .50), (s * .99, 6.28, .20), (s * 1.03, 6.12, -.18), (s * .99, 5.74, -.48), (s * .92, 5.32, -.62), (s * .93, 5.04, -.66), (s * 1.06, 4.93, -.66)],
+             .36, [.45, .95, 1.1, 1.0, .85, .6, .15], .16, light=(1, 4))
+        lock([(s * .92, 6.40, .20), (s * 1.04, 6.36, -.20), (s * .98, 5.95, -.62), (s * .84, 5.45, -.84), (s * .80, 5.02, -.84), (s * .94, 4.84, -.88)],
+             .42, [.7, 1.0, 1.1, 1.0, .75, .15], .12, light=(1, 4))
+    # loose curls at the back and nape
+    for y, rad, r, n, a0 in ((6.35, .98, .24, 7, 112), (5.92, 1.05, .25, 7, 116), (5.48, 1.02, .25, 7, 118), (5.08, .92, .23, 6, 122)):
         for i in range(n):
-            az = a0 + (360 - 2 * a0) * i / (n - 1)
-            curl(az + rng.uniform(-6, 6), rad + rng.uniform(-.07, .07), y + rng.uniform(-.11, .11), r * rng.uniform(.82, 1.18), rng.uniform(-.2, 1.5))
-    # The front is swept up and over from a parting on his left.
-    lock([(34, .74, 6.74), (8, .86, 7.02), (-24, .92, 7.06), (-50, 1.02, 6.78), (-72, 1.12, 6.36), (-88, 1.20, 5.98), (-84, 1.34, 5.78)], .54, [.6, 1.0, 1.1, 1.0, .85, .5, .08], lift=.35)
-    lock([(38, .80, 6.62), (12, .93, 6.76), (-18, .97, 6.78), (-44, 1.02, 6.52), (-60, 1.10, 6.18), (-57, 1.17, 5.98)], .34, [.5, 1.0, 1.1, 1.0, .6, .1], lift=.38)
-    lock([(24, .74, 6.80), (46, .86, 6.96), (66, 1.00, 6.72), (80, 1.12, 6.30), (88, 1.20, 5.92), (82, 1.34, 5.74)], .50, [.6, 1.0, 1.1, .95, .6, .08], lift=.33)
-    # and one strand that never behaves
-    lock([(14, .92, 6.68), (-2, 1.03, 6.52), (-20, 1.05, 6.36), (-30, 1.05, 6.20), (-24, 1.10, 6.10)], .12, [.9, 1, .9, .6, .1], shine=False, lift=.5)
+            az = a0 + (360 - 2 * a0) * i / (n - 1) + rng.uniform(-6, 6)
+            rr = r * rng.uniform(.82, 1.16)
+            c0 = fh(pol(az, rad + rng.uniform(-.06, .13), y + rng.uniform(-.09, .09)))
+            d_ = add(c0[2], .14)
+            R.dot('curl', c0[:2], rr, INK, d_)
+            a0_ = rng.uniform(-.2, 1.5)
+            R.line('curl light', [(add(c0[0], rr * .62 * m.cos(a0_ + k)), add(c0[1], rr * .62 * m.sin(a0_ + k))) for k in (0, .8, 1.6, 2.4)], HAIR_LIGHT, add(d_, .05), .045, [.3, 1, 1, .3])
+    R.scale = None
     return R

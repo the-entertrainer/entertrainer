@@ -4,7 +4,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; name="$1"; out="$2"; tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 python3 "$here/$name.py" "$tmp/s.sif"
 last=$(grep -o 'end-time="[0-9]*' "$tmp/s.sif" | head -1 | grep -o '[0-9]*$')
-jobs=$(nproc); step=$(( last / jobs + 1 ))
+jobs=${JOBS:-$(nproc)}; step=$(( last / jobs + 1 ))
 # ranges, not single frames: reading the rig costs more than drawing it
 seq 0 "$step" "$last" | xargs -P "$jobs" -I{} sh -c 'e=$(( $2 + $3 - 1 )); [ $e -gt $4 ] && e=$4; synfig "$1/s.sif" --begin-time "$2f" --end-time "${e}f" -t png -o "$1/p$2.png" >/dev/null 2>&1' _ "$tmp" {} "$step" "$last"
 # Synfig names files prefix.0001.png by frame

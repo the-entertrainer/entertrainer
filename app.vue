@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { grow } from '~/utils/grow'
 import { getSocialImage, getSocialPreview, SITE_URL } from '~/content/social-previews'
 
 const r = useRoute()
@@ -16,9 +17,11 @@ function shouldRunPreloader(path: string) {
   return true
 }
 
-/** The world behind every page. Film pages pull it to their own stop. */
+/** The deck stays under every page. A film page grows out of its card. */
 const slug = computed(() => (r.path.startsWith('/elevate/') ? String(r.params.slug ?? '') : undefined))
-const worldReady = ref(false)
+const deckReady = ref(false)
+onMounted(() => { void document.fonts?.ready.then(() => { deckReady.value = true }) })
+const waiting = ref(true)
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
 
 function onPreloaderComplete() {
@@ -61,10 +64,10 @@ onMounted(() => {
 
 <template>
   <div id="app-root">
-    <EdPreloader v-if="showPreloader" :world-ready="worldReady" @complete="onPreloaderComplete" />
-    <EdSnakeWorld :slug="slug" :veiled="r.path !== '/' || showPreloader" @ready="worldReady = true" />
+    <EdPreloader v-if="showPreloader" :ready="deckReady" @leaving="waiting = false" @complete="onPreloaderComplete" />
+    <EdCardDeck :slug="slug" :waiting="waiting && showPreloader" :markless="showPreloader" />
     <main id="main" tabindex="-1">
-      <NuxtPage />
+      <NuxtPage :transition="grow" />
     </main>
   </div>
 </template>
@@ -76,19 +79,15 @@ onMounted(() => {
 }
 
 html.pl-skip .preloader { display: none !important; }
-html, body { overflow: hidden; background: #0a0f14; }
+html, body { overflow: hidden; background: #ebe7dc; }
 
 #app-root {
   position: fixed;
   inset: 0;
-  color: #f0eadb;
-  background: radial-gradient(120% 90% at 50% 20%, #151e26, #0a0f14 70%);
+  color: #17181b;
+  background: #ebe7dc;
 }
-/* Pages float above the scene; the empty home page lets touches through. */
+/* Pages sit above the deck; the empty home page lets touches through. */
 #main { position: relative; z-index: 1; }
-
-/* The film flies to its place in 3D first, then the page appears around it. */
-.veil-enter-active { transition: opacity 420ms ease 620ms; }
-.veil-leave-active { transition: opacity 260ms ease; }
-.veil-enter-from, .veil-leave-to { opacity: 0; }
+#main:focus { outline: none; }
 </style>

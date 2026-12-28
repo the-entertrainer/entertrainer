@@ -1,54 +1,48 @@
 # Entertrainer Brand Guide
 
-One serpent, too large to see whole. The site is what you see as you travel along it.
+One deck of cards on a quiet ground. All the colour is on the cards.
 
-## The idea
-You are in the hollow of the serpent's coils. Its body fills the screen, slides, breathes and lifts its scales under your hand. Eight films hang beside it, and each one is truly mirrored in the scales around it. The journey ends at the eye: the pupil opens and Naveen's portrait looks out.
+## The deck (`components/ed/CardDeck.vue`)
+- Cards recede up the page. The front one falls toward you to show the next, and comes round again at the back.
+- A film card grows into its page and folds back into the same card (`utils/grow.ts`). The other cards turn over.
+- Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card.
+- The front card leans toward the pointer and catches the light. Nothing else reacts.
+- Card order, sizes and depth live in `utils/deck.ts`.
 
-- Never show the whole snake. Parts only.
-- The steel has no colour of its own. Colour comes from the films, the portrait and the amber eye.
-- Light falls dark where the words sit. Never put words on bright scales.
-
-## The body (`utils/colossus.ts`)
-- Every scale is its own domed plate: 27 staggered rows, one row of wide belly plates, free edges to the tail, each lying over the next. Dark saddles run down the back.
-- The studio it mirrors is drawn in the shader: bright sky, hard horizon, dark floor, a few softboxes. That contrast is what reads as polished metal.
-- The scales part around the eye, and the body closes into a snout beyond it.
-- Phones get lighter geometry and the same shading. Slow devices lose sharpness before smoothness.
-
-## Motion
-- Next or previous: you sweep in close and look along the skin as it runs by, then settle.
-- Long jumps: the scales close over the screen and open somewhere else.
-- Opening a film: it flies from its place on the serpent into the page's own player, and back when you close it.
-- Your pointer lifts the scales it is over. A tap sends a ring through them.
-- Every move starts and ends at rest. One gesture is one step.
-- With OS `prefers-reduced-motion`, stops cross-fade, films do not play by themselves and nothing drifts.
-- Keyboard users get a pause button that appears on focus.
-
-## Navigation
-Scroll, swipe, arrow keys, Home and End. At the foot: back, ten small scales (each names its place when you point at it), next.
+## Artwork (`components/ed/CardArt.vue`)
+- One idea per card, in two or three flat colours, readable at thumbnail size. If the joke needs explaining, redraw it.
+- Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
+- Facts hold: Willow has 105 dots because the chip has 105 qubits.
+- Two cards use renders of the steel serpent (`public/cards`): its scales, and its eye holding Naveen's portrait.
+- Neighbouring cards never share a ground colour.
 
 ## Colour
 | Use | Value |
 |---|---|
-| Ink (ground) | `#0A0F14` |
-| Words | `#F0EADB`, quieter `#C6CBCC` |
-| Steel | reflection only |
-| Eye | amber, once, at the end |
+| Ground | `#EBE7DC` |
+| Sheet | `#FDFBF5` |
+| Ink | `#17181B`, quieter `#55534D` |
+| Card reds and oranges | `#FF4A1C`, `#FF8A1F` |
 
 The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
+
+## Motion
+- Springs with a trace of weight. Frames only run while something moves.
+- With OS `prefers-reduced-motion`, cards change place at once, pages fade, and artwork is still.
+- Keyboard users get a pause button that appears on focus.
 
 ## Type
 - Display: `Fraunces`, weight 400, `opsz` 144, `SOFT` 40, `WONK` 0.
 - Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
 
 ## Mark and preloader
-The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it in steel once per tab session, then light finds the scales. Run `node scripts/refresh-brand-icons.mjs` after changing it.
+The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it once per tab session, then it travels to its place above the deck while the cards are dealt. Run `node scripts/refresh-brand-icons.mjs` after changing it.
 
 ## Routes
 | Route | What it is |
 |---|---|
-| `/` | The journey along the serpent, ending at the eye |
-| `/elevate/[slug]` | A film with sound, subtitles and Hindi, over the dimmed serpent |
-| anything else | A real 404 over the scales |
+| `/` | The deck |
+| `/elevate/[slug]` | A film with sound, subtitles and Hindi |
+| anything else | A real 404 with a gap in the deck |
 
-Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts and brand marks, never videos.
+Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts, brand marks and card renders, never videos.

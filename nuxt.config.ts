@@ -16,10 +16,10 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Short psychology films, explainers, and animated shorts by Naveen Jose.' },
-        { name: 'theme-color', content: '#0A0F14' },
+        { name: 'theme-color', content: '#EBE7DC' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
         { name: 'msapplication-TileColor', content: '#E8E1CF' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png?v=3' },
@@ -37,7 +37,6 @@ export default defineNuxtConfig({
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
     },
-    pageTransition: { name: 'veil' },
     layoutTransition: false
   },
   pwa: {
@@ -46,8 +45,8 @@ export default defineNuxtConfig({
       name: 'Entertrainer',
       short_name: 'Entertrainer',
       description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
-      theme_color: '#0A0F14',
-      background_color: '#0A0F14',
+      theme_color: '#EBE7DC',
+      background_color: '#EBE7DC',
       display: 'standalone',
       orientation: 'any',
       scope: '/',
@@ -64,7 +63,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'cards/*.webp', 'brand/wash*.svg'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -84,7 +83,7 @@ export default defineNuxtConfig({
     devOptions: { enabled: false }
   },
   ssr: true,
-  // View transitions freeze the canvas; pages fade over the living scene instead.
+  // Pages grow out of their card with their own animation, see utils/grow.ts.
   experimental: { viewTransition: false },
   routeRules: {
     // Redirect removed non-video routes cleanly to the video library.

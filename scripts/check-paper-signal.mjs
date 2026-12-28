@@ -11,7 +11,7 @@ const root = process.cwd()
 const sourceRoots = ['pages', 'components', 'app', 'content', 'assets']
 const allowedImageFiles = new Set([
   'components/ed/Preloader.vue',
-  'components/ed/SnakeWorld.vue'
+  'components/ed/CardArt.vue'
 ])
 const emoji = /[\u{1F000}-\u{1FAFF}]/u
 const issues = []

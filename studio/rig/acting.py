@@ -2,7 +2,7 @@
 import sys
 from entertrainer import build
 
-R = build(bg='#FFCF33')
+R = build()
 key = R.key
 walk = range(5)
 # he looks round, makes a point, opens his other hand, then walks
@@ -33,4 +33,4 @@ for leg, o in (('leg_a', 0), ('leg_b', 1)):
     key(leg + '_thigh', th + [(252, 0)])
     key(leg + '_shin', sh + [(252, 0)])
 key('bob', [(0, 0), (178, 0)] + [(188 + 6 * i, -.07 if i % 2 == 0 else .05) for i in range(9)] + [(252, 0)])
-R.write(sys.argv[1], 269, 'The Entertrainer: acting test', offset=(0, 2.86), zoom=1.07)
+R.write(sys.argv[1], 269, 'The Entertrainer: acting test', offset=(0, 3.02), zoom=.98)

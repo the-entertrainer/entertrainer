@@ -10,10 +10,13 @@ Space: x is the character's left/right, y is up, z is toward the viewer at
 turn 0. Positive turn faces the character to screen right.
 """
 import hashlib
+import math
+
+INK = '#15151A'
 
 
 # Synfig sorts by z_depth plus the layer's index, so real depths must dwarf the index.
-DEPTH = 1e4
+DEPTH = 1e7
 
 
 class Node:
@@ -167,7 +170,12 @@ class Rig:
         k, py, up = self.scale
         return mul(p[0], k), add(mul(p[1], k), py * (1 - k) + up)
 
-    def fill(self, desc, pts, color, depth, smooth=True, corners=(), alpha=1.0, evenodd=False):
+    def fill(self, desc, pts, color, depth, smooth=True, corners=(), alpha=1.0, evenodd=False, ink=0, swell=.45):
+        """ink: outline width. swell: how much the line thickens and thins along its length."""
+        if ink:
+            n = len(pts)
+            w = [1 + swell * math.cos(2 * math.pi * i / n * (2 if n > 9 else 1) + .6) for i in range(n)]
+            self.line(desc + ' ink', pts, INK, add(depth, .0004), ink, w, smooth, True, corners)
         z = self.param('z_depth', mul(depth, -DEPTH))
         body = self.color(color) + self.param('amount', alpha)
         if evenodd:
@@ -175,14 +183,22 @@ class Rig:
         body += self.bline(pts, True, smooth, corners)
         self.layers.append(f'<layer type="region" active="true" version="0.1" desc="{desc}">{z}{body}</layer>')
 
-    def line(self, desc, pts, color, depth, width, widths=None, smooth=True, loop=False, corners=(), alpha=1.0, round_ends=True):
+    def line(self, desc, pts, color, depth, width, widths=None, smooth=True, loop=False, corners=(), alpha=1.0, round_ends=True, ink=0, behind=.0006):
+        """ink: an ink stroke this wide shows round the shape, a little heavier on the shadow side."""
+        if ink:
+            base = widths or [1.0] * len(pts)
+            fat = width + 2 * ink
+            self.line(desc + ' ink', [(add(p[0], ink * .22), add(p[1], -ink * .22)) for p in pts], INK, add(depth, -behind), fat,
+                      [(width * b + 2 * ink) / fat for b in base], smooth, loop, corners, 1.0, round_ends)
         z = self.param('z_depth', mul(depth, -DEPTH))
         body = self.color(color) + self.param('amount', alpha) + self.bline(pts, loop, smooth, corners, widths) + self.param('width', width * (self.scale[0] if self.scale else 1))
         caps = ''.join(f'<param name="{c}"><bool value="{str(round_ends).lower()}"/></param>' for c in ('round_tip[0]', 'round_tip[1]'))
         body += caps + '<param name="sharp_cusps"><bool value="false"/></param>'
         self.layers.append(f'<layer type="outline" active="true" version="0.3" desc="{desc}">{z}{body}</layer>')
 
-    def dot(self, desc, p, r, color, depth, alpha=1.0):
+    def dot(self, desc, p, r, color, depth, alpha=1.0, ink=0, behind=.0006):
+        if ink:
+            self.dot(desc + ' ink', (add(p[0], ink * .22), add(p[1], -ink * .22)), r + ink, INK, add(depth, -behind))
         z = self.param('z_depth', mul(depth, -DEPTH))
         body = self.color(color) + self.param('amount', alpha) + self.param('radius', r * (self.scale[0] if self.scale else 1)) + f'<param name="origin">{self.x(vec(*self.sized(p)))}</param>'
         self.layers.append(f'<layer type="circle" active="true" version="0.2" desc="{desc}">{z}{body}</layer>')
@@ -209,5 +225,5 @@ class Rig:
 <canvas version="1.2" width="{self.w}" height="{self.h}" xres="2834.645669" yres="2834.645669" view-box="{ox - a:.5f} {oy + v:.5f} {ox + a:.5f} {oy - v:.5f}" antialias="1" fps="{self.fps}" begin-time="0f" end-time="{end}f" bgcolor="{r:.5f} {g:.5f} {b:.5f} 1">
 <name>{title}</name>
 <defs>{defs}</defs>
-<layer type="SolidColor" active="true" version="0.1" desc="ground"><param name="z_depth"><real value="9000000"/></param>{self.color(self.bg)}</layer>
+<layer type="SolidColor" active="true" version="0.1" desc="ground"><param name="z_depth"><real value="90000000000"/></param>{self.color(self.bg)}</layer>
 ''' + '\n'.join(self.layers) + '\n</canvas>\n')

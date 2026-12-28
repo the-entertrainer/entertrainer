@@ -19,6 +19,7 @@ function shouldRunPreloader(path: string) {
   return true
 }
 
+const aboutOpen = useState<boolean>('dp-about-open', () => false)
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
 function onPreloaderComplete() {
   showPreloader.value = false
@@ -73,6 +74,7 @@ onBeforeUnmount(() => theme.dispose())
       <EdFooter v-if="r.path !== '/'" />
     </div>
     <EdIndexPalette />
+    <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 

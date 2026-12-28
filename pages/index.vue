@@ -12,7 +12,7 @@ useSeoMeta({
 const router = useRouter()
 const { togglePanel } = useSiteSettings()
 const indexOpen = useState<boolean>('dp-index-open', () => false)
-const aboutOpen = ref(false)
+const aboutOpen = useState<boolean>('dp-about-open', () => false)
 const filter = ref<SpaceFilter>('all')
 const front = ref<SpaceFrontInfo | null>(null)
 
@@ -99,7 +99,6 @@ const frontIndexLabel = computed(() => {
       </div>
     </footer>
 
-    <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 
@@ -110,7 +109,6 @@ const frontIndexLabel = computed(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
   color: var(--ink);
 }
 

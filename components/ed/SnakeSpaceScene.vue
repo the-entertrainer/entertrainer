@@ -72,8 +72,8 @@ const allItems: SpaceItem[] = [
     id: 'page-about',
     group: 'pages',
     title: 'About',
-    dek: 'Short psychology films and animated essays directed by Naveen Jose.',
-    meta: 'Studio',
+    dek: 'I make ideas stick. Meet the person behind the films.',
+    meta: 'Naveen Jose',
     icon: 'info',
     action: 'about'
   },
@@ -160,6 +160,14 @@ let stars: THREE_NS.LineSegments<THREE_NS.BufferGeometry, THREE_NS.LineBasicMate
 const STAR_COUNT = 700
 const STAR_FAR = -34
 const STAR_NEAR = 6
+/** Linear-space colours for the streaks. */
+const FLECK: Record<string, [number, number, number]> = {
+  sky: [0.22, 0.34, 0.45],
+  inkDay: [0.012, 0.012, 0.016],
+  inkNight: [0.82, 0.77, 0.66],
+  paperDay: [0.807, 0.753, 0.624],
+  paperNight: [0.0086, 0.0091, 0.011]
+}
 /** x, y, z, speed for every streak. */
 const starData = new Float32Array(STAR_COUNT * 4)
 let preview: { video: HTMLVideoElement; mesh: THREE_NS.Mesh; texture: THREE_NS.VideoTexture; id: string } | null = null
@@ -206,40 +214,60 @@ function fitText(x: CanvasRenderingContext2D, text: string, max: number) {
 function drawCard(p: Panel) {
   const x = p.canvas.getContext('2d')!
   const light = theme.theme === 'light'
-  const bg = light ? '#ffffff' : '#141417'
-  const ink = light ? '#111114' : '#f5f2ea'
-  const soft = light ? '#55555e' : '#a4a3a8'
-  const line = light ? '#c9c7c0' : '#4a4a52'
+  const bg = light ? '#f2ecdd' : '#242529'
+  const ink = light ? '#17181b' : '#ede6d3'
+  const soft = light ? '#55534d' : '#aaa598'
   x.clearRect(0, 0, CARD_W, CARD_H)
+  // A cut-paper card sitting on a slip of dusty-blue paint.
   x.beginPath()
-  x.roundRect(3, 3, CARD_W - 6, CARD_H - 6, 28)
+  x.roundRect(14, 14, CARD_W - 14, CARD_H - 14, 26)
+  x.fillStyle = light ? '#8fafc2' : '#3f627b'
+  x.fill()
+  x.beginPath()
+  x.roundRect(2, 2, CARD_W - 18, CARD_H - 18, 26)
   x.fillStyle = bg
   x.fill()
-  x.lineWidth = 6
-  x.strokeStyle = line
+  x.lineWidth = 4
+  x.strokeStyle = light ? '#17181b' : '#5a5a5f'
   x.stroke()
 
   if (p.item.kind === 'video') {
     x.save()
     x.beginPath()
-    x.roundRect(16, 16, 608, 342, 16)
+    x.roundRect(16, 16, 592, 333, 14)
     x.clip()
     x.fillStyle = '#000'
-    x.fillRect(16, 16, 608, 342)
+    x.fillRect(16, 16, 592, 333)
     if (p.poster?.complete && p.poster.naturalWidth) {
-      const k = Math.max(608 / p.poster.naturalWidth, 342 / p.poster.naturalHeight)
+      const k = Math.max(592 / p.poster.naturalWidth, 333 / p.poster.naturalHeight)
       const w = p.poster.naturalWidth * k
       const h = p.poster.naturalHeight * k
-      x.drawImage(p.poster, 320 - w / 2, 187 - h / 2, w, h)
+      x.drawImage(p.poster, 312 - w / 2, 182.5 - h / 2, w, h)
     }
     x.restore()
     x.textAlign = 'left'
     x.fillStyle = ink
     x.font = '600 42px Archivo, sans-serif'
-    x.fillText(fitText(x, p.item.title, 596), 24, 406)
+    x.fillText(fitText(x, p.item.title, 580), 24, 396)
     x.fillStyle = soft
     x.font = '500 30px "IBM Plex Mono", monospace'
-    x.fillText(p.item.meta, 24, 448)
+    x.fillText(p.item.meta, 24, 434)
+  } else if (p.item.action === 'about') {
+    x.save()
+    x.beginPath()
+    x.roundRect(16, 16, 592, 333, 14)
+    x.clip()
+    x.fillStyle = '#e6ddc8'
+    x.fillRect(16, 16, 592, 333)
+    if (p.poster?.complete && p.poster.naturalWidth) x.drawImage(p.poster, 80, 0, 640, 360, 16, 16, 592, 333)
+    x.restore()
+    x.textAlign = 'left'
+    x.fillStyle = ink
+    x.font = '600 42px Archivo, sans-serif'
+    x.fillText('About me', 24, 396)
+    x.fillStyle = soft
+    x.font = '500 30px "IBM Plex Mono", monospace'
+    x.fillText('Naveen Jose', 24, 434)
   } else {
     x.textAlign = 'center'
     x.strokeStyle = ink
@@ -285,10 +313,11 @@ function makePanel(item: SpaceItem): Panel {
   const material = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, toneMapped: false, side: THREE.DoubleSide })
   const mesh = new THREE.Mesh(panelGeo, material)
   const panel: Panel = { item, mesh, canvas, texture, poster: null, lift: 0 }
-  if (item.kind === 'video') {
+  const art = item.kind === 'video' ? item.poster : item.action === 'about' ? '/brand/naveen-jose.webp' : null
+  if (art) {
     const img = new Image()
     img.onload = () => { drawCard(panel); requestFrame() }
-    img.src = item.poster
+    img.src = art
     panel.poster = img
   }
   drawCard(panel)
@@ -330,10 +359,10 @@ watch(hoveredId, (id) => {
     // Sits exactly over the poster area of the card.
     const k = 1 / CARD_W
     const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(608 * k, 342 * k),
+      new THREE.PlaneGeometry(592 * k, 333 * k),
       new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
     )
-    mesh.position.set(0, (CARD_H / 2 - 187) * k, 0.004)
+    mesh.position.set((312 - CARD_W / 2) * k, (CARD_H / 2 - 182.5) * k, 0.004)
     preview = { video, mesh, texture, id }
     void video.play().catch(() => {})
   }, 260)
@@ -356,7 +385,7 @@ function makeStars() {
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STAR_COUNT * 6), 3))
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(STAR_COUNT * 6), 3))
-  const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
+  const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false })
   stars = new THREE.LineSegments(geo, mat)
   stars.frustumCulled = false
 }
@@ -377,11 +406,16 @@ function moveStars(dt: number) {
     const y = starData[k + 1]!
     const tail = 0.05 + speed * starData[k + 3]! * 0.16
     pos.set([x, y, z, x, y, z - tail], i * 6)
-    // Fade in from the far end. The vertex colour blends into the page ground.
-    const glow = Math.min(1, (z - STAR_FAR) / 16)
-    const head = light ? 1 - glow * 0.55 : glow * 0.6
-    const end = light ? 1 : 0
-    col.set([head, head, head, end, end, end], i * 6)
+    // Fade in from the far end, out of the page colour into blue or ink flecks.
+    const glow = Math.min(1, (z - STAR_FAR) / 16) * 0.85
+    const ink = i % 4 === 0 ? (light ? FLECK.inkDay : FLECK.inkNight) : FLECK.sky
+    const ground = light ? FLECK.paperDay : FLECK.paperNight
+    col.set([
+      ground[0] + (ink[0] - ground[0]) * glow,
+      ground[1] + (ink[1] - ground[1]) * glow,
+      ground[2] + (ink[2] - ground[2]) * glow,
+      ...ground
+    ], i * 6)
   }
   stars.geometry.attributes.position!.needsUpdate = true
   stars.geometry.attributes.color!.needsUpdate = true
@@ -403,6 +437,9 @@ function resize() {
   const viewW = viewH * aspect
   camera.aspect = aspect
   camera.position.set(0, 0, viewH / 2 / Math.tan((camera.fov * Math.PI) / 360))
+  const fog = scene.fog as THREE_NS.Fog
+  fog.near = camera.position.z + 0.4
+  fog.far = camera.position.z + 8
   camera.updateProjectionMatrix()
   orbit.card = tall ? Math.min(1.3, viewW * 0.36) : Math.min(1.22, viewW * 0.17)
   orbit.rx = tall ? viewW * 0.43 : Math.min(3.55, viewW / 2 - orbit.card * 0.72)
@@ -439,7 +476,14 @@ function place(dt: number) {
     const y = high + (-orbit.ry - high) * settle + Math.sin(t * 0.53 + i * 1.7) * 0.17 * drift
     // The far side falls away much deeper than the near side comes forward.
     const z = cos * orbit.rz * (cos < 0 ? 2.3 : 1) + Math.sin(t * 0.29 + i * 3.3) * 0.45 * drift
-    p.mesh.position.set(x, y, z + p.lift * 0.3)
+    // The arriving card comes a step forward so no neighbour can cover it.
+    const near = z + p.lift * 0.3
+    // Only the card that has arrived steps forward, not its neighbours.
+    const arrived = Math.max(0, (cos - 0.9) / 0.1)
+    const forward = near + arrived * (camera.aspect < 1 ? 0.55 : 0.25)
+    // Scale toward the lens so the card keeps its place on screen.
+    const keep = (camera.position.z - forward) / (camera.position.z - near)
+    p.mesh.position.set(x * keep, y * keep, forward)
     const free = (1 - p.lift) * drift
     p.mesh.rotation.set(
       (lane * 0.22 + Math.sin(t * 0.41 + i) * 0.12) * free,
@@ -447,10 +491,6 @@ function place(dt: number) {
       (-sin * 0.07 + Math.sin(t * 0.27 + i * 2.7) * 0.1) * free
     )
     p.mesh.scale.setScalar(orbit.card * (1 + p.lift * 0.12))
-    const depth = (cos + 1) / 2
-    const shade = active ? 1 : 0.34 + depth * 0.66
-    p.mesh.material.color.setScalar(shade)
-    if (preview && preview.id === p.item.id) (preview.mesh.material as THREE_NS.MeshBasicMaterial).color.setScalar(shade)
   })
   emitFront(front)
 }
@@ -682,47 +722,11 @@ async function initScene() {
   if (disposed || !canvasEl.value) return
   renderer = new THREE.WebGLRenderer({ canvas: canvasEl.value, alpha: true, antialias: true })
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60)
-
-  // Studio softboxes baked into an environment map for the wet-scale highlights.
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const env = new THREE.Scene()
-  env.background = new THREE.Color(0x050506)
-  const box = new THREE.PlaneGeometry(1, 1)
-  const softbox = (w: number, h: number, x: number, y: number, z: number, power: number) => {
-    const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }))
-    m.scale.set(w, h, 1)
-    m.position.set(x, y, z)
-    m.lookAt(0, 0, 0)
-    env.add(m)
-  }
-  softbox(12, 2.2, -1, 6, 3, 3.4)
-  softbox(1.2, 10, -6.5, 0.5, 1, 4)
-  softbox(1.4, 9, 6.5, -1, 1.5, 2.2)
-  softbox(8, 2, 0, -5.5, 4, 0.9)
-  softbox(7, 3, 2, 3.5, 7, 1.1)
-  softbox(2.5, 6, -4, -1, 6, 0.7)
-  softbox(10, 1, 0, 1.5, -7, 1.6)
-  const envTarget = pmrem.fromScene(env, 0.04)
-  scene.environment = envTarget.texture
-
-  const hemi = new THREE.HemisphereLight(0xf2f4f8, 0x0b0b0e, 0.55)
-  const key = new THREE.DirectionalLight(0xffffff, 2.7)
-  key.position.set(-2.4, 3, 4.5)
-  key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
-  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 })
-  key.shadow.bias = -0.0004
-  key.shadow.normalBias = 0.015
-  const rim = new THREE.DirectionalLight(0xdfe6ff, 2.6)
-  rim.position.set(3, 1.5, -1.2)
-  const warm = new THREE.DirectionalLight(0xffd43b, 0.9)
-  warm.position.set(1, -3, 1.5)
-  scene.add(hemi, key, rim, warm)
+  // Distance is drawn as fading into the paper, not as shadow.
+  const fog = new THREE.Fog(0xe8e1cf, 8, 18)
+  scene.fog = fog
 
   makeStars()
   scene.add(stars)
@@ -734,7 +738,7 @@ async function initScene() {
 
   const applyTheme = () => {
     const light = theme.theme === 'light'
-    renderer.toneMappingExposure = light ? 1.0 : 1.2
+    fog.color.setHex(light ? 0xe8e1cf : 0x17181b)
     viper.setTheme(light)
     panels.forEach(drawCard)
     requestFrame()
@@ -745,10 +749,6 @@ async function initScene() {
     viper.dispose()
     panels.forEach((p) => { p.mesh.material.dispose(); p.texture.dispose() })
     panelGeo.dispose()
-    box.dispose()
-    env.traverse((o) => { const m = (o as THREE_NS.Mesh).material as THREE_NS.Material | undefined; m?.dispose() })
-    envTarget.dispose()
-    pmrem.dispose()
     renderer.dispose()
   })
 
@@ -810,8 +810,6 @@ onBeforeUnmount(() => {
     @pointercancel="onPointerUp"
     @pointerleave="onPointerLeave"
   >
-    <div class="studio__glow" aria-hidden="true" />
-
     <canvas v-show="!failed" ref="canvasEl" class="studio__canvas" :class="{ 'is-ready': ready }" aria-hidden="true" />
 
     <p class="studio__caption" aria-hidden="true">
@@ -859,14 +857,6 @@ onBeforeUnmount(() => {
 }
 .studio.is-over { cursor: pointer; }
 .studio.is-dragging { cursor: grabbing; }
-
-/* A soft core of light where the hyperspace streaks converge. */
-.studio__glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 56% 62% at 50% 46%, color-mix(in srgb, var(--ink) 10%, transparent), transparent 72%);
-}
 
 .studio__canvas {
   position: absolute;

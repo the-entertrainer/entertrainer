@@ -6,7 +6,7 @@
  * and all motion are generated here (no model download).
  */
 import type * as THREE_NS from 'three'
-import { SNAKE_BODY_PATH } from '~/utils/brandMark'
+import { brandCentreline } from '~/utils/brandSpine'
 
 type Three = typeof THREE_NS
 
@@ -46,45 +46,9 @@ function ramp(stops: Array<[number, number]>, x: number) {
   return stops[stops.length - 1]![1]
 }
 
-/** Midline of the two edges of the brand outline, ordered tail to head. */
+/** The `e` as a 3D spine, ordered tail to head. */
 function brandSpine(THREE: Three) {
-  const nums = (SNAKE_BODY_PATH.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-  const pts: Array<[number, number]> = []
-  for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i]!, nums[i + 1]!])
-  // The outline runs out along one edge to the tail tip (lowest point), then back.
-  let tip = 0
-  for (let i = 1; i < pts.length; i++) if (pts[i]![1] > pts[tip]![1]) tip = i
-  const edgeA = pts.slice(0, tip + 1)
-  const edgeB = pts.slice(tip + 1)
-  const mid = edgeA.map(([ax, ay]) => {
-    let best = Infinity
-    let bx = ax
-    let by = ay
-    for (let i = 0; i + 1 < edgeB.length; i++) {
-      const [px, py] = edgeB[i]!
-      const [qx, qy] = edgeB[i + 1]!
-      const dx = qx - px
-      const dy = qy - py
-      const k = Math.min(1, Math.max(0, ((ax - px) * dx + (ay - py) * dy) / (dx * dx + dy * dy || 1)))
-      const cx = px + dx * k
-      const cy = py + dy * k
-      const d = (ax - cx) ** 2 + (ay - cy) ** 2
-      if (d < best) { best = d; bx = cx; by = cy }
-    }
-    return [(ax + bx) / 2, (ay + by) / 2] as [number, number]
-  })
-  for (let pass = 0; pass < 6; pass++) {
-    for (let i = 1; i < mid.length - 1; i++) {
-      mid[i] = [
-        (mid[i - 1]![0] + mid[i]![0] * 2 + mid[i + 1]![0]) / 4,
-        (mid[i - 1]![1] + mid[i]![1] * 2 + mid[i + 1]![1]) / 4
-      ]
-    }
-  }
-  const v = mid.reverse().map(([x, y]) => new THREE.Vector3((x - 111) / 70, (121 - y) / 70, 0))
-  // Head end: carry on past the crossbar toward the left.
-  const head = v[v.length - 1]!
-  v.push(new THREE.Vector3(head.x - 0.13, head.y, 0), new THREE.Vector3(head.x - 0.27, head.y - 0.02, 0))
+  const v = brandCentreline().map(([x, y]) => new THREE.Vector3((x - 111) / 70, (121 - y) / 70, 0))
   return new THREE.CatmullRomCurve3(v, false, 'centripetal')
 }
 
@@ -109,7 +73,7 @@ function scaleTextures(THREE: Three) {
   const h = height.getContext('2d', { willReadFrequently: true })!
   const rand = seeded(7919)
 
-  a.fillStyle = '#8e9098'
+  a.fillStyle = '#c4c6cc'
   a.fillRect(0, 0, TEX_W, TEX_H)
   h.fillStyle = '#000'
   h.fillRect(0, 0, TEX_W, TEX_H)
@@ -136,9 +100,9 @@ function scaleTextures(THREE: Three) {
       if (across > 0.74) continue
       const d = saddle(x, y)
       // Polished silver with faint champagne saddles.
-      let tone = 196 + rand() * 40
-      let warm = 1
-      if (d < 0.7 && x < headX) { tone = 150 + rand() * 30; warm = 1.05 }
+      let tone = 228 + rand() * 18
+      const warm = 1
+      if (d < 0.7 && x < headX) tone = 164 + rand() * 12
       const shape = (ctx: CanvasRenderingContext2D) => {
         ctx.beginPath()
         ctx.moveTo(x - cellW * 0.66, y)
@@ -150,7 +114,7 @@ function scaleTextures(THREE: Three) {
       a.fillStyle = `rgb(${Math.min(255, tone * warm) | 0},${tone | 0},${Math.min(255, (tone * 1.05) / warm) | 0})`
       a.fill()
       a.lineWidth = 1.4
-      a.strokeStyle = 'rgba(40,44,56,0.22)'
+      a.strokeStyle = 'rgba(20,22,30,0.34)'
       a.stroke()
 
       shape(h)
@@ -217,6 +181,34 @@ function scaleTextures(THREE: Three) {
     t.wrapT = THREE.RepeatWrapping
   }
   return { map, normalMap }
+}
+
+/**
+ * A painted sphere that lights the snake in flat shapes, the way the portrait
+ * is shaded: hard-edged tones, one cool sheen, a warm bounce underneath.
+ */
+function inkMetal(THREE: Three, tones: [string, string, string, string, string]) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const x = c.getContext('2d')!
+  const [base, mid, sheen, spark, bounce] = tones
+  const blob = (fill: string, cx: number, cy: number, rx: number, ry: number, turn = 0) => {
+    x.fillStyle = fill
+    x.beginPath()
+    x.ellipse(cx, cy, rx, ry, turn, 0, Math.PI * 2)
+    x.fill()
+  }
+  x.fillStyle = base
+  x.fillRect(0, 0, 256, 256)
+  blob(bounce, 150, 214, 92, 44, -0.25)
+  blob(base, 138, 188, 100, 50, -0.25)
+  blob(mid, 108, 98, 88, 70, -0.6)
+  blob(sheen, 94, 80, 52, 34, -0.7)
+  blob(spark, 84, 68, 26, 11, -0.7)
+  blob(spark, 192, 92, 7, 30, -0.45)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
 }
 
 export function createViper(THREE: Three): Viper {
@@ -375,7 +367,7 @@ export function createViper(THREE: Three): Viper {
   }
 
   /** Bends any geometry authored in straight-snake space along the route. */
-  const bend = (material: THREE_NS.MeshStandardMaterial, glow: boolean) => {
+  const bend = <T extends THREE_NS.Material>(material: T, glow: boolean) => {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms)
       shader.vertexShader = shader.vertexShader
@@ -425,26 +417,25 @@ export function createViper(THREE: Three): Viper {
             int i = int(min(f, 5.0));
             return mix(c[i], c[i + 1], f - float(i));
           }`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        .replace('#include <opaque_fragment>', `
           float band = exp(-pow((vAlong - uRise) / 0.075, 2.0));
-          totalEmissiveRadiance += seven(vAlong) * band * 0.4;`)
+          outgoingLight = mix(outgoingLight, seven(vAlong), band * 0.55);
+          #include <opaque_fragment>`)
     }
     return material
   }
 
   const { map, normalMap } = scaleTextures(THREE)
-  const skin = bend(new THREE.MeshPhysicalMaterial({
+  // On cream the snake is jacket charcoal; on charcoal it turns silver-blue.
+  const onCream = inkMetal(THREE, ['#24262b', '#4a5a68', '#8fabbd', '#f4eedd', '#704c36'])
+  const onNight = inkMetal(THREE, ['#4b5663', '#7c9ab2', '#b9cdd8', '#fbf6e8', '#9a6c50'])
+  const skin = bend(new THREE.MeshMatcapMaterial({
     map,
     normalMap,
-    normalScale: new THREE.Vector2(0.45, 0.45),
-    metalness: 1,
-    roughness: 0.2,
-    clearcoat: 1,
-    clearcoatRoughness: 0.08,
-    iridescence: 0.12,
-    iridescenceIOR: 1.6
-  }), true) as THREE_NS.MeshPhysicalMaterial
-  const lidMat = bend(new THREE.MeshStandardMaterial({ color: 0x0b0c10, metalness: 0.6, roughness: 0.5 }), false)
+    normalScale: new THREE.Vector2(0.4, 0.4),
+    matcap: onCream
+  }), true)
+  const lidMat = bend(new THREE.MeshLambertMaterial({ color: 0x000000, emissive: 0xe6ddc8, toneMapped: false }), false)
 
   const parts: THREE_NS.BufferGeometry[] = [geo]
   const addPart = (g: THREE_NS.BufferGeometry, m: THREE_NS.Material) => {
@@ -491,8 +482,8 @@ export function createViper(THREE: Three): Viper {
       return best
     },
     setTheme(light) {
-      skin.color.setHex(light ? 0xc4c8d2 : 0xffffff)
-      skin.envMapIntensity = light ? 1.1 : 1.35
+      skin.matcap = light ? onCream : onNight
+      lidMat.emissive.setHex(light ? 0xe6ddc8 : 0x17181b)
     },
     update(t, dt, pace, amp, stir) {
       // Never still: it creeps while coiled as the `e`, then glides out.
@@ -512,7 +503,7 @@ export function createViper(THREE: Three): Viper {
     dispose() {
       for (const g of parts) g.dispose()
       for (const m of [skin, lidMat]) m.dispose()
-      for (const t of [map, normalMap, pathTex]) t.dispose()
+      for (const t of [map, normalMap, pathTex, onCream, onNight]) t.dispose()
     }
   }
 }

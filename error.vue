@@ -12,6 +12,7 @@ const deck = computed(() => isNotFound.value
   ? 'That video does not exist. Head back to the library or search.'
   : 'That did not load right. Head back to the video library.'
 )
+const aboutOpen = useState<boolean>('dp-about-open', () => false)
 const indexOpen = useState('dp-index-open', () => false)
 
 useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error · Entertrainer') })
@@ -37,11 +38,12 @@ useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error 
     </main>
     <EdFooter />
     <EdIndexPalette />
+    <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 
 <style scoped>
-#app-root { min-height: 100dvh; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
+#app-root { min-height: 100dvh; color: var(--ink); display: flex; flex-direction: column; }
 #main { flex: 1; display: grid; align-items: center; }
 .err__body { padding: 64px 0 96px; display: grid; gap: 14px; justify-items: start; }
 .err__eyebrow {

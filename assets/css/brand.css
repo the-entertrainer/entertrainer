@@ -507,3 +507,9 @@ p, li, dd { text-wrap: pretty; }
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --fl-section: clamp(24px, 6vh, 44px); }
 }
+
+/* ── Illustrated ground: cream paper with loose dusty-blue paint ── */
+:root { --sky: #9DB8C6; --skin: #704C36; --jacket: #1E1F23; --wash: url('/brand/wash.svg'); }
+[data-theme="dark"] { --wash: url('/brand/wash-dark.svg'); }
+body { background: var(--paper) var(--wash) center / 100% 100% no-repeat fixed; }
+body #app-root, body .et-page { background: transparent; }

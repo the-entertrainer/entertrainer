@@ -13,6 +13,7 @@ const allowedImageFiles = new Set([
   'pages/index.vue',
   'pages/elevate/[slug].vue',
   'components/ed/Preloader.vue',
+  'components/ed/AboutModal.vue',
   'components/ed/Wordmark.vue',
   'components/ed/SnakeQuoteHero.vue',
   'components/ed/SnakeSpaceScene.vue'

@@ -7,6 +7,13 @@ const theme = useThemeStore()
 const { panelOpen, togglePanel } = useSiteSettings()
 const indexOpen = useState<boolean>('dp-index-open', () => false)
 
+const aboutOpen = useState<boolean>('dp-about-open', () => false)
+function onOpenAbout() {
+  aboutOpen.value = true
+  playPress('tap')
+  haptic(6)
+}
+
 const isMac = ref(false)
 onMounted(() => {
   try {
@@ -43,6 +50,8 @@ function onOpenSearch() {
       </NuxtLink>
 
       <div class="bw-nav__actions">
+        <button type="button" class="bw-nav__btn bw-nav__about" aria-haspopup="dialog" @click="onOpenAbout">About</button>
+
         <button
           type="button"
           class="bw-nav__btn"
@@ -144,6 +153,7 @@ function onOpenSearch() {
   transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
 }
 .bw-nav__btn--sq { padding: 0; width: 40px; }
+.bw-nav__about { font: 600 13px/1 var(--font-ui); }
 @media (hover: hover) and (pointer: fine) {
   .bw-nav__btn:hover {
     border-color: var(--ink);
@@ -160,11 +170,14 @@ function onOpenSearch() {
 @media (max-width: 640px) {
   .bw-nav__kbd { display: none; }
   .bw-nav__btn { padding: 0; width: 44px; height: 44px; min-width: 44px; }
+  .bw-nav__about { width: auto; padding: 0 11px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   .bw-nav__in { gap: 6px; }
   .bw-nav__actions { gap: 4px; }
   .bw-nav__brand :deep(.wm__word) { font-size: 19px; }
-  .bw-nav__btn { width: 40px; height: 40px; min-width: 40px; }
+  .bw-nav__btn { width: 36px; height: 40px; min-width: 36px; }
+  .bw-nav__about { width: auto; padding: 0 8px; }
+  .bw-nav__brand :deep(.wm__mark) { display: none; }
 }
 </style>

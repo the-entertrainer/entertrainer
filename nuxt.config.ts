@@ -9,8 +9,8 @@ export default defineNuxtConfig({
       title: 'Entertrainer',
       script: [
         {
-          // Default to cinema black-and-white dark mode; respect session override.
-          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='dark';})();`
+          // Default to the cream illustrated theme; respect the session override.
+          innerHTML: `(function(){try{var s=sessionStorage.getItem('et-theme-session');if(s==='dark'||s==='light'){document.documentElement.dataset.theme=s;return}}catch(e){}document.documentElement.dataset.theme='light';})();`
         },
         {
           // Before first paint: skip the preloader for returning visitors in this tab and apply Settings.
@@ -20,13 +20,12 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Short psychology films, explainers, and animated shorts by Naveen Jose.' },
-        { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#E8E1CF' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#09090B' },
+        { name: 'msapplication-TileColor', content: '#17181B' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
@@ -37,7 +36,6 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
         { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#000000' },
-        { rel: 'preload', as: 'image', type: 'image/webp', href: '/brand/snake-e-real-bw.webp' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
@@ -52,8 +50,8 @@ export default defineNuxtConfig({
       name: 'Entertrainer',
       short_name: 'Entertrainer',
       description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
-      theme_color: '#000000',
-      background_color: '#000000',
+      theme_color: '#E8E1CF',
+      background_color: '#E8E1CF',
       display: 'standalone',
       orientation: 'any',
       scope: '/',
@@ -70,7 +68,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

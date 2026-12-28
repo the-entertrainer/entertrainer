@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BRAND_NAME } from '~/utils/brandMark'
+import { BRAND_NAME, SNAKE_BODY_PATH, SNAKE_HEAD_PATH } from '~/utils/brandMark'
 
 withDefaults(defineProps<{
   variant?: 'full' | 'mark'
@@ -9,14 +9,13 @@ withDefaults(defineProps<{
 
 <template>
   <span class="wm" :class="`wm--${variant}`" :style="{ '--wm-size': size + 'px' }">
-    <img
-      src="/brand/snake-e-real-bw-mark.webp"
-      alt=""
-      width="64"
-      height="64"
-      class="wm__mark"
-      aria-hidden="true"
-    />
+    <svg class="wm__mark" viewBox="0 0 240 240" aria-hidden="true">
+      <path :d="SNAKE_BODY_PATH" fill="currentColor" />
+      <g transform="translate(106,122) rotate(180)">
+        <path :d="SNAKE_HEAD_PATH" fill="currentColor" />
+        <path d="M 2 -5 q 5 3 9 0" fill="none" stroke="var(--paper)" stroke-width="2" stroke-linecap="round" />
+      </g>
+    </svg>
     <span v-if="variant === 'full'" class="wm__word">{{ BRAND_NAME }}</span>
     <span v-else class="sr-only">Entertrainer</span>
   </span>
@@ -36,8 +35,6 @@ withDefaults(defineProps<{
   width: calc(var(--wm-size) * 1.18);
   height: calc(var(--wm-size) * 1.18);
   flex: none;
-  object-fit: contain;
-  filter: grayscale(1) contrast(1.08);
 }
 .wm__word {
   font-family: var(--font-ui);
@@ -47,7 +44,4 @@ withDefaults(defineProps<{
   text-transform: lowercase;
 }
 .wm--mark { gap: 0; }
-:global(html[data-theme="light"] .wm__mark) {
-  filter: grayscale(1) contrast(1.25);
-}
 </style>

@@ -49,7 +49,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="ep__words">
         <h1 class="ep__title">{{ video.title }}</h1>
         <p class="ep__dek">{{ video.dek }}</p>
-        <NuxtLink :to="`/elevate/${next.slug}`" class="ep__next" @click="playNow = true">
+        <NuxtLink v-if="next !== video" :to="`/elevate/${next.slug}`" class="ep__next" @click="playNow = true">
           <span class="ep__thumb"><EdCardArt :id="next.slug" /></span>
           <span>Up next<b>{{ next.title }}</b></span>
         </NuxtLink>

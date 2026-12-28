@@ -30,7 +30,7 @@ const portrait = `data:image/jpeg;base64,${readFileSync('public/brand/naveen-jos
 const tree = brandCardTree({
   label: 'Naveen Jose',
   title: 'I make ideas stick.',
-  description: 'Short psychology films, explainers, and animated shorts.',
+  description: 'Learning design, and films about how your mind works.',
   name: BRAND_NAME,
   logo,
   portrait,

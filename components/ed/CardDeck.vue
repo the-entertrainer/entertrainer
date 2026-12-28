@@ -8,7 +8,7 @@
  * card it came from.
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
-import { CARDS, FILTERS, measure, type Card } from '~/utils/deck'
+import { CARDS, FILTERS, measure, type Card, type Group } from '~/utils/deck'
 import { haptic } from '~/utils/haptic'
 import { playPress } from '~/utils/pressSound'
 import { useContentStore } from '~/stores/content'
@@ -20,7 +20,7 @@ const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
 const playNow = useState<boolean>('et-play-now', () => false)
 
-const filter = ref<(typeof FILTERS)[number]['id']>('all')
+const filter = ref<'all' | Group>('all')
 const hand = computed(() => (filter.value === 'all' ? CARDS : CARDS.filter((c) => c.group === filter.value)))
 const count = (id: string) => (id === 'all' ? CARDS.length : CARDS.filter((c) => c.group === id).length)
 const startAt = Math.max(0, CARDS.findIndex((c) => c.id === props.slug))
@@ -45,6 +45,9 @@ let size = { w: 0, h: 0, x: 0, y: 0 }
 let vh = 0
 /** 0 folded away below, 1 dealt. Each card follows a little after the last. */
 let dealt = 0
+/** When a card came round to the back, so it can fade in there. */
+const born = new Map<string, number>()
+const was = new Map<string, number>()
 let lookX = 0
 let lookY = 0
 let wantX = 0
@@ -85,16 +88,23 @@ function draw(now = performance.now()) {
   lookY += (wantY - lookY) * Math.min(1, dt * 7)
   const f = mod(Math.round(pos), n)
   if (f !== front.value) { front.value = f; haptic(4) }
+  let fresh = false
   hand.value.forEach((c, i) => {
     const el = els.get(c.id)
     if (!el) return
     let d = mod(i - pos + 1, n) - 1
     // A leaving card comes round again at the back, once it is out of sight.
     if (d < -0.999) d = n - 1
+    if ((was.get(c.id) ?? 0) < -0.5 && d > 1) born.set(c.id, now)
+    was.set(c.id, d)
+    const age = reduced.value ? 1 : Math.min(1, (now - (born.get(c.id) ?? -1e4)) / 420)
+    if (age < 1) fresh = true
     const p = place(d)
+    p.a *= age
+    p.y += (1 - ease(age)) * size.h * 0.12
     const late = ease(dealt * 1.9 - Math.max(0, Math.min(5, d)) * 0.17)
     const y = p.y + (1 - late) * (vh - size.y + size.h)
-    const show = p.a > 0.01 && d < 5.7
+    const show = d < 5.7
     el.style.visibility = show ? 'visible' : 'hidden'
     if (!show) return
     const near = Math.max(0, 1 - Math.abs(d) * 1.6)
@@ -107,7 +117,7 @@ function draw(now = performance.now()) {
     el.style.setProperty('--gy', `${(50 - lookY * 46).toFixed(1)}%`)
     el.style.setProperty('--near', near.toFixed(3))
   })
-  const busy = Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
+  const busy = fresh || Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
   if (busy) wake()
 }
 /** Frames only run while something is moving. */
@@ -153,6 +163,13 @@ function pick(id: typeof filter.value) {
     swapping.value = false
   }, reduced.value ? 0 : 230)
 }
+
+/* Keyboard focus moves on with the deck instead of leaving with the old card. */
+watch(current, async (card) => {
+  if (!document.activeElement?.closest('.card')) return
+  await nextTick()
+  els.get(card.id)?.querySelector<HTMLElement>('.card__face')?.focus({ preventScroll: true })
+})
 
 /* A film opened from its own link: have its card ready at the front. */
 watch(() => props.slug, (slug) => {
@@ -283,12 +300,20 @@ onMounted(() => {
           <div v-if="!card.film" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
             <template v-if="card.id === 'ideas'">
               <p class="card__big">Short films about how your mind works.</p>
-              <p>Scroll or drag to go through the deck. Tap a film to watch it. Each one lasts about a minute or less.</p>
+              <p>Scroll or drag to go through the deck. New films are being made, and you'll find them here.</p>
             </template>
             <template v-else-if="card.id === 'naveen'">
               <p class="card__big">I'm Naveen Jose.</p>
               <p>I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
               <a :href="linkedin" target="_blank" rel="noopener noreferrer" @click.stop>Find me on LinkedIn <EdSignalIcon name="external" /></a>
+            </template>
+            <template v-else-if="card.id === 'originals'">
+              <p class="card__big">The curtain is still down.</p>
+              <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>
+            </template>
+            <template v-else-if="card.id === 'glitch'">
+              <p class="card__big">Mind Glitch is being remade.</p>
+              <p>The short films about the tricks your mind plays on you are being made again from scratch.</p>
             </template>
             <template v-else>
               <p class="card__big">Got something people should remember?</p>
@@ -305,7 +330,7 @@ onMounted(() => {
           <span :key="current.id"><b>{{ current.title }}</b> <span>{{ current.note }}</span></span>
         </Transition>
       </p>
-      <nav class="deck__menu" aria-label="Choose cards">
+      <nav v-if="FILTERS.length" class="deck__menu" aria-label="Choose cards">
         <button v-for="f in FILTERS" :key="f.id" type="button" :aria-pressed="filter === f.id" @click="pick(f.id)">
           {{ f.label }}<sup v-if="f.id !== 'all'">{{ count(f.id) }}</sup>
         </button>

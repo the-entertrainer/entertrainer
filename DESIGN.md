@@ -5,14 +5,15 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 ## The deck (`components/ed/CardDeck.vue`)
 - Cards recede up the page. The front one falls toward you to show the next, and comes round again at the back.
 - A film card grows into its page and folds back into the same card (`utils/grow.ts`). The other cards turn over.
-- Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card.
+- Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card, and only appears once there are films.
 - The front card leans toward the pointer and catches the light. Nothing else reacts.
 - Card order, sizes and depth live in `utils/deck.ts`.
 
 ## Artwork (`components/ed/CardArt.vue`)
 - One idea per card, in two or three flat colours, readable at thumbnail size. If the joke needs explaining, redraw it.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
-- Facts hold: Willow has 105 dots because the chip has 105 qubits.
+- Keep facts in the picture true.
+- Films from a series use frames of that series, never AI images.
 - Two cards use renders of the steel serpent (`public/cards`): its scales, and its eye holding Naveen's portrait.
 - Neighbouring cards never share a ground colour.
 
@@ -22,7 +23,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 | Ground | `#EBE7DC` |
 | Sheet | `#FDFBF5` |
 | Ink | `#17181B`, quieter `#55534D` |
-| Card reds and oranges | `#FF4A1C`, `#FF8A1F` |
+| Card colours in use | orange `#FF4A1C`, blue `#2257F5`, yellow `#FFCF33`, lilac `#C8B8FF` |
 
 The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
 

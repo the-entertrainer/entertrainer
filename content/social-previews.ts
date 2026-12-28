@@ -31,8 +31,8 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
   '/': {
     key: 'home',
     label: 'Entertrainer',
-    title: 'Entertrainer · Videos',
-    description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
+    title: 'Entertrainer',
+    description: 'Naveen Jose designs learning and makes films about how your mind works.',
     image: `${SITE_URL}/og-card-cream.png`,
     imageAlt: 'Entertrainer: I make ideas stick. An illustration of Naveen Jose.'
   },

@@ -4,7 +4,8 @@ Read [`DESIGN.md`](DESIGN.md) for the unified Dec 2026 brand system, palette, co
 
 ## Ground rules
 - The whole site is one deck of cards (`components/ed/CardDeck.vue`, mounted in `app.vue`): a receding, endless stack where film cards grow into `/elevate/[slug]` and the others turn over. Cards and layout maths live in `utils/deck.ts`, artwork in `components/ed/CardArt.vue`. The mark above and the one menu below are the only controls: no other bars, footers, search or settings.
-- Canonical origin: `https://www.entertrainer.in` (keep `nuxt.config.ts`, `vercel.json`, `public/sitemap.xml`, `public/robots.txt`, `content/skills.ts`, and `content/social-previews.ts` in sync).
+- Canonical origin: `https://www.entertrainer.in` (keep `nuxt.config.ts`, `vercel.json`, `public/sitemap.xml`, `public/robots.txt`, and `content/social-previews.ts` in sync).
+- Content is only films (`content/elevate-videos.ts`) and About cards. Skills, tools and games were dropped; do not bring them back. Nothing about an unreleased film (name, characters, stills) goes on the site or a preview until Naveen says so.
 - Keep unknown slugs returning real 404s (`createError({ statusCode: 404, fatal: true })`); never silently fall back to item 0.
 - Single source of truth for the coiled snake logo and brand colors: [`utils/brandMark.ts`](utils/brandMark.ts). Run `node scripts/refresh-brand-icons.mjs` if the mark changes.
 - Use one icon drawing style (`EdSignalIcon`), plain second-person copy with no em dashes, and the palette in `DESIGN.md`: one quiet ground `#EBE7DC`, ink `#17181B`, and strong flat colour only on the cards.

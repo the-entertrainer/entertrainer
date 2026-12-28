@@ -7,14 +7,9 @@ import { SNAKE_MARK_PATH } from '~/utils/brandMark'
 
 defineProps<{ id: string; live?: boolean }>()
 
-/** Willow has 105 qubits, so there are 105 dots. */
-const QUBITS = Array.from({ length: 105 }, (_, i) => ({ x: i % 15, y: Math.floor(i / 15) }))
-/** Every eye in the crowd is looking somewhere else. */
-const EYES = Array.from({ length: 15 }, (_, i) => {
-  const a = [2.6, 0.4, 3.9, 5.6, 1.2, 0.1, 2.2, 0, 4.4, 3.1, 5.1, 1.7, 3.6, 0.9, 2.9][i]!
-  return { x: 80 + (i % 5) * 160, y: 95 + Math.floor(i / 5) * 155, dx: Math.cos(a) * 24, dy: Math.sin(a) * 9, me: i === 7 }
-})
-const RAYS = Array.from({ length: 24 }, (_, i) => i * 15)
+const uid = useId()
+/** Bands of the picture, and how far each one slips. */
+const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 70, x: -34 }, { y: 268, h: 40, x: 112 }, { y: 308, h: 62, x: -66 }, { y: 370, h: 130, x: 18 }]
 </script>
 
 <template>
@@ -26,75 +21,31 @@ const RAYS = Array.from({ length: 24 }, (_, i) => i * 15)
     </template>
     <img v-else-if="id === 'naveen'" class="art__photo" src="/cards/eye.webp" alt="" width="1280" height="800" draggable="false" />
 
-    <!-- An unfinished word, and the dot that will not leave you alone. -->
-    <svg v-else-if="id === 'mind-glitch-zeigarnik-effect'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#FF4A1C" />
-      <text x="60" y="302" class="t-serif" font-size="176" fill="#FBF1DC" textLength="560" lengthAdjust="spacingAndGlyphs">unfinishe</text>
-      <path d="M716 130 V300 M716 246 a42 46 0 1 0 0 18" fill="none" stroke="#FBF1DC" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round" />
-      <circle class="a-nag" cx="716" cy="386" r="15" fill="#FBF1DC" />
-    </svg>
-
-    <svg v-else-if="id === 'google-willow-quantum-chip'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#14110E" />
-      <g fill="#FF8A1F">
-        <circle v-for="(q, i) in QUBITS" :key="i" class="a-qubit" :cx="99 + q.x * 43" :cy="121 + q.y * 43" :r="7 + 6.5 * Math.exp(-((q.x - 7) ** 2 + (q.y - 3) ** 2) / 12)" :style="{ '--d': Math.hypot(q.x - 7, q.y - 3) }" />
+    <!-- Someone is already behind the curtain. -->
+    <svg v-else-if="id === 'originals'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#17181B" />
+      <g class="a-peek" fill="#FBF1DC">
+        <path class="a-blink" d="M340 262 q30 -34 58 0 q-28 30 -58 0Z" /><path class="a-blink" d="M412 262 q28 -34 58 0 q-30 30 -58 0Z" />
+        <circle cx="374" cy="260" r="9" fill="#17181B" /><circle cx="446" cy="260" r="9" fill="#17181B" />
       </g>
+      <g class="a-left"><path d="M-120 0 H404 C392 130 366 190 330 262 C312 330 330 420 344 500 H-120Z" fill="#FF4A1C" />
+        <path d="M70 0 C66 180 54 340 60 500 M170 0 C164 180 140 330 150 500 M262 0 C252 170 214 300 232 500 M344 0 C330 150 276 240 292 500" fill="none" stroke="#C92F0B" stroke-width="13" /></g>
+      <g class="a-right"><path d="M920 0 H396 C408 130 440 190 480 262 C498 330 476 420 462 500 H920Z" fill="#FF4A1C" />
+        <path d="M730 0 C734 180 746 340 740 500 M630 0 C636 180 662 330 650 500 M538 0 C548 170 590 300 570 500 M456 0 C470 150 530 240 512 500" fill="none" stroke="#C92F0B" stroke-width="13" /></g>
     </svg>
 
-    <svg v-else-if="id === 'mind-glitch-spotlight-effect'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#1C1658" />
-      <circle class="a-spot" cx="400" cy="250" r="104" fill="#FFE27A" />
-      <g v-for="(e, i) in EYES" :key="i" :transform="`translate(${e.x} ${e.y})`">
-        <path d="M-56 0 Q0 -50 56 0 Q0 50 -56 0Z" :fill="e.me ? '#FF4A1C' : '#C9C2F5'" />
-        <circle class="a-look" :cx="e.me ? 0 : e.dx" :cy="e.me ? 0 : e.dy" :r="e.me ? 20 : 15" fill="#1C1658" :style="{ '--d': i }" />
-      </g>
-    </svg>
-
-    <!-- A shark, older than the tree on its back. -->
-    <svg v-else-if="id === 'sharks-older-than-trees'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#F7B9C6" />
-      <g class="a-swim">
-        <path d="M58 330 C150 214 300 196 392 200 L470 92 C480 130 488 170 510 214 C590 232 640 254 684 268 L772 168 C762 230 756 262 762 292 C766 330 776 366 788 408 L690 322 C620 350 560 366 500 374 L536 452 C480 440 430 412 402 384 C270 398 140 384 58 330Z" fill="#0E3A46" />
-        <path d="M74 338 C170 350 290 356 398 344 C330 392 170 392 74 338Z" fill="#F7B9C6" />
-        <circle cx="178" cy="276" r="10" fill="#F7B9C6" />
-        <path d="M278 262 q-14 32 0 62 M304 258 q-14 34 0 68 M330 256 q-14 36 0 70" fill="none" stroke="#F7B9C6" stroke-width="7" stroke-linecap="round" />
-        <path d="M330 202 V166" stroke="#0E3A46" stroke-width="7" /><circle cx="330" cy="150" r="24" fill="#2F9E6B" />
-      </g>
-    </svg>
-
-    <!-- One small shoot, and everything that happened first. -->
-    <svg v-else-if="id === 'mind-glitch-bamboo-principle'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#0D4A33" />
-      <rect width="800" height="132" fill="#C6F06A" />
-      <g fill="none" stroke-linecap="round">
-        <path d="M400 132 V74 M400 98 q22 -4 30 -28 M400 110 q-22 -4 -30 -24" stroke="#0D4A33" stroke-width="10" />
-        <g class="a-root" stroke="#C6F06A" stroke-width="9">
-          <path pathLength="1" d="M400 132 V470" />
-          <path pathLength="1" d="M400 160 C400 260 300 250 290 460" /><path pathLength="1" d="M400 160 C400 260 500 250 510 460" />
-          <path pathLength="1" d="M400 150 C390 220 200 210 180 450" /><path pathLength="1" d="M400 150 C410 220 600 210 620 450" />
-          <path pathLength="1" d="M400 142 C370 190 110 170 70 430" /><path pathLength="1" d="M400 142 C430 190 690 170 730 430" />
+    <!-- A face, slipping out of line and back. -->
+    <svg v-else-if="id === 'glitch'" viewBox="0 0 800 500">
+      <defs>
+        <clipPath v-for="(s, i) in SLICES" :id="`slice-${uid}-${i}`" :key="i"><rect x="0" :y="s.y" width="800" :height="s.h + 0.6" /></clipPath>
+      </defs>
+      <rect width="800" height="500" fill="#2257F5" />
+      <g v-for="(s, i) in SLICES" :key="i" class="a-slip" :style="{ '--x': `${s.x}px` }">
+        <g :clip-path="`url(#slice-${uid}-${i})`">
+          <circle cx="400" cy="250" r="188" fill="#FFCF33" />
+          <g fill="none" stroke="#17181B" stroke-width="15" stroke-linecap="round"><path d="M318 176 V222 M482 176 V222" /><path d="M296 304 q104 92 208 0" /></g>
         </g>
       </g>
-    </svg>
-
-    <svg v-else-if="id === 'mythos-short'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#64101A" />
-      <g class="a-sun" stroke="#F3A83B" stroke-width="9" stroke-linecap="round"><path v-for="r in RAYS" :key="r" d="M400 78 V46" :transform="`rotate(${r} 400 250)`" /></g>
-      <circle cx="400" cy="250" r="146" fill="#F3A83B" />
-      <g fill="none" stroke="#64101A" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M452 122 C442 158 516 196 516 250 C516 304 442 342 452 378" stroke-width="15" />
-        <path d="M452 122 L330 250 L452 378" stroke-width="3.5" />
-        <path d="M330 250 H606" stroke-width="8" /><path d="M344 236 l-26 -14 M344 264 l-26 14 M362 236 l-26 -14 M362 264 l-26 14" stroke-width="6" />
-      </g>
-      <path d="M598 230 L648 250 L598 270Z" fill="#FBF1DC" />
-    </svg>
-
-    <!-- The first peak is always the proudest. -->
-    <svg v-else-if="id === 'mind-glitch-dunning-kruger'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#FFCF33" />
-      <path d="M0 500 V470 C110 460 130 128 236 128 C342 128 340 430 452 430 C570 430 620 260 800 226 V500Z" fill="#17181B" />
-      <path class="a-crown" d="M182 116 L170 46 L206 78 L236 34 L266 78 L302 46 L290 116Z" fill="#FF4A1C" />
-      <g stroke="#FFCF33" stroke-width="8" stroke-linecap="round" fill="none"><path d="M198 208 q12 -14 24 0 M250 208 q12 -14 24 0" /><path d="M206 246 q30 30 62 0" /></g>
     </svg>
 
     <svg v-else-if="id === 'hello'" viewBox="0 0 800 500">
@@ -134,29 +85,22 @@ const RAYS = Array.from({ length: 24 }, (_, i) => i * 15)
 
 .art [class^="a-"] { transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
 .is-live [class^="a-"] { animation-play-state: running; }
-.a-nag { animation: nag 2.6s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
-@keyframes nag { 0%, 55%, 100% { transform: none; } 65% { transform: translateY(-26px) scale(0.94, 1.08); } 75% { transform: scale(1.14, 0.84); } 84% { transform: translateY(-9px); } 92% { transform: none; } }
-.a-qubit { animation: qubit 3.4s ease-in-out calc(var(--d) * 0.16s) infinite; }
-@keyframes qubit { 0%, 60%, 100% { transform: none; opacity: 1; } 22% { transform: scale(0.42); opacity: 0.55; } }
-.a-look { animation: look 5s ease-in-out calc(var(--d) * -0.7s) infinite; }
-@keyframes look { 0%, 44%, 100% { transform: none; } 50%, 92% { transform: translateX(6px); } }
-.a-spot { animation: spot 4s ease-in-out infinite; }
-@keyframes spot { 50% { transform: scale(1.05); } }
-.a-swim { animation: swim 5s ease-in-out infinite; }
-@keyframes swim { 50% { transform: translate(-8px, 7px) rotate(-1.2deg); } }
-.a-root path { stroke-dasharray: 1; }
-.is-live .a-root path { animation: root 2.2s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@keyframes root { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.a-sun { transform-box: view-box !important; transform-origin: 400px 250px !important; animation: sun 40s linear infinite; }
-@keyframes sun { to { transform: rotate(360deg); } }
-.a-crown { transform-origin: 50% 100% !important; animation: crown 3.6s ease-in-out infinite; }
-@keyframes crown { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.a-peek { animation: peek 7s ease-in-out infinite; }
+@keyframes peek { 0%, 30%, 100% { transform: translateX(-7px); } 42%, 78% { transform: translateX(9px); } }
+.a-blink { animation: blink 4.6s linear infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.06); } }
+.a-left { animation: left 6s ease-in-out infinite; }
+.a-right { animation: right 6s ease-in-out infinite; }
+@keyframes left { 50% { transform: translateX(-11px); } }
+@keyframes right { 50% { transform: translateX(11px); } }
+.a-slip { transform: translateX(var(--x)); animation: slip 5s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+@keyframes slip { 0%, 38%, 100% { transform: translateX(var(--x)); } 48%, 82% { transform: none; } 86% { transform: translateX(calc(var(--x) * -0.5)); } }
 .a-tongue { transform-origin: 0 50% !important; animation: tongue 3.2s ease-in-out infinite; }
 @keyframes tongue { 0%, 50%, 100% { transform: scaleX(0); } 58%, 66%, 74% { transform: scaleX(1) rotate(-7deg); } 62%, 70% { transform: scaleX(0.92) rotate(9deg); } 84% { transform: scaleX(0); } }
 .a-sink { animation: sink 6s ease-in-out infinite; }
 @keyframes sink { 50% { transform: translateY(26px) rotate(5deg); } }
 .a-wave { animation: wave 7s linear infinite; }
 @keyframes wave { to { transform: translateX(200px); } }
-@media (prefers-reduced-motion: reduce) { .art [class^="a-"], .a-root path { animation: none !important; } }
-html[data-reduce-motion="on"] .art [class^="a-"], html[data-reduce-motion="on"] .a-root path { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .art [class^="a-"] { animation: none !important; } }
+html[data-reduce-motion="on"] .art [class^="a-"] { animation: none !important; }
 </style>

@@ -48,7 +48,7 @@ function ramp(stops: Array<[number, number]>, x: number) {
 
 /** The `e` as a 3D spine, ordered tail to head. */
 function brandSpine(THREE: Three) {
-  const v = brandCentreline().map(([x, y]) => new THREE.Vector3((x - 111) / 70, (121 - y) / 70, 0))
+  const v = brandCentreline().map(([x, y]) => new THREE.Vector3((x - 120) / 74, (120 - y) / 74, 0))
   return new THREE.CatmullRomCurve3(v, false, 'centripetal')
 }
 

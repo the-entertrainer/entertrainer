@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
  * Once per tab session: the brand snake is drawn in ink, tail to head, while a
- * dusty-blue brush shape blooms behind it. Then it shuts its eyes.
+ * dusty-blue brush shape blooms behind it.
  * Tap, click, or press Escape / Space / Enter to skip.
  */
-import { SNAKE_BODY_PATH, SNAKE_HEAD_PATH } from '~/utils/brandMark'
+import { SNAKE_MARK_PATH, SNAKE_PAINT_PATH } from '~/utils/brandMark'
 import { brandCentreline } from '~/utils/brandSpine'
 
 const emit = defineEmits<{ complete: [] }>()
@@ -50,18 +50,11 @@ onBeforeUnmount(() => {
   >
     <svg class="preloader__svg" viewBox="-20 -20 280 280" aria-hidden="true">
       <mask id="pl-draw" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-        <path class="preloader__draw" :d="REVEAL_PATH" pathLength="1" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="preloader__draw" :d="REVEAL_PATH" pathLength="1" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
       </mask>
-      <path
-        class="preloader__paint"
-        d="M 66 212 C 30 196 8 150 22 118 C 12 82 46 50 80 46 C 108 8 170 14 186 52 C 224 62 236 106 214 134 C 236 176 198 224 154 212 C 126 240 86 236 66 212 Z"
-      />
+      <path class="preloader__paint" :d="SNAKE_PAINT_PATH" />
       <g mask="url(#pl-draw)">
-        <path :d="SNAKE_BODY_PATH" fill="currentColor" />
-      </g>
-      <g class="preloader__head" transform="translate(106,122) rotate(180)">
-        <path :d="SNAKE_HEAD_PATH" fill="currentColor" />
-        <path class="preloader__lid" d="M 2 -5 q 5 3 9 0" fill="none" stroke-width="1.6" stroke-linecap="round" />
+        <path :d="SNAKE_MARK_PATH" fill="currentColor" fill-rule="evenodd" />
       </g>
     </svg>
     <div class="preloader__brand">entertrainer</div>
@@ -97,8 +90,6 @@ onBeforeUnmount(() => {
   stroke-dasharray: 1 1;
   animation: pl-draw 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both;
 }
-.preloader__head { animation: pl-fade 0.3s ease 1.3s both; }
-.preloader__lid { stroke: var(--paper); }
 .preloader__brand {
   font: 800 clamp(22px, 4.4vmin, 30px)/1 var(--font-ui);
   letter-spacing: -0.055em;
@@ -108,10 +99,9 @@ onBeforeUnmount(() => {
 @keyframes pl-bloom { from { transform: scale(0.3) rotate(-30deg); opacity: 0; } }
 @keyframes pl-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .preloader__paint, .preloader__draw, .preloader__head, .preloader__brand { animation: none; }
+  .preloader__paint, .preloader__draw, .preloader__brand { animation: none; }
 }
 html[data-reduce-motion="on"] .preloader__paint,
 html[data-reduce-motion="on"] .preloader__draw,
-html[data-reduce-motion="on"] .preloader__head,
 html[data-reduce-motion="on"] .preloader__brand { animation: none; }
 </style>

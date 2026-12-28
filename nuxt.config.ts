@@ -25,17 +25,17 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#17181B' },
-        { name: 'msapplication-TileImage', content: '/mstile-150x150.png' },
+        { name: 'msapplication-TileColor', content: '#E8E1CF' },
+        { name: 'msapplication-TileImage', content: '/mstile-150x150.png?v=3' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#000000' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=3' },
+        { rel: 'icon', href: '/favicon.ico?v=3', sizes: 'any' },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png?v=3' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png?v=3' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png?v=3' },
+        { rel: 'mask-icon', href: '/safari-pinned-tab.svg?v=3', color: '#17181B' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
@@ -57,10 +57,10 @@ export default defineNuxtConfig({
       scope: '/',
       start_url: '/',
       icons: [
-        { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-        { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: '/brand/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        { src: '/favicon.svg?v=3', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: '/brand/icon-192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/brand/icon-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/brand/maskable-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
       ]
     },
     workbox: {

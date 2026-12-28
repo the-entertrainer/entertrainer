@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import type * as THREE_NS from 'three'
 import { useThemeStore } from '~/stores/theme'
 import { ELEVATE_VIDEOS, type ElevateVideo } from '~/content/elevate-videos'
 import { playPress } from '~/utils/pressSound'
 import { haptic } from '~/utils/haptic'
-import type { OrbitTelemetry } from '~/components/ed/Viper3DHero.vue'
+import { createViper, type Viper } from '~/utils/viperModel'
 
 export type SpaceFilter = 'all' | 'mind-glitch' | 'shorts' | 'pages'
 
@@ -103,103 +104,295 @@ const visibleItems = computed(() => {
   return allItems.filter((it) => it.group === props.filter)
 })
 
+const QUOTES = [
+  'Lead me from the unreal to the real, from darkness to light.',
+  'Nothing in this world purifies like knowledge.',
+  'Truth alone prevails, never falsehood.',
+  'Knowledge is that which liberates.',
+  'Arise, awake; seek out the wise and learn.',
+  'May my mind hold only good and gentle resolve.',
+  'From calm clarity, all sorrow quietly dissolves.',
+  'Walk on, keep moving; fortune smiles on the one who keeps going.',
+  'Evenness of mind is called yoga.',
+  'Consciousness itself is boundless.',
+  'Who truly knows where this creation came from?',
+  'The earth is my mother; I am her child.'
+]
+
 const stageEl = ref<HTMLElement | null>(null)
-const cameraEl = ref<HTMLElement | null>(null)
-const trackPathEl = ref<SVGEllipseElement | null>(null)
-const shelfEl = ref<HTMLElement | null>(null)
-const viperRef = ref<{ triggerFlick: () => void } | null>(null)
-
-const panelEls = new Map<string, HTMLElement>()
-function setPanelRef(id: string, el: unknown) {
-  if (el instanceof HTMLElement) panelEls.set(id, el)
-  else panelEls.delete(id)
-}
-
-const isMobileShelf = ref(false)
-const hoveredId = ref<string | null>(null)
-const previewId = ref<string | null>(null)
-const dragging = ref(false)
+const canvasEl = ref<HTMLCanvasElement | null>(null)
+const ready = ref(false)
+const failed = ref(false)
 const reduced = ref(false)
 const calm = ref(false)
-const frontIdx = ref(0)
+const paused = ref(false)
+const dragging = ref(false)
+const overPanel = ref(false)
+const hoveredId = ref<string | null>(null)
+const focusedId = ref<string | null>(null)
+const quoteIdx = ref(0)
 
-const hoveredDek = computed(() => {
-  if (!hoveredId.value) return null
-  return visibleItems.value.find((it) => it.id === hoveredId.value)?.dek ?? null
+const caption = computed(() => {
+  const id = hoveredId.value ?? focusedId.value
+  return visibleItems.value.find((it) => it.id === id)?.dek ?? QUOTES[quoteIdx.value]!
 })
 
-// Shared mutable telemetry read directly by Viper3DHero in RAF (zero Vue churn!)
-const orbitTelemetry: OrbitTelemetry = {
-  focusX: 0,
-  focusY: 0,
-  hasFocus: false,
-  velAngle: 0,
-  pulse: 0
+interface Panel {
+  item: SpaceItem
+  mesh: THREE_NS.Mesh<THREE_NS.PlaneGeometry, THREE_NS.MeshBasicMaterial>
+  canvas: HTMLCanvasElement
+  texture: THREE_NS.CanvasTexture
+  poster: HTMLImageElement | null
+  lift: number
 }
 
-let stageW = 1280
-let stageH = 760
-let orbitAngle = 0.0
-let tiltX = 0
-let tiltY = 0
-let targetTiltX = 0
-let targetTiltY = 0
-let velAngle = 0
-let raf = 0
-let lastNow = 0
-let dragMoved = false
-let dragResetTimer: ReturnType<typeof setTimeout> | undefined
+const CARD_W = 640
+const CARD_H = 468
+
+let THREE: typeof THREE_NS
+let renderer: THREE_NS.WebGLRenderer
+let scene: THREE_NS.Scene
+let camera: THREE_NS.PerspectiveCamera
+let viper: Viper
+let panels: Panel[] = []
+let panelGeo: THREE_NS.PlaneGeometry
+let preview: { video: HTMLVideoElement; mesh: THREE_NS.Mesh; texture: THREE_NS.VideoTexture; id: string } | null = null
 let previewTimer: ReturnType<typeof setTimeout> | undefined
-let dragStartX = 0
-let dragStartAngle = 0
-let ro: ResizeObserver | null = null
-let motionObserver: MutationObserver | null = null
-let osMedia: MediaQueryList | null = null
-let lastEmittedFrontId = ''
+const orbit = { rx: 3, ry: 1.3, rz: 1.5, card: 1.2 }
+
+let angle = 0
+let spin = 0
+let goal: number | null = null
+let raf = 0
+let last = 0
+let clock = 0
+let quoteClock = 0
+let flickAt = -9
+let lookX = 0
+let lookY = 0
+let ptrX = 0
+let ptrY = 0
+let downX = 0
+let downY = 0
+let lastX = 0
+let pointerDown = false
+let dragMoved = false
+let lastFront = ''
+let disposed = false
+let cleanup: Array<() => void> = []
 
 function readMotionPrefs() {
-  let osRed = false
-  try { osRed = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { osRed = false }
+  const os = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   const html = document.documentElement
-  reduced.value = osRed || html.getAttribute('data-reduce-motion') === 'on'
+  reduced.value = os || html.getAttribute('data-reduce-motion') === 'on'
   calm.value = !reduced.value && html.getAttribute('data-motion') === 'calm'
 }
 
-function updateStageSize() {
-  if (!stageEl.value) return
-  const r = stageEl.value.getBoundingClientRect()
-  stageW = Math.max(300, r.width)
-  stageH = Math.max(360, r.height)
-  isMobileShelf.value = window.innerWidth <= 760
-  if (!isMobileShelf.value) applyOrbitTransforms()
+/* ── Card artwork ─────────────────────────────────────────────── */
+
+function fitText(x: CanvasRenderingContext2D, text: string, max: number) {
+  if (x.measureText(text).width <= max) return text
+  let t = text
+  while (t.length > 1 && x.measureText(`${t}…`).width > max) t = t.slice(0, -1)
+  return `${t.trimEnd()}…`
 }
 
-function computeOrbitRadii() {
-  // Clamp ry tightly so even at 1280x720 laptop height front-scaled cards never clip bottom bar!
-  const cardHalfH = stageW <= 1360 ? 74 : 80
-  const rx = Math.min(stageW * 0.425, 560)
-  const ry = Math.max(122, Math.min(stageH * 0.305, stageH * 0.5 - cardHalfH - 18, 224))
-  const rz = Math.min(stageW * 0.145, 200)
-  const cy = -6
-  return { rx, ry, rz, cy }
-}
+function drawCard(p: Panel) {
+  const x = p.canvas.getContext('2d')!
+  const light = theme.theme === 'light'
+  const bg = light ? '#ffffff' : '#141417'
+  const ink = light ? '#111114' : '#f5f2ea'
+  const soft = light ? '#55555e' : '#a4a3a8'
+  const line = light ? '#c9c7c0' : '#4a4a52'
+  x.clearRect(0, 0, CARD_W, CARD_H)
+  x.beginPath()
+  x.roundRect(3, 3, CARD_W - 6, CARD_H - 6, 28)
+  x.fillStyle = bg
+  x.fill()
+  x.lineWidth = 6
+  x.strokeStyle = line
+  x.stroke()
 
-function emitFront(idx: number) {
-  const list = visibleItems.value
-  const item = list[idx]
-  if (!item) {
-    if (lastEmittedFrontId !== '') {
-      lastEmittedFrontId = ''
-      emit('frontChange', null)
+  if (p.item.kind === 'video') {
+    x.save()
+    x.beginPath()
+    x.roundRect(16, 16, 608, 342, 16)
+    x.clip()
+    x.fillStyle = '#000'
+    x.fillRect(16, 16, 608, 342)
+    if (p.poster?.complete && p.poster.naturalWidth) {
+      const k = Math.max(608 / p.poster.naturalWidth, 342 / p.poster.naturalHeight)
+      const w = p.poster.naturalWidth * k
+      const h = p.poster.naturalHeight * k
+      x.drawImage(p.poster, 320 - w / 2, 187 - h / 2, w, h)
     }
-    return
+    x.restore()
+    x.textAlign = 'left'
+    x.fillStyle = ink
+    x.font = '600 42px Archivo, sans-serif'
+    x.fillText(fitText(x, p.item.title, 596), 24, 406)
+    x.fillStyle = soft
+    x.font = '500 30px "IBM Plex Mono", monospace'
+    x.fillText(p.item.meta, 24, 448)
+  } else {
+    x.textAlign = 'center'
+    x.strokeStyle = ink
+    x.lineWidth = 8
+    x.lineCap = 'round'
+    x.beginPath()
+    if (p.item.icon === 'search') {
+      x.arc(308, 148, 52, 0, Math.PI * 2)
+      x.moveTo(346, 186)
+      x.lineTo(388, 228)
+    } else if (p.item.icon === 'settings') {
+      for (const [y, knob] of [[112, 360], [164, 280], [216, 344]] as const) {
+        x.moveTo(240, y)
+        x.lineTo(400, y)
+        x.moveTo(knob, y - 18)
+        x.lineTo(knob, y + 18)
+      }
+    } else {
+      x.arc(320, 164, 72, 0, Math.PI * 2)
+      x.moveTo(320, 156)
+      x.lineTo(320, 202)
+      x.moveTo(320, 124)
+      x.lineTo(320, 126)
+    }
+    x.stroke()
+    x.fillStyle = ink
+    x.font = '600 56px Archivo, sans-serif'
+    x.fillText(p.item.title, 320, 338)
+    x.fillStyle = soft
+    x.font = '500 30px "IBM Plex Mono", monospace'
+    x.fillText(p.item.meta, 320, 396)
   }
-  if (item.id === lastEmittedFrontId && frontIdx.value === idx) return
-  lastEmittedFrontId = item.id
-  frontIdx.value = idx
+  p.texture.needsUpdate = true
+}
+
+function makePanel(item: SpaceItem): Panel {
+  const canvas = document.createElement('canvas')
+  canvas.width = CARD_W
+  canvas.height = CARD_H
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  const material = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, toneMapped: false, side: THREE.DoubleSide })
+  const mesh = new THREE.Mesh(panelGeo, material)
+  const panel: Panel = { item, mesh, canvas, texture, poster: null, lift: 0 }
+  if (item.kind === 'video') {
+    const img = new Image()
+    img.onload = () => { drawCard(panel); requestFrame() }
+    img.src = item.poster
+    panel.poster = img
+  }
+  drawCard(panel)
+  return panel
+}
+
+/* ── Muted film preview on the hovered card ───────────────────── */
+
+function stopPreview() {
+  clearTimeout(previewTimer)
+  if (!preview) return
+  preview.video.pause()
+  preview.video.removeAttribute('src')
+  preview.video.load()
+  preview.mesh.removeFromParent()
+  ;(preview.mesh.material as THREE_NS.Material).dispose()
+  preview.mesh.geometry.dispose()
+  preview.texture.dispose()
+  preview = null
+}
+
+watch(hoveredId, (id) => {
+  stopPreview()
+  if (!id || reduced.value) return
+  previewTimer = setTimeout(() => {
+    const p = panels.find((q) => q.item.id === id)
+    if (!p || p.item.kind !== 'video') return
+    const video = document.createElement('video')
+    video.muted = true
+    video.loop = true
+    video.playsInline = true
+    video.src = p.item.videoSrc
+    video.addEventListener('playing', () => {
+      if (preview?.video !== video) return
+      p.mesh.add(preview.mesh)
+    }, { once: true })
+    const texture = new THREE.VideoTexture(video)
+    texture.colorSpace = THREE.SRGBColorSpace
+    // Sits exactly over the poster area of the card.
+    const k = 1 / CARD_W
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(608 * k, 342 * k),
+      new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+    )
+    mesh.position.set(0, (CARD_H / 2 - 187) * k, 0.004)
+    preview = { video, mesh, texture, id }
+    void video.play().catch(() => {})
+  }, 260)
+})
+
+/* ── Layout and frame loop ────────────────────────────────────── */
+
+function resize() {
+  const stage = stageEl.value
+  if (!stage || !renderer) return
+  const w = Math.max(1, stage.clientWidth)
+  const h = Math.max(1, stage.clientHeight)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setSize(w, h, false)
+  const aspect = w / h
+  // World units visible at the snake's depth: tall screens are width bound.
+  const tall = aspect < 1
+  const viewH = tall ? Math.max(4.9, 3.25 / aspect) : 4.55
+  const viewW = viewH * aspect
+  camera.aspect = aspect
+  camera.position.set(0, 0, viewH / 2 / Math.tan((camera.fov * Math.PI) / 360))
+  camera.updateProjectionMatrix()
+  orbit.card = tall ? Math.min(1.3, viewW * 0.36) : Math.min(1.22, viewW * 0.17)
+  orbit.rx = tall ? viewW * 0.43 : Math.min(3.55, viewW / 2 - orbit.card * 0.72)
+  orbit.ry = tall ? Math.min(2.35, viewH / 2 / 1.18 - orbit.card * 0.42) : Math.min(1.38, viewH / 2 / 1.3 - orbit.card * 0.45)
+  orbit.rz = tall ? 1.25 : 1.55
+  requestFrame()
+}
+
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+
+function place(dt: number) {
+  const n = panels.length || 1
+  let front = 0
+  let best = -Infinity
+  panels.forEach((p, i) => {
+    const a = angle + (i / n) * Math.PI * 2
+    const cos = Math.cos(a)
+    const sin = Math.sin(a)
+    if (cos > best) { best = cos; front = i }
+    const active = p.item.id === hoveredId.value || p.item.id === focusedId.value
+    const want = active ? 1 : 0
+    p.lift = reduced.value ? want : p.lift + (want - p.lift) * Math.min(1, dt * 9)
+    const bob = reduced.value ? 0 : Math.sin(clock * 0.9 + i * 1.7) * 0.045
+    p.mesh.position.set(sin * orbit.rx, -cos * orbit.ry + bob, cos * orbit.rz + p.lift * 0.3)
+    // Cards bank into the turn like they are flying the ring.
+    p.mesh.rotation.set(cos * 0.08, -sin * 0.55 * (1 - p.lift), -sin * 0.09 * (1 - p.lift))
+    p.mesh.scale.setScalar(orbit.card * (1 + p.lift * 0.12))
+    const depth = (cos + 1) / 2
+    const shade = active ? 1 : 0.34 + depth * 0.66
+    p.mesh.material.color.setScalar(shade)
+    if (preview && preview.id === p.item.id) (preview.mesh.material as THREE_NS.MeshBasicMaterial).color.setScalar(shade)
+  })
+  emitFront(front)
+}
+
+function emitFront(index: number) {
+  const item = panels[index]?.item
+  if (!item) return
+  const key = `${item.id}:${panels.length}`
+  if (key === lastFront) return
+  lastFront = key
   emit('frontChange', {
-    index: idx,
-    total: list.length,
+    index,
+    total: panels.length,
     title: item.title,
     meta: item.meta,
     kind: item.kind,
@@ -208,805 +401,477 @@ function emitFront(idx: number) {
   })
 }
 
-function applyOrbitTransforms() {
-  if (isMobileShelf.value) return
-  const list = visibleItems.value
-  const n = list.length || 1
-  const { rx, ry, rz, cy } = computeOrbitRadii()
-
-  if (cameraEl.value) {
-    cameraEl.value.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`
-  }
-  if (trackPathEl.value) {
-    trackPathEl.value.setAttribute('rx', rx.toFixed(1))
-    trackPathEl.value.setAttribute('ry', ry.toFixed(1))
-    trackPathEl.value.setAttribute('cy', String(cy))
-  }
-
-  let bestFrontIdx = 0
-  let bestZ = -Infinity
-  let focusFound = false
-
-  for (let idx = 0; idx < list.length; idx++) {
-    const item = list[idx]!
-    const el = panelEls.get(item.id)
-    const a = orbitAngle + (idx / n) * Math.PI * 2
-    const x = Math.sin(a) * rx
-    const y = Math.cos(a) * ry + cy
-    const z = Math.cos(a) * rz
-    const depthNorm = (z / rz + 1) * 0.5 // 0 (back) .. 1 (front)
-
-    if (z > bestZ) {
-      bestZ = z
-      bestFrontIdx = idx
-    }
-
-    const isHovered = hoveredId.value === item.id
-    if (isHovered) {
-      orbitTelemetry.focusX = Math.max(-1, Math.min(1, x / Math.max(1, rx)))
-      orbitTelemetry.focusY = Math.max(-1, Math.min(1, y / Math.max(1, ry)))
-      focusFound = true
-    }
-
-    if (!el) continue
-
-    const faceY = -Math.sin(a) * 18
-    const faceX = -Math.cos(a) * 10
-    const baseScale = 0.78 + depthNorm * 0.25
-    const scale = isHovered ? Math.max(1.07, baseScale + 0.12) : baseScale
-    const popZ = isHovered ? 115 : 0
-
-    // Keep hovered panel cleanly inside viewport vertically on compact laptops
-    const clampedY = isHovered
-      ? Math.max(-stageH * 0.5 + 94, Math.min(stageH * 0.5 - 94, y))
-      : y
-
-    const opacity = isHovered
-      ? 1
-      : hoveredId.value
-        ? 0.42 + depthNorm * 0.34
-        : 0.56 + depthNorm * 0.44
-
-    // Subtle optical depth-of-field blur on far-back cards (disabled when hovered or reduced)
-    const blurPx = (isHovered || reduced.value || depthNorm > 0.48)
-      ? 0
-      : Number(((0.48 - depthNorm) * 2.2).toFixed(2))
-
-    // Back cards tuck behind the 3D viper (zIndex 5..17); front cards glide ahead (25..41)
-    const zIndex = isHovered ? 60 : z >= 0 ? 25 + Math.round(depthNorm * 16) : 5 + Math.round(depthNorm * 12)
-
-    // Key-light top-left bevel sheen shifting with card orientation
-    const rimAlpha = (0.14 + depthNorm * 0.28 + (isHovered ? 0.3 : 0)).toFixed(2)
-
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${clampedY.toFixed(1)}px, ${(z + popZ).toFixed(1)}px) rotateY(${faceY.toFixed(1)}deg) rotateX(${faceX.toFixed(1)}deg) scale(${scale.toFixed(3)})`
-    el.style.opacity = opacity.toFixed(3)
-    el.style.zIndex = String(zIndex)
-    el.style.filter = blurPx > 0.08 ? `blur(${blurPx}px)` : ''
-    el.style.setProperty('--rim-alpha', rimAlpha)
-  }
-
-  orbitTelemetry.hasFocus = focusFound
-  orbitTelemetry.velAngle = velAngle
-  emitFront(bestFrontIdx)
+function draw(dt: number) {
+  const amp = reduced.value ? 0 : calm.value ? 0.4 : 1
+  lookX += (ptrX - lookX) * 0.05
+  lookY += (ptrY - lookY) * 0.05
+  // Tongue: a quick double dart every few seconds, or on tap.
+  const since = clock - flickAt
+  const ambient = !calm.value && clock % 6.5 > 5.6 ? clock % 6.5 - 5.6 : -1
+  const at = since >= 0 && since < 0.7 ? since : ambient
+  const flick = reduced.value || at < 0 || at > 0.7 ? 0 : Math.abs(Math.sin((at / 0.7) * Math.PI * 2))
+  viper.update(clock, amp, lookX, lookY, flick)
+  viper.group.scale.setScalar(1.06)
+  viper.group.rotation.set(-0.2 - lookY * 0.1 * amp, lookX * 0.24 * amp + Math.sin(clock * 0.22) * 0.09 * amp, 0)
+  place(dt)
+  renderer.render(scene, camera)
 }
 
-function stepOrbit(dir: number) {
-  const n = Math.max(1, visibleItems.value.length)
-  const step = (Math.PI * 2) / n
-  if (isMobileShelf.value && shelfEl.value) {
-    shelfEl.value.scrollBy({ left: dir * 212, behavior: reduced.value ? 'auto' : 'smooth' })
-    playPress('tap')
-    haptic(6)
-    return
+function frame(now: number) {
+  raf = 0
+  if (disposed) return
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
+  last = now
+  const still = reduced.value || paused.value
+  if (!still) {
+    clock += dt
+    quoteClock += dt
+    if (quoteClock > 9) { quoteClock = 0; quoteIdx.value = (quoteIdx.value + 1) % QUOTES.length }
   }
-  if (reduced.value) {
-    orbitAngle += dir * step
-    applyOrbitTransforms()
-  } else {
-    velAngle += dir * step * 0.14
+  if (!pointerDown) {
+    if (goal !== null) {
+      const d = wrapAngle(goal - angle)
+      angle += reduced.value ? d : d * Math.min(1, dt * 6)
+      if (Math.abs(d) < 0.003) goal = null
+    } else {
+      angle += spin
+      spin *= Math.pow(0.04, dt)
+      if (!still && !hoveredId.value && !focusedId.value) angle += dt * (calm.value ? 0.035 : 0.1)
+    }
   }
-  orbitTelemetry.pulse = 1
-  playPress('tap')
-  haptic(6)
+  draw(dt)
+  // Under reduced motion or pause, frames are only drawn on demand.
+  if (!still || goal !== null || Math.abs(spin) > 0.0002 || pointerDown) requestFrame()
+}
+
+function requestFrame() {
+  if (raf || disposed || !ready.value) return
+  raf = requestAnimationFrame(frame)
+}
+
+/* ── Input ────────────────────────────────────────────────────── */
+
+function pick(e: PointerEvent): { panel: Panel | null; snake: boolean } {
+  const r = stageEl.value!.getBoundingClientRect()
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+  const ray = new THREE.Raycaster()
+  ray.setFromCamera(ndc, camera)
+  const card = ray.intersectObjects(panels.map((p) => p.mesh), false)[0]
+  const body = ray.intersectObject(viper.hit, false)[0]
+  if (card && (!body || card.distance < body.distance)) {
+    return { panel: panels.find((p) => p.mesh === card.object) ?? null, snake: false }
+  }
+  return { panel: null, snake: Boolean(body) }
 }
 
 function onPointerDown(e: PointerEvent) {
-  if (isMobileShelf.value) return
-  if (e.button !== 0 && e.pointerType === 'mouse') return
-  clearTimeout(dragResetTimer)
-  dragging.value = true
+  if (!ready.value || e.button !== 0 || (e.target as HTMLElement).closest('button')) return
+  pointerDown = true
   dragMoved = false
-  dragStartX = e.clientX
-  dragStartAngle = orbitAngle
-  velAngle = 0
+  downX = lastX = e.clientX
+  downY = e.clientY
+  spin = 0
+  goal = null
+  try { stageEl.value?.setPointerCapture(e.pointerId) } catch { /* synthetic pointer */ }
+  requestFrame()
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (isMobileShelf.value || !stageEl.value) return
-  const r = stageEl.value.getBoundingClientRect()
-  const nx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1
-  const ny = ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1
-  targetTiltY = Math.max(-1, Math.min(1, nx)) * 6.5
-  targetTiltX = -Math.max(-1, Math.min(1, ny)) * 4.5
-
-  if (dragging.value) {
-    const dx = e.clientX - dragStartX
-    if (Math.abs(dx) > 6) dragMoved = true
-    const next = dragStartAngle - dx * 0.0046
-    velAngle = (next - orbitAngle) * 0.65
-    orbitAngle = next
-    applyOrbitTransforms()
+  if (!ready.value) return
+  const r = stageEl.value!.getBoundingClientRect()
+  ptrX = ((e.clientX - r.left) / r.width) * 2 - 1
+  ptrY = -(((e.clientY - r.top) / r.height) * 2 - 1)
+  if (pointerDown) {
+    const step = (e.clientX - lastX) * 0.0055
+    lastX = e.clientX
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) { dragMoved = true; dragging.value = true }
+    if (dragMoved) {
+      angle += step
+      spin = step * 0.7
+      hoveredId.value = null
+    }
+    requestFrame()
+  } else if (e.pointerType === 'mouse') {
+    const hit = pick(e)
+    hoveredId.value = hit.panel?.item.id ?? null
+    overPanel.value = Boolean(hit.panel) || hit.snake
+    requestFrame()
   }
 }
 
-function onPointerUp() {
+function onPointerUp(e: PointerEvent) {
+  if (!pointerDown) return
+  pointerDown = false
   dragging.value = false
-  if (dragMoved) {
-    clearTimeout(dragResetTimer)
-    dragResetTimer = setTimeout(() => { dragMoved = false }, 85)
+  if (!dragMoved && e.type === 'pointerup') {
+    const hit = pick(e)
+    if (hit.panel) activate(hit.panel.item)
+    else if (hit.snake) {
+      flickAt = clock
+      playPress('tap')
+      haptic(10)
+    }
   }
+  requestFrame()
 }
 
-function onDocLeave(e: MouseEvent) {
-  if (!e.relatedTarget) {
-    dragging.value = false
-    targetTiltX = 0
-    targetTiltY = 0
-  }
-}
-
-function onWinBlur() {
-  dragging.value = false
-  targetTiltX = 0
-  targetTiltY = 0
+function onPointerLeave() {
+  if (pointerDown) return
+  hoveredId.value = null
+  overPanel.value = false
+  ptrX = ptrY = 0
+  requestFrame()
 }
 
 function onWheel(e: WheelEvent) {
-  if (isMobileShelf.value || reduced.value) return
+  if (!ready.value || e.ctrlKey) return
   e.preventDefault()
   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
-  velAngle += delta * 0.00018
+  goal = null
+  if (reduced.value || paused.value) angle += delta * 0.002
+  else spin = Math.max(-0.12, Math.min(0.12, spin + delta * 0.00012))
+  requestFrame()
+}
+
+function bringToFront(id: string) {
+  const i = panels.findIndex((p) => p.item.id === id)
+  if (i < 0) return
+  spin = 0
+  goal = -(i / panels.length) * Math.PI * 2
+  requestFrame()
+}
+
+function onItemFocus(id: string) {
+  focusedId.value = id
+  bringToFront(id)
+}
+function onItemBlur() {
+  focusedId.value = null
+  requestFrame()
+}
+
+function step(dir: number) {
+  const n = panels.length
+  if (!n) return
+  const current = Math.round((-(goal ?? angle) / (Math.PI * 2)) * n)
+  const next = (((current + dir) % n) + n) % n
+  bringToFront(panels[next]!.item.id)
+  playPress('tap')
+  haptic(6)
 }
 
 function onKeydown(e: KeyboardEvent) {
   if (document.querySelector('[data-overlay-open="true"]')) return
   const tag = (document.activeElement?.tagName || '').toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return
-  if (e.key === 'ArrowRight') {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault()
-    stepOrbit(1)
-  } else if (e.key === 'ArrowLeft') {
-    e.preventDefault()
-    stepOrbit(-1)
-  } else if (e.key === 'Enter' && (document.activeElement === document.body || document.activeElement === stageEl.value)) {
-    const cur = visibleItems.value[frontIdx.value]
-    if (cur) {
-      e.preventDefault()
-      activate(cur, e)
-    }
+    step(e.key === 'ArrowRight' ? 1 : -1)
   }
 }
 
-function onPanelEnter(item: SpaceItem) {
-  hoveredId.value = item.id
-  clearTimeout(previewTimer)
-  if (!isMobileShelf.value && !reduced.value && item.kind === 'video') {
-    previewTimer = setTimeout(() => {
-      if (hoveredId.value === item.id) previewId.value = item.id
-    }, 240)
-  }
+function togglePause() {
+  paused.value = !paused.value
+  playPress('toggle')
+  requestFrame()
 }
 
-function onPanelLeave(item: SpaceItem) {
-  if (hoveredId.value === item.id) hoveredId.value = null
-  if (previewId.value === item.id) previewId.value = null
-  clearTimeout(previewTimer)
-}
-
-function onViperPoke() {
-  viperRef.value?.triggerFlick()
-  orbitTelemetry.pulse = 1
-  playPress('tap')
-  haptic(10)
-}
-
-function onShelfScroll() {
-  if (!shelfEl.value) return
-  const cards = shelfEl.value.querySelectorAll<HTMLElement>('.sp-shelf__card')
-  if (!cards.length) return
-  const centerX = shelfEl.value.scrollLeft + shelfEl.value.clientWidth * 0.5
-  let best = 0
-  let bestDist = Infinity
-  cards.forEach((c, i) => {
-    const d = Math.abs(c.offsetLeft + c.offsetWidth * 0.5 - centerX)
-    if (d < bestDist) { bestDist = d; best = i }
-  })
-  emitFront(best)
-}
-
-function activate(item: SpaceItem, e: Event) {
-  if (dragMoved) {
-    e.preventDefault()
-    return
-  }
+function activate(item: SpaceItem) {
   playPress(item.kind === 'video' ? 'page' : 'tap')
   haptic(10)
-  if (item.kind === 'video') {
-    void router.push(item.to)
-  } else if (item.action === 'about') {
-    emit('openAbout')
-  } else if (item.action === 'search') {
-    emit('openSearch')
-  } else {
-    emit('openSettings')
-  }
-}
-
-function tick(now: number) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000))
-  lastNow = now
-
-  orbitTelemetry.pulse *= Math.pow(0.05, dt)
-  if (orbitTelemetry.pulse < 0.01) orbitTelemetry.pulse = 0
-
-  if (!isMobileShelf.value) {
-    tiltX += (targetTiltX - tiltX) * 0.08
-    tiltY += (targetTiltY - tiltY) * 0.08
-
-    if (!dragging.value) {
-      const autoSpeed = calm.value ? 0.028 : 0.068
-      if (!hoveredId.value && !reduced.value) {
-        orbitAngle += dt * autoSpeed
-      }
-      orbitAngle += velAngle
-      velAngle *= Math.pow(0.05, dt)
-
-      // Gentle magnetic detent pulls nearest item cleanly toward front center when coasting stops
-      if (Math.abs(velAngle) < 0.0005 && hoveredId.value === null && reduced.value) {
-        velAngle = 0
-      } else if (Math.abs(velAngle) < 0.0012 && !hoveredId.value) {
-        velAngle = 0
-      }
-    }
-
-    applyOrbitTransforms()
-  }
-
-  raf = requestAnimationFrame(tick)
-}
-
-watch(() => props.filter, () => {
-  orbitAngle = 0
-  velAngle = 0
+  stopPreview()
   hoveredId.value = null
-  previewId.value = null
-  orbitTelemetry.pulse = 0.85
-  nextTick(() => {
-    if (isMobileShelf.value && shelfEl.value) {
-      shelfEl.value.scrollTo({ left: 0, behavior: 'auto' })
-      emitFront(0)
-    } else {
-      applyOrbitTransforms()
-    }
+  if (item.kind === 'video') void router.push(item.to)
+  else if (item.action === 'about') emit('openAbout')
+  else if (item.action === 'search') emit('openSearch')
+  else emit('openSettings')
+}
+
+/* ── Scene ────────────────────────────────────────────────────── */
+
+function buildPanels() {
+  stopPreview()
+  for (const p of panels) {
+    scene.remove(p.mesh)
+    p.mesh.material.dispose()
+    p.texture.dispose()
+  }
+  panels = visibleItems.value.map(makePanel)
+  for (const p of panels) scene.add(p.mesh)
+  angle = 0
+  spin = 0
+  goal = null
+  lastFront = ''
+  hoveredId.value = null
+  place(1)
+  requestFrame()
+}
+
+async function initScene() {
+  THREE = await import('three')
+  if (disposed || !canvasEl.value) return
+  renderer = new THREE.WebGLRenderer({ canvas: canvasEl.value, alpha: true, antialias: true })
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  scene = new THREE.Scene()
+  camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60)
+
+  // Studio softboxes baked into an environment map for the wet-scale highlights.
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const env = new THREE.Scene()
+  env.background = new THREE.Color(0x050506)
+  const box = new THREE.PlaneGeometry(1, 1)
+  const softbox = (w: number, h: number, x: number, y: number, z: number, power: number) => {
+    const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }))
+    m.scale.set(w, h, 1)
+    m.position.set(x, y, z)
+    m.lookAt(0, 0, 0)
+    env.add(m)
+  }
+  softbox(12, 2.2, -1, 6, 3, 3.4)
+  softbox(1.2, 10, -6.5, 0.5, 1, 4)
+  softbox(1.4, 9, 6.5, -1, 1.5, 2.2)
+  softbox(8, 2, 0, -5.5, 4, 0.9)
+  const envTarget = pmrem.fromScene(env, 0.04)
+  scene.environment = envTarget.texture
+
+  const hemi = new THREE.HemisphereLight(0xf2f4f8, 0x0b0b0e, 0.55)
+  const key = new THREE.DirectionalLight(0xffffff, 2.7)
+  key.position.set(-2.4, 3, 4.5)
+  key.castShadow = true
+  key.shadow.mapSize.set(2048, 2048)
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 })
+  key.shadow.bias = -0.0004
+  key.shadow.normalBias = 0.015
+  const rim = new THREE.DirectionalLight(0xdfe6ff, 2.6)
+  rim.position.set(3, 1.5, -1.2)
+  const warm = new THREE.DirectionalLight(0xffd43b, 0.5)
+  warm.position.set(1, -3, 1.5)
+  scene.add(hemi, key, rim, warm)
+
+  viper = createViper(THREE)
+  scene.add(viper.group)
+  panelGeo = new THREE.PlaneGeometry(1, CARD_H / CARD_W)
+
+  const applyTheme = () => {
+    const light = theme.theme === 'light'
+    renderer.toneMappingExposure = light ? 1.0 : 1.2
+    viper.setTheme(light)
+    panels.forEach(drawCard)
+    requestFrame()
+  }
+  cleanup.push(watch(() => theme.theme, applyTheme))
+
+  cleanup.push(() => {
+    viper.dispose()
+    panels.forEach((p) => { p.mesh.material.dispose(); p.texture.dispose() })
+    panelGeo.dispose()
+    box.dispose()
+    env.traverse((o) => { const m = (o as THREE_NS.Mesh).material as THREE_NS.Material | undefined; m?.dispose() })
+    envTarget.dispose()
+    pmrem.dispose()
+    renderer.dispose()
   })
-})
+
+  await document.fonts?.ready
+  if (disposed) return
+  buildPanels()
+  applyTheme()
+  ready.value = true
+  last = performance.now()
+  resize()
+}
+
+watch(() => props.filter, () => { if (ready.value) buildPanels() })
 
 onMounted(() => {
   readMotionPrefs()
-  updateStageSize()
-
-  try {
-    osMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
-    osMedia.addEventListener?.('change', readMotionPrefs)
-  } catch { /* ignore */ }
-
-  motionObserver = new MutationObserver(() => {
-    readMotionPrefs()
-    applyOrbitTransforms()
-  })
-  motionObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-reduce-motion', 'data-motion']
-  })
-
-  if (typeof ResizeObserver !== 'undefined' && stageEl.value) {
-    ro = new ResizeObserver(updateStageSize)
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const onPrefs = () => { readMotionPrefs(); last = performance.now(); requestFrame() }
+  media.addEventListener?.('change', onPrefs)
+  const mo = new MutationObserver(onPrefs)
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion', 'data-motion'] })
+  const ro = new ResizeObserver(resize)
+  if (stageEl.value) {
     ro.observe(stageEl.value)
+    stageEl.value.addEventListener('wheel', onWheel, { passive: false })
   }
-  window.addEventListener('resize', updateStageSize)
   window.addEventListener('keydown', onKeydown)
-  document.addEventListener('mouseleave', onDocLeave)
-  window.addEventListener('blur', onWinBlur)
-
-  nextTick(() => {
-    applyOrbitTransforms()
-    emitFront(0)
+  cleanup.push(() => {
+    media.removeEventListener?.('change', onPrefs)
+    mo.disconnect()
+    ro.disconnect()
+    stageEl.value?.removeEventListener('wheel', onWheel)
+    window.removeEventListener('keydown', onKeydown)
   })
-
-  lastNow = performance.now()
-  raf = requestAnimationFrame(tick)
+  initScene().catch((err) => {
+    console.warn('3D studio unavailable', err)
+    failed.value = true
+    emit('frontChange', null)
+  })
 })
 
 onBeforeUnmount(() => {
+  disposed = true
   cancelAnimationFrame(raf)
-  clearTimeout(dragResetTimer)
-  clearTimeout(previewTimer)
-  ro?.disconnect()
-  motionObserver?.disconnect()
-  osMedia?.removeEventListener?.('change', readMotionPrefs)
-  window.removeEventListener('resize', updateStageSize)
-  window.removeEventListener('keydown', onKeydown)
-  document.removeEventListener('mouseleave', onDocLeave)
-  window.removeEventListener('blur', onWinBlur)
+  stopPreview()
+  cleanup.forEach((fn) => fn())
+  cleanup = []
 })
 </script>
 
 <template>
   <div
     ref="stageEl"
-    class="sp3d"
-    :class="{ 'is-dragging': dragging, 'is-mobile-shelf': isMobileShelf }"
+    class="studio"
+    :class="{ 'is-dragging': dragging, 'is-over': overPanel }"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
-    @wheel="onWheel"
+    @pointerleave="onPointerLeave"
   >
-    <!-- Desktop 3D spatial orbit -->
-    <div v-if="!isMobileShelf" ref="cameraEl" class="sp3d__camera">
-      <!-- Subtle hairline orbital meridian track framing the studio silhouette -->
-      <svg class="sp3d__track" viewBox="-700 -400 1400 800" aria-hidden="true">
-        <ellipse
-          ref="trackPathEl"
-          cx="0"
-          cy="-8"
-          rx="520"
-          ry="210"
-          fill="none"
-          stroke="currentColor"
-          stroke-opacity="0.11"
-          stroke-width="1"
-          stroke-dasharray="4 10"
-        />
-      </svg>
+    <div class="studio__floor" aria-hidden="true" />
 
-      <!-- Sculpted, weight-painted 3D monochrome pit viper centerpiece -->
-      <div class="sp3d__center">
-        <EdViper3DHero
-          ref="viperRef"
-          :theme="theme.theme"
-          :hovered-dek="hoveredDek"
-          :orbit-telemetry="orbitTelemetry"
-        />
-        <button
-          type="button"
-          class="sp3d__poke"
-          aria-label="Inspect 3D viper"
-          @click.stop="onViperPoke"
-        />
-      </div>
+    <canvas v-show="!failed" ref="canvasEl" class="studio__canvas" :class="{ 'is-ready': ready }" aria-hidden="true" />
 
-      <!-- 3D Orbital Panels: all 8 films + About, Search, Settings -->
-      <button
-        v-for="item in visibleItems"
-        :key="item.id"
-        :ref="(el) => setPanelRef(item.id, el)"
-        type="button"
-        class="sp3d__panel"
-        :class="[
-          item.kind === 'video' ? 'sp3d__panel--video' : 'sp3d__panel--page',
-          { 'is-hovered': hoveredId === item.id }
-        ]"
-        :aria-label="item.kind === 'video' ? `Watch ${item.title}` : `Open ${item.title}`"
-        @pointerenter="onPanelEnter(item)"
-        @pointerleave="onPanelLeave(item)"
-        @focus="onPanelEnter(item)"
-        @blur="onPanelLeave(item)"
-        @click="activate(item, $event)"
-      >
-        <template v-if="item.kind === 'video'">
-          <div class="sp3d__media">
-            <img :src="item.poster" :alt="item.title" width="320" height="180" draggable="false" />
-            <video
-              v-if="previewId === item.id"
-              :src="item.videoSrc"
-              class="sp3d__preview"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-hidden="true"
-            />
-            <span class="sp3d__play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-            </span>
-          </div>
-          <div class="sp3d__info">
-            <span class="sp3d__title">{{ item.title }}</span>
-            <span class="sp3d__meta">{{ item.meta }}</span>
-          </div>
-        </template>
+    <p class="studio__caption" aria-hidden="true">
+      <Transition name="cap" mode="out-in">
+        <span :key="caption">{{ caption }}</span>
+      </Transition>
+    </p>
 
-        <template v-else>
-          <div class="sp3d__page-in">
-            <span class="sp3d__page-ic" aria-hidden="true">
-              <EdSignalIcon :name="item.icon === 'info' ? 'star' : item.icon" />
-            </span>
-            <span class="sp3d__title">{{ item.title }}</span>
-            <span class="sp3d__meta">{{ item.meta }}</span>
-          </div>
-        </template>
-      </button>
-    </div>
+    <p v-if="!ready && !failed" class="studio__loading" role="status">Waking the viper</p>
 
-    <!-- Mobile crisp snap-scroll coverflow deck (zero overlap, 44px+ targets) -->
-    <div v-else class="sp-mobile">
-      <div class="sp-mobile__hero">
-        <EdViper3DHero
-          ref="viperRef"
-          :theme="theme.theme"
-          :hovered-dek="hoveredDek"
-          :orbit-telemetry="orbitTelemetry"
-        />
-        <button
-          type="button"
-          class="sp3d__poke"
-          aria-label="Inspect 3D viper"
-          @click="onViperPoke"
-        />
-      </div>
-
-      <div
-        ref="shelfEl"
-        class="sp-shelf"
-        role="region"
-        aria-label="Films and pages carousel"
-        @scroll.passive="onShelfScroll"
-      >
-        <button
-          v-for="item in visibleItems"
-          :key="item.id"
-          type="button"
-          class="sp-shelf__card"
-          :class="item.kind === 'video' ? 'sp-shelf__card--video' : 'sp-shelf__card--page'"
-          :aria-label="item.kind === 'video' ? `Watch ${item.title}` : `Open ${item.title}`"
-          @click="activate(item, $event)"
-        >
-          <template v-if="item.kind === 'video'">
-            <div class="sp3d__media">
-              <img :src="item.poster" :alt="item.title" width="320" height="180" draggable="false" />
-              <span class="sp-shelf__play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg>
-              </span>
-            </div>
-            <div class="sp3d__info">
-              <span class="sp3d__title">{{ item.title }}</span>
-              <span class="sp3d__meta">{{ item.meta }}</span>
-            </div>
-          </template>
-
-          <template v-else>
-            <div class="sp3d__page-in">
-              <span class="sp3d__page-ic" aria-hidden="true">
-                <EdSignalIcon :name="item.icon === 'info' ? 'star' : item.icon" />
-              </span>
-              <span class="sp3d__title">{{ item.title }}</span>
-              <span class="sp3d__meta">{{ item.meta }}</span>
-            </div>
-          </template>
+    <!-- Keyboard and screen reader path to every flying panel. -->
+    <ul v-if="!failed" class="dp-sr" aria-label="Films and pages">
+      <li v-for="item in visibleItems" :key="item.id">
+        <button type="button" @focus="onItemFocus(item.id)" @blur="onItemBlur" @click="activate(item)">
+          {{ item.kind === 'video' ? `Watch ${item.title}, ${item.meta}` : `Open ${item.title}` }}
         </button>
-      </div>
-    </div>
+      </li>
+    </ul>
+
+    <!-- Plain grid when WebGL cannot start. -->
+    <ul v-else class="studio__grid">
+      <li v-for="item in visibleItems" :key="item.id">
+        <button type="button" class="studio__card" @click="activate(item)">
+          <img v-if="item.kind === 'video'" :src="item.poster" alt="" width="320" height="180" loading="lazy" />
+          <span>{{ item.title }}</span>
+          <small>{{ item.meta }}</small>
+        </button>
+      </li>
+    </ul>
+
+    <button v-if="ready && !reduced" type="button" class="studio__pause" :aria-pressed="paused" :aria-label="paused ? 'Resume motion' : 'Pause motion'" @click="togglePause">
+      <EdSignalIcon :name="paused ? 'play' : 'pause'" />
+    </button>
   </div>
 </template>
 
 <style scoped>
-.sp3d {
-  position: relative;
-  width: 100%;
-  height: 100%;
+.studio {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  perspective: 1450px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
 }
-.sp3d.is-dragging { cursor: grabbing; }
-.sp3d.is-mobile-shelf {
-  cursor: default;
-  touch-action: pan-x pan-y;
-  perspective: none;
-}
+.studio.is-over { cursor: pointer; }
+.studio.is-dragging { cursor: grabbing; }
 
-.sp3d__camera {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  display: grid;
-  place-items: center;
-  will-change: transform;
-}
-
-.sp3d__track {
+/* Flat studio backdrop: an overhead pool of light and its spill on the floor. */
+.studio__floor {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--ink);
   pointer-events: none;
-  z-index: 2;
-  transform: translate3d(0, 0, -40px);
-}
-
-.sp3d__center {
-  position: relative;
-  z-index: 20;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-}
-
-.sp3d__center :deep(.v3d) {
-  width: min(56vw, calc(100dvh - 256px), 470px);
-}
-
-.sp3d__poke {
-  position: absolute;
-  inset: 22%;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.sp3d__poke:focus-visible {
-  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  outline-offset: 6px;
-}
-
-/* Sharp frosted architectural glass without per-card backdrop-filter (keeps preserve-3d crisp!) */
-.sp3d__panel {
-  --rim-alpha: 0.24;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  margin-left: -92px;
-  margin-top: -69px;
-  width: 184px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  border-top-color: color-mix(in srgb, var(--ink) calc(var(--rim-alpha) * 100%), transparent);
   background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--ink) 7%, var(--surface-elevated)) 0%,
-      color-mix(in srgb, var(--surface-elevated) 95%, transparent) 100%
-    );
-  color: var(--ink);
-  padding: 6px;
-  text-align: left;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-  will-change: transform, opacity;
-  box-shadow: 0 18px 46px -14px rgba(0, 0, 0, 0.78);
-  transition: border-color 180ms ease, box-shadow 220ms ease;
-}
-:global(html[data-theme="light"] .sp3d__panel) {
-  box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.22);
-}
-.sp3d__panel.is-hovered {
-  border-color: var(--ink);
-  box-shadow: 0 28px 68px -14px rgba(0, 0, 0, 0.92);
-}
-:global(html[data-theme="light"] .sp3d__panel.is-hovered) {
-  box-shadow: 0 24px 54px -12px rgba(0, 0, 0, 0.34);
+    radial-gradient(ellipse 46% 9% at 50% 86%, color-mix(in srgb, var(--ink) 9%, transparent), transparent 70%),
+    radial-gradient(ellipse 56% 62% at 50% 44%, color-mix(in srgb, var(--ink) 10%, transparent), transparent 72%);
 }
 
-.sp3d__panel--video {
-  display: grid;
-  gap: 6px;
-}
-
-.sp3d__media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: 7px;
-  overflow: hidden;
-  background: #000;
-}
-.sp3d__media img,
-.sp3d__preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.sp3d__preview {
+.studio__canvas {
   position: absolute;
   inset: 0;
-  animation: sp-fade-in 260ms ease both;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms var(--ts-ease-enter);
 }
-@keyframes sp-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+.studio__canvas.is-ready { opacity: 1; }
 
-.sp3d__play {
+.studio__caption {
   position: absolute;
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.85);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: #000;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition: opacity 160ms ease, transform 180ms var(--ts-ease);
+  top: clamp(10px, 3vh, 28px);
+  transform: translateX(-50%);
+  width: min(92%, 640px);
+  margin: 0;
+  text-align: center;
+  font: italic 500 clamp(14px, 1.5vw, 19px)/1.4 var(--font-display);
+  color: var(--ink-soft);
+  pointer-events: none;
 }
-.sp3d__panel.is-hovered .sp3d__play {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
+.cap-enter-active, .cap-leave-active { transition: opacity 260ms ease; }
+.cap-enter-from, .cap-leave-to { opacity: 0; }
 
-.sp3d__info {
-  display: grid;
-  gap: 2px;
-  padding: 0 3px 2px;
-}
-.sp3d__title {
-  font: 600 11.5px/1.22 var(--font-ui);
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sp3d__meta {
-  font: 500 9.5px/1.2 var(--font-mono);
-  letter-spacing: 0.06em;
+.studio__loading {
+  position: absolute;
+  inset: auto 0 45%;
+  margin: 0;
+  text-align: center;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.sp3d__panel--page {
-  height: 112px;
+.studio__pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 12px;
-  text-align: center;
-}
-@media (max-width: 1360px) and (min-width: 761px) {
-  .sp3d__panel {
-    width: 162px;
-    margin-left: -81px;
-    margin-top: -62px;
-  }
-  .sp3d__panel--page {
-    height: 102px;
-  }
-}
-.sp3d__page-in {
-  width: 100%;
-  min-width: 0;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-.sp3d__page-ic {
-  width: 34px;
-  height: 34px;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  display: grid;
-  place-items: center;
+  background: var(--surface-elevated);
   color: var(--ink);
+  cursor: pointer;
 }
-.sp3d__page-ic :deep(.ps-icon) { width: 15px; height: 15px; }
+.studio__pause:hover { border-color: var(--ink); }
+.studio__pause :deep(.ps-icon) { width: 15px; height: 15px; }
 
-/* ── Mobile Coverflow Shelf (<= 760px) ───────────────────────────── */
-.sp-mobile {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 0 12px;
-  gap: 6px;
-  overflow: hidden;
+.studio__grid {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 72px 18px 18px;
+  list-style: none;
+  cursor: default;
+  touch-action: pan-y;
 }
-
-.sp-mobile__hero {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
+.studio__card {
   width: 100%;
   display: grid;
-  place-items: center;
-}
-
-.sp-mobile__hero :deep(.v3d) {
-  width: min(86vw, calc(100dvh - 308px), 340px);
-}
-
-.sp-shelf {
-  flex: 0 0 auto;
-  width: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  padding: 4px 18px 8px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.sp-shelf::-webkit-scrollbar { display: none; }
-
-.sp-shelf__card {
-  flex: 0 0 198px;
-  min-height: 148px;
-  scroll-snap-align: center;
+  gap: 6px;
+  padding: 8px;
+  text-align: left;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: var(--surface-elevated);
   color: var(--ink);
-  padding: 7px;
-  display: grid;
-  gap: 7px;
-  text-align: left;
   cursor: pointer;
-  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
-  transition: transform 160ms ease, border-color 160ms ease;
 }
-:global(html[data-theme="light"] .sp-shelf__card) {
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.16);
-}
-.sp-shelf__card:active {
-  transform: scale(0.97);
-  border-color: var(--ink);
-}
-.sp-shelf__card--page {
-  flex: 0 0 144px;
-  place-items: center;
-  text-align: center;
-  padding: 14px;
-}
-.sp-shelf__play {
-  position: absolute;
-  right: 7px;
-  bottom: 7px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: #000;
-  display: grid;
-  place-items: center;
-}
-
-@media (max-width: 380px) {
-  .sp-mobile__hero :deep(.v3d) {
-    width: min(82vw, calc(100dvh - 294px), 275px);
-  }
-  .sp-shelf__card {
-    flex: 0 0 184px;
-    min-height: 138px;
-  }
-  .sp-shelf__card--page {
-    flex: 0 0 132px;
-  }
-}
+.studio__card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.studio__card small { color: var(--muted); }
 </style>

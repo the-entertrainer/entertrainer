@@ -6,13 +6,13 @@ Everything hangs off `film.json`. One command does the rest, and only redoes wha
 
 ```bash
 python studio/about/make.py WORK                               # sound, mouths, pictures, film, checks
-python studio/about/make.py WORK --me ME.wav --words ME.txt    # a new read in his voice first
+python studio/about/make.py WORK --me ME.wav                   # a new read in his voice first
 python studio/about/make.py WORK --check                       # only the checks
 node studio/about/render.mjs WORK 3 20.5                       # just these moments, as pictures
 ```
 
-1. **`film.json`**: the script (`say` for the voice, `show` for the caption), how long he rests after each line, how fast he talks, and which word each picture lands on. `"hotel1/cleaning-.15"` means just before he says cleaning. `clips` says when each word is said in the painted clips.
-2. **`voice.py`**: reads the whole script in his voice, in one go, several times. It runs on this computer with Qwen3-TTS, so it is free and nothing is uploaded. Whisper checks the words, a forced aligner finds each one to a fiftieth of a second, and the take kept is the one that sounds most like him without running its lines together. Listen to the others too: `--use TAKE.wav` picks one yourself.
+1. **`film.json`**: the script (`say` for the voice, `show` for the caption), how long he rests after each line, how fast he talks, and which word each picture lands on. `title` times the card that says what he does. `"hotel1/cleaning-.15"` means just before he says cleaning. `clips` says when each word is said in the painted clips.
+2. **`voice.py`**: reads the whole script in his voice, in one go, several times. It runs on this computer with Qwen3-TTS, so it is free and nothing is uploaded. Whisper checks the words, a forced aligner finds each one to a fiftieth of a second, and the take kept is the one that sounds most like him without running its lines together. It takes only the tone of his voice from the recording: short samples of unrelated words first, then the one most like him holds the full read steady. Copying how he said the lines in it too made some of them sound like the recording and others not. Listen to the others too: `--use TAKE.wav` picks one yourself.
 3. **`sound.py`**: slows the read to his own pace, opens up the breaths, sets the pauses, and works out when every word, picture, mouth, caption and sound is due. It also makes the mix, from real recordings in `sfx/`.
 4. **`wall.py`**: eases the filmed and painted Naveens so each mouth is on its word, and lays out the wall of screens.
 5. **`film.html`** and **`render.mjs`**: draw every frame from the time alone, and write the web files. `room()` is the opening, `naveen()` the drawn character, `SCENES` the rest.

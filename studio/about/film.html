@@ -186,7 +186,13 @@ function room(t) {
   // His name, written as he says it, then rubbed out by the first split.
   const n = prog(t, 1.1, .75), off = io(prog(t, T.cuts[0] - .15, .45))
   if (n > 0 && off < 1) ink += `<clipPath id="nm"><rect x="${60 + off * 660}" y="560" width="${io(n) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="74" y="890" font-size="150" fill="${C.cream}" stroke="${C.ink}" stroke-opacity=".35" stroke-width="10" paint-order="stroke">Naveen</text>${t > 2.6 ? `<path d="M82 918 Q290 878 550 886" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.6, .5))}"/>` : ''}</g>`
-  $('ink').innerHTML = ink
+  $('ink').innerHTML = ink + title(NOW)
+}
+/** Quick intro: a card drops over the shot with his job on it, then lifts away. T.title says when. */
+function title(t) {
+  const [a, one, two, z] = T.title, p = out(prog(t, a, .5)), q = io(prog(t, z, .45)); if (p <= 0 || q >= 1) return ''
+  const w = (at, y, s) => { const k = out(prog(t, at, .4)); return `<text class="serif" x="96" y="${y + (1 - k) * 50}" font-size="190" fill="${C.cream}" opacity="${k}">${s}</text>` }
+  return g(`translate(${90 * (1 - p)} ${1080 * (1 - p) - 1120 * q}) rotate(${7 * (1 - p) - 5 * q})`, `<rect y="-20" width="1280" height="1000" rx="${60 * Math.max(1 - p, Math.min(1, q * 3))}" fill="${C.blue}"/><circle cx="1130" cy="150" r="${land(prog(t, a + .25, .7)) * 210}" fill="${C.yellow}"/><text class="hand" x="100" y="330" font-size="92" fill="${C.yellow}" transform="rotate(-3 100 330)">Quick intro</text>${w(one, 560, 'Instructional')}${w(two, 750, 'Designer')}`)
 }
 /** Naveen from behind, looking up. */
 const behind = (t, up = 0) => `<path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206 L-30 -240 H30 L28 -206 L70 -190 C120 -170 132 -90 128 60Z" fill="${C.ink}"/><path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><path d="M128 60 C132 -90 120 -170 70 -190 L28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><g transform="rotate(${Math.sin(t * .9) * 3} 0 -230) translate(0 ${up})"><ellipse cx="-56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><ellipse cx="56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><path d="M-54 -262 C-62 -370 -30 -386 0 -386 C30 -386 62 -370 54 -262 C46 -226 -46 -226 -54 -262Z" fill="${C.ink}"/><path d="M-46 -252 C-40 -224 40 -224 46 -252 C30 -240 -30 -240 -46 -252Z" fill="${C.shade}"/></g>`
@@ -254,13 +260,16 @@ const SCENES = [
   [23.2, (t) => {
     const p = io(prog(t, 23.2, .9)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p) + Math.sin(NOW * 1.6) * 9 * p
     const up = land(prog(t, 23.5, .9)), sway = Math.sin(NOW * 1.6) * 9
-    return bg(C.yellow) + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + `<g transform="translate(${x} ${y}) rotate(${(4 + Math.sin(NOW * 1.1)) * p} 640 480) scale(${s})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}</g></g>`
+    const gone = io(prog(t, 25.3, .7)), keep = io(prog(t, 26, .7))
+    return bg(C.yellow) + `<g opacity="${1 - gone}">` + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + '</g>' + `<g transform="translate(${mix(x, 154, keep)} ${mix(y, 116, keep)}) rotate(${(4 + Math.sin(NOW * 1.1)) * p * (1 - keep)} 640 480) scale(${mix(s, .76, keep)})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}</g></g>`
   }],
   // Stories get in through the ear.
   [26.9, (t) => {
     const K = Object.keys(WORDS); let s = bg(C.lilac)
     s += g(`translate(${mix(700, 0, out(prog(t, 26.9, .7)))} 0)`, face)
-    s += him(-150, 250, .92, alive(t, { look: .55, smile: .7 }))
+    const tug = out(prog(t, 27.15, .75)), slack = prog(t, 27.8, .5), X = mix(-950, -150, tug)
+    if (slack < 1) s += `<path d="M1040 580 Q${mix(700, 760, slack)} ${600 + slack * 260} ${X + 470} 700" fill="none" stroke="${C.orange}" stroke-width="9" stroke-linecap="round" opacity="${1 - slack}"/>`
+    s += him(X, 250, .92, alive(t, { look: .55, smile: .7, tilt: Math.sin(NOW * 1.3) * 1.6 + 10 * Math.sin(tug * Math.PI) }))
     K.forEach((k, i) => { const p = prog(t, 28.6 + i * .52, 1.9); if (p <= 0 || p >= 1) return; const x = mix(400, 1060, p), y = mix(590, 600, p) - Math.sin(p * Math.PI) * 400 - Math.abs(Math.sin(p * 14)) * 22, q = Math.min(1, p * 5, (1 - p) * 5); s += g(`translate(${x} ${y}) rotate(${Math.sin(p * 14) * 9}) scale(${q * .98})`, WORDS[k]) })
     return s
   }],
@@ -284,10 +293,10 @@ const SCENES = [
   [38.5, (t) => {
     const a = out(prog(t, 40.3, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
         let s = bg(C.ground) + method(t)
-    s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(494, 440, 168, 'learning')}</g></g>`
-    if (st > 0) s += `<path d="M486 414 C620 376 700 420 820 388 S1010 372 1088 392" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
-    if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="440" width="${wr * 800}" height="320"/></clipPath><g clip-path="url(#kn)"><text class="hand" x="520" y="650" font-size="205" fill="${C.orange}" transform="rotate(-4 520 650)">knowing</text></g>`
-    const px = st > 0 && st < 1 ? mix(486, 1088, st) : wr > 0 && wr < 1 ? 480 + wr * 760 : null, py = wr > 0 ? 600 + Math.sin(t * 34) * 38 : 396
+    s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(497, 392, 106, 'how people learn')}</g></g>`
+    if (st > 0) s += `<path d="M480 376 C660 340 780 388 930 354 S1130 340 1206 356" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
+    if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="400" width="${cl(wr / .42) * 560}" height="165"/><rect x="470" y="565" width="${cl((wr - .42) / .58) * 800}" height="300"/></clipPath><g clip-path="url(#kn)" class="hand" fill="${C.orange}"><text x="520" y="535" font-size="112" transform="rotate(-3 520 535)">The art of</text><text x="520" y="745" font-size="205" transform="rotate(-4 520 745)">knowing</text></g>`
+    const px = st > 0 && st < 1 ? mix(480, 1206, st) : wr > 0 && wr < 1 ? (wr < .42 ? 500 + wr / .42 * 480 : 490 + (wr - .42) / .58 * 740) : null, py = wr > 0 ? (wr < .42 ? 505 : 690) + Math.sin(t * 34) * 32 : 360
     s += him(-190, 330, .86, alive(t, { look: .75 * io(prog(t, 42.9, .25)), lookY: -.6 * io(prog(t, 42.9, .25)), brow: .3 + .7 * io(prog(t, 42.9, .2)) * (1 - io(prog(t, 44.3, .4))), smile: mix(.5 - .45 * io(prog(t, 42.9, .2)), 1, io(prog(t, 45.4, .5))), tilt: Math.sin(NOW * 1.3) * 1.6 + 6 * io(prog(t, 42.9, .3)) * (1 - io(prog(t, 44.2, .4))), arm: t < 40.6 ? [[930, mix(1000, 820, io(prog(t, 38.7, .5)) * (1 - io(prog(t, 40, .5))))], [900 + Math.sin(NOW * 3) * 12, mix(1250, 560, io(prog(t, 38.7, .6)) * (1 - io(prog(t, 40, .55))))], 'open', 20] : undefined }))
     if (px) s += g(`translate(${px} ${py}) rotate(32)`, `<path d="M0 0 L-17 -46 H17Z" fill="${C.cream}"/><path d="M0 0 L-7 -18 H7Z" fill="${C.ink}"/><rect x="-17" y="-240" width="34" height="196" fill="${C.blue}"/><rect x="-17" y="-270" width="34" height="34" rx="8" fill="${C.orange}"/>`)
     return s
@@ -296,13 +305,40 @@ const SCENES = [
   [47.3, (t) => {
     const p = t - 47.3, y = mix(-260, 400, out(cl(p / 1.5))) + Math.max(0, p - 1.3) * 62, r = Math.sin(p * 1.7) * 12 - 7
     return bg(C.blue) + `<path d="M0 0 H1280 V${70} ${Array.from({ length: 9 }, (_, i) => `Q${1280 - i * 142 - 71} ${70 + (i % 2 ? 1 : -1) * 34 * Math.cos(t * 3)} ${1280 - (i + 1) * 142.3} 70`).join(' ')}Z" fill="${C.lilac}"/><path d="M0 880 Q320 830 640 880 T1280 870 V960 H0Z" fill="${C.deep}"/>` + bubbles(t) +
-      g(`translate(640 ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>`)
+      g(`translate(${mix(640, 740, io(prog(t, 48.3, 1)))} ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>` + (t > 48.2 ? g(`translate(128 -190) rotate(12) scale(${land(prog(t, 48.2, .6))})`, `<circle r="78" fill="${C.yellow}"/><circle r="62" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M-30 2 L-8 26 L34 -26" fill="none" stroke="${C.ink}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`) : '')) +
+      (t > 48.7 ? g(`translate(${mix(-260, 200, out(prog(t, 48.7, .9)))} ${560 + Math.sin(NOW * 2) * 12})`, `<path d="M-92 0 L-150 -46 V46Z" fill="${C.orange}"/><path d="M-108 0 C-60 -78 60 -78 96 0 C60 78 -60 78 -108 0Z" fill="${C.yellow}"/><circle cx="46" cy="-14" r="13" fill="${C.cream}"/><circle cx="50" cy="-14" r="7" fill="${C.ink}"/><path d="M-10 -20 q22 20 0 42" fill="none" stroke="${C.orange}" stroke-width="7" stroke-linecap="round"/>` + g(`translate(96 -52) scale(${land(prog(t, 49.2, .5))})`, `<path d="M0 10 L26 -44 H60Z" fill="${C.cream}"/><rect x="-190" y="-168" width="330" height="128" rx="40" fill="${C.cream}"/><text class="serif" x="-25" y="-86" text-anchor="middle" font-size="52" fill="${C.ink}">Water is wet.</text>`)) : '')
+  }],
+  // Beyond the frame, past the checklist, and information that opens its eye.
+  [52, (t) => {
+    const grow = io(prog(t, 53.9, .9)), ask = land(prog(t, 56, .9)), fall = prog(t, 57.3, .8) ** 2, shove = io(prog(t, 59.4, .8)), away = io(prog(t, 60.6, 1))
+    const x = mix(mix(210, 150, grow), -190, io(prog(t, 57.4, .8))), eye = land(prog(t, 61.4, 1.5)), see = io(prog(t, 64.7, 1.1)), flood = io(prog(t, 65.6, 2.8))
+    let s = bg(C.ground)
+    // The colours of the deck, turning, once he sees it.
+    if (flood > 0) for (let k = 0; k < 12; k++) { const a = (k * 30 + (t - 65) * 9) * Math.PI / 180, b = a + Math.PI / 6 + .01, R = flood * 1300, X = 860, Y = 430; s += `<path d="M${X} ${Y} L${X + Math.cos(a) * R} ${Y + Math.sin(a) * R} L${X + Math.cos(b) * R} ${Y + Math.sin(b) * R}Z" fill="${[C.orange, C.yellow, C.lilac, C.ink][k % 4]}"/>` }
+    const F = [330, 150, 640, 640], push = Math.sin(shove * Math.PI)
+    const man = him(x, mix(250, 170, grow), mix(.94, 1.08, grow), alive(t, { mic: true, look: mix(mix(0, .6, prog(t, 55.8, .4)), .75, prog(t, 57.6, .4)), lookY: -.5 * ask * (1 - prog(t, 57.6, .4)) - .35 * eye, brow: .25 + .6 * ask * (1 - prog(t, 57.6, .4)) + .5 * see, smile: mix(.5, .95, see), tilt: Math.sin(NOW * 1.3) * 1.6 + 7 * ask * (1 - prog(t, 57.6, .5)), arm: shove > 0 && away < 1 ? [[mix(860, 980, push), mix(960, 760, push)], [mix(860, 1150, push), mix(1200, 560, push)], 'open', 70 * push] : undefined }))
+    // At first he only exists inside the frame. Then he is bigger than it.
+    const low = cl(grow * 3), L = mix(F[0], -20, low), top = mix(F[1], -20, grow), tilt = `translate(${fall * 120} ${fall * 1100}) rotate(${ask * 13 + fall * 50} 650 470)`
+    const line = (d) => g(tilt, `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`)
+    if (fall < 1) s += g(tilt, `<rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}" fill="${C.yellow}"/>`) + line(`M${F[0]} ${F[1]} H${F[0] + F[2]}`)
+    s += grow < 1 ? `<clipPath id="fr"><rect x="${L}" y="${top}" width="${1300 - 2 * L}" height="${mix(F[1] + F[3], 980, low) - top}"/></clipPath><g clip-path="url(#fr)">${man}</g>` : man
+    if (fall < 1) s += line(`M${F[0] + F[2]} ${F[1]} V${F[1] + F[3]} H${F[0]} V${F[1]}`)
+    // The checklist comes in, ticks itself, and is moved out of the way.
+    const list = out(prog(t, 57.8, .7))
+    if (list > 0 && shove < 1) s += g(`translate(${mix(1500, 900, list) + shove * 800} ${430 - shove * 160}) rotate(${5 + shove * 38})`, `<rect x="-190" y="-270" width="400" height="560" rx="16" fill="${C.ink}" opacity=".16" transform="translate(8 16)"/><rect x="-190" y="-270" width="400" height="560" rx="16" fill="#FFFDF6"/>` + [0, 1, 2, 3].map((i) => { const k = prog(t, 58.1 + i * .27, .22), y = -180 + i * 125; return `<rect x="-140" y="${y - 32}" width="64" height="64" rx="10" fill="none" stroke="${C.ink}" stroke-width="9"/><path d="M-36 ${y} H${[150, 100, 140, 80][i]}" stroke="#D8CFBB" stroke-width="18" stroke-linecap="round"/><path d="M-126 ${y - 2} l18 20 l40 -48" fill="none" stroke="${C.orange}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - k)}"/>` }).join(''))
+    // The i of information: its dot becomes the pupil, its circle becomes the eye.
+    if (eye > 0) {
+      const w = mix(190, 300, see), h = mix(190, 170, see), k = mix(.5523, .28, see), blink = 1 - Math.sin(prog(t, 67, .5) * Math.PI) * .94, look = Math.sin((t - 65) * 1.6) * 34 * see
+      const almond = `M${-w} 0 C${-w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${-w * mix(k, .42, see)} ${-h} 0 ${-h} S${w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${w} 0 C${w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${w * mix(k, .42, see)} ${h} 0 ${h} S${-w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${-w} 0Z`
+      s += g(`translate(860 430) scale(${eye} ${eye * blink})`, `<path d="${almond}" fill="${C.ink}" transform="scale(${1 + .1 * see})"/><path d="${almond}" fill="${blend(C.blue, C.cream, see)}"/><circle cx="${look}" r="${see * 122}" fill="${C.blue}"/><rect x="-24" y="-34" width="48" height="140" rx="10" fill="${C.cream}" transform="translate(0 ${see * 40}) scale(1 ${Math.max(0, 1 - see * 1.6)})"/><circle cx="${look}" cy="${mix(-92, 0, see)}" r="${mix(30, 58, see)}" fill="${blend(C.cream, C.ink, see)}"/><circle cx="${look + 24}" cy="-26" r="${18 * see}" fill="${C.cream}"/>`)
+    }
+    return s
   }],
   // As I always believe.
-  [50.6, (t) => { const p = out(prog(t, 50.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, out(prog(t, 50.6, 3))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
+  [70.6, (t) => { const p = out(prog(t, 70.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, out(prog(t, 70.6, 3))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
   // The verse.
-  [54.3, (t) => {
-    const p = io(prog(t, 54.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 63.2, 1.1))
+  [74.3, (t) => {
+    const p = io(prog(t, 74.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 83.2, 1.1))
     const verse = ['य', 'स्त', 'न्न', ' ', 'वे', 'द', ' ', 'कि', 'मृ', 'चा', ' ', 'क', 'रि', 'ष्य', 'ति'], R = r - 66
     let s = bg(C.ink)
     for (let i = 0; i < 60; i++) s += `<circle cx="${hash(i) * 1280}" cy="${hash(i + 70) * 960}" r="${1 + hash(i + 9) * 2.4}" fill="${C.cream}" opacity="${p * (.35 + .4 * Math.sin(t * 1.5 + i))}"/>`
@@ -311,16 +347,16 @@ const SCENES = [
     const turn = -t * 5
     const ring = [...verse, ' ', '·', ' ', ...verse, ' ', '·', ' ']
     s += `<g opacity="${p * (1 - fin)}" font-family="Deva" font-weight="600" font-size="50" fill="${C.ink}" text-anchor="middle">${ring.map((x, i) => x === ' ' ? '' : `<text x="640" y="${cy - R}" transform="rotate(${turn + i * 360 / ring.length} 640 ${cy})">${x}</text>`).join('')}</g>`
-    const L1 = [["If you don't know", 54.6], ['what the verse means,', 55.5]], L2 = [['what will you do', 57.3], ['with the verse?', 58.1]]
+    const L1 = [["If you don't know", 74.6], ['what the verse means,', 75.5]], L2 = [['what will you do', 77.3], ['with the verse?', 78.1]]
     const ln = (a, y, size, col) => a.map(([w, at], i) => { const q = out(prog(t, at, .6)); return `<text class="serif" x="640" y="${y + i * size * 1.02 + (1 - q) * 18}" text-anchor="middle" font-size="${size}" fill="${col}" opacity="${q * (1 - fin)}">${w}</text>` }).join('')
     s += ln(L1, 366, 60, C.ink) + ln(L2, 520, 82, C.cream)
-    s += `<text x="640" y="672" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="23" fill="${C.ink}" opacity="${prog(t, 59.6, .6) * (1 - fin)}">After Rig Veda 1.164.39</text>`
-    if (fin > 0) s += `<g opacity="${prog(t, 63.8, .7)}" transform="translate(${640 - 144} ${cy - 144}) scale(1.2)"><path d="${MARK}" fill="${C.cream}" fill-rule="evenodd" pathLength="1"/></g>`
-    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" transform="translate(0 ${mix(90, 0, io(prog(t, 54.3, .9)))})" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 54.6, 1.2)))}) scale(.44)`, behind(t, 6))
+    s += `<text x="640" y="672" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="23" fill="${C.ink}" opacity="${prog(t, 79.6, .6) * (1 - fin)}">After Rig Veda 1.164.39</text>`
+    if (fin > 0) s += `<g opacity="${prog(t, 83.8, .7)}" transform="translate(${640 - 144} ${cy - 144}) scale(1.2)"><path d="${MARK}" fill="${C.cream}" fill-rule="evenodd" pathLength="1"/></g>`
+    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" transform="translate(0 ${mix(90, 0, io(prog(t, 74.3, .9)))})" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 74.6, 1.2)))}) scale(.44)`, behind(t, 6))
   }]
 ]
 /** Change of scene: the next one drops in like a card, unless it carries on from the last. */
-const CARRY = new Set([0, 2, 3, 5, 9])
+const CARRY = new Set([0, 2, 3, 5, 10])
 function drawn(t) {
   let i = SCENES.length - 1; while (i && t < SCENES[i][0]) i--
   const q = prog(t, SCENES[i][0], .7), p = CARRY.has(i) ? 1 : 1 - (1 - q * q * (3 - 2 * q)) ** 2

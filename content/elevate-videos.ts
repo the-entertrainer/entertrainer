@@ -91,11 +91,11 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     seriesLabel: 'About',
     title: 'Naveen Jose',
     opening: 0,
-    dek: 'I started out cleaning hotel rooms. Now I design learning and tell stories. A minute about me, and the difference between learning a thing and knowing it.',
+    dek: 'I started out cleaning hotel rooms. Now I design learning and tell stories. Two minutes about me, and the difference between learning a thing and knowing it.',
     poster: '/videos/elevate/naveen-poster.jpg',
     shape: 4 / 3,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:11' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:42' }
     }
   }
 ]

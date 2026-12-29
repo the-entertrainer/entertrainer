@@ -62,13 +62,13 @@ R, S = on(ROOM), on(BEATS); CUTS = [4.45, 5.15, 6.0]; LAND = R(13.1)
 
 # Mouths of the clips: pairs of (film, clip), word by word.
 def mouth(c):
-    m = [(when(w), t) for w, t in zip(FILM['clips']['words'], c['at'])]; m = [(max(0, m[0][0] - m[0][1] + c['from']) if c['from'] else 0, max(c['from'], 0) if c['from'] else max(0, m[0][1] - m[0][0])), *[p for p in m if p[1] > c['from'] + .05]]
+    m = [(when(w), t) for w, t in zip(FILM['clips']['words'], c['at'])]; m = [p for p in m if p[1] > c['from'] + .05]; early = min(m[0][0], m[0][1] - c['from']); m = [(m[0][0] - early, m[0][1] - early), *m]
     for w in ('hmm', 'this'):
         if w in c: m += [(when(w), c[w][0]), (when(w + '>'), c[w][1])]
     return m + [(m[-1][0] + 30, m[-1][1] + 30)]
 mouths = {n: dict(map=mouth(c), rest=c['rest'], start=c['from']) for g, c in FILM['clips'].items() if isinstance(c, dict) for n in g.split()}
 t0 = round(R(4.2) * FPS) / FPS
-json_ = dict(end=END, cuts=CUTS, room=ROOM, beats=BEATS, at={n: [round(x['start'], 3), round(x['end'], 3)] for n, x in at.items()}, start=t0, land=LAND)
+json_ = dict(end=END, title=[when(x) for x in FILM['title']], cuts=CUTS, room=ROOM, beats=BEATS, at={n: [round(x['start'], 3), round(x['end'], 3)] for n, x in at.items()}, start=t0, land=LAND)
 (OUT / 'timing.json').write_text(json.dumps(dict(json_, mouths=mouths, words={n: x['words'] for n, x in at.items()})))
 
 # His drawn mouth: how open, and how wide, for every frame.
@@ -101,6 +101,7 @@ def bed(n, a, b, level, rise, fall, to=None):
 
 # A slide projector runs while he turns into slides, and changes slide at every split.
 bed('kalimba-intro', .1, 8.2, .3, .3, 1.5, music)
+put('paper', when(FILM['title'][0]) + .02, .4, rate=1.2, length=.9); put('page3', when(FILM['title'][3]), .4)
 bed('projector', R(4.3), LAND + .2, .22, 1.2, .6)
 for n, c, p in zip(('slide', 'slide2', 'slide3'), CUTS, (.4, -.3, 0)): put(n, R(c) - .05, .75, p)
 for i in range(7): put(('slide', 'slide2', 'slide3')[i % 3], R(6.35) + i * .21, .3 - i * .03, (-.8, .7, -.4, .9, -.9, .5, 0)[i], .92 + i * .04)
@@ -116,14 +117,22 @@ put('wings', S(20.0), .28, .3, length=.8); put('lamp', S(20.95) - .35, .3, .5)
 put('paper', S(23.2), .5, .4); drop(26.9)
 for i in range(5): t = S(28.6 + i * .52); put('wings' if i == 0 else ('page1', 'page2', 'page3', 'page1')[i - 1], t, .26, -.6 + i * .25, 1 + i * .06, .7)
 put('pull', S(32.05) - .1, .35, rate=1.2)
+put('swish1', S(25.3), .15, -.3, .8); put('swing', S(26), .2)
 for i in range(1, 6): put(('swish1', 'swish2', 'swish3')[i % 3], S(35.55 + i * .17), .13, (-.4, .5, -.2, .3, -.6)[i - 1], .85)
 drop(38.5)
 for i in range(4): put('knock', S(38.8 + i * .22), .3, (0, .4, 0, -.4)[i], 1 + i * .12)
 put('stroke', S(43.2) - .02, .6, .3, max(.6, min(1.4, .8 / (S(43.65) - S(43.2)))), S(43.65) - S(43.2) + .1)
 put('write', S(44.7), .55, .3, 1, S(45.85) - S(44.7) + .05)
-put('swing', S(47.3) - .05, .3); put('splash', S(47.3) + .22, .55); bed('bubbles', S(47.3) + .5, S(50.6) + .3, .4, .3, .8); put('bubbles2', S(47.3) + 1.2, .25, .3)
-put('swing', S(50.6), .22, rate=.8); bed('tanpura', S(50.6) + .1, END, .4, 1.2, 3, music); put('swing', S(54.3) - .1, .16, rate=.7)
-put('bell', S(59.6), .3)
+put('swing', S(47.3) - .05, .3); put('splash', S(47.3) + .22, .5); bed('bubbles', S(47.3) + .5, S(52) + .2, .35, .3, .8); put('bubbles2', S(48.7), .25, -.4)
+put('knock', S(48.2) + .06, .4, .2, 1.2)
+# The frame, the checklist, the eye.
+drop(52); put('pull', S(53.9) - .1, .25, rate=1.3); put('swish2', S(56), .3); put('knock', S(57.3) + .1, .3, .2, .8); put('fly', S(57.3), .25, rate=1.2)
+put('paper', S(57.8), .35, .5)
+for i in range(4): put('stroke', S(58.1 + i * .27), .25, .4, 1.5, .16)
+put('page3', S(59.4), .5, .6, 1.2); put('swish3', S(59.4) + .1, .3, .6)
+put('light', S(61.5), .35, .3); put('swing', S(64.7), .3, .2); put('fly', S(65.6) - .1, .35); bed('kalimba-intro', S(61.4), S(70.6), .3, 1, 1.5, music)
+put('swing', S(70.6), .22, rate=.8); bed('tanpura', S(70.6) + .1, END, .4, 1.2, 3, music); put('swing', S(74.3) - .1, .16, rate=.7)
+put('bell', S(79.6), .3)
 
 # Everything steps back while he talks.
 talk = np.convolve((env > .012).astype(float), np.ones(9) / 9, 'same'); talk = np.interp(np.arange(N) / f - .5, np.arange(len(talk)), talk)[:, None]

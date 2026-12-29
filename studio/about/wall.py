@@ -66,15 +66,19 @@ def moments(name, t):
     return np.maximum(0, src - first)
 def read(name, start, count):
     """count frames from film frame start, with the clip eased so the lips keep up with the read."""
-    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); src = moments(name, (np.arange(count) + start) / FPS + (0 if name in ('hero', 'real') else FROM)) * FPS
-    first = max(0, int(src.min())); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
-    while len(f) < int(src.max()) - first + 2:
+    t = (np.arange(count) + start) / FPS + (0 if name in ('hero', 'real') else FROM); v = cv2.VideoCapture(str(IN / f'{name}.mp4')); src = moments(name, t) * FPS; off = TIME['mouths'][name]['start']
+    # Where the clip says words the film does not, it is skipped: his face eases from before them to after in a quarter of a second, while he is quiet.
+    m = TIME['mouths'][name]['map']; skips = [(b[0] - .25, b[0], (a[1] + min(.12, b[0] - .25 - a[0]) - off) * FPS, (b[1] - off) * FPS, a) for a, b in zip(m[1:], m[2:]) if b[1] - a[1] > 2 * (b[0] - a[0]) and b[1] - a[1] > .5]
+    ease = np.zeros(count); to = src.copy()
+    for a, b, p, q, (x, y) in skips:
+        k = (t > x) & (t < b); src[k] = np.minimum(p, (y - off + (t[k] - x) * .3) * FPS); to[k] = q; u = np.clip((t[k] - a) / (b - a), 0, 1); ease[k] = u * u * (3 - 2 * u)
+    first = max(0, int(min(src.min(), to.min()))); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
+    while len(f) < int(max(src.max(), to.max())) - first + 2:
         ok, a = v.read()
         if not ok: break
         f.append(a)
-    out = []
-    for s in np.clip(src - first, 0, len(f) - 1): i = int(s); out.append(between(f[i], f[min(i + 1, len(f) - 1)], float(s - i)))
-    return out
+    def at(s): s = float(np.clip(s - first, 0, len(f) - 1)); i = int(s); return between(f[i], f[min(i + 1, len(f) - 1)], s - i)
+    return [at(s) if e <= 0 else between(at(s), at(q), float(e)) for s, q, e in zip(src, to, ease)]
 def between(a, b, u):
     """The frame a fraction u of the way from a to b, following the movement."""
     if u < .04: return a

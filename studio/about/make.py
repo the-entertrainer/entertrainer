@@ -1,7 +1,7 @@
 """Makes the whole film from film.json, start to finish, then checks it.
 
     python studio/about/make.py WORK                                  sound, mouths, pictures, film, checks
-    python studio/about/make.py WORK --me ME.wav --words ME.txt       the same, with a new read first
+    python studio/about/make.py WORK --me ME.wav                      the same, with a new read first
     python studio/about/make.py WORK --check                          only the checks
 
 Only the steps whose files have changed since last time are run again.
@@ -10,7 +10,7 @@ import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent; ROOT = HERE.parent.parent; WEB = ROOT / 'public/videos/elevate'
-q = argparse.ArgumentParser(); q.add_argument('work', type=Path); q.add_argument('--me', type=Path); q.add_argument('--words', type=Path); q.add_argument('--takes', default='4'); q.add_argument('--check', action='store_true'); o = q.parse_args()
+q = argparse.ArgumentParser(); q.add_argument('work', type=Path); q.add_argument('--me', type=Path); q.add_argument('--takes', default='4'); q.add_argument('--check', action='store_true'); o = q.parse_args()
 W = o.work.resolve(); W.mkdir(parents=True, exist_ok=True)
 
 def step(name, needs, cmd):
@@ -20,7 +20,7 @@ def step(name, needs, cmd):
     print(f'{name}: working'); subprocess.run([str(c) for c in cmd], check=True, cwd=ROOT); mark.write_text(seen)
 
 if not o.check:
-    if o.me: subprocess.run([sys.executable, HERE / 'voice.py', W, '--me', o.me, '--words', o.words, '--takes', o.takes], check=True)
+    if o.me: subprocess.run([sys.executable, HERE / 'voice.py', W, '--me', o.me, '--takes', o.takes], check=True)
     step('sound', [HERE / 'film.json', HERE / 'sound.py', *(HERE / 'voice').iterdir(), *(HERE / 'sfx').glob('*.m4a')], [sys.executable, HERE / 'sound.py', W])
     t = json.loads((W / 'timing.json').read_text()); (W / 'mouths.json').write_text(json.dumps([t['mouths'], t['start'], t['land']]))
     step('mouths', [W / 'mouths.json', HERE / 'wall.py', *(HERE / 'clips').iterdir()], [sys.executable, HERE / 'wall.py', W])

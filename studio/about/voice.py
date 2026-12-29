@@ -1,12 +1,12 @@
 """Reads the script in Naveen's voice, on this computer, for free. Nothing is uploaded.
 
-    python studio/about/voice.py WORK --me RECORDING.wav --words RECORDING.txt [--takes 4]   new takes, and keeps the best
+    python studio/about/voice.py WORK --me RECORDING.wav [--takes 4]   new takes, and keeps the best
     python studio/about/voice.py WORK --use TAKE.wav [--me RECORDING.wav]                    use a take you like better
 
 Qwen3-TTS (Apache 2.0) reads all of film.json in one go, several times over. Whisper checks the
 words, an aligner finds each one, and the take kept is the one that sounds most like the recording without
 running its lines together.
-RECORDING is Naveen, reading; RECORDING.txt is what he says in it. Keep both out of the repository.
+RECORDING is Naveen, talking: 10 to 15 clean seconds sound more like him than a long file. Only the tone of his voice is used. Keep it out of the repository.
 """
 import argparse, json, re, subprocess, urllib.request
 from pathlib import Path
@@ -17,18 +17,24 @@ HERE = Path(__file__).parent; FILM = json.loads((HERE / 'film.json').read_text()
 ALIGNER = 'facebook/wav2vec2-base-960h'
 MODEL, SPEAKER = 'Qwen/Qwen3-TTS-12Hz-1.7B-Base', 'https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_CAM++.onnx'
 plain = lambda w: re.sub(r"[^a-z']", '', w.lower().replace('’', "'"))
-SCRIPT = [(l['id'], plain(w)) for l in FILM['lines'] for w in l['say'].split() if plain(w)]
+SCRIPT = [(l['id'], plain(w)) for l in FILM['lines'] for w in l['say'].replace('-', ' ').split() if plain(w)]
 
-def speak(me, words, takes, work, model):
+ANCHOR = "The train was late again this morning. So I walked along the river instead... and honestly, I didn't mind. The air was cool, the shops were still closed, and somebody was frying onions."
+def speak(me, takes, work, model):
+    """Two steps. First a few short samples of unrelated words, taking only the tone of his voice from the recording,
+    never how he said something in it. The one most like him then holds the voice steady through the whole script."""
     import torch
     from qwen_tts import Qwen3TTSModel
-    m = Qwen3TTSModel.from_pretrained(model, device_map='cpu', dtype=torch.bfloat16); out = []
-    text = ''
+    m = Qwen3TTSModel.from_pretrained(model, device_map='cpu', dtype=torch.bfloat16); out, text, best = [], '', work / 'anchor.wav'
+    if not best.exists():
+        torch.manual_seed(5); ws, sr = m.generate_voice_clone(text=[ANCHOR] * 6, language=['English'] * 6, ref_audio=str(me), x_vector_only_mode=True, max_new_tokens=200); tries = []
+        for k, w in enumerate(ws): p = work / f'anchor-{k}.wav'; sf.write(p, w, sr); tries.append(p)
+        like = likeness(tries, me, work); print('samples', [round(x, 2) for x in like], flush=True); best.write_bytes(tries[int(np.argmax(like))].read_bytes())
     for l in FILM['lines']:  # a new paragraph wherever the film rests for a second
         text += l['say'][0].upper() + l['say'][1:] + ('\n\n' if l['pause'] >= 1 else ' ')
     for i in range(0, takes, 3):
         torch.manual_seed(100 + i); n = min(3, takes - i)
-        ws, sr = m.generate_voice_clone(text=[text.strip()] * n, language=['English'] * n, ref_audio=str(me), ref_text=words, max_new_tokens=1300)
+        ws, sr = m.generate_voice_clone(text=[text.strip()] * n, language=['English'] * n, ref_audio=str(best), ref_text=ANCHOR, max_new_tokens=1500)
         for k, w in enumerate(ws): p = work / f'take-{i + k}.wav'; sf.write(p, w, sr); out.append(p); print('made', p, round(len(w) / sr, 1), 's', flush=True)
     return out
 def load(p, sr=16000):
@@ -37,7 +43,7 @@ def hear(p, whisper):
     """How many of the script's words Whisper does not hear."""
     from difflib import SequenceMatcher
     said = ''.join(w.word for g in whisper.transcribe(load(p), word_timestamps=True, initial_prompt="Hey y'all, I'm Naveen. Hmm... let's go with this one. What will you do with the verse?")[0] for w in g.words)
-    said = [plain(w) for w in re.sub(r"y\s*'\s*all", "y'all", said.lower().replace('’', "'")).replace('onto', 'on to').split() if plain(w)]
+    said = [plain(w) for w in re.sub(r"y\s*'\s*all", "y'all", said.lower().replace('’', "'")).replace('onto', 'on to').replace('-', ' ').split() if plain(w)]
     return sum(max(b - a, d - c) for op, a, b, c, d in SequenceMatcher(None, [w for _, w in SCRIPT], said, autojunk=False).get_opcodes() if op != 'equal')
 def align(p, _net=[]):
     """When each word of the script starts and stops, to a fiftieth of a second. It knows the words already, and only looks for where they are."""
@@ -82,8 +88,8 @@ def likeness(paths, me, work):
     r = emb(me); return [float(r @ emb(p)) for p in paths]
 
 if __name__ == '__main__':
-    q = argparse.ArgumentParser(); q.add_argument('work', type=Path); q.add_argument('--me', type=Path); q.add_argument('--words', type=Path); q.add_argument('--takes', type=int, default=4); q.add_argument('--model', default=MODEL, help='a folder that already holds it'); q.add_argument('--use', type=Path, nargs='+'); o = q.parse_args(); o.work.mkdir(parents=True, exist_ok=True)
-    takes = o.use or speak(o.me, o.words.read_text().strip(), o.takes, o.work, o.model)
+    q = argparse.ArgumentParser(); q.add_argument('work', type=Path); q.add_argument('--me', type=Path); q.add_argument('--takes', type=int, default=4); q.add_argument('--model', default=MODEL, help='a folder that already holds it'); q.add_argument('--use', type=Path, nargs='+'); o = q.parse_args(); o.work.mkdir(parents=True, exist_ok=True)
+    takes = o.use or speak(o.me, o.takes, o.work, o.model)
     from faster_whisper import WhisperModel
     whisper = WhisperModel('small.en', compute_type='int8'); like = likeness(takes, o.me, o.work) if o.me else [0] * len(takes); best = None
     for p, k in zip(takes, like):

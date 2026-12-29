@@ -16,3 +16,7 @@ The shots are not in this repository. `ep01_shot01.mp4` and so on are the finish
 To add an episode, put its shots in the folder, add it to `films.mjs`, write its captions, then follow the note in `content/elevate-videos.ts`.
 
 Needs `ffmpeg` and `playwright`. `fonts/` holds Noto Sans Devanagari under the SIL Open Font License.
+
+## Sound in Pigeons of U Block, episode 2
+
+The end track was made with ACE-Step 1.5 (open model, MIT licence) for this episode. The crows are a public domain field recording from Radio Aporee: "Poznan, Jana III Sobieskiego housing estate, crows occupying tall trees", https://archive.org/details/aporee_21902_25451.

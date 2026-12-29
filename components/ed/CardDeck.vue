@@ -8,7 +8,7 @@
  * card it came from.
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
-import { CARDS, FILTERS, cardsFor, measure, type Card, type Group } from '~/utils/deck'
+import { FILTERS, cardsFor, handOf, measure, type Card, type Group } from '~/utils/deck'
 import { ELEVATE_VIDEOS } from '~/content/elevate-videos'
 import { haptic } from '~/utils/haptic'
 import { playPress } from '~/utils/pressSound'
@@ -21,9 +21,13 @@ const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
 const playNow = useState<boolean>('et-play-now', () => false)
 
-const groupOf = (slug?: string) => ELEVATE_VIDEOS.find((v) => v.slug === slug)?.series
+const groupOf = (slug?: string) => { const v = ELEVATE_VIDEOS.find((x) => x.slug === slug); return v && handOf(v) }
 const filter = ref<'all' | Group>(groupOf(props.slug) ?? 'all')
 const hand = computed(() => cardsFor(filter.value))
+/** Where an opened series folds back to. */
+let cameFrom: 'all' | Group = 'all'
+/** The menu keeps the kind lit while one of its series is open. */
+const lit = computed(() => (filter.value === 'pigeons' ? 'originals' : filter.value))
 const startAt = Math.max(0, hand.value.findIndex((c) => c.id === props.slug))
 const front = ref(startAt)
 const current = computed(() => hand.value[front.value % hand.value.length]!)
@@ -39,6 +43,9 @@ const paused = ref(false)
 const stage = ref<HTMLElement | null>(null)
 const els = new Map<string, HTMLElement>()
 const keep = (id: string) => (el: unknown) => { if (el) els.set(id, el as HTMLElement); else els.delete(id) }
+/** A card that is leaving is already waiting at the back: this is it there. */
+const twins = new Map<string, HTMLElement>()
+const keepTwin = (id: string) => (el: unknown) => { if (el) twins.set(id, el as HTMLElement); else twins.delete(id) }
 
 const mod = (a: number, n: number) => ((a % n) + n) % n
 let pos = startAt
@@ -50,9 +57,6 @@ let vh = 0
 let dealt = 0
 /** How far a hand has fanned out from its front card. */
 let fan = 1
-/** When a card came round to the back, so it can fade in there. */
-const born = new Map<string, number>()
-const was = new Map<string, number>()
 let lookX = 0
 let lookY = 0
 let wantX = 0
@@ -83,8 +87,8 @@ function draw(now = performance.now()) {
   if (reduced.value) { pos = goal; vel = 0; dealt = props.waiting ? 0 : 1 } else {
     for (let i = 0; i < 4; i++) {
       const h = dt / 4
-      // Just short of critical, so a card lands with a trace of weight.
-      vel += (150 * (goal - pos) - 21 * vel) * h
+      // Under your hand the card stays with it. Let go, and it lands with a trace of weight.
+      vel += (dragging.value ? 1400 * (goal - pos) - 72 * vel : 150 * (goal - pos) - 21 * vel) * h
       pos += vel * h
     }
     fan = Math.min(1, fan + dt / 0.75)
@@ -94,20 +98,27 @@ function draw(now = performance.now()) {
   lookY += (wantY - lookY) * Math.min(1, dt * 7)
   const f = mod(Math.round(pos), n)
   if (f !== front.value) { front.value = f; haptic(4) }
-  let fresh = false
   hand.value.forEach((c, i) => {
     const el = els.get(c.id)
     if (!el) return
     let d = mod(i - pos + 1, n) - 1
-    // A leaving card comes round again at the back, once it is out of sight.
-    if (d < -0.999) d = n - 1
-    if ((was.get(c.id) ?? 0) < -0.5 && d > 1) born.set(c.id, now)
-    was.set(c.id, d)
-    const age = reduced.value ? 1 : Math.min(1, (now - (born.get(c.id) ?? -1e4)) / 420)
-    if (age < 1) fresh = true
+    if (d < -0.9995) d = n - 1
+    // The last card slides forward off the one that is leaving, which is waiting
+    // there already. By the time it has gone from the front, it is in its place,
+    // so the stack never changes height and nothing pops in or out.
+    const twin = twins.get(c.id)
+    if (twin) {
+      const on = d < 0 && n > 1 && n < 7
+      twin.style.visibility = on ? 'visible' : 'hidden'
+      if (on) {
+        const b = place((n - 1) * ease(fan))
+        const lean = Math.max(-5, Math.min(5, vel * 0.55))
+        twin.style.transform = `translate3d(0, ${b.y.toFixed(2)}px, 0) scale(${b.s.toFixed(4)}) rotateX(${(-lean).toFixed(2)}deg)`
+        twin.style.opacity = b.a.toFixed(3)
+        twin.style.zIndex = String(199 - Math.round((n - 1) * 10))
+      }
+    }
     const p = place(d > 0 ? d * ease(fan) : d)
-    p.a *= age
-    p.y += (1 - ease(age)) * size.h * 0.12
     const late = ease(dealt * 1.9 - Math.max(0, Math.min(5, d)) * 0.17)
     const y = p.y + (1 - late) * (vh - size.y + size.h)
     const show = d < 5.7
@@ -123,7 +134,7 @@ function draw(now = performance.now()) {
     el.style.setProperty('--gy', `${(50 - lookY * 46).toFixed(1)}%`)
     el.style.setProperty('--near', near.toFixed(3))
   })
-  const busy = fresh || Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || fan < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
+  const busy = Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || fan < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
   if (busy) wake()
 }
 /** Frames only run while something is moving. */
@@ -150,7 +161,8 @@ function open(card: Card, e?: Event) {
   turned.value = turned.value === card.id ? null : card.id
 }
 function home() {
-  if (filter.value !== 'all') pick('all')
+  if (filter.value === 'pigeons' && cameFrom === 'originals') pick('originals')
+  else if (filter.value !== 'all') pick('all')
   else move(Math.round(mod(-goal + hand.value.length / 2, hand.value.length) - hand.value.length / 2))
 }
 let swap: ReturnType<typeof setTimeout> | undefined
@@ -158,19 +170,18 @@ let swap: ReturnType<typeof setTimeout> | undefined
 function turn(to: 'all' | Group) {
   if (flip.value) return
   const from = filter.value
+  if (current.value.opens === to) cameFrom = from
   turned.value = null
   flip.value = 'out'
   clearTimeout(swap)
   const back = !!document.activeElement?.closest('.card')
   swap = setTimeout(async () => {
     filter.value = to
-    pos = goal = to === 'all' ? Math.max(0, CARDS.findIndex((c) => c.opens === from)) : 0
+    pos = goal = Math.max(0, hand.value.findIndex((c) => c.opens === from))
     front.value = pos
     vel = 0
     dealt = 1
     fan = reduced.value ? 1 : 0
-    was.clear()
-    born.clear()
     flip.value = 'in'
     await nextTick()
     before = performance.now()
@@ -181,6 +192,7 @@ function turn(to: 'all' | Group) {
 }
 function pick(id: typeof filter.value) {
   if (id === filter.value || flip.value) return
+  cameFrom = 'all'
   playPress('toggle')
   turned.value = null
   swapping.value = true
@@ -250,7 +262,7 @@ function onMove(e: PointerEvent) {
   down.last = e.clientY
   down.t = now
   // The front card follows your hand down; push up and the last one returns.
-  goal = down.from + by / (size.h * 1.15)
+  goal = down.from + by / ((vh - size.y + size.h * 0.35) * 0.72)
   wake()
 }
 function onUp(e: PointerEvent) {
@@ -258,7 +270,9 @@ function onUp(e: PointerEvent) {
   const flick = performance.now() - down.t < 90 ? down.v : 0
   if (dragged) {
     const off = goal - down.from
-    goal = Math.abs(flick) > 0.35 && Math.abs(off) < 0.5 ? down.from + Math.sign(flick) : Math.round(goal + flick * 0.5)
+    // A flick or a clear pull is enough for the next card. Changing your mind puts it back.
+    const pull = Math.abs(flick) > 0.35 ? flick : Math.abs(off) > 0.14 ? off : 0
+    goal = Math.abs(off) < 0.5 ? down.from + (pull ? Math.sign(pull) : 0) : Math.round(goal + flick * 0.5)
     goal = Math.round(goal)
   }
   down = null
@@ -271,7 +285,7 @@ function onKey(e: KeyboardEvent) {
   if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); move(1) }
   if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1) }
   if (e.key === 'Home') home()
-  if (e.key === 'Escape') { if (turned.value || filter.value === 'all') turned.value = null; else turn('all') }
+  if (e.key === 'Escape') { if (turned.value || filter.value === 'all') turned.value = null; else if (filter.value === 'pigeons' || filter.value === 'mind-glitch') turn(cameFrom); else pick('all') }
 }
 function fit() {
   if (!stage.value) return
@@ -352,6 +366,7 @@ onMounted(() => {
           </div>
         </div>
       </article>
+      <div v-for="card in hand" :key="`twin-${card.id}`" :ref="keepTwin(card.id)" class="card is-twin" aria-hidden="true"><div class="card__body"><div class="card__face"><EdCardArt :id="card.id" /></div></div></div>
     </div>
 
     <div class="deck__foot">
@@ -361,7 +376,7 @@ onMounted(() => {
         </Transition>
       </p>
       <nav v-if="FILTERS.length" class="deck__menu" aria-label="Choose cards">
-        <button v-for="f in FILTERS" :key="f.id" type="button" :aria-pressed="filter === f.id" @click="pick(f.id)">
+        <button v-for="f in FILTERS" :key="f.id" type="button" :aria-pressed="lit === f.id" @click="pick(f.id)">
           {{ f.label }}<sup v-if="f.id !== 'all'">{{ cardsFor(f.id).length }}</sup>
         </button>
       </nav>
@@ -396,6 +411,7 @@ onMounted(() => {
 }
 .is-swapping .deck__stack { opacity: 0; filter: blur(9px); transform: translateY(18px); }
 .card { position: absolute; inset: 0; visibility: hidden; will-change: transform; }
+.is-twin { pointer-events: none; }
 .card__body { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 950ms cubic-bezier(0.3, 1.25, 0.4, 1); }
 .is-turned .card__body { transform: rotateY(180deg); }
 /* A series card turns edge on, and its first film comes round in its place. */

@@ -47,3 +47,7 @@
 57.28 58.60 Vikram, get up, brother!
 58.66 62.30 This dog has thrown us / onto the garbage mountain at Kharidabad.
 62.42 66.80 And look up. / Every crow in the city is coming this way.
+== Shot 5, the crows
+0.60 5.60 [crows cawing]
+6.30 7.40 [the crow calls the others]
+7.60 11.60 [loud music]

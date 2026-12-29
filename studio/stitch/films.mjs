@@ -49,7 +49,7 @@ export const FILMS = {
   },
   'pigeons-of-u-block-2': {
     open: DISCLAIMER.poub,
-    shots: ['ep02_shot01.mp4', 'ep02_shot02.mp4', 'ep02_shot03.mp4', 'ep02_shot04.mp4'],
+    shots: ['ep02_shot01.mp4', 'ep02_shot02.mp4', 'ep02_shot03.mp4', 'ep02_shot04.mp4', 'ep02_shot05.mp4'],
     captions: { 'pigeons-of-u-block-2-en': 'pigeons-of-u-block-2-en.txt' }
   },
   'sunk-cost-hi': { open: DISCLAIMER['glitch-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },

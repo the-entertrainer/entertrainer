@@ -3,10 +3,10 @@
 One deck of cards on a quiet ground. All the colour is on the cards.
 
 ## The deck (`components/ed/CardDeck.vue`)
-- Cards recede up the page. The front one falls toward you to show the next, and comes round again at the back.
+- Cards recede up the page. The front one falls toward you to show the next, and is already waiting at the back as it leaves, so the stack never changes height and nothing pops in or out. Under your hand a card moves with it.
 - The card of a series opens onto its films: it turns round, and one card for each film fans out behind it. Escape, the mark or All goes back. Until a series has a film, its card turns over instead.
 - A film card grows into its page and folds back into the same card (`utils/grow.ts`). The other cards turn over.
-- Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card, and only appears once there are films.
+- Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card (Originals holds one card per series, not its episodes), and only appears once there are films.
 - The front card leans toward the pointer and catches the light. Nothing else reacts.
 - Card order, sizes and depth live in `utils/deck.ts`.
 

@@ -41,7 +41,7 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Naveen Jose designs learning and makes films about how your mind works.' },
+        { name: 'description', content: 'Naveen designs learning and makes films about how your mind works.' },
         { name: 'theme-color', content: '#EBE7DC' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -70,7 +70,7 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Naveen Jose designs learning and makes films about how your mind works.',
+      description: 'Naveen designs learning and makes films about how your mind works.',
       theme_color: '#EBE7DC',
       background_color: '#EBE7DC',
       display: 'standalone',

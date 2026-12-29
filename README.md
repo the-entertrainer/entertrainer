@@ -1,6 +1,6 @@
 # Entertrainer
 
-The site of Naveen Jose: one endless deck of cards that films grow out of. Built with [Nuxt 3](https://nuxt.com/), plain DOM and CSS transforms.
+The site of Naveen: one endless deck of cards that films grow out of. Built with [Nuxt 3](https://nuxt.com/), plain DOM and CSS transforms.
 
 ## Quick start
 

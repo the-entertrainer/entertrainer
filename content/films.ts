@@ -89,7 +89,7 @@ export const FILMS: Film[] = [
     slug: 'naveen',
     series: 'about',
     seriesLabel: 'About',
-    title: 'Naveen Jose',
+    title: 'Naveen',
     opening: 0,
     dek: 'I started out cleaning hotel rooms. Now I design learning and tell stories. A minute and a half about me, and the difference between learning a thing and knowing it.',
     poster: '/videos/naveen-poster.jpg',

@@ -35,7 +35,7 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'home',
     label: 'Entertrainer',
     title: 'Entertrainer',
-    description: 'Naveen Jose designs learning and makes films about how your mind works.',
+    description: 'Naveen designs learning and makes films about how your mind works.',
     image: share('home'),
     imageAlt: 'Entertrainer: a stack of bright cards, one for each film.'
   },

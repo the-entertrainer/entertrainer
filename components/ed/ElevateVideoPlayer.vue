@@ -109,7 +109,7 @@ defineExpose({ seekTo, currentTime })
 
 <template>
   <div v-if="episode" class="evp">
-    <div class="evp__stage">
+    <div class="evp__stage" :style="episode.shape ? { aspectRatio: episode.shape } : undefined">
       <video
         ref="videoEl"
         class="evp__video"

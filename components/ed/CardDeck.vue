@@ -313,7 +313,7 @@ onMounted(() => {
             </template>
             <template v-else-if="card.id === 'glitch'">
               <p class="card__big">Mind Glitch is being remade.</p>
-              <p>The short films about the tricks your mind plays on you are being made again from scratch.</p>
+              <p>The short films about the tricks your mind plays on you are being made again from scratch. The first one is already in this deck.</p>
             </template>
             <template v-else>
               <p class="card__big">Got something people should remember?</p>

@@ -4,7 +4,6 @@ const RESTING_FILMS = [
   'mind-glitch-bamboo-principle',
   'mind-glitch-dunning-kruger',
   'mind-glitch-spotlight-effect',
-  'mind-glitch-sunk-cost-fallacy',
   'google-willow-quantum-chip',
   'sharks-older-than-trees',
   'mythos-short'

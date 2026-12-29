@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# render.sh FILM OUT.mp4 : draws FILM.py on every core, makes FILM_sound.py, joins them at -14 LUFS.
+# Needs POUB_STUDIO=/path/to/shared_studio. FRAMES=dir keeps finished parts; delete a part to redo it.
+set -euo pipefail
+cd "$(dirname "$0")"; film="$1"; out="$2"; tmp="${FRAMES:-$(mktemp -d)}"; mkdir -p "$tmp"
+[ -n "${FRAMES:-}" ] || trap 'rm -rf "$tmp"' EXIT
+python3 -B "${film}_sound.py" "$tmp/s.wav" & snd=$!
+last=$(python3 -B -c "import $film as f; print(round(f.END * 24) - 1)")
+seq 0 48 "$last" | xargs -P "$(nproc)" -I{} python3 -B -c '
+import sys, os, subprocess
+sys.path.insert(0, ".")
+film, tmp, a, last = __import__(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+part = f"{tmp}/p{a:05d}.mkv"
+if not os.path.exists(part):
+    p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "1440x1080", "-r", "24", "-i", "-", "-pix_fmt", "bgr0", "-c:v", "ffv1", part + ".tmp.mkv"], stdin=subprocess.PIPE)
+    for f in range(a, min(a + 48, last + 1)):
+        s = film.frame(f / 24); s.flush(); p.stdin.write(s.get_data())
+    p.stdin.close()
+    assert p.wait() == 0
+    os.rename(part + ".tmp.mkv", part)
+' "$film" "$tmp" {} "$last"
+wait $snd
+for f in "$tmp"/p?????.mkv; do echo "file '$(realpath "$f")'"; done > "$tmp/list.txt"
+lufs=$(ffmpeg -i "$tmp/s.wav" -af ebur128 -f null - 2>&1 | grep -oE 'I: +-?[0-9.]+' | tail -1 | grep -oE '\-?[0-9.]+$')
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$tmp/list.txt" -i "$tmp/s.wav" -vf "scale=out_color_matrix=bt709,format=yuv420p" \
+  -af "volume=$(python3 -c "print(-14 - ($lufs))")dB,alimiter=limit=0.84:level=false" -c:v libx264 -crf 17 -preset fast -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -c:a aac -b:a 192k -shortest -movflags +faststart "$out"

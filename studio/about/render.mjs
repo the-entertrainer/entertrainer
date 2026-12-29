@@ -52,7 +52,7 @@ if (stills.length) {
     await browser.close()
   }))
   writeFileSync(join(work, 'parts.txt'), Array.from({ length: parts }, (_, i) => `file '${name(i)}'`).join('\n'))
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'parts.txt'), '-i', join(work, 'mix.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000',
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'parts.txt'), '-i', join(work, 'mix.wav'), '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=2,loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000',
     '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', join(web, 'naveen.mp4')], { stdio: 'inherit' })
   copyFileSync(join(work, 'captions.vtt'), join(web, 'naveen-en.vtt'))
 }

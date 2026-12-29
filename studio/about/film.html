@@ -184,8 +184,8 @@ function room(t) {
   const a = out(prog(t, 7.3, 1.1)), b = io(prog(t, LEAVE - .15, .7)), sc = .62
   let ink = a <= 0 || b >= 1 ? '' : `<g transform="translate(${640 - turn * 5} ${960 + (1 - a) * 300 + b * 520}) scale(${sc * (1 + b * .8)})">${behind(t)}</g>`
   // His name, written as he says it, then rubbed out by the first split.
-  const n = prog(t, 1.4, .7), off = io(prog(t, T.cuts[0] - .15, .45))
-  if (n > 0 && off < 1) ink += `<clipPath id="nm"><rect x="${60 + off * 660}" y="560" width="${io(n) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="74" y="890" font-size="150" fill="${C.cream}" stroke="${C.ink}" stroke-opacity=".35" stroke-width="10" paint-order="stroke">Naveen</text>${t > 2.95 ? `<path d="M82 918 Q290 878 550 886" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.95, .5))}"/>` : ''}</g>`
+  const n = prog(t, 1.1, .75), off = io(prog(t, T.cuts[0] - .15, .45))
+  if (n > 0 && off < 1) ink += `<clipPath id="nm"><rect x="${60 + off * 660}" y="560" width="${io(n) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="74" y="890" font-size="150" fill="${C.cream}" stroke="${C.ink}" stroke-opacity=".35" stroke-width="10" paint-order="stroke">Naveen</text>${t > 2.6 ? `<path d="M82 918 Q290 878 550 886" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.6, .5))}"/>` : ''}</g>`
   $('ink').innerHTML = ink
 }
 /** Naveen from behind, looking up. */
@@ -323,7 +323,7 @@ const SCENES = [
 const CARRY = new Set([0, 2, 3, 5, 9])
 function drawn(t) {
   let i = SCENES.length - 1; while (i && t < SCENES[i][0]) i--
-  const p = CARRY.has(i) ? 1 : out(prog(t, SCENES[i][0], .5))
+  const q = prog(t, SCENES[i][0], .7), p = CARRY.has(i) ? 1 : 1 - (1 - q * q * (3 - 2 * q)) ** 2
   const now = SCENES[i][1](t)
   $('flat').innerHTML = p < 1 ? SCENES[i - 1][1](t) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${p * .4}"/><clipPath id="sc"><rect width="1280" height="960" rx="${60 * (1 - p)}"/></clipPath><g transform="translate(${90 * (1 - p)} ${980 * (1 - p)}) rotate(${7 * (1 - p)})"><g clip-path="url(#sc)">${now}</g></g>` : now
 }

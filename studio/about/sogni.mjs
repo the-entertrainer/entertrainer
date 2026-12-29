@@ -2,7 +2,7 @@
  * Makes the voice and the painted Naveens on Sogni, on the Unlimited plan.
  *
  *   npm i --no-save @sogni-ai/sogni-client
- *   SOGNI_API_KEY=... node studio/about/sogni.mjs voice OUT      three reads of the script
+ *   SOGNI_API_KEY=... node studio/about/sogni.mjs voice OUT RECORDING.wav "exact words in it"   the script in his voice
  *   SOGNI_API_KEY=... node studio/about/sogni.mjs paint OUT      his photograph as artwork, one still a style
  *   SOGNI_API_KEY=... node studio/about/sogni.mjs move OUT WORK/opening.wav   the stills, talking
  *
@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SogniClient } from '@sogni-ai/sogni-client'
 
-const [what, out, audio] = process.argv.slice(2), here = dirname(fileURLToPath(import.meta.url))
+const [what, out, audio, words] = process.argv.slice(2), here = dirname(fileURLToPath(import.meta.url))
 const sogni = await SogniClient.createInstance({ appId: 'film-studio', network: 'fast', apiKey: process.env.SOGNI_API_KEY, disableSocket: true })
 mkdirSync(out, { recursive: true })
 const rest = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -53,25 +53,17 @@ const STYLES = {
   woodcut: 'a flat Japanese woodblock print: a few flat ink colours, bold carved black outline, no shading on the face, big curling blue sea waves behind',
   kerala: 'a flat traditional Kerala temple mural figure: bold black outline, long almond shaped eyes, flat ochre, brick red and leaf green areas, floral border, no shading at all'
 }
-const LINE = `Hey y'all, I'm Naveen. I love design. Which is why I can never pick just one version of anything.
-
-Hmm... let's go with this one.
-
-There. Hello again.
-
-I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. I still think that's the best description of design.
-
-I love stories. A good one gets in before you've even decided to listen.
-
-I love cognitive science. What your mind holds on to, and what it lets go.
-
-And I love methods. Basically, the science of learning. No, wait. The science of knowing.
-
-You can learn a thing, and still not know it.
-
-As I always believe... if you don't know what the verse means, what will you do with the verse?`
-
-if (what === 'voice') await run('read', 'generate_speech', { prompt: LINE, model: 'design', language: 'english', numberOfVariations: 3, voiceDescription: 'Indian male voice, thirty five, soft baritone, gentle Indian English accent, friendly and sincere. Speaks slowly like someone telling a personal story, with small smiles in the voice and thoughtful pauses. Intimate documentary narration, close dry microphone, no music.' }, '.wav')
+// RECORDING is 15 to 28 clean seconds of him, and stays out of the repository.
+const LINES = {
+  open: "Hey y'all, I'm Naveen. I love design. This is why I can never pick just one version of anything. Hmm... let's go with this one. There. Hello again.",
+  hotel: "I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. You don't see that the cleaning has been done. I still think that's the best description of design. And I love stories. A good one gets in before you decide to listen.",
+  mind: "And I love cognitive science. What your mind holds on to, and what it lets go. And I love methods. Basically, the science of learning. No, wait. The science of knowing. You can learn a thing, and still not know it. As I always believe, if you don't know what the verse means, what will you do with the verse?",
+  methods: "And I love methods. Basically, the science of learning.\n\nNo... no, wait.\n\nThe science of knowing.\n\nYou can learn a thing... and still not know it."
+}
+if (what === 'voice') {
+  const him = await upload(audio, 'audio')
+  for (const [name, prompt] of Object.entries(LINES)) await run(name, 'generate_speech', { prompt, model: 'clone', voiceSourceIndex: -1, voiceTranscript: words, language: 'english', numberOfVariations: 3 }, '.wav', [him])
+}
 if (what === 'paint') {
   const photo = await upload(join(here, 'naveen.jpg'), 'image')
   for (const [name, look] of Object.entries(STYLES)) {

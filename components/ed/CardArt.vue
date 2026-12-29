@@ -4,8 +4,11 @@
  * They only move while their card is at the front (`live`).
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
+import { getElevateVideo } from '~/content/elevate-videos'
 
-defineProps<{ id: string; live?: boolean }>()
+const props = defineProps<{ id: string; live?: boolean }>()
+/** A film card prints its number and name along the foot. */
+const film = computed(() => getElevateVideo(props.id))
 
 const uid = useId()
 /** Bands of the picture, and how far each one slips. */
@@ -107,8 +110,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <path d="M372 134 L446 152" stroke="#17181B" stroke-width="15" stroke-linecap="round" />
       <g class="a-stare"><circle cx="420" cy="178" r="25" fill="#FF4A1C" /><circle cx="411" cy="183" r="10" fill="#17181B" /></g>
       <path d="M336 278 Q440 392 604 288" fill="none" stroke="#FFCF33" stroke-width="22" stroke-linecap="round" stroke-dasharray="1 30" />
-      <rect y="440" width="800" height="60" fill="#FF4A1C" />
-      <g transform="translate(128 440)">
+      <rect y="420" width="800" height="80" fill="#FF4A1C" />
+      <g transform="translate(128 420)">
         <path d="M-34 0 C-44 -46 -22 -74 6 -84 C14 -104 40 -112 66 -88 C54 -80 44 -74 34 -70 C44 -40 40 -14 30 0Z" fill="#C8B8FF" /><circle cx="14" cy="-98" r="16" fill="#C8B8FF" /><circle cx="14" cy="-98" r="8" fill="#17181B" /><circle cx="42" cy="-90" r="4.500" fill="#17181B" />
         <path d="M-32 -4 C-70 -2 -76 -26 -104 -14" fill="none" stroke="#C8B8FF" stroke-width="7" stroke-linecap="round" />
         <path d="M-52 -124 L20 -44" stroke="#FBF1DC" stroke-width="6" stroke-linecap="round" /><path d="M-52 -128 C-88 -112 -86 -70 -56 -68 C-28 -70 -28 -108 -52 -128Z" fill="#FFCF33" />
@@ -118,7 +121,7 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
     <!-- The six o'clock truck leaves with someone in it. -->
     <svg v-else-if="id === 'pigeons-of-u-block-2'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#FFCF33" /><circle cx="236" cy="250" r="150" fill="#FF4A1C" />
-      <rect y="420" width="800" height="80" fill="#17181B" /><path class="a-road" d="M-160 460 H960" stroke="#FFCF33" stroke-width="9" stroke-dasharray="70 90" />
+      <rect y="420" width="800" height="80" fill="#17181B" /><path class="a-road" d="M-160 434 H960" stroke="#FFCF33" stroke-width="6" stroke-dasharray="70 90" />
       <g class="a-jolt">
         <g fill="#17181B"><circle cx="196" cy="206" r="58" /><circle cx="296" cy="190" r="66" /><circle cx="404" cy="200" r="60" /><circle cx="482" cy="212" r="44" /></g>
         <g fill="#C8B8FF"><path d="M214 150 C214 112 300 98 352 118 C380 104 418 116 436 142 C412 152 386 156 366 152 C320 172 240 176 214 150Z" /><circle cx="362" cy="112" r="17" /><path d="M250 118 L236 74 M286 110 L292 62" stroke="#C8B8FF" stroke-width="12" stroke-linecap="round" /><path d="M218 148 C176 150 176 116 140 124" fill="none" stroke="#C8B8FF" stroke-width="8" stroke-linecap="round" /></g>
@@ -133,6 +136,10 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <rect width="800" height="500" fill="#17181B" />
       <g transform="translate(220 70) scale(1.5)"><path :d="SNAKE_MARK_PATH" fill="#EDE8DB" fill-rule="evenodd" /></g>
     </svg>
+    <svg v-if="film" viewBox="0 0 800 500" class="art__label" :fill="id === 'pigeons-of-u-block-1' ? '#17181B' : '#FBF1DC'">
+      <text x="40" y="478" class="t-ep">EPISODE {{ String(film.episode).padStart(2, '0') }}</text>
+      <text x="760" y="478" text-anchor="end" class="t-name">{{ film.title }}</text>
+    </svg>
     <i class="art__grain" />
   </div>
 </template>
@@ -141,6 +148,9 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 .art { position: absolute; inset: 0; overflow: hidden; }
 .art svg, .art__photo { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); display: block; object-fit: cover; }
 .t-serif { font-family: var(--font-display); font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.035em; }
+/* The number and the name of a film. */
+.t-ep { font: 700 32px/1 var(--font-ui); letter-spacing: 0.04em; }
+.t-name { font: 500 32px/1 var(--font-ui); letter-spacing: -0.01em; }
 /* A little tooth, like ink on board. */
 .art__grain {
   position: absolute; inset: 0; opacity: 0.2; mix-blend-mode: soft-light; pointer-events: none;

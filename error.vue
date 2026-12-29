@@ -11,7 +11,7 @@ useHead({ title: () => (isNotFound.value ? 'Not found · Entertrainer' : 'Error 
   <main id="main" class="err" tabindex="-1">
     <!-- A gap in the deck, the size of a card. -->
     <div class="err__stack" aria-hidden="true">
-      <div v-for="id in ['hello', 'originals', 'glitch']" :key="id" class="err__card"><EdCardArt :id="id" /></div>
+      <div v-for="id in ['hello', 'poub', 'glitch']" :key="id" class="err__card"><EdCardArt :id="id" /></div>
       <div class="err__gap" />
     </div>
     <h1 class="err__title">{{ title }}</h1>

@@ -23,6 +23,9 @@ const hasCaptions = computed(() => Boolean(track.value.vtt))
 
 const videoEl = ref<HTMLVideoElement | null>(null)
 const currentTime = ref(0)
+const started = ref(false)
+/** On while the opening cards run, so you can go straight to the film. */
+const canSkip = computed(() => started.value && !closed.value && currentTime.value < (episode.value?.opening ?? 0) - 0.4)
 
 function syncTextTracks() {
   const v = videoEl.value
@@ -49,6 +52,12 @@ function seekTo(sec: number) {
   playPress('page')
   haptic(6)
   void v.play().catch(() => {})
+}
+
+function skip() {
+  seekTo(episode.value!.opening)
+  currentTime.value = episode.value!.opening
+  videoEl.value?.focus({ preventScroll: true })
 }
 
 async function switchLang(nextLang: VideoLang) {
@@ -87,6 +96,7 @@ async function comeIn() {
 function onTimeUpdate() {
   if (videoEl.value) currentTime.value = videoEl.value.currentTime
 }
+function onPlay() { started.value = true }
 
 onMounted(() => {
   if (route.query.lang === 'hi' && hasBoth.value) {
@@ -97,6 +107,7 @@ onMounted(() => {
   syncTextTracks()
   v.addEventListener('loadedmetadata', syncTextTracks)
   v.addEventListener('timeupdate', onTimeUpdate)
+  v.addEventListener('play', onPlay)
   if (props.autoplay && !closed.value) void v.play().catch(() => {})
 })
 
@@ -105,10 +116,12 @@ onBeforeUnmount(() => {
   if (!v) return
   v.removeEventListener('loadedmetadata', syncTextTracks)
   v.removeEventListener('timeupdate', onTimeUpdate)
+  v.removeEventListener('play', onPlay)
 })
 
 watch(() => episode.value?.slug, async () => {
   currentTime.value = 0
+  started.value = false
   await nextTick()
   const v = videoEl.value
   if (!v) return
@@ -144,6 +157,12 @@ defineExpose({ seekTo, currentTime })
           default
         />
       </video>
+      <Transition name="evp-skip">
+        <button v-if="canSkip" type="button" class="evp__skip" @click="skip">
+          Skip to the film
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.500 L12 10 L3 16.500Z M14 3.500 H17 V16.500 H14Z" fill="currentColor" /></svg>
+        </button>
+      </Transition>
       <div v-if="closed" class="evp__gate">
         <p class="evp__gate-big">For adults only</p>
         <p>{{ episode.adult }}</p>
@@ -220,6 +239,18 @@ defineExpose({ seekTo, currentTime })
 .evp__gate .evp__gate-big { font: 400 clamp(32px, 6vw, 60px)/1 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.032em; }
 .evp__gate button { min-height: 48px; margin-top: 8px; padding: 0 24px; border: 0; border-radius: 999px; background: #ff4a1c; color: #17181b; font: 600 16px/1 var(--font-ui); cursor: pointer; }
 .evp__gate button:focus-visible { outline: 2px solid #f4eedf; outline-offset: 4px; }
+/* Sits above the player's own controls. */
+.evp__skip {
+  position: absolute; right: 0; bottom: 84px; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 20px;
+  border: 0; border-radius: 999px 0 0 999px; background: #f4eedf; color: #17181b; font: 600 15.5px/1 var(--font-ui); cursor: pointer; box-shadow: 0 0 0 1.5px #17181b;
+}
+.evp__skip svg { width: 16px; height: 16px; }
+.evp__skip:focus-visible { outline: 3px solid #2257f5; outline-offset: 3px; }
+@media (hover: hover) { .evp__skip:hover { background: #ffcf33; } }
+.evp-skip-enter-active, .evp-skip-leave-active { transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+.evp-skip-enter-from, .evp-skip-leave-to { transform: translateX(105%); }
+@media (max-width: 560px) { .evp__skip { bottom: 64px; min-height: 44px; font-size: 14.5px; } }
+@media (prefers-reduced-motion: reduce) { .evp-skip-enter-active, .evp-skip-leave-active { transition: none; } }
 .evp__video::cue {
   background: rgba(0, 0, 0, 0.82);
   color: #FFFFFF;

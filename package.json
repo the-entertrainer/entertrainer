@@ -1,5 +1,5 @@
 {
-  "name": "portfolio",
+  "name": "entertrainer",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,14 +11,12 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "prepare": "nuxt prepare",
-    "check": "npm run check:paper-signal",
-    "check:paper-signal": "node scripts/check-paper-signal.mjs"
+    "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@pinia/nuxt": "^0.5.1",
     "@resvg/resvg-js": "^2.6.2",
-    "pinia": "^2.1.7",
-    "satori": "^0.26.0"
+    "pinia": "^2.1.7"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",

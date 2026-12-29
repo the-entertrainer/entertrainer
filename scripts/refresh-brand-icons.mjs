@@ -6,10 +6,10 @@ const svg = (options) => buildSnakeIconSvg(options)
 const png = (source, size) => new Resvg(source, { fitTo: { mode: 'width', value: size } }).render().asPng()
 const save = (name, data) => writeFile(new URL(`../public/${name}`, import.meta.url), data)
 
-// Small sizes: no paint, heavier line, so the coil reads in a browser tab.
-const faviconSvg = svg({ paint: false, weight: 6, title: 'Entertrainer' })
+// Small sizes: a heavier line, so the coil reads in a browser tab.
+const faviconSvg = svg({ weight: 6, title: 'Entertrainer' })
 await save('favicon.svg', faviconSvg + '\n')
-await save('safari-pinned-tab.svg', svg({ bg: 'transparent', body: '#000000', paint: false, weight: 5 }) + '\n')
+await save('safari-pinned-tab.svg', svg({ bg: 'transparent', body: '#000000', weight: 5 }) + '\n')
 
 await save('brand/icon-180.png', png(svg({ rounded: false }), 180))
 await save('brand/icon-192.png', png(svg(), 192))
@@ -24,7 +24,7 @@ const targets = [
 
 const rendered = []
 for (const [filename, size] of targets) {
-  const data = png(svg({ paint: false, weight: size === 16 ? 10 : 7 }), size)
+  const data = png(svg({ weight: size === 16 ? 10 : 7 }), size)
   await save(filename, data)
   rendered.push({ size, png: data })
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { grow } from '~/utils/grow'
-import { getSocialImage, getSocialPreview, SITE_URL } from '~/content/social-previews'
+import { getSocialPreview, SITE_URL } from '~/content/social-previews'
 
 const r = useRoute()
 
@@ -18,7 +18,7 @@ function shouldRunPreloader(path: string) {
 }
 
 /** The deck stays under every page. A film page grows out of its card. */
-const slug = computed(() => (r.path.startsWith('/elevate/') ? String(r.params.slug ?? '') : undefined))
+const slug = computed(() => (r.params.slug ? String(r.params.slug) : undefined))
 const deckReady = ref(false)
 onMounted(() => { void document.fonts?.ready.then(() => { deckReady.value = true }) })
 const waiting = ref(true)
@@ -35,7 +35,7 @@ function onPreloaderComplete() {
 }
 
 const socialPreview = computed(() => getSocialPreview(r.path))
-const socialImage = computed(() => getSocialImage(socialPreview.value))
+const socialImage = computed(() => socialPreview.value.image)
 
 useSeoMeta({
   title: () => socialPreview.value.title,
@@ -45,12 +45,14 @@ useSeoMeta({
   ogDescription: () => socialPreview.value.description,
   ogUrl: () => `${SITE_URL}${r.path}`,
   ogImage: () => socialImage.value,
-  ogImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer: ${socialPreview.value.title}`,
+  ogImageAlt: () => socialPreview.value.imageAlt,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   twitterCard: 'summary_large_image',
   twitterTitle: () => socialPreview.value.title,
   twitterDescription: () => socialPreview.value.description,
   twitterImage: () => socialImage.value,
-  twitterImageAlt: () => socialPreview.value.imageAlt ?? `Entertrainer: ${socialPreview.value.title}`
+  twitterImageAlt: () => socialPreview.value.imageAlt
 })
 
 useHead({

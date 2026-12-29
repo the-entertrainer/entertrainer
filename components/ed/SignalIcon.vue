@@ -1,4 +1,4 @@
-<!-- Paper Signal line icon: use named geometric icons instead of emoji or miscellaneous glyphs. -->
+<!-- Entertrainer line icon: use named geometric icons instead of emoji or miscellaneous glyphs. -->
 <script setup lang="ts">
 /** Design reminder — one-weight black line geometry, cobalt colour supplied by the parent when active. */
 withDefaults(defineProps<{ name: 'arrow' | 'arrow-left' | 'external' | 'check' | 'menu' | 'close' | 'sun' | 'moon' | 'settings' | 'word' | 'search' | 'play' | 'pause' | 'volume' | 'volume-off' | 'captions' | 'restart' | 'chevron-up' | 'chevron-down' | 'star' | 'share' | 'comment' }>(), {})

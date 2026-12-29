@@ -1,6 +1,6 @@
 /**
  * Puts the opening card on a film, joins its shots, and writes what the site
- * needs: one mp4 and its captions in public/videos/elevate.
+ * needs: one mp4 and its captions in public/videos.
  *
  *   node studio/stitch/stitch.mjs SHOTS_FOLDER [film ...]
  *
@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { FILMS } from './films.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const out = join(here, '../../public/videos/elevate')
+const out = join(here, '../../public/videos')
 const [folder, ...asked] = process.argv.slice(2)
 const names = asked.length ? asked : Object.keys(FILMS)
 const FPS = 24

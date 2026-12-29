@@ -1,26 +1,29 @@
-import { ELEVATE_VIDEOS } from './elevate-videos'
+import { FILMS } from './films'
 
 export const SITE_URL = 'https://www.entertrainer.in'
+
+/** Drawn by scripts/build-share-art.mjs from the same art as the cards. */
+const share = (name: string) => `${SITE_URL}/share/${name}.jpg`
 
 export type SocialPreview = {
   key: string
   label: string
   title: string
   description: string
-  image?: string
-  imageAlt?: string
+  image: string
+  imageAlt: string
   type?: 'article' | 'website'
 }
 
 const episodeEntries: Record<string, SocialPreview> = Object.fromEntries(
-  ELEVATE_VIDEOS.map((ep) => [
-    `/elevate/${ep.slug}`,
+  FILMS.map((ep) => [
+    `/${ep.slug}`,
     {
       key: ep.slug,
       label: `${ep.seriesLabel} · Entertrainer`,
       title: `${ep.title} · Entertrainer`,
       description: ep.dek,
-      image: `${SITE_URL}${ep.poster}`,
+      image: share(ep.slug),
       imageAlt: ep.title,
       type: 'article' as const
     }
@@ -32,9 +35,9 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     key: 'home',
     label: 'Entertrainer',
     title: 'Entertrainer',
-    description: 'Naveen Jose designs learning and makes films about how your mind works.',
-    image: `${SITE_URL}/og-card-cream.png`,
-    imageAlt: 'Entertrainer: I make ideas stick. An illustration of Naveen Jose.'
+    description: 'Naveen designs learning and makes films about how your mind works.',
+    image: share('home'),
+    imageAlt: 'Entertrainer: a stack of bright cards, one for each film.'
   },
   ...episodeEntries
 }
@@ -44,13 +47,4 @@ export function getSocialPreview(path: string): SocialPreview {
   const hit = SOCIAL_PREVIEWS[normalized]
   if (hit) return hit
   return SOCIAL_PREVIEWS['/']!
-}
-
-export function getSocialPreviewByKey(key: string): SocialPreview {
-  const hit = Object.values(SOCIAL_PREVIEWS).find((entry) => entry.key === key)
-  return hit ?? SOCIAL_PREVIEWS['/']!
-}
-
-export function getSocialImage(preview: SocialPreview): string {
-  return preview.image || `${SITE_URL}/api/social-card/${encodeURIComponent(preview.key)}.png`
 }

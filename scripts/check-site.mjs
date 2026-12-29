@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
 /**
- * Paper Signal guardrail.
+ * Site guardrail.
  *
  * Rejects Unicode emoji in rendered source and uncontrolled `<img>` elements
  * outside the explicitly approved pages/components.
@@ -33,13 +33,13 @@ for (const directory of sourceRoots) {
     const text = await readFile(file, 'utf8')
     const path = relative(root, file)
     if (emoji.test(text)) issues.push(`${path}: Unicode emoji is prohibited in interface source.`)
-    if (/<img\b/.test(text) && !allowedImageFiles.has(path)) issues.push(`${path}: rendered <img> elements must be replaced by Paper Signal components.`)
+    if (/<img\b/.test(text) && !allowedImageFiles.has(path)) issues.push(`${path}: rendered <img> elements must be replaced by drawn art.`)
   }
 }
 
 if (issues.length) {
-  console.error('Paper Signal compliance check failed:\n' + issues.map(issue => `- ${issue}`).join('\n'))
+  console.error('Site check failed:\n' + issues.map(issue => `- ${issue}`).join('\n'))
   process.exitCode = 1
 } else {
-  console.log('Paper Signal compliance check passed: no Unicode emoji and no uncontrolled rendered image elements.')
+  console.log('Site check passed: no Unicode emoji and no uncontrolled rendered image elements.')
 }

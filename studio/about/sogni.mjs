@@ -55,10 +55,11 @@ const STYLES = {
 }
 // RECORDING is 15 to 28 clean seconds of him, and stays out of the repository.
 const LINES = {
-  open: "Hey y'all, I'm Naveen. I love design. This is why I can never pick just one version of anything. Hmm... let's go with this one. There. Hello again.",
-  hotel: "I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. You don't see that the cleaning has been done. I still think that's the best description of design. And I love stories. A good one gets in before you decide to listen.",
-  mind: "And I love cognitive science. What your mind holds on to, and what it lets go. And I love methods. Basically, the science of learning. No, wait. The science of knowing. You can learn a thing, and still not know it. As I always believe, if you don't know what the verse means, what will you do with the verse?",
-  methods: "And I love methods. Basically, the science of learning.\n\nNo... no, wait.\n\nThe science of knowing.\n\nYou can learn a thing... and still not know it."
+  open: "Hey y'all, I'm Naveen. I love design. Which is why I can never pick just one version of anything. Hmm... let's go with this one. There. Hello again.",
+  hotel: "I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. I still think that's the best description of design.",
+  stories: "I love stories. A good one gets in before you've even decided to listen. I love cognitive science. What your mind holds on to, and what it lets go.",
+  mind: "And I love methods. Basically, the science of learning. No, wait. The science of knowing. You can learn a thing, and still not know it. As I always believe, if you don't know what the verse means, what will you do with the verse?",
+  methods: "And I love methods. Basically, the science of learning... No, wait. The science of knowing.\n\nYou can learn a thing... and still not know it."
 }
 if (what === 'voice') {
   const him = await upload(audio, 'audio')

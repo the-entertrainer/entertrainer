@@ -95,7 +95,7 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     poster: '/videos/elevate/naveen-poster.jpg',
     shape: 4 / 3,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:04' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:02' }
     }
   }
 ]

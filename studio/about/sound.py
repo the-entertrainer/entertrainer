@@ -12,39 +12,38 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 HERE, OUT = Path(__file__).parent, Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-SR, FPS, END = 48000, 24, 64.0
+SR, FPS, END = 48000, 24, 62.2
 # The read, cut into breaths: name, take, from, to (seconds in the take), when it is said, caption.
 VOICE = [
     ('hey', 'open', 0, 1.5, .5, "Hey y'all, I'm Naveen."), ('design', 'open', 2.1, 3.12, 2.55, 'I love design.'),
-    ('one', 'open', 3.6, 6.3, 4.15, 'This is why I can never pick\njust one version of anything.'),
+    ('one', 'which', 3.38, 6.0, 4.13, 'Which is why I can never pick\njust one version of anything.'),
     ('hmm', 'open', 6.48, 7.08, 9.4, 'Hmm.'), ('this', 'open', 7.32, 8.6, 10.65, "Let's go with this one."),
     ('there', 'open', 9.3, 9.8, 13.42, 'There.'), ('hello', 'open', 10.56, 11.1, 14.35, 'Hello again.'),
     ('hotel1', 'hotel', .3, 2.62, 15.55, 'I started out in a hotel, cleaning rooms.'),
     ('hotel2', 'hotel', 2.7, 4.01, 18.9, 'Nobody notices a clean room.'), ('hotel2b', 'hotel', 4.02, 5.16, 20.9, 'They just feel looked after.'),
-    ('hotel2c', 'hotel', 5.54, 7.28, 22.5, "You don't see that the cleaning has been done."),
-    ('hotel3', 'hotel', 7.36, 9.4, 24.75, "I still think that's the best description of design."),
-    ('story1', 'hotel', 9.88, 13.5, 27.3, 'And I love stories. A good one gets in\nbefore you decide to listen.'),
-    ('cog1', 'mind', .2, 1.8, 32.4, 'And I love cognitive science.'), ('cog2', 'mind', 2.08, 4.3, 34.5, 'What your mind holds on to,\nand what it lets go.'),
-    ('meth1', 'methods', .26, 3.55, 38.5, 'And I love methods.\nBasically, the science of learning.'),
-    ('meth2', 'methods', 3.7, 4.3, 42.5, 'No, no, wait.'), ('meth3', 'methods', 5.26, 6.22, 44.4, 'The science of knowing.'),
-    ('diff', 'methods', 6.84, 8.96, 46.9, 'You can learn a thing,\nand still not know it.'),
-    ('q0', 'mind', 11.92, 12.84, 50.6, 'As I always believe,'), ('q1', 'mind', 12.86, 14.46, 52.6, "if you don't know what the verse means,"),
-    ('q2', 'mind', 14.7, 16.06, 55.6, 'what will you do with the verse?')]
+    ('hotel3', 'hotel', 7.36, 9.4, 22.85, "I still think that's the best description of design."),
+    ('story1', 'stories', .2, 4.3, 25.5, "I love stories. A good one gets in\nbefore you've even decided to listen."),
+    ('cog1', 'stories', 4.66, 5.95, 30.5, 'I love cognitive science.'), ('cog2', 'stories', 6.1, 8.5, 32.7, 'What your mind holds on to,\nand what it lets go.'),
+    ('meth1', 'methods', .26, 3.55, 36.7, 'And I love methods.\nBasically, the science of learning.'),
+    ('meth2', 'wait', 3.28, 3.9, 40.7, 'No, wait.'), ('meth3', 'methods', 5.26, 6.22, 42.6, 'The science of knowing.'),
+    ('diff', 'methods', 6.84, 8.96, 45.1, 'You can learn a thing,\nand still not know it.'),
+    ('q0', 'mind', 11.92, 12.84, 48.8, 'As I always believe,'), ('q1', 'mind', 12.86, 14.46, 50.8, "if you don't know what the verse means,"),
+    ('q2', 'mind', 14.7, 16.06, 53.8, 'what will you do with the verse?')]
 # He splits in two, then four, then sixteen.
 CUTS = [4.45, 5.15, 6.0]
 # The drawn scenes keep their own clock. Each pair ties a moment on it to when the voice gets there,
 # so a new read only moves the right hand side.
-BEATS = [(12.5, 12.5), (13.0, 13.5), (13.75, 14.3), (15.0, 15.3), (16.0, 17.0), (17.55, 18.2), (18.5, 18.8), (20.2, 20.4), (21.4, 21.7), (23.2, 24.4),
-         (24.9, 26.0), (26.9, 27.1), (28.6, 28.8), (31.6, 31.7), (32.05, 32.3), (34.2, 34.9), (35.4, 36.1), (38.5, 38.3), (40.3, 40.7), (42.9, 42.4), (43.2, 43.1),
-         (43.65, 43.6), (44.7, 44.7), (45.85, 45.7), (47.3, 46.7), (50.6, 50.0), (54.3, 52.1), (54.6, 52.5), (55.5, 53.1), (57.3, 55.5), (58.1, 56.15),
-         (59.6, 57.6), (63.2, 61.0), (66.0, 64.0)]
+BEATS = [(12.5, 12.5), (13, 13.5), (13.75, 14.3), (15, 15.3), (16, 17), (17.55, 18.2), (18.5, 18.8), (20.2, 20.4), (21.4, 21.7), (23.2, 22.7),
+         (24.9, 24.4), (26.9, 25.3), (28.6, 27), (31.6, 29.8), (32.05, 30.4), (34.2, 33.1), (35.4, 34.3), (38.5, 36.5), (40.3, 38.9), (42.9, 40.6),
+         (43.2, 41.3), (43.65, 41.8), (44.7, 42.9), (45.85, 43.9), (47.3, 44.9), (50.6, 48.2), (54.3, 50.3), (54.6, 50.7), (55.5, 51.3), (57.3, 53.7),
+         (58.1, 54.35), (59.6, 55.8), (63.2, 59.2), (66.0, 62.2)]
 said = lambda t: float(np.interp(t, *zip(*BEATS))) if t >= 12.5 else t
 N = int(END * SR); rng = np.random.default_rng(3)
 
 def load(n):
     raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(HERE / f'voice/{n}.m4a'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).copy(); return a / np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)) * .16
-takes = {n: load(n) for n in ('open', 'hotel', 'mind', 'methods')}
+takes = {n: load(n) for n in ('open', 'which', 'hotel', 'stories', 'methods', 'wait', 'mind')}
 voice = np.zeros(N); at, spans = {}, []
 for n, src, a0, a1, t, words in VOICE:
     a = takes[src][int(a0 * SR):int(a1 * SR)].copy(); k = SR // 80; a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k)
@@ -96,7 +95,7 @@ put(whoosh(1.3, 200, 3000), 11.75, .65, live=True); put(thud(), 13.0, .5, live=T
 # A light tune for the middle: D, Bm, G, A.
 beat, t, n = 60 / 100, 13.2, 0
 CH = [(50, 66, 69, 74), (47, 62, 66, 74), (43, 62, 67, 71), (45, 61, 64, 73)]
-while t < 46.3:
+while t < 44.5:
     c = CH[(n // 8) % 4]; k = n % 8
     if k in (0, 5): put(key(c[0], 1.8, .6), t, .13, live=True)
     m = [None, 1, 2, None, 3, 2, 1, None][k]
@@ -107,7 +106,7 @@ while t < 46.3:
 put(whoosh(.5), 15.0, .3); put(whoosh(.9, 250, 1700), 16.1, .75, -.2); put(thud(), 17.15, .28); put(thud(), 17.75, .22)
 put(click(.7), 20.9, .4, .5); put(whoosh(.6), 23.2, .35); put(whoosh(.5), 26.9, .35)
 for i in range(5): put(key(81 + (0, 2, 5, 7, 9)[i], .7), 28.8 + i * .42, .05, -.6 + i * .3)
-put(whoosh(1.1, 150, 1200), 31.8, .35)
+put(whoosh(1.1, 150, 1200), 29.9, .35)
 for i, t in enumerate((35.7, 36.2, 36.7)): put(key(74 - i * 3, 1.2), t, .07, -.5 + i * .5)
 put(noise(.5, 1500, 6500, lambda t: np.sin(np.pi * t) * (.6 + .4 * np.sin(t * 60))), 43.22, .4, .2)
 for i in range(6): put(noise(.13, 1800, 6000, lambda t: np.sin(np.pi * t)), 44.75 + i * .19, .2, .2)

@@ -4,7 +4,7 @@
  *   npm i --no-save @sogni-ai/sogni-client
  *   SOGNI_API_KEY=... node studio/about/sogni.mjs voice OUT RECORDING.wav "exact words in it"   the script in his voice
  *   SOGNI_API_KEY=... node studio/about/sogni.mjs paint OUT      his photograph as artwork, one still a style
- *   SOGNI_API_KEY=... node studio/about/sogni.mjs move OUT WORK/opening.wav   the stills, talking
+ *   SOGNI_API_KEY=... node studio/about/sogni.mjs move OUT OPENING.wav   the stills, talking (the start of voice.wav from sound.py)
  *
  * billingMode is always 'subscription': a job the plan does not cover is refused, never charged.
  * Everything goes through workflows over plain HTTPS, so it runs where web sockets are blocked.

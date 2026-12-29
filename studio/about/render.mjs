@@ -4,11 +4,12 @@
  *   node studio/about/render.mjs WORK_FOLDER            the film
  *   node studio/about/render.mjs WORK_FOLDER 3 20.5     only these moments, as pictures
  *
- * WORK_FOLDER holds what styles.py (in art/) and sound.py wrote. Needs ffmpeg and playwright.
+ * WORK_FOLDER holds what wall.py (in art/) and sound.py wrote. Needs ffmpeg and playwright.
  */
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -40,8 +41,10 @@ if (stills.length) {
 } else {
   // Many short parts, so no hand is left with all the slow frames.
   const part = 48, parts = Math.ceil(frames / part), name = (i) => join(work, `part-${String(i).padStart(3, '0')}.mp4`)
-  let next = 0
-  await Promise.all(Array.from({ length: hands }, async () => {
+  const drawn = createHash('sha256').update(timing).update(readFileSync(join(here, 'film.html'))).update(readFileSync(join(work, 'mouths.json'))).update(readFileSync(join(here, 'wall.py'))).digest('hex'), finished = join(work, 'parts.done')
+  // Only the sound changed: the pictures from last time are still right.
+  let next = existsSync(finished) && readFileSync(finished, 'utf8') === drawn ? parts : 0
+  await Promise.all(Array.from({ length: next ? 0 : hands }, async () => {
     const { browser, page } = await open()
     for (let i = next++; i < parts; i = next++) {
       const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', FPS, '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', name(i)], { stdio: ['pipe', 'inherit', 'inherit'] })
@@ -51,8 +54,9 @@ if (stills.length) {
     }
     await browser.close()
   }))
+  writeFileSync(finished, drawn)
   writeFileSync(join(work, 'parts.txt'), Array.from({ length: parts }, (_, i) => `file '${name(i)}'`).join('\n'))
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'parts.txt'), '-i', join(work, 'mix.wav'), '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=2,loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000',
-    '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', join(web, 'naveen.mp4')], { stdio: 'inherit' })
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'parts.txt'), '-i', join(work, 'mix.wav'), '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=2,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,lowpass=f=16000,alimiter=limit=0.65:level=false:attack=2:release=60', '-ar', '48000',
+    '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', join(web, 'naveen.mp4')], { stdio: 'inherit' })
   copyFileSync(join(work, 'captions.vtt'), join(web, 'naveen-en.vtt'))
 }

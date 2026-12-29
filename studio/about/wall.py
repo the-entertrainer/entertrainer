@@ -1,29 +1,26 @@
 """Lays out the moving pictures for the opening, one file per frame.
 
-    python studio/about/wall.py CLIPS OUT/art
+    python studio/about/wall.py WORK
 
-CLIPS holds what sogni.mjs made: real.mp4 (the opening shot),
-hero.mp4 (the painted one, from 0 s) and a clip of each style (from 4 s).
-Writes hero/, rubber/, chalk/ and clay/ large, and sheet/: every screen of a frame side by side.
+clips/ holds real.mp4 (the opening shot) and what sogni.mjs made: hero.mp4 (the painted one)
+and a clip of each style. WORK/timing.json, from sound.py, says when each word is said in the film
+and in the clip, so every mouth is on its word.
+Writes WORK/art: hero/, rubber/, chalk/ and clay/ large, and sheet/: every screen of a frame side by side.
 The twelve before the last two are filters worked out here from the painted ones, so they move too.
 """
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2
+cv2.setNumThreads(1)  # one hand per process
 import numpy as np
 
-IN, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-FPS, FROM, TO = 24, 4, 13.3
+IN, OUT = Path(__file__).parent / 'clips', Path(sys.argv[1]) / 'art'
+TIME = json.loads((Path(sys.argv[1]) / 'timing.json').read_text())
+FPS, FROM, TO = 24, TIME['start'], TIME['land'] + .2
 W, H = 320, 240
-# The clips were made to an earlier read of the same words: (when in the film, when in the clip).
-LIPS = [(0, 0), (3.4, 3.4), (4.44, 4.23), (5, 4.66), (5.64, 5.05), (6.12, 5.53), (6.76, 6.29), (7.1, 6.65), (9.3, 9.3), (20, 20)]
-# The mouths were made to an earlier read. (this read, that read): when each word is said in the two.
-READ = [(0, 0), (.45, .1), (.9, .58), (1.32, 1), (1.42, 1.26), (2.1, 1.9), (2.54, 2.62), (3.32, 3.38), (3.88, 4.44), (4.3, 4.92), (4.64, 5.4), (5.04, 5.86), (5.3, 6.12), (5.48, 6.3), (5.74, 6.64), (5.86, 6.76), (6.2, 7.1), (9.16, 9.34), (10.7, 10.66), (13.3, 13.3), (20, 20)]
-# The same for real.mp4, the shot that opens the film. It runs out at TURN, and then plays backwards.
-REAL, TURN = [(0, .2), (.58, .78), (1, 1.22), (1.26, 1.52), (1.9, 2.14), (2.62, 2.82), (3.38, 3.58), (4.44, 4.34), (4.92, 4.84), (5.4, 5.23), (5.86, 5.7), (6.12, 6), (6.3, 6.28), (6.76, 6.8), (7.1, 7.16), (20, 20.06)], 9.8
 CLIPS = ['clay', 'woodcut', 'comic', 'kerala', 'anime', 'rubber', 'chalk']
-NEW = 'real', 'rubber', 'chalk'  # made to that earlier read as it was finally timed
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
 INK, CREAM, ORANGE, BLUE, YELLOW, LILAC = map(rgb, ('#17181B', '#F4EEDF', '#FF4A1C', '#2257F5', '#FFCF33', '#C8B8FF'))
 yy, xx = np.mgrid[:H, :W].astype(np.float32)
@@ -60,10 +57,16 @@ def filters(h, a, k, wood, clay, comic):
     return out
 
 ORDER = ['gouache', *CLIPS[:5], 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'rubber', 'chalk']
+def moments(name, t):
+    """Where the clip should be at film time t. After his last word it sways through a quiet stretch."""
+    m, (a, b), first = np.array(TIME['mouths'][name]['map']), TIME['mouths'][name]['rest'], TIME['mouths'][name]['start']
+    src = np.interp(t, m[:, 0], m[:, 1]); talk = m[:-1]; end = talk[-1][0]
+    if name == 'real':  # nothing after this but the wall, so it just goes on swaying
+        s = np.maximum(0, t - end); return np.where(t > end, a + (b - a) * (1 - np.abs(1 - (s / (b - a)) % 2)) * np.minimum(1, s) + (m[-2][1] - a) * (1 - np.minimum(1, s)), src) - first
+    return np.maximum(0, src - first)
 def read(name, start, count):
     """count frames from film frame start, with the clip eased so the lips keep up with the read."""
-    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); head = 0 if name in ('hero', 'real') else FROM
-    src = np.interp(np.interp((np.arange(count) + start) / FPS + head, *zip(*READ)), *zip(*(REAL if name == 'real' else [(0, 0), (20, 20)] if name in NEW else LIPS))); src = np.where((name == 'real') & (src > TURN), 2 * TURN - src, src) * FPS - head * FPS
+    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); src = moments(name, (np.arange(count) + start) / FPS + (0 if name in ('hero', 'real') else FROM)) * FPS
     first = max(0, int(src.min())); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
     while len(f) < int(src.max()) - first + 2:
         ok, a = v.read()
@@ -86,7 +89,7 @@ def big(name):
     (OUT / name).mkdir(parents=True, exist_ok=True); n = round((TO - (0 if name == 'hero' else FROM)) * FPS)
     for i, a in enumerate(read('real' if name == 'hero' else name, 0, n)): write(OUT / name / f'{i + 1:04d}.jpg', cv2.resize(crop43(a), (1280, 960) if name == 'hero' else (960, 720), interpolation=cv2.INTER_LANCZOS4), 95)
 def sheet(job):
-    i0, n = job; hero = read('hero', FROM * FPS + i0, n); clips = {c: read(c, i0, n) for c in CLIPS}
+    i0, n = job; hero = read('hero', round(FROM * FPS) + i0, n); clips = {c: read(c, i0, n) for c in CLIPS}
     small = lambda a: cv2.resize(crop43(a), (W, H), interpolation=cv2.INTER_AREA)
     for i in range(n):
         s = {'gouache': small(hero[i]), **{c: small(clips[c][i]) for c in CLIPS}}; s.update(filters(s['gouache'], s['anime'], i0 + i, s['woodcut'], s['clay'], s['comic']))

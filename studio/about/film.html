@@ -105,16 +105,16 @@ const portrait = (t, o = {}, a = C.yellow, b = C.orange) => `<rect width="1280" 
    and the camera keeps pulling back until the wall is one side of a room.
    wall.py lays every moving screen of a frame out on one sheet, five across. */
 const SHEET = ['gouache', 'clay', 'woodcut', 'comic', 'kerala', 'anime', 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'rubber', 'chalk']
-const PICK = 7, FROM = 4, LEAVE = 11.6, LAND = 13.1, screens = []
+const PICK = 7, LEAVE = 11.6, LAND = 13.1, screens = []
 // Back wall, left to right and down. null is the drawn one he picks.
 const WALL = ['comic', 'kerala', 'pixel', 'blueprint', 'anime', 'gouache', 'rubber', null, 'thermal', 'chalk', 'clay', 'dots', 'riso', 'woodcut', 'neon', 'points']
 const BIG = { gouache: 0, rubber: 1, chalk: 2, clay: 3 }  // the cartoons come first
 const pic = {}
 /** Every picture this frame needs, decoded before anything is drawn. */
-async function pictures(t) {
+async function pictures(t) { // t is film time: wall.py has already matched the mouths to it
   const n = (from) => String(Math.max(0, Math.round((t - from) * 24)) + 1).padStart(4, '0')
   const want = { gouache: `hero/${n(0)}` }
-  if (t >= T.cuts[0] - .05) Object.assign(want, { rubber: `rubber/${n(FROM)}`, chalk: `chalk/${n(FROM)}`, clay: `clay/${n(FROM)}`, sheet: `sheet/${n(FROM)}` })
+  if (t >= T.start + .1) Object.assign(want, { rubber: `rubber/${n(T.start)}`, chalk: `chalk/${n(T.start)}`, clay: `clay/${n(T.start)}`, sheet: `sheet/${n(T.start)}` })
   await Promise.all(Object.entries(want).map(async ([k, f]) => { const i = new Image(); i.src = `${ART_AT}/${f}.jpg`; await i.decode(); pic[k] = i }))
 }
 function buildRoom() {
@@ -329,14 +329,14 @@ function drawn(t) {
 }
 let ART_AT, MARK
 window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a'))); return document.fonts.size }
-/** The drawn scenes keep their own clock. T.beats says when the voice reaches each moment of it. */
-const clock = (t) => { const b = T.beats; let i = 1; while (i < b.length - 1 && t > b[i][1]) i++; const [[a, A], [z, Z]] = [b[i - 1], b[i]]; return a + (z - a) * (t - A) / (Z - A) }
+/** The room and the drawn scenes each keep the clock they were drawn to. T.room and T.beats, from film.json, say when the voice reaches each moment of it. */
+const clock = (t, b) => { let i = 1; while (i < b.length - 1 && t > b[i][1]) i++; const [[a, A], [z, Z]] = [b[i - 1], b[i]]; return a + (z - a) * (t - A) / (Z - A) }
 window.at = async (t) => {
   NOW = t
-  const inRoom = t < LAND
+  const inRoom = t < T.land
   if (inRoom) await pictures(t)
   $('room').style.display = inRoom ? 'block' : 'none'; $('flat').style.display = inRoom ? 'none' : 'block'
-  if (inRoom) room(t); else { $('ink').innerHTML = ''; drawn(clock(t)) }
+  if (inRoom) room(clock(t, T.room)); else { $('ink').innerHTML = ''; drawn(clock(t, T.beats)) }
   return 0
 }
 </script>

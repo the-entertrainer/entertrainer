@@ -54,15 +54,8 @@ const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 7
       <path class="a-tongue" d="M646 262 h58 M704 262 q22 0 34 -18 M704 262 q22 0 34 18" fill="none" stroke="#FF4A1C" stroke-width="9" stroke-linecap="round" />
     </svg>
 
-    <!-- What you paid is already under water. -->
-    <svg v-else-if="id === 'mind-glitch-sunk-cost-fallacy'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#2257F5" />
-      <g class="a-sink">
-        <circle cx="400" cy="262" r="136" fill="#FBF1DC" /><circle cx="400" cy="262" r="108" fill="none" stroke="#2257F5" stroke-width="7" />
-        <g fill="none" stroke="#2257F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="400" cy="206" r="14" /><path d="M400 220 V326 M362 246 H438 M334 278 q8 48 66 48 q58 0 66 -48" /></g>
-      </g>
-      <path class="a-wave" d="M-200 270 q50 -34 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V520 H-200Z" fill="#0A2A9E" opacity="0.86" />
-    </svg>
+    <!-- A film from a series: a frame of it. -->
+    <img v-else-if="id === 'mind-glitch-sunk-cost-fallacy'" class="a-drift art__photo" src="/cards/sunk-cost.webp" alt="" width="1280" height="800" draggable="false" />
 
     <svg v-else viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
@@ -97,10 +90,8 @@ const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 7
 @keyframes slip { 0%, 38%, 100% { transform: translateX(var(--x)); } 48%, 82% { transform: none; } 86% { transform: translateX(calc(var(--x) * -0.5)); } }
 .a-tongue { transform-origin: 0 50% !important; animation: tongue 3.2s ease-in-out infinite; }
 @keyframes tongue { 0%, 50%, 100% { transform: scaleX(0); } 58%, 66%, 74% { transform: scaleX(1) rotate(-7deg); } 62%, 70% { transform: scaleX(0.92) rotate(9deg); } 84% { transform: scaleX(0); } }
-.a-sink { animation: sink 6s ease-in-out infinite; }
-@keyframes sink { 50% { transform: translateY(26px) rotate(5deg); } }
-.a-wave { animation: wave 7s linear infinite; }
-@keyframes wave { to { transform: translateX(200px); } }
+.a-drift { animation: drift 14s ease-in-out infinite; }
+@keyframes drift { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .art [class^="a-"] { animation: none !important; } }
 html[data-reduce-motion="on"] .art [class^="a-"] { animation: none !important; }
 </style>

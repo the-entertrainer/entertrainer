@@ -6,18 +6,27 @@
 import { ELEVATE_VIDEOS, type ElevateVideo } from '~/content/elevate-videos'
 
 export type Group = 'originals' | 'mind-glitch' | 'about'
-export interface Card { id: string; group: Group; title: string; note: string; film?: ElevateVideo }
+export interface Card { id: string; group: Group; title: string; note: string; film?: ElevateVideo; opens?: Group }
 
 const films: Card[] = ELEVATE_VIDEOS.map((v) => ({ id: v.slug, group: v.series, title: v.title, note: v.tracks.en.duration, film: v }))
 
+/** The card of a series. With films it opens onto them, one card each. Without, it turns over. */
+function series(id: string, group: Group, title: string, empty: string): Card {
+  const n = films.filter((c) => c.group === group).length
+  return n ? { id, group, title, note: `${n} ${n === 1 ? 'film' : 'films'}`, opens: group } : { id, group, title, note: empty }
+}
+
+/** The deck you land on. */
 export const CARDS: Card[] = [
   { id: 'ideas', group: 'about', title: 'I make ideas stick', note: 'Turn it over' },
-  ...films,
-  { id: 'originals', group: 'originals', title: 'Entertrainer Originals', note: 'Coming soon' },
+  series('glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
+  series('originals', 'originals', 'Entertrainer Originals', 'Coming soon'),
   { id: 'naveen', group: 'about', title: 'Naveen Jose', note: 'Turn it over' },
-  { id: 'glitch', group: 'mind-glitch', title: 'Mind Glitch', note: 'Being remade' },
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]
+
+/** The cards dealt for a choice in the menu, or for an opened series. */
+export const cardsFor = (id: 'all' | Group) => (id === 'all' ? CARDS : id === 'about' ? CARDS.filter((c) => c.group === id) : films.filter((c) => c.group === id))
 
 const MENU: Array<{ id: 'all' | Group; label: string }> = [
   { id: 'all', label: 'All' },

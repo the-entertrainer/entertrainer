@@ -1,0 +1,403 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The film about Naveen. render.mjs sets window.T, then calls at(seconds) for every frame. -->
+<style>
+@font-face { font-family: Fraunces; font-weight: 100 900; src: url(../../public/fonts/webfonts/fraunces-var-latin.woff2) }
+@font-face { font-family: Archivo; font-weight: 100 900; src: url(../../public/fonts/webfonts/archivo-var-latin.woff2) }
+@font-face { font-family: Hand; src: url(../../public/fonts/webfonts/kalam-400-latin.woff2) }
+@font-face { font-family: Deva; font-weight: 100 900; src: url(../stitch/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2) }
+* { margin: 0; box-sizing: border-box }
+body { width: 1280px; height: 960px; overflow: hidden; background: #17181B; position: relative }
+#flat, #room, #ink { position: absolute; inset: 0 }
+#flat, #ink { width: 1280px; height: 960px; display: block }
+#room { perspective: 1150px; background: #0C0D0F; overflow: hidden }
+#world { position: absolute; inset: 0; transform-style: preserve-3d }
+.scr { position: absolute; overflow: hidden; background: #000; backface-visibility: hidden }
+.scr canvas, .scr svg { position: absolute; width: 100%; height: 100%; object-fit: cover; display: block }
+.serif { font-family: Fraunces; font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.035em }
+.hand { font-family: Hand }
+</style>
+<div id="room"><div id="world"></div></div>
+<svg id="flat" viewBox="0 0 1280 960"></svg>
+<svg id="ink" viewBox="0 0 1280 960"></svg>
+<script>
+const C = { ink: '#17181B', cream: '#FBF1DC', orange: '#FF4A1C', blue: '#2257F5', deep: '#173FBF', yellow: '#FFCF33', lilac: '#C8B8FF', skin: '#8A4B2C', shade: '#6B3620', beard: '#55301C', lit: '#A65E38', ground: '#EBE7DC' }
+let NOW = 0
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t
+const prog = (t, a, d) => cl((t - a) / d), out = (x) => 1 - (1 - x) ** 4, io = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2
+/** Lands with a trace of weight, like the cards. */
+const land = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(9 * x) * (1 - x)
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+const $ = (id) => document.getElementById(id)
+const g = (t, s) => `<g transform="${t}">${s}</g>`
+const text = (x, y, size, s, more = '') => `<text x="${x}" y="${y}" font-size="${size}" ${more}>${s}</text>`
+
+/* ── Naveen ──────────────────────────────────────────────────
+   Drawn over the photograph, so the head, the fade, the moustache and the suit
+   sit where they do in life. o: open, wide, look, lookY, brow, smile, blink,
+   tilt, bob, mic, shirt (hotel days), arm: [elbow, hand, pose]. */
+function hand(x, y, a, pose, c) {
+  const f = (d) => `<path d="${d}" fill="none" stroke="${c.skin}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>`
+  let s = ''
+  if (pose === 'point') s = f('M8 -40 L14 -122') + f('M-18 -34 Q-24 -62 -14 -58') + `<path d="M34 -32 q12 -24 -4 -34" fill="none" stroke="${c.skin}" stroke-width="23" stroke-linecap="round"/>`
+  else if (pose === 'hold') s = f('M-26 -30 Q-22 -58 -4 -52') + f('M4 -34 Q6 -62 20 -52') + f('M28 -26 Q34 -48 40 -40')
+  else s = f('M-24 -34 L-46 -100') + f('M-4 -42 L-10 -118') + f('M16 -40 L26 -112') + f('M32 -28 L58 -86') + f('M-34 -4 Q-70 -14 -80 -42')
+  return g(`translate(${x} ${y}) rotate(${a})`, `<rect x="-36" y="-52" width="76" height="86" rx="32" fill="${c.skin}"/>${s}${pose === 'open' ? `<path d="M-14 -20 Q8 -8 26 -24" fill="none" stroke="${c.shade}" stroke-width="5" stroke-linecap="round"/>` : ''}`)
+}
+function limb(sh, el, ha, a, pose, c, sleeve) {
+  const dx = ha[0] - el[0], dy = ha[1] - el[1], l = Math.hypot(dx, dy) || 1, ex = ha[0] - dx / l * 44, ey = ha[1] - dy / l * 44
+  return hand(ha[0], ha[1], a, pose, c) + `<path d="M${sh} Q${el} ${ex} ${ey}" fill="none" stroke="${sleeve}" stroke-width="104" stroke-linejoin="round"/><path d="M${ex} ${ey} l${dx / l * 14} ${dy / l * 14}" stroke="${C.ink}" stroke-width="90"/>`
+}
+function naveen(o = {}) {
+  const c = { ...C, ...(o.colours || {}) }
+  const { open = 0, wide = .4, look = 0, lookY = 0, brow = 0, smile = .35, blink = 0, tilt = 0, bob = 0, mic = true, shirt = false, arm, arm2 } = o
+  const coat = shirt ? c.cream : c.blue, dark = shirt ? '#E4D6BA' : c.deep
+  const mw = mix(40, 25, 1 - wide) + smile * 7, mh = open * 40
+  const lid = (x, y, w, h) => {
+    const k = 1 - blink
+    if (k < .15) return `<path d="M${x - w} ${y + 3} Q${x} ${y + 13} ${x + w} ${y + 3}" fill="none" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/>`
+    return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h * k}" fill="${c.cream}"/><circle cx="${x + look * w * .42}" cy="${y + lookY * 4 + 1}" r="${Math.min(8.6, h * k)}" fill="${c.ink}"/><circle cx="${x + look * w * .42 + 3}" cy="${y + lookY * 4 - 3}" r="${2.6 * k}" fill="${c.cream}"/><path d="M${x - w - 2} ${y - 2} Q${x} ${y - h * 1.75 * k - 2} ${x + w + 2} ${y - 1}" fill="none" stroke="${c.ink}" stroke-width="6" stroke-linecap="round"/>`
+  }
+  const head = `
+    <ellipse cx="366" cy="292" rx="25" ry="40" fill="${c.skin}" transform="rotate(-8 366 292)"/><path d="M356 274 Q378 270 374 296 Q370 312 360 312" fill="none" stroke="${c.shade}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M376 210 C380 140 440 122 490 124 C548 126 568 160 572 206 C584 236 586 290 578 332 C570 384 548 414 516 418 C470 424 428 404 406 372 C388 346 378 306 374 270Z" fill="${c.skin}"/>
+    <path d="M374 230 L392 236 C391 290 400 330 428 352 C450 368 470 352 486 330 L572 326 C578 322 580 318 581 312 C580 362 562 412 518 419 C466 424 424 402 404 370 C386 342 376 300 374 262Z" fill="${c.beard}"/>
+    <path d="M498 372 q22 9 46 -2" fill="none" stroke="${c.shade}" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <g transform="translate(528 347)">
+      <path d="M${-mw} ${-smile * 11} Q0 ${-2 - mh * .1} ${mw * .92} ${-smile * 11} Q${mw * .72} ${8 + mh * 1.12 + smile * 11} 0 ${10 + mh * 1.12 + smile * 7} Q${-mw * .8} ${8 + mh * 1.12 + smile * 11} ${-mw} ${-smile * 11}Z" fill="${open > .06 ? '#4B0F12' : '#9A5540'}"/>
+      ${open > .2 ? `<path d="M${-mw * .74} 1 H${mw * .7} Q${mw * .6} ${5 + mh * .22} 0 ${6 + mh * .24} Q${-mw * .6} ${5 + mh * .22} ${-mw * .74} 1Z" fill="${c.cream}"/>` : ''}
+      ${open > .45 ? `<ellipse cx="0" cy="${mh * .98}" rx="${mw * .45}" ry="${mh * .22}" fill="${c.orange}"/>` : ''}
+      <path d="M-46 4 C-42 -22 -18 -32 2 -26 C20 -32 40 -22 45 2 C26 -7 14 -9 2 -7 C-12 -9 -28 -5 -46 4Z" fill="${c.ink}"/>
+    </g>
+    <path d="M529 236 C536 262 560 282 554 300 C548 314 512 314 504 302 C498 292 508 284 516 280" fill="${c.lit}"/><path d="M506 303 Q526 315 551 303" fill="none" stroke="${c.shade}" stroke-width="7" stroke-linecap="round"/>
+    ${lid(476, 247, 23, 13)}${lid(555, 243, 16, 12)}
+    <path d="M438 ${223 - brow * 6} Q462 ${200 - brow * 14} 505 ${209 - brow * 16}" fill="none" stroke="${c.ink}" stroke-width="13" stroke-linecap="round"/><path d="M541 ${208 - brow * 16} Q562 ${199 - brow * 14} 577 ${216 - brow * 6}" fill="none" stroke="${c.ink}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M392 268 C388 244 386 222 391 196 C394 168 412 148 446 142 C486 130 536 132 558 160 C567 174 571 190 572 206 C580 178 578 144 560 122 C552 102 530 88 508 86 C486 72 454 74 438 82 C408 80 378 94 368 114 C346 130 336 160 340 186 C334 212 342 240 352 262 C364 248 380 252 392 268Z" fill="${c.ink}"/>
+    <path d="M398 116 q12 -14 30 -12 M446 106 q16 -10 32 -3 M496 110 q16 -5 28 7 M372 160 q3 -14 12 -22" fill="none" stroke="#3A3B40" stroke-width="6" stroke-linecap="round"/>`
+  return g(`translate(0 ${bob})`, `
+    <path d="M150 1300 L156 640 C158 540 186 494 250 470 C312 446 368 430 392 392 L560 398 C600 440 660 456 730 474 C790 490 814 536 828 600 L890 1300Z" fill="${coat}"/>
+    <path d="M392 392 L560 398 C576 470 566 640 556 1300 H452 C440 700 408 560 380 446Z" fill="${shirt ? '#F4E6C8' : c.ink}"/>
+    <path d="M398 330 L404 452 C430 510 466 532 484 536 C520 520 550 470 562 396 L552 352Z" fill="${c.skin}"/><path d="M400 372 C430 424 500 446 556 404 L558 420 C530 470 452 468 402 412Z" fill="${c.shade}"/>
+    <path d="M388 396 L404 380 C416 460 450 508 482 540 L452 580 C414 530 388 470 380 420Z" fill="${shirt ? c.cream : '#2C2E34'}"/><path d="M566 402 L556 384 C552 460 520 510 482 540 L528 576 C560 520 572 460 566 402Z" fill="${shirt ? c.cream : '#2C2E34'}"/>
+    ${[606, 676, 746, 816, 886].map((y) => `<circle cx="${486 + (y - 606) * .03}" cy="${y}" r="8" fill="${shirt ? c.ink : c.cream}"/>`).join('')}
+    ${shirt ? `<path d="M620 622 h86 v74 q-43 18 -86 0Z" fill="${dark}"/><rect x="628" y="590" width="74" height="22" rx="5" fill="${c.orange}"/>` : `
+    <path d="M382 410 C352 440 326 446 316 452 L338 560 L318 590 L444 900 L466 900 C452 720 420 560 382 446Z" fill="${dark}"/><path d="M568 408 C590 436 618 452 636 462 L604 556 L632 584 L556 900 L548 900 C566 700 580 540 568 408Z" fill="${dark}"/>
+    <path d="M622 720 l96 -30 l6 18 l-96 30Z" fill="${dark}"/>`}
+    <path d="M238 640 Q250 760 246 1000 M770 640 Q758 760 770 1000" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${g(`rotate(${tilt} 470 440)`, head)}
+    ${arm2 ? limb([222, 580], arm2[0], arm2[1], arm2[3] ?? 0, arm2[2], c, coat) : ''}
+    ${mic && !arm2 ? g('translate(0 14)', `<path d="M377 560 L386 800 H434 L432 560Z" fill="${c.ink}"/><path d="M402 566 V690" stroke="#55534D" stroke-width="6"/><rect x="374" y="536" width="62" height="26" rx="8" fill="#55534D"/><rect x="370" y="452" width="70" height="94" rx="35" fill="${c.ink}"/><path d="M380 478 h50 M376 496 h58 M378 514 h54 M392 460 v76 M406 455 v88 M420 460 v76" stroke="#55534D" stroke-width="3"/>
+      <path d="M352 660 C350 620 372 596 400 594 L440 600 C462 606 462 632 448 638 C464 642 462 666 446 668 C458 674 454 696 436 696 L420 716 L350 752Z" fill="${c.skin}"/><path d="M398 636 H444 M396 667 H440" stroke="${c.shade}" stroke-width="5" stroke-linecap="round"/><path d="M196 620 C196 780 210 850 260 852 C310 850 344 790 382 744 L340 690 C312 726 290 752 276 756 C268 720 274 660 280 616Z" fill="${coat}"/><path d="M280 640 Q270 710 276 756" fill="none" stroke="${dark}" stroke-width="7" stroke-linecap="round"/><path d="M336 688 L386 748" stroke="${c.orange}" stroke-width="13" stroke-linecap="round"/>`) : ''}
+    ${arm ? limb([778, 590], arm[0], arm[1], arm[3] ?? 0, arm[2], c, coat) : ''}`)
+}
+/** What his face is doing at a moment. */
+function alive(_, more = {}) {
+  const t = NOW, f = Math.min(T.open.length - 1, Math.floor(t * 24)), op = (T.open[f] + (T.open[f - 1] ?? 0)) / 2
+  const b = (t + .7) % 3.1, blink = b < .16 ? Math.sin(b / .16 * Math.PI) : 0
+  return { open: op, wide: T.wide[f] ?? .4, blink, tilt: Math.sin(t * 1.3) * 1.6 + op * 1.5, bob: Math.sin(t * 2.1) * 3 - op * 4, brow: .2 + op * .35, ...more }
+}
+const him = (x, y, s, o) => g(`translate(${x} ${y}) scale(${s})`, naveen(o))
+/** His own card, live: this is the screen he picks. */
+const portrait = (t, o = {}, sun = 0) => `<rect width="1280" height="960" fill="${C.yellow}"/><circle cx="640" cy="430" r="${350 + sun * 750}" fill="${C.orange}"/>${him(52, 90 + sun * 980, 1.18, alive(t, o))}`
+
+/* ── The painted Naveens ─────────────────────────────────────
+   One shot, no cuts. He starts full frame, halves, quarters, becomes a wall of sixteen,
+   and the camera keeps pulling back until the wall is one side of a room.
+   wall.py lays every moving screen of a frame out on one sheet, five across. */
+const SHEET = ['gouache', 'clay', 'woodcut', 'comic', 'kerala', 'anime', 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'rubber', 'chalk']
+const PICK = 7, LEAVE = 11.6, LAND = 13.1, screens = []
+// Back wall, left to right and down. null is the drawn one he picks.
+const WALL = ['comic', 'kerala', 'pixel', 'blueprint', 'anime', 'gouache', 'rubber', null, 'thermal', 'chalk', 'clay', 'dots', 'riso', 'woodcut', 'neon', 'points']
+const BIG = { gouache: 0, rubber: 1, chalk: 2, clay: 3 }  // the cartoons come first
+const pic = {}
+/** Every picture this frame needs, decoded before anything is drawn. */
+async function pictures(t) { // t is film time: wall.py has already matched the mouths to it
+  const n = (from) => String(Math.max(0, Math.round((t - from) * 24)) + 1).padStart(4, '0')
+  const want = { gouache: `hero/${n(0)}` }
+  if (t >= T.start + .1) Object.assign(want, { rubber: `rubber/${n(T.start)}`, chalk: `chalk/${n(T.start)}`, clay: `clay/${n(T.start)}`, sheet: `sheet/${n(T.start)}` })
+  await Promise.all(Object.entries(want).map(async ([k, f]) => { const i = new Image(); i.src = `${ART_AT}/${f}.jpg`; await i.decode(); pic[k] = i }))
+}
+function buildRoom() {
+  const w = $('world'), W = 1280, H = 960, cw = W / 4, ch = H / 4
+  const add = (art, tf, back, dim = 1) => {
+    const d = document.createElement('div'); d.className = 'scr'; d.style.width = cw + 'px'; d.style.height = ch + 'px'; d.style.transformOrigin = '0 0'
+    if (art) { const c = document.createElement('canvas'); c.width = art in BIG && back !== undefined ? 960 : 320; c.height = c.width * .75; d.append(c) }
+    w.append(d); screens.push({ d, tf, back, art, dim, cx: art && d.firstChild.getContext('2d') })
+  }
+  for (let i = 0; i < 16; i++) add(WALL[i], '', i)
+  let k = 3; const nx = () => SHEET[(k += 7) % SHEET.length]
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) {
+    add(nx(), `translate3d(0,${r * ch}px,${(c + 1) * cw}px) rotateY(90deg)`)
+    add(nx(), `translate3d(${W}px,${r * ch}px,${c * cw}px) rotateY(-90deg)`)
+  }
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) add(nx(), `translate3d(${r * cw}px,0,${c * cw * .75}px) rotateX(-90deg)`)
+  // The floor is polished, so it holds the back wall upside down.
+  const f = document.createElement('div'); f.id = 'floor'; f.style.cssText = `position:absolute;left:0;top:960px;width:1280px;height:1440px;transform-origin:0 0;transform:rotateX(90deg);background:linear-gradient(#3a3c44,#1b1c20 45%,#101114)`; w.append(f)
+  for (let i = 0; i < 16; i++) { if (!WALL[i]) continue; const d = document.createElement('div'); d.className = 'scr mirror'; d.style.cssText = `width:308px;height:228px;opacity:${.2 - (3 - (i >> 2)) * .045};transform:translate3d(${i % 4 * cw + 6}px,${960 + (4 - (i >> 2)) * ch - 6}px,2px) scaleY(-1);transform-origin:0 0;filter:blur(3px)`; const c = document.createElement('canvas'); c.width = 320; c.height = 240; d.append(c); w.append(d); screens.push({ d, mirror: true, art: WALL[i], cx: c.getContext('2d') }) }
+}
+/** Where a screen of the back wall is while the picture splits: x, y, width, height. */
+function place(i, t) {
+  const [a, b, c] = T.cuts, one = io(prog(t, a, .5)), two = io(prog(t, b, .55)), four = io(prog(t, c, .75))
+  const col = i % 4, row = i >> 2, big = { 5: [0, 0], 6: [1, 0], 9: [0, 1], 10: [1, 1] }[i], home = [col * 320, row * 240, 320, 240]
+  let r
+  if (big) {
+    const [x, y] = big, w = mix(1280, 640, one), h = mix(960, 480, two)
+    r = [x ? w : 0, y ? h : 0, x ? 640 : w, y ? 480 : h]
+  } else { // everyone else is waiting just outside the frame
+    const ux = (col - 1.5) * 640 + 640 - 320, uy = (row - 1.5) * 480 + 480 - 240
+    r = [ux, uy, 640, 480]
+  }
+  return r.map((v, k) => mix(v, home[k], four))
+}
+/** The look on the drawn one's face as he is picked. It carries straight into the next scene. */
+const picked = (t) => { const p = io(prog(t, 10.55, .4)), q = io(prog(t, 13, .6)); return { look: mix(0, .1, p), brow: mix(mix(.2, .95, p), .35, q), smile: mix(.3, .85, p) } }
+function room(t) {
+  const back = io(prog(t, T.cuts[2] + .25, 2.9)), go = io(prog(t, LEAVE, LAND - LEAVE))
+  const split = prog(t, T.cuts[0], .4), gap = 12 * split * (1 - go)
+  const px = PICK % 4 * 320 + 160, py = (PICK >> 2) * 240 + 120
+  const swing = io(prog(t, 7.6, 1.2)) * (1 - go), turn = Math.sin((t - 7.6) * 1.15) * 15 * swing
+  // Fly to the chosen screen: a 320 wide screen fills the window at a quarter of the distance.
+  const Z = mix(-1150 * back, 1150 * .75, go), sx = mix(0, 640 - px, go), sy = mix(-40 * back, 480 - py, go)
+  $('world').style.transform = `translateZ(${Z}px) translateY(${sy}px) translateX(${sx}px) translate3d(640px,480px,700px) rotateX(${Math.sin(t * .9) * 1.2 * back * (1 - go)}deg) rotateY(${turn}deg) translate3d(-640px,-480px,-700px)`
+  // The light steps from screen to screen, and settles.
+  const at = [[9.95, 9], [10.25, 1], [10.55, PICK]], lit = (i) => { let v = 1; at.forEach(([w, k]) => { v = mix(v, i === k ? 1 : .4, out(prog(t, w, .22))) }); return v }
+  const others = lit(-1), deep = prog(t, T.cuts[2] + .1, .5)
+  $('floor').style.visibility = deep > 0 ? 'visible' : 'hidden'
+  for (const s of screens) {
+    if (s.back !== undefined) {
+      const [x, y, w, h] = place(s.back, t), l = lit(s.back)
+      s.d.style.visibility = x + w <= 0 || x >= 1280 || y + h <= 0 || y >= 960 ? 'hidden' : 'visible'
+      Object.assign(s.d.style, { left: x + gap / 2 + 'px', top: y + gap / 2 + 'px', width: w - gap + 'px', height: h - gap + 'px', filter: l < 1 ? `brightness(${l})` : '' })
+      // The one he picks is drawn at full size and shrunk, so it stays sharp as it fills the frame.
+      if (!s.art) Object.assign(s.d.style, { width: '1280px', height: '960px', transform: `scale(${(w - gap) / 1280},${(h - gap) / 960})` })
+    } else {
+      s.d.style.visibility = deep > 0 ? 'visible' : 'hidden'
+      if (deep <= 0) continue
+      if (!s.mirror) { s.d.style.transform = `${s.tf} translate(6px,6px) scale(${1 - 12 / 320},${1 - 12 / 240})`; s.d.style.filter = `brightness(${others * deep})` }
+    }
+    if (!s.art) { s.d.innerHTML = `<svg viewBox="0 0 1280 960">${portrait(t, picked(t))}</svg>`; continue }
+    const c = s.cx, W = c.canvas.width, H = c.canvas.height
+    if (s.back !== undefined && s.art in BIG) { if (pic[s.art]) c.drawImage(pic[s.art], 0, 0, W, H) }
+    else if (pic.sheet) { const k = SHEET.indexOf(s.art); c.drawImage(pic.sheet, k % 5 * 320, Math.floor(k / 5) * 240, 320, 240, 0, 0, W, H) }
+  }
+  // Someone to measure the room by. He walks in from below, and is gone before the camera moves.
+  const a = out(prog(t, 7.3, 1.1)), b = io(prog(t, LEAVE - .15, .7)), sc = .62
+  let ink = a <= 0 || b >= 1 ? '' : `<g transform="translate(${640 - turn * 5} ${960 + (1 - a) * 300 + b * 520}) scale(${sc * (1 + b * .8)})">${behind(t)}</g>`
+  // His name, written as he says it, then rubbed out by the first split.
+  const n = prog(t, 1.1, .75), off = io(prog(t, T.cuts[0] - .15, .45))
+  if (n > 0 && off < 1) ink += `<clipPath id="nm"><rect x="${60 + off * 660}" y="560" width="${io(n) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="74" y="890" font-size="150" fill="${C.cream}" stroke="${C.ink}" stroke-opacity=".35" stroke-width="10" paint-order="stroke">Naveen</text>${t > 2.6 ? `<path d="M82 918 Q290 878 550 886" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.6, .5))}"/>` : ''}</g>`
+  $('ink').innerHTML = ink + title(NOW)
+}
+/** Quick intro: a card drops over the shot with his job on it, then lifts away. T.title says when. */
+function title(t) {
+  const [a, one, two, z] = T.title, p = out(prog(t, a, .5)), q = io(prog(t, z, .45)); if (p <= 0 || q >= 1) return ''
+  const w = (at, y, s) => { const k = out(prog(t, at, .4)); return `<text class="serif" x="96" y="${y + (1 - k) * 50}" font-size="190" fill="${C.cream}" opacity="${k}">${s}</text>` }
+  return g(`translate(${90 * (1 - p)} ${1080 * (1 - p) - 1120 * q}) rotate(${7 * (1 - p) - 5 * q})`, `<rect y="-20" width="1280" height="1000" rx="${60 * Math.max(1 - p, Math.min(1, q * 3))}" fill="${C.blue}"/><circle cx="1130" cy="150" r="${land(prog(t, a + .25, .7)) * 210}" fill="${C.yellow}"/><text class="hand" x="100" y="330" font-size="92" fill="${C.yellow}" transform="rotate(-3 100 330)">Quick intro</text>${w(one, 560, 'Instructional')}${w(two, 750, 'Designer')}`)
+}
+/** Naveen from behind, looking up. */
+const behind = (t, up = 0) => `<path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206 L-30 -240 H30 L28 -206 L70 -190 C120 -170 132 -90 128 60Z" fill="${C.ink}"/><path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><path d="M128 60 C132 -90 120 -170 70 -190 L28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><g transform="rotate(${Math.sin(t * .9) * 3} 0 -230) translate(0 ${up})"><ellipse cx="-56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><ellipse cx="56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><path d="M-54 -262 C-62 -370 -30 -386 0 -386 C30 -386 62 -370 54 -262 C46 -226 -46 -226 -54 -262Z" fill="${C.ink}"/><path d="M-46 -252 C-40 -224 40 -224 46 -252 C30 -240 -30 -240 -46 -252Z" fill="${C.shade}"/></g>`
+
+/* ── The drawn part ──────────────────────────────────────── */
+const bg = (c) => `<rect width="1280" height="960" fill="${c}"/>`
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+const blend = (a, b, p) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], p)))})` }
+function hotelRoom(t, night) {
+  const w = C.orange, sky = blend(C.yellow, C.ink, night), sun = io(cl(night * 1.7)), moon = io(cl(night * 1.7 - .7))
+  return `${bg(w)}<rect y="700" width="1280" height="260" fill="#D93A10"/>
+  <rect x="120" y="130" width="270" height="330" rx="10" fill="${sky}"/><clipPath id="win"><rect x="120" y="130" width="270" height="330" rx="10"/></clipPath><g clip-path="url(#win)"><circle cx="255" cy="${300 + Math.sin(t * .8) * 5 + sun * 260}" r="62" fill="${C.cream}"/><path transform="translate(0 ${(1 - moon) * -240})" d="M286 200 a56 56 0 1 0 40 92 a44 44 0 1 1 -40 -92Z" fill="${C.cream}"/></g><path d="M255 130 V460 M120 295 H390" stroke="${C.cream}" stroke-width="12"/><rect x="120" y="130" width="270" height="330" rx="10" fill="none" stroke="${C.cream}" stroke-width="16"/>
+  <rect x="1080" y="560" width="150" height="230" fill="${C.ink}"/><path d="M1155 560 V440" stroke="${C.ink}" stroke-width="12"/><path d="M1096 440 L1122 340 H1188 L1214 440Z" fill="${blend(C.yellow, '#55534D', night)}"/>`
+}
+function bed(t, up, sleeper = 0) {
+  // up: how high the sheet is thrown. 0 is tucked in.
+  const y = 640 - up * 210, b = Math.sin(t * 9) * 18 * up
+  return `<rect x="380" y="470" width="600" height="250" rx="34" fill="${C.ink}"/><rect x="350" y="660" width="660" height="170" rx="20" fill="${C.cream}"/><path d="M382 830 v52 M978 830 v52" stroke="${C.ink}" stroke-width="26" stroke-linecap="round"/>
+  <rect x="430" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/><rect x="706" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/>
+  ${sleeper > 0 ? `<g opacity="${cl(sleeper * 1.6)}" transform="translate(40 ${-46 + (1 - sleeper) * 40 + Math.sin(t * 1.7) * 3})"><path d="M700 662 C696 560 836 552 850 662Z" fill="${C.shade}"/><path d="M702 634 C690 540 850 528 850 640 C820 600 740 596 702 634Z" fill="${C.ink}"/><path d="M742 642 q12 9 24 0 M790 642 q12 9 24 0" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/></g>` : ''}
+  <path d="M342 ${mix(674, y, 1)} C480 ${y - 60 * up - sleeper * (6 + Math.sin(t * 1.7) * 3) + b} 560 ${y + 40 * up - b} ${680} ${y - 30 * up - sleeper * (14 + Math.sin(t * 1.7) * 5)} C800 ${y - 90 * up + b - sleeper * (20 + Math.sin(t * 1.7) * 6)} 900 ${y + 40 * up - b} 1018 ${y + 34 * (1 - up)} L1018 ${812 - up * 30} C900 ${812 + 40 * up} 460 ${812 - 40 * up} 342 ${812 - up * 10}Z" fill="${C.lilac}"/><path d="M342 ${y + 60} C560 ${y + 60 + 40 * up - b} 800 ${y + 60 - 50 * up + b} 1018 ${y + 60 + 10 * up}" fill="none" stroke="${C.cream}" stroke-width="20"/>`
+}
+const swan = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, `<path d="M-90 0 C-110 -70 -20 -90 20 -60 C70 -40 60 -110 40 -140 C20 -190 80 -210 92 -168 L122 -150 L88 -146 C110 -90 118 0 40 0Z" fill="#FFFDF6"/><path d="M-60 -22 C-30 -56 10 -44 30 -20" fill="none" stroke="#E4D6BA" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="-168" r="5" fill="${C.ink}"/>`)
+/** The same care, for somebody learning: a book left open at the right page, with the same swan to mark it. It slides over the room, and back. */
+const lesson = (t) => {
+  const on = io(prog(t, 25, .16)) * (1 - io(prog(t, 25.32, .5))); if (on <= 0) return ''
+  const line = (x, y, w) => `<path d="M${x} ${y} q${w / 2} -22 ${w} 0" fill="none" stroke="#D8CFBB" stroke-width="16" stroke-linecap="round"/>`
+  return g(`translate(${1300 * (1 - on)} 0)`, `<rect x="-24" width="1304" height="960" fill="${C.blue}"/><path d="M-24 720 H1280 V960 H-24Z" fill="${C.deep}"/><circle cx="640" cy="400" r="300" fill="${C.yellow}"/><path d="M640 806 Q400 730 130 790 V400 Q400 340 640 430 Q880 340 1150 400 V790 Q880 730 640 806Z" fill="${C.orange}"/><path d="M640 770 Q410 690 170 748 V372 Q410 312 640 400Z" fill="#FFFDF6"/><path d="M640 770 Q870 690 1110 748 V372 Q870 312 640 400Z" fill="${C.cream}"/><path d="M640 400 V770" stroke="#D8CFBB" stroke-width="8"/>` + [450, 520, 590, 660].map((y, i) => line(240, y, [320, 320, 260, 180][i])).join('') + line(720, 660, 320) + swan(880, 600, 1.15))
+}
+const bubbles = (t) => Array.from({ length: 26 }, (_, i) => { const y = 1000 - ((t * (120 + hash(i) * 160) + hash(i + 9) * 1100) % 1100); return `<circle cx="${100 + hash(i + 3) * 1080 + Math.sin(t * 3 + i) * 12}" cy="${y}" r="${5 + hash(i + 5) * 17}" fill="none" stroke="${C.cream}" stroke-width="5"/>` }).join('')
+const face = `<path d="M842 960 C850 900 838 872 800 868 C752 866 728 850 734 812 C736 794 726 786 720 776 C716 764 730 758 732 750 C716 746 710 734 720 722 C728 708 726 698 708 690 C686 682 668 672 676 654 C690 622 716 590 716 548 C700 470 712 400 742 340 C800 210 920 140 1060 140 C1190 140 1300 220 1340 330 V960Z" fill="${C.ink}"/><path d="M764 560 q26 -22 52 0" fill="none" stroke="${C.lilac}" stroke-width="9" stroke-linecap="round"/><path d="M1000 560 C958 470 1090 420 1130 510 C1152 580 1078 590 1072 650 C1066 700 1006 690 1004 640Z" fill="${C.shade}"/><path d="M1034 540 C1040 490 1102 500 1092 550 C1082 580 1050 580 1048 620" fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/>`
+
+/** Where one of the four stands on the ring. */
+const node = (t, i) => { const a = ((t - 38.7) * 16 + i * 90 - 90) * Math.PI / 180; return [850 + Math.cos(a) * 230, 440 + Math.sin(a) * 230] }
+/** Look, ask, make, test, and round again. */
+function method(t) {
+  const gone = io(prog(t, 40.4, .55)); if (gone >= 1) return ''
+  const cx = 850, cy = 440, R = 230
+  const icon = [`<path d="M-40 0 Q0 -40 40 0 Q0 40 -40 0Z" fill="${C.cream}"/><circle r="14" fill="${C.ink}"/>`,
+    `<path d="M-16 -14 a17 17 0 1 1 22 20 q-6 4 -6 14" fill="none" stroke="${C.ink}" stroke-width="11" stroke-linecap="round"/><circle cy="36" r="7" fill="${C.ink}"/>`,
+    `<g transform="rotate(38)"><rect x="-10" y="-40" width="20" height="54" fill="${C.cream}"/><path d="M-10 14 H10 L0 38Z" fill="${C.ink}"/></g>`,
+    `<path d="M-26 2 L-7 22 L28 -22" fill="none" stroke="${C.cream}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`]
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * io(prog(t, 39.2, .9))}" transform="rotate(-90 ${cx} ${cy})"/>`
+  icon.forEach((d, i) => { const q = i === 3 ? +(t >= 39.3) : land(prog(t, 39.3 + i * .22, .55)); if (q > 0) s += g(`translate(${node(t, i)}) scale(${q})`, `<circle r="74" fill="${[C.blue, C.yellow, C.orange, C.ink][i]}"/>${d}`) })
+  return g(`translate(${cx * gone} ${cy * gone}) scale(${1 - gone})`, s)
+}
+/** The made room: he slips out, the sun goes down, and somebody sleeps well. */
+function stay(t) {
+  const dusk = io(prog(t, 20.1, 1.5)), go = io(prog(t, 18.75, 1.5)), step = Math.sin(NOW * 9) * 10 * Math.sin(go * Math.PI)
+  const guest = out(prog(t, 20.95, .9)), hop = io(prog(t, 20.0, .8))
+  const zs = t > 21.3 ? [0, 1, 2].map((i) => { const p = ((t - 21.3) * .4 + i / 3) % 1, a = prog(t, 21.3 + i * .25, .5); return `<text class="serif" x="${850 + p * 120 + Math.sin(p * 9) * 14}" y="${560 - p * 250}" font-size="${40 + p * 60}" fill="${C.cream}" opacity="${Math.sin(p * Math.PI) * a}">z</text>` }).join('') : ''
+  const maid = go >= 1 ? '' : `<clipPath id="bh"><path d="M0 0 H1280 V960 H1010 V760 H0Z"/></clipPath><g clip-path="url(#bh)">${him(mix(272, 1330, go), 120 + step, .8, alive(t, { shirt: true, mic: false, look: mix(-.1, .8, prog(t, 18.75, .4)), lookY: .6 * (1 - go), smile: .8, arm: [[900, 860], [860, mix(700, 900, go)], 'hold', 0], arm2: [[70, 860], [110, mix(700, 900, go)], 'hold', 0] }))}</g>`
+  return hotelRoom(t, dusk) + maid + bed(t, 0, guest) + swan(mix(680, 1155, hop), mix(792, 562, hop) - Math.sin(hop * Math.PI) * 190, mix(1.05, .5, hop)) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${dusk * .5}"/>` + zs
+}
+const WORDS = {
+  pigeon: `<path d="M-34 0 C-62 -46 -40 -92 -12 -104 C-20 -140 22 -152 28 -120 L46 -112 L27 -106 C34 -88 38 -40 14 0 L-20 24 L-46 20Z" fill="${C.cream}"/><circle cx="10" cy="-122" r="5" fill="${C.ink}"/>`,
+  moon: `<path d="M10 -120 a58 58 0 1 0 44 92 a46 46 0 1 1 -44 -92Z" fill="${C.yellow}"/>`,
+  boat: `<path d="M-64 -40 H64 L38 0 H-38Z" fill="${C.orange}"/><path d="M0 -48 V-128 L52 -52Z" fill="${C.cream}"/>`,
+  key: `<circle cx="-30" cy="-60" r="28" fill="none" stroke="${C.yellow}" stroke-width="16"/><path d="M-2 -60 H64 M40 -60 V-34 M60 -60 V-38" stroke="${C.yellow}" stroke-width="16"/>`,
+  crown: `<path d="M-56 0 L-64 -84 L-26 -46 L0 -104 L26 -46 L64 -84 L56 0Z" fill="${C.orange}"/>`
+}
+const book = (t) => { const p = t - 47.9; return [mix(640, 740, io(prog(t, 48.6, 1))), mix(-260, 400, out(cl(p / 1.3))) + Math.max(0, p - 1.1) * 62, Math.sin(p * 1.7) * 12 - 7] }
+/** Everything above the water. */
+const sky = (t, c) => `<path d="M0 0 H1280 V${70} ${Array.from({ length: 9 }, (_, i) => `Q${1280 - i * 142 - 71} ${70 + (i % 2 ? 1 : -1) * 34 * Math.cos(t * 3)} ${1280 - (i + 1) * 142.3} 70`).join(' ')}Z" fill="${c}"/>`
+const SCENES = [
+  // There. Hello again.
+  [12.5, (t, sun) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { ...picked(NOW), arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }, sun) }],
+  // Cleaning rooms.
+  [15.1, (t) => {
+    const up = Math.sin(cl(prog(t, 16.0, 1.15)) * Math.PI) ** .8
+    return hotelRoom(t, 0) + '<clipPath id="bh"><rect width="1280" height="760"/></clipPath><g clip-path="url(#bh)">' + him(272, 120, .8, alive(t, { shirt: true, mic: false, look: -.1, lookY: up > .3 ? -1 : .6, smile: .6, arm: [[900, mix(860, 620, up)], [860, mix(700, 400, up)], 'hold', 0], arm2: [[70, mix(860, 620, up)], [110, mix(700, 400, up)], 'hold', 0] })) + '</g>' + bed(t, up) + (t > 17.55 ? swan(680, mix(560, 792, land(prog(t, 17.55, .5))), 1.05) : '')
+  }],
+  // Nobody notices. They just feel looked after.
+  [18.5, (t) => stay(t)],
+  // The best description of design: the same room, now a card in his hand.
+  [23.2, (t) => {
+    const p = io(prog(t, 23.2, .9)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p) + Math.sin(NOW * 1.6) * 9 * p
+    const up = land(prog(t, 23.5, .9)), sway = Math.sin(NOW * 1.6) * 9
+    const gone = io(prog(t, 25.3, .7)), keep = io(prog(t, 26, .7))
+    return bg(C.yellow) + `<g opacity="${1 - gone}">` + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + '</g>' + `<g transform="translate(${mix(x, 154, keep)} ${mix(y, 116, keep)}) rotate(${(4 + Math.sin(NOW * 1.1)) * p * (1 - keep)} 640 480) scale(${mix(s, .76, keep)})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}${lesson(t)}</g></g>`
+  }],
+  // Stories get in through the ear.
+  [26.9, (t) => {
+    const K = Object.keys(WORDS); let s = bg(C.lilac)
+    s += g(`translate(${mix(700, 0, out(prog(t, 27.5, .8)))} 0)`, face)
+    const tug = out(prog(t, 27.6, .7)), slack = prog(t, 28.15, .5), X = mix(-950, -150, tug)
+    if (slack < 1) s += `<path d="M1040 580 Q${mix(700, 760, slack)} ${600 + slack * 260} ${X + 470} 700" fill="none" stroke="${C.orange}" stroke-width="9" stroke-linecap="round" opacity="${1 - slack}"/>`
+    s += him(X, 250, .92, alive(t, { look: .55, smile: .7, tilt: Math.sin(NOW * 1.3) * 1.6 + 10 * Math.sin(tug * Math.PI) }))
+    K.forEach((k, i) => { const p = prog(t, 28.6 + i * .52, 1.9); if (p <= 0 || p >= 1) return; const x = mix(400, 1060, p), y = mix(590, 600, p) - Math.sin(p * Math.PI) * 400 - Math.abs(Math.sin(p * 14)) * 22, q = Math.min(1, p * 5, (1 - p) * 5); s += g(`translate(${x} ${y}) rotate(${Math.sin(p * 14) * 9}) scale(${q * .98})`, WORDS[k]) })
+    return s
+  }],
+  // What a mind keeps, and what it lets go.
+  [32.05, (t) => {
+    const z = io(prog(t, 32.05, 1.1)), hold = prog(t, 34.4, .6), S = [['circle', C.yellow, 640, 470], ['tri', C.orange, 430, 400], ['sq', C.cream, 850, 420], ['tri', C.lilac, 540, 250], ['circle', C.orange, 760, 230], ['sq', C.blue, 300, 560]]
+    let s = (z < 1 ? SCENES[4][1](t) : bg(C.ink)) + `<circle cx="1060" cy="560" r="${z * 1260}" fill="${C.ink}"/>`
+    const cup = out(prog(t, 34.2, .6))
+    S.forEach(([k, c, x, y], i) => {
+      const a = land(prog(t, 32.8 + i * .13, .7)); if (a <= 0) return
+      const kept = i === 0, go = kept ? 0 : prog(t, 35.55 + i * .17, 1.7), X = x + Math.sin(t * 1.4 + i * 2) * 16 + Math.sin(t * 2 + i) * 30 * go, Y = y + Math.cos(t * 1.2 + i) * 14 - go * go * 1000
+      const r = kept ? mix(74, 112, hold) : 58
+      const sh = k === 'circle' ? `<circle r="${r}" fill="${c}"/>` : k === 'sq' ? `<rect x="-54" y="-54" width="108" height="108" rx="8" fill="${c}"/>` : `<path d="M0 -66 L68 52 H-68Z" fill="${c}"/>`
+      s += g(`translate(${X} ${kept ? mix(Y, 706 + Math.sin(t * 1.6) * 5, io(hold)) : Y}) rotate(${kept ? 0 : Math.sin(t + i) * 14}) scale(${a})`, (kept ? '' : `<path d="M0 50 q${Math.sin(t * 3 + i) * 16} 50 0 110" stroke="${C.cream}" stroke-width="4" fill="none" opacity="${prog(t, 35.4, .3)}"/>`) + sh)
+    })
+    const c = { skin: C.skin, shade: C.shade }
+    s += `<g transform="translate(0 ${mix(520, 0, cup)})">${[1, -1].map((m) => `<g transform="translate(640 0) scale(${m} 1)"><path d="M-420 1000 L-372 866 L-250 930 L-262 1000Z" fill="${C.blue}"/><path d="M-352 900 C-372 800 -350 700 -306 640 C-288 616 -254 630 -258 662 C-262 720 -240 772 -190 796 C-120 826 -60 830 4 830 V1000 H-300Z" fill="${m > 0 ? C.skin : C.lit}"/><path d="M-196 838 C-130 866 -70 870 -14 868 M-176 890 C-120 912 -60 914 -14 912" fill="none" stroke="${C.shade}" stroke-width="7" stroke-linecap="round"/></g>`).join('')}</g>`
+    return s
+  }],
+  // Learning. No, knowing.
+  [38.5, (t) => {
+    const a = out(prog(t, 40.6, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
+        let s = bg(C.ground) + method(t)
+    s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(497, 392, 106, 'how people learn')}</g></g>`
+    if (st > 0) s += `<path d="M480 376 C660 340 780 388 930 354 S1130 340 1206 356" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
+    if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="400" width="${cl(wr / .42) * 560}" height="165"/><rect x="470" y="565" width="${cl((wr - .42) / .58) * 800}" height="300"/></clipPath><g clip-path="url(#kn)" class="hand" fill="${C.orange}"><text x="520" y="535" font-size="112" transform="rotate(-3 520 535)">The art of</text><text x="520" y="745" font-size="205" transform="rotate(-4 520 745)">knowing</text></g>`
+    const px = st > 0 && st < 1 ? mix(480, 1206, st) : wr > 0 && wr < 1 ? (wr < .42 ? 500 + wr / .42 * 480 : 490 + (wr - .42) / .58 * 740) : null, py = wr > 0 ? (wr < .42 ? 505 : 690) + Math.sin(t * 34) * 32 : 360
+    s += him(-190, 330, .86, alive(t, { look: .75 * io(prog(t, 42.9, .25)), lookY: -.6 * io(prog(t, 42.9, .25)), brow: .3 + .7 * io(prog(t, 42.9, .2)) * (1 - io(prog(t, 44.3, .4))), smile: mix(.5 - .45 * io(prog(t, 42.9, .2)), 1, io(prog(t, 45.4, .5))), tilt: Math.sin(NOW * 1.3) * 1.6 + 6 * io(prog(t, 42.9, .3)) * (1 - io(prog(t, 44.2, .4))), arm: t < 40.95 ? [[930, mix(1000, 820, io(prog(t, 39, .5)) * (1 - io(prog(t, 40.35, .5))))], [900 + Math.sin(NOW * 3) * 12, mix(1250, 560, io(prog(t, 39, .6)) * (1 - io(prog(t, 40.35, .55))))], 'open', 20] : undefined }))
+    if (px) s += g(`translate(${px} ${py}) rotate(32)`, `<path d="M0 0 L-17 -46 H17Z" fill="${C.cream}"/><path d="M0 0 L-7 -18 H7Z" fill="${C.ink}"/><rect x="-17" y="-240" width="34" height="196" fill="${C.blue}"/><rect x="-17" y="-270" width="34" height="34" rx="8" fill="${C.orange}"/>`)
+    return s
+  }],
+  // The swimming book.
+  [47.3, (t) => {
+    const [x, y, r] = book(t)
+    return bg(C.blue) + `<path d="M0 880 Q320 830 640 880 T1280 870 V960 H0Z" fill="${C.deep}"/>` + bubbles(t) +
+      g(`translate(${x} ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>` + (t > 48.5 ? g(`translate(128 -190) rotate(12) scale(${land(prog(t, 48.5, .5))})`, `<circle r="78" fill="${C.yellow}"/><circle r="62" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M-30 2 L-8 26 L34 -26" fill="none" stroke="${C.ink}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`) : '')) +
+      (t > 48.7 ? g(`translate(${mix(-260, 200, out(prog(t, 48.7, .9)))} ${560 + Math.sin(NOW * 2) * 12})`, `<path d="M-92 0 L-150 -46 V46Z" fill="${C.orange}"/><path d="M-108 0 C-60 -78 60 -78 96 0 C60 78 -60 78 -108 0Z" fill="${C.yellow}"/><circle cx="46" cy="-14" r="13" fill="${C.cream}"/><circle cx="50" cy="-14" r="7" fill="${C.ink}"/><path d="M-10 -20 q22 20 0 42" fill="none" stroke="${C.orange}" stroke-width="7" stroke-linecap="round"/>` + g(`translate(96 -52) scale(${land(prog(t, 49.2, .5))})`, `<path d="M0 10 L26 -44 H60Z" fill="${C.cream}"/><rect x="-190" y="-168" width="330" height="128" rx="40" fill="${C.cream}"/><text class="serif" x="-25" y="-86" text-anchor="middle" font-size="52" fill="${C.ink}">Water is wet.</text>`)) : '') +
+      sky(t, C.ground)
+  }],
+  // Beyond the frame, past the checklist, and information that opens its eye.
+  [52, (t) => {
+    const grow = io(prog(t, 53.9, .9)), ask = io(prog(t, 56, 1.2)), fall = prog(t, 57.3, .8) ** 2, shove = io(prog(t, 59.4, .8)), away = io(prog(t, 60.6, 1))
+    const x = mix(mix(210, 150, grow), -190, io(prog(t, 57.4, .8))), eye = land(prog(t, 61.4, 1.5)), see = io(prog(t, 64.7, 1.1)), flood = io(prog(t, 65.6, 2.8))
+    let s = bg(C.ground)
+    // The colours of the deck, turning, once he sees it.
+    if (flood > 0) for (let k = 0; k < 12; k++) { const a = (k * 30 + NOW * 9) * Math.PI / 180, b = a + Math.PI / 6 + .01, R = flood * 1300, X = 860, Y = 430; s += `<path d="M${X} ${Y} L${X + Math.cos(a) * R} ${Y + Math.sin(a) * R} L${X + Math.cos(b) * R} ${Y + Math.sin(b) * R}Z" fill="${[C.orange, C.yellow, C.lilac, C.ink][k % 4]}"/>` }
+    const near = io(prog(t, 52.8, .8)), F = [mix(-40, 330, near), mix(-40, 150, near), mix(1360, 640, near), mix(1040, 640, near)], push = Math.sin(shove * Math.PI)
+    const man = him(x, mix(250, 170, grow) + 800 * (1 - out(prog(t, 52.3, .6))), mix(.94, 1.08, grow), alive(t, { mic: true, look: mix(mix(0, .6, prog(t, 55.8, .4)), .75, prog(t, 57.6, .4)), lookY: -.5 * ask * (1 - prog(t, 57.6, .4)) - .35 * eye, brow: .25 + .6 * ask * (1 - prog(t, 57.6, .4)) + .5 * see, smile: mix(.5, .95, see), tilt: Math.sin(NOW * 1.3) * 1.6 + 7 * ask * (1 - prog(t, 57.6, .5)), arm: shove > 0 && away < 1 ? [[mix(860, 980, push), mix(960, 760, push)], [mix(860, 1150, push), mix(1200, 560, push)], 'open', 70 * push] : undefined }))
+    // At first he only exists inside the frame. Then he is bigger than it.
+    const low = cl(grow * 3), L = mix(F[0], -20, low), top = mix(F[1], -20, grow), tilt = `translate(${fall * 120} ${fall * 1100}) rotate(${ask * 13 + fall * 50} 650 470)`
+    const line = (d) => g(tilt, `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`)
+    if (fall < 1) s += g(tilt, `<rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}" fill="${C.yellow}"/>`) + line(`M${F[0]} ${F[1]} H${F[0] + F[2]}`)
+    s += grow < 1 ? `<clipPath id="fr"><rect x="${L}" y="${top}" width="${1300 - 2 * L}" height="${mix(F[1] + F[3], 980, low) - top}"/></clipPath><g clip-path="url(#fr)">${man}</g>` : man
+    if (fall < 1) s += line(`M${F[0] + F[2]} ${F[1]} V${F[1] + F[3]} H${F[0]} V${F[1]}`)
+    // The checklist comes in, ticks itself, and is moved out of the way.
+    const list = out(prog(t, 57.8, .7))
+    if (list > 0 && shove < 1) s += g(`translate(${mix(1500, 900, list) + shove * 800} ${430 - shove * 160}) rotate(${5 + shove * 38})`, `<rect x="-190" y="-270" width="400" height="560" rx="16" fill="${C.ink}" opacity=".16" transform="translate(8 16)"/><rect x="-190" y="-270" width="400" height="560" rx="16" fill="#FFFDF6"/>` + [0, 1, 2, 3].map((i) => { const k = prog(t, 58.1 + i * .27, .22), y = -180 + i * 125; return `<rect x="-140" y="${y - 32}" width="64" height="64" rx="10" fill="none" stroke="${C.ink}" stroke-width="9"/><path d="M-36 ${y} H${[150, 100, 140, 80][i]}" stroke="#D8CFBB" stroke-width="18" stroke-linecap="round"/><path d="M-126 ${y - 2} l18 20 l40 -48" fill="none" stroke="${C.orange}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - k)}"/>` }).join(''))
+    // The i of information: its dot becomes the pupil, its circle becomes the eye.
+    if (eye > 0) {
+      const w = mix(190, 300, see), h = mix(190, 170, see), k = mix(.5523, .28, see), blink = 1 - Math.sin(prog(t, 67, .5) * Math.PI) * .94, look = Math.sin(NOW * 1.3) * 34 * see
+      const almond = `M${-w} 0 C${-w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${-w * mix(k, .42, see)} ${-h} 0 ${-h} S${w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${w} 0 C${w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${w * mix(k, .42, see)} ${h} 0 ${h} S${-w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${-w} 0Z`
+      s += g(`translate(860 430) scale(${eye} ${eye * blink})`, `<path d="${almond}" fill="${C.ink}" transform="scale(${1 + .1 * see})"/><path d="${almond}" fill="${blend(C.blue, C.cream, see)}"/><circle cx="${look}" r="${see * 122}" fill="${C.blue}"/><rect x="-24" y="-34" width="48" height="140" rx="10" fill="${C.cream}" transform="translate(0 ${see * 40}) scale(1 ${Math.max(0, 1 - see * 1.6)})"/><circle cx="${look}" cy="${mix(-92, 0, see)}" r="${mix(30, 58, see)}" fill="${blend(C.cream, C.ink, see)}"/><circle cx="${look + 24}" cy="-26" r="${18 * see}" fill="${C.cream}"/>`)
+    }
+    return s
+  }],
+  // As I always believe.
+  [70.6, (t) => { const p = Math.sin(prog(t, 71, 1.2) * Math.PI / 2); return bg(C.ink) + `<circle cx="640" cy="${mix(1360, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(1060, 110, out(prog(t, 71.15, 1.1))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
+  // The verse.
+  [74.3, (t) => {
+    const p = io(prog(t, 74.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 83.2, 1.1))
+    const verse = ['य', 'स्त', 'न्न', ' ', 'वे', 'द', ' ', 'कि', 'मृ', 'चा', ' ', 'क', 'रि', 'ष्य', 'ति'], R = r - 66
+    let s = bg(C.ink)
+    for (let i = 0; i < 60; i++) s += `<circle cx="${hash(i) * 1280}" cy="${hash(i + 70) * 960}" r="${1 + hash(i + 9) * 2.4}" fill="${C.cream}" opacity="${p * (.35 + .4 * Math.sin(t * 1.5 + i))}"/>`
+    s += `<circle cx="640" cy="${cy}" r="${r + 26 + Math.sin(t * 1.2) * 7}" fill="none" stroke="${C.orange}" stroke-width="3" opacity="${p * .7}"/><circle cx="640" cy="${cy}" r="${r}" fill="${C.orange}"/>`
+    if (p < 1) s += him(20, 110 + p * 1000, 1.24, alive(t, { smile: .3, brow: .15, look: 0 }))
+    const turn = -t * 5
+    const ring = [...verse, ' ', '·', ' ', ...verse, ' ', '·', ' ']
+    s += `<g opacity="${p * (1 - fin)}" font-family="Deva" font-weight="600" font-size="50" fill="${C.ink}" text-anchor="middle">${ring.map((x, i) => x === ' ' ? '' : `<text x="640" y="${cy - R}" transform="rotate(${turn + i * 360 / ring.length} 640 ${cy})">${x}</text>`).join('')}</g>`
+    const L1 = [["If you don't know", 74.6], ['what the verse means,', 75.5]], L2 = [['what will you do', 77.3], ['with the verse?', 78.1]]
+    const ln = (a, y, size, col) => a.map(([w, at], i) => { const q = out(prog(t, at, .6)); return `<text class="serif" x="640" y="${y + i * size * 1.02 + (1 - q) * 18}" text-anchor="middle" font-size="${size}" fill="${col}" opacity="${q * (1 - fin)}">${w}</text>` }).join('')
+    s += ln(L1, 366, 60, C.ink) + ln(L2, 520, 82, C.cream)
+    s += `<text x="640" y="672" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="23" fill="${C.ink}" opacity="${prog(t, 79.6, .6) * (1 - fin)}">After Rig Veda 1.164.39</text>`
+    if (fin > 0) s += `<g opacity="${prog(t, 83.8, .7)}" transform="translate(${640 - 144} ${cy - 144}) scale(1.2)"><path d="${MARK}" fill="${C.cream}" fill-rule="evenodd" pathLength="1"/></g>`
+    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" transform="translate(0 ${mix(90, 0, io(prog(t, 74.3, .9)))})" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 74.6, 1.2)))}) scale(.44)`, behind(t, 6))
+  }]
+]
+/** Change of scene. Nothing is cut: something in the last picture always becomes the next one. Those not listed carry on by themselves. */
+const hole = (id, x, y, r, s) => `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id})">${s}</g>`
+const TURN = {
+  // The sun behind him grows into the wall of a room.
+  1: [1, (q, t, was, now) => SCENES[0][1](t, io(cl(q * 1.5))) + (q > .3 ? hole('tn', 640, 500, io((q - .3) / .7) * 860, now()) : '')],
+  // Down into the blanket, until there is nothing but lilac.
+  4: [.75, (q, t, was, now) => { const s = Math.exp(Math.log(15) * io(q) ** 1.2); return g(`translate(671 694) scale(${s}) translate(-671 -694)`, was()) + `<rect width="1280" height="960" fill="${C.lilac}" opacity="${cl(q * 2.6 - 1.5)}"/>` }],
+  // The dark of the mind closes into one dot.
+  6: [.8, (q, t, was, now) => { const e = io(q), [x, y] = node(t, 3); return now() + hole('tn', mix(640, x, e), mix(480, y, e), mix(840, 74, e), was()) }],
+  // The page floods.
+  7: [.9, (q, t, was, now) => { const L = 1000 * (1 - io(q)); return was() + `<mask id="tn"><rect width="1280" height="960" fill="#fff"/>${sky(t, '#000')}</mask><g transform="translate(0 ${L})"><g mask="url(#tn)">${now()}</g></g>` }],
+  // The badge that says he finished swells until it is the whole view.
+  8: [.65, (q, t, was, now) => { const [x, y, r] = book(t), a = r * Math.PI / 180, bx = 128 * 1.18, by = -190 * 1.18; return was() + hole('tn', x + bx * Math.cos(a) - by * Math.sin(a), y + bx * Math.sin(a) + by * Math.cos(a), mix(90, 1400, q * q * (3 - 2 * q)), now()) }],
+  // Into the pupil.
+  9: [.75, (q, t, was, now) => { if (q > .75) return now(); const s = Math.exp(Math.log(26) * io(q / .75)), x = 860 + Math.sin(NOW * 1.3) * 34; return g(`translate(${x} 430) scale(${s}) translate(${-x} -430)`, was()) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${cl(q * 4 - 2)}"/>` }]
+}
+function drawn(t) {
+  let i = SCENES.length - 1; while (i && t < SCENES[i][0]) i--
+  const [d, turn] = TURN[i] ?? [0], q = d ? prog(t, SCENES[i][0], d) : 1, now = () => SCENES[i][1](t)
+  $('flat').innerHTML = q < 1 ? turn(q, t, () => SCENES[i - 1][1](t), now) : now()
+}
+let ART_AT, MARK
+window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a'))); return document.fonts.size }
+/** The room and the drawn scenes each keep the clock they were drawn to. T.room and T.beats, from film.json, say when the voice reaches each moment of it. */
+const clock = (t, b) => { let i = 1; while (i < b.length - 1 && t > b[i][1]) i++; const [[a, A], [z, Z]] = [b[i - 1], b[i]]; return a + (z - a) * (t - A) / (Z - A) }
+window.at = async (t) => {
+  NOW = t
+  const inRoom = t < T.land
+  if (inRoom) await pictures(t)
+  $('room').style.display = inRoom ? 'block' : 'none'; $('flat').style.display = inRoom ? 'none' : 'block'
+  if (inRoom) room(clock(t, T.room)); else { $('ink').innerHTML = ''; drawn(clock(t, T.beats)) }
+  return 0
+}
+</script>

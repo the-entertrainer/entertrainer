@@ -18,8 +18,12 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
 - Neighbouring cards never share a ground colour.
 
+## Naveen's film (`studio/about`)
+- It opens on Naveen talking, who splits into other styles of art until they fill a room, then a drawn Naveen in the card style. The paintings were made on Sogni, and the voiceover is the one he supplied (`studio/about/README.md`). Every scene is timed to one piano performance, and something in each picture always becomes the next, so nothing is simply cut. The opening shot is AI video he made from his own photo and supplied himself. Every other version of him must read as artwork at first glance. Never make a new realistic picture of him. Its sounds are all CC0 recordings (`studio/about/sfx/SOURCES.md`), never synthesized.
+- He is drawn over the photograph: blue suit, black shirt, cream buttons, moustache, short beard, his own skin tone (`#8A4B2C`). Keep every style true to that tone.
+
 ## Opening card on films
-Every film starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
+Every film but Naveen's own starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
 
 ## Colour
 | Use | Value |
@@ -38,6 +42,7 @@ The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
 
 ## Type
 - Display: `Fraunces`, weight 400, `opsz` 144, `SOFT` 40, `WONK` 0.
+- Naveen's own hand, only in his note and his film: `Kalam`.
 - Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
 
 ## Mark and preloader

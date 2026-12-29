@@ -1,5 +1,5 @@
 export type VideoLang = 'en' | 'hi'
-export type ElevateSeriesId = 'originals' | 'mind-glitch'
+export type ElevateSeriesId = 'originals' | 'mind-glitch' | 'about'
 
 export interface VideoTrack {
   label: string
@@ -16,8 +16,8 @@ export interface ElevateVideo {
   series: ElevateSeriesId
   seriesLabel: string
   title: string
-  /** Its number in the series, printed on the card. */
-  episode: number
+  /** Its number in the series, printed on the card with its name. Naveen's own film has none. */
+  episode?: number
   dek: string
   poster: string
   /** Width over height, when the film is not 16:9. */
@@ -82,6 +82,20 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     tracks: {
       en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/sunk-cost-en.mp4', vtt: '/videos/elevate/sunk-cost-en.vtt', duration: '2:36' },
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/elevate/sunk-cost-hi.mp4', vtt: '/videos/elevate/sunk-cost-hi.vtt', duration: '2:36' }
+    }
+  },
+  // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
+  {
+    slug: 'naveen',
+    series: 'about',
+    seriesLabel: 'About',
+    title: 'Naveen Jose',
+    opening: 0,
+    dek: 'I started out cleaning hotel rooms. Now I design learning and tell stories. A minute and a half about me, and the difference between learning a thing and knowing it.',
+    poster: '/videos/elevate/naveen-poster.jpg',
+    shape: 4 / 3,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:32' }
     }
   }
 ]

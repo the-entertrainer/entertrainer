@@ -355,12 +355,7 @@ onMounted(() => {
             <i class="card__shine" />
           </component>
           <div v-if="!card.film && !card.opens" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
-            <template v-if="card.id === 'naveen'">
-              <p class="card__big">I make ideas stick.</p>
-              <p>I'm Naveen Jose. I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
-              <a :href="linkedin" target="_blank" rel="noopener noreferrer" @click.stop>Find me on LinkedIn <EdSignalIcon name="external" /></a>
-            </template>
-            <template v-else-if="card.id === 'poub'">
+            <template v-if="card.id === 'poub'">
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>
             </template>

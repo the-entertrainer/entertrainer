@@ -12,34 +12,34 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 HERE, OUT = Path(__file__).parent, Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-SR, FPS, END = 48000, 24, 58.7
-# The voice is one take, start to finish, at one level. It starts at START, and a few of its own
-# silences are made longer (one is shorter) so the pictures have room: (when in the take, extra seconds).
+SR, FPS, END = 48000, 24, 63.27
+# The voice is one take, start to finish, at one level. It starts at START, and three of its
+# silences are made longer so the pictures have room: (when in the take, extra seconds).
 START = .5
-PAUSES = [(1.7, .1), (4.68, -.3), (7.2, 1.54), (8.1, .64), (9.07, 1.8), (14.4, .5), (17.5, .5), (27.2, .6), (33.2, .35), (33.95, .6), (35.4, .9), (37.85, 1.2), (39.03, .5), (40.7, .5)]
+PAUSES = [(7.7, 0.3), (9.4, 0.1), (11.3, 0.5)]
 # Captions: name, from, to (in the take), words.
 LINES = [
-    ('hey', .06, 1.5, "Hey y'all, I'm Naveen."), ('design', 1.98, 2.9, 'I love design.'), ('one', 3.78, 6.9, 'Which is why I can never pick\njust one version of anything.'),
-    ('hmm', 7.5, 8.05, 'Hmm.'), ('this', 8.18, 9.05, "Let's go with this one."), ('there', 9.1, 9.45, 'There.'), ('hello', 10.46, 11.05, 'Hello again.'),
-    ('hotel1', 12.14, 14.3, 'I started out in a hotel, cleaning rooms.'), ('hotel2', 14.56, 16.1, 'Nobody notices a clean room.'), ('hotel2b', 16.12, 17.36, 'They just feel looked after.'),
-    ('hotel3', 17.66, 19.85, "I still think that's the best description of design."), ('story1', 20.4, 25.25, "I love stories. A good one gets in\nbefore you've even decided to listen."),
-    ('cog1', 25.7, 27, 'I love cognitive science.'), ('cog2', 27.46, 29.74, 'What your mind holds on to,\nand what it lets go.'),
-    ('meth1', 30.58, 33.18, 'And I love methods.\nBasically, the science of learning.'), ('meth2', 33.22, 33.76, 'No, wait.'), ('meth3', 34.08, 35.14, 'The science of knowing.'),
-    ('diff', 35.6, 37.64, 'You can learn a thing,\nand still not know it.'), ('q0', 38.02, 39.02, 'As I always believe,'), ('q1', 39.04, 40.52, "if you don't know what the verse means,"),
-    ('q2', 40.86, 41.98, 'what will you do with the verse?')]
+    ('hey', 0.08, 1.52, "Hey y'all, I'm Naveen."), ('design', 1.9, 3.12, 'I love design.'), ('one', 3.54, 6.92, 'Which is why I can never pick\njust one version of anything.'),
+    ('hmm', 8.54, 9.2, 'Hmm.'), ('this', 9.72, 10.66, "Let's go with this one."), ('there', 11.94, 12.38, 'There.'), ('hello', 13, 13.62, 'Hello again.'),
+    ('hotel1', 14.52, 17.08, 'I started out in a hotel, cleaning rooms.'), ('hotel2', 17.82, 19.56, 'Nobody notices a clean room.'), ('hotel2b', 20.2, 21.74, 'They just feel looked after.'),
+    ('hotel3', 22.52, 25.3, "I still think that's the best description of design."), ('story1', 26.26, 31, "I love stories. A good one gets in\nbefore you've even decided to listen."),
+    ('cog1', 31.86, 33.56, 'I love cognitive science.'), ('cog2', 34.12, 36.98, 'What your mind holds on to,\nand what it lets go.'),
+    ('meth1', 37.72, 41.72, 'And I love methods.\nBasically, the science of learning.'), ('meth2', 42.32, 43.02, 'No, wait.'), ('meth3', 43.52, 45.06, 'The science of knowing.'),
+    ('diff', 45.7, 48.08, 'You can learn a thing,\nand still not know it.'), ('q0', 49.16, 50.4, 'As I always believe,'), ('q1', 51.12, 53.08, "if you don't know what the verse means,"),
+    ('q2', 53.66, 55.08, 'what will you do with the verse?')]
 # He splits in two, then four, then sixteen.
 CUTS = [4.45, 5.15, 6.0]
 # The drawn scenes keep their own clock. Each pair ties a moment on it to when the voice gets there,
 # so a new read only moves the right hand side.
-BEATS = [(12.5, 12.5), (13, 13.5), (13.75, 14.6), (15, 15.9), (16, 17.3), (17.55, 18.6), (18.5, 19.2), (20.2, 20.7), (21.4, 22), (23.2, 22.9),
-         (24.9, 24.6), (26.9, 25.6), (28.6, 27.6), (31.6, 30.4), (32.05, 31), (34.2, 33.9), (35.4, 34.9), (38.5, 36.4), (40.3, 37.9), (42.9, 39.45),
-         (43.2, 40.05), (43.65, 40.5), (44.7, 41.3), (45.85, 42.2), (47.3, 43.2), (50.6, 46.6), (54.3, 48), (54.6, 48.4), (55.5, 49), (57.3, 50.8),
-         (58.1, 51.45), (59.6, 52.7), (63.2, 55.9), (66.0, 58.7)]
+BEATS = [(12.5, 12.5), (13, 13.49), (13.75, 14.31), (15, 15.49), (16, 16.96), (17.55, 18.5), (18.5, 19.08), (20.2, 20.76), (21.4, 22.97), (23.2, 23.88),
+         (24.9, 26.03), (26.9, 27.52), (28.6, 29.54), (31.6, 32.27), (32.05, 33.29), (34.2, 36.22), (35.4, 37.48), (38.5, 39.07), (40.3, 41.34), (42.9, 43.72),
+         (43.2, 44.45), (43.65, 44.7), (44.7, 45.49), (45.85, 46.57), (47.3, 47.5), (50.6, 50.32), (54.3, 51.87), (54.6, 52.42), (55.5, 53.22), (57.3, 55.07),
+         (58.1, 55.9), (59.6, 57.27), (63.2, 60.47), (66.0, 63.27)]
 said = lambda t: float(np.interp(t, *zip(*BEATS))) if t >= 12.5 else t
 N = int(END * SR); rng = np.random.default_rng(3)
 
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(HERE / 'voice/naveen.m4a'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-take = np.frombuffer(raw, np.float32).copy(); take += .45 * sosfilt(butter(1, 2800, 'high', fs=SR, output='sos'), take)  # a little brighter, so the words sit on top
+take = np.frombuffer(raw, np.float32).copy(); take += .15 * sosfilt(butter(1, 2800, 'high', fs=SR, output='sos'), take)  # a little brighter, so the words sit on top
 take += .5 * sosfilt(butter(2, 170, 'low', fs=SR, output='sos'), take)  # and warmer underneath
 take *= .16 / np.sqrt(np.mean(take[np.abs(take) > .02] ** 2))
 when = lambda t: START + t + sum(more for p, more in PAUSES if p <= t)
@@ -96,7 +96,7 @@ put(whoosh(1.3, 200, 3000), 11.75, .65, live=True); put(thud(), 13.0, .5, live=T
 # A light tune for the middle: D, Bm, G, A.
 beat, t, n = 60 / 100, 13.2, 0
 CH = [(50, 66, 69, 74), (47, 62, 66, 74), (43, 62, 67, 71), (45, 61, 64, 73)]
-while t < 42.8:
+while t < 46.9:
     c = CH[(n // 8) % 4]; k = n % 8
     if k in (0, 5): put(key(c[0], 1.8, .6), t, .13, live=True)
     m = [None, 1, 2, None, 3, 2, 1, None][k]

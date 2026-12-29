@@ -18,10 +18,12 @@ FPS, FROM, TO = 24, 4, 13.3
 W, H = 320, 240
 # The clips were made to an earlier read of the same words: (when in the film, when in the clip).
 LIPS = [(0, 0), (3.4, 3.4), (4.44, 4.23), (5, 4.66), (5.64, 5.05), (6.12, 5.53), (6.76, 6.29), (7.1, 6.65), (9.3, 9.3), (20, 20)]
+# The mouths were made to an earlier read. (this read, that read): when each word is said in the two.
+READ = [(0, 0), (.58, .58), (1.1, 1), (1.32, 1.26), (2.02, 1.9), (2.4, 2.62), (3.62, 3.38), (4.04, 4.44), (4.54, 4.92), (4.96, 5.4), (5.54, 5.86), (5.76, 6.12), (6.12, 6.3), (6.52, 6.64), (6.72, 6.76), (7.42, 7.1), (9.34, 9.34), (10.62, 10.66), (13.3, 13.3), (20, 20)]
 # The same for real.mp4, the shot that opens the film. It runs out at TURN, and then plays backwards.
 REAL, TURN = [(0, .2), (.58, .78), (1, 1.22), (1.26, 1.52), (1.9, 2.14), (2.62, 2.82), (3.38, 3.58), (4.44, 4.34), (4.92, 4.84), (5.4, 5.23), (5.86, 5.7), (6.12, 6), (6.3, 6.28), (6.76, 6.8), (7.1, 7.16), (20, 20.06)], 9.8
 CLIPS = ['clay', 'woodcut', 'comic', 'kerala', 'anime', 'rubber', 'chalk']
-NEW = 'real', 'rubber', 'chalk'  # made to the read that is in the film, so these keep their own time
+NEW = 'real', 'rubber', 'chalk'  # made to that earlier read as it was finally timed
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
 INK, CREAM, ORANGE, BLUE, YELLOW, LILAC = map(rgb, ('#17181B', '#F4EEDF', '#FF4A1C', '#2257F5', '#FFCF33', '#C8B8FF'))
 yy, xx = np.mgrid[:H, :W].astype(np.float32)
@@ -61,7 +63,7 @@ ORDER = ['gouache', *CLIPS[:5], 'dots', 'blueprint', 'riso', 'thermal', 'neon', 
 def read(name, start, count):
     """count frames from film frame start, with the clip eased so the lips keep up with the read."""
     v = cv2.VideoCapture(str(IN / f'{name}.mp4')); head = 0 if name in ('hero', 'real') else FROM
-    src = np.interp((np.arange(count) + start) / FPS + head, *zip(*(REAL if name == 'real' else [(0, 0), (20, 20)] if name in NEW else LIPS))); src = np.where((name == 'real') & (src > TURN), 2 * TURN - src, src) * FPS - head * FPS
+    src = np.interp(np.interp((np.arange(count) + start) / FPS + head, *zip(*READ)), *zip(*(REAL if name == 'real' else [(0, 0), (20, 20)] if name in NEW else LIPS))); src = np.where((name == 'real') & (src > TURN), 2 * TURN - src, src) * FPS - head * FPS
     first = max(0, int(src.min())); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
     while len(f) < int(src.max()) - first + 2:
         ok, a = v.read()

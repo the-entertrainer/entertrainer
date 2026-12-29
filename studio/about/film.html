@@ -98,7 +98,7 @@ function alive(_, more = {}) {
 }
 const him = (x, y, s, o) => g(`translate(${x} ${y}) scale(${s})`, naveen(o))
 /** His own card, live: this is the screen he picks. */
-const portrait = (t, o = {}, a = C.yellow, b = C.orange) => `<rect width="1280" height="960" fill="${a}"/><circle cx="640" cy="430" r="350" fill="${b}"/>${him(52, 90, 1.18, alive(t, o))}`
+const portrait = (t, o = {}, sun = 0) => `<rect width="1280" height="960" fill="${C.yellow}"/><circle cx="640" cy="430" r="${350 + sun * 750}" fill="${C.orange}"/>${him(52, 90 + sun * 980, 1.18, alive(t, o))}`
 
 /* ── The painted Naveens ─────────────────────────────────────
    One shot, no cuts. He starts full frame, halves, quarters, becomes a wall of sixteen,
@@ -216,19 +216,27 @@ function bed(t, up, sleeper = 0) {
   <path d="M342 ${mix(674, y, 1)} C480 ${y - 60 * up - sleeper * (6 + Math.sin(t * 1.7) * 3) + b} 560 ${y + 40 * up - b} ${680} ${y - 30 * up - sleeper * (14 + Math.sin(t * 1.7) * 5)} C800 ${y - 90 * up + b - sleeper * (20 + Math.sin(t * 1.7) * 6)} 900 ${y + 40 * up - b} 1018 ${y + 34 * (1 - up)} L1018 ${812 - up * 30} C900 ${812 + 40 * up} 460 ${812 - 40 * up} 342 ${812 - up * 10}Z" fill="${C.lilac}"/><path d="M342 ${y + 60} C560 ${y + 60 + 40 * up - b} 800 ${y + 60 - 50 * up + b} 1018 ${y + 60 + 10 * up}" fill="none" stroke="${C.cream}" stroke-width="20"/>`
 }
 const swan = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, `<path d="M-90 0 C-110 -70 -20 -90 20 -60 C70 -40 60 -110 40 -140 C20 -190 80 -210 92 -168 L122 -150 L88 -146 C110 -90 118 0 40 0Z" fill="#FFFDF6"/><path d="M-60 -22 C-30 -56 10 -44 30 -20" fill="none" stroke="#E4D6BA" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="-168" r="5" fill="${C.ink}"/>`)
+/** The same care, for somebody learning: a book left open at the right page, with the same swan to mark it. It slides over the room, and back. */
+const lesson = (t) => {
+  const on = io(prog(t, 25, .16)) * (1 - io(prog(t, 25.32, .5))); if (on <= 0) return ''
+  const line = (x, y, w) => `<path d="M${x} ${y} q${w / 2} -22 ${w} 0" fill="none" stroke="#D8CFBB" stroke-width="16" stroke-linecap="round"/>`
+  return g(`translate(${1300 * (1 - on)} 0)`, `<rect x="-24" width="1304" height="960" fill="${C.blue}"/><path d="M-24 720 H1280 V960 H-24Z" fill="${C.deep}"/><circle cx="640" cy="400" r="300" fill="${C.yellow}"/><path d="M640 806 Q400 730 130 790 V400 Q400 340 640 430 Q880 340 1150 400 V790 Q880 730 640 806Z" fill="${C.orange}"/><path d="M640 770 Q410 690 170 748 V372 Q410 312 640 400Z" fill="#FFFDF6"/><path d="M640 770 Q870 690 1110 748 V372 Q870 312 640 400Z" fill="${C.cream}"/><path d="M640 400 V770" stroke="#D8CFBB" stroke-width="8"/>` + [450, 520, 590, 660].map((y, i) => line(240, y, [320, 320, 260, 180][i])).join('') + line(720, 660, 320) + swan(880, 600, 1.15))
+}
 const bubbles = (t) => Array.from({ length: 26 }, (_, i) => { const y = 1000 - ((t * (120 + hash(i) * 160) + hash(i + 9) * 1100) % 1100); return `<circle cx="${100 + hash(i + 3) * 1080 + Math.sin(t * 3 + i) * 12}" cy="${y}" r="${5 + hash(i + 5) * 17}" fill="none" stroke="${C.cream}" stroke-width="5"/>` }).join('')
 const face = `<path d="M842 960 C850 900 838 872 800 868 C752 866 728 850 734 812 C736 794 726 786 720 776 C716 764 730 758 732 750 C716 746 710 734 720 722 C728 708 726 698 708 690 C686 682 668 672 676 654 C690 622 716 590 716 548 C700 470 712 400 742 340 C800 210 920 140 1060 140 C1190 140 1300 220 1340 330 V960Z" fill="${C.ink}"/><path d="M764 560 q26 -22 52 0" fill="none" stroke="${C.lilac}" stroke-width="9" stroke-linecap="round"/><path d="M1000 560 C958 470 1090 420 1130 510 C1152 580 1078 590 1072 650 C1066 700 1006 690 1004 640Z" fill="${C.shade}"/><path d="M1034 540 C1040 490 1102 500 1092 550 C1082 580 1050 580 1048 620" fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/>`
 
+/** Where one of the four stands on the ring. */
+const node = (t, i) => { const a = ((t - 38.7) * 16 + i * 90 - 90) * Math.PI / 180; return [850 + Math.cos(a) * 230, 440 + Math.sin(a) * 230] }
 /** Look, ask, make, test, and round again. */
 function method(t) {
-  const gone = io(prog(t, 40.05, .55)); if (gone >= 1) return ''
-  const cx = 850, cy = 440, R = 230, turn = (t - 38.7) * 16
+  const gone = io(prog(t, 40.4, .55)); if (gone >= 1) return ''
+  const cx = 850, cy = 440, R = 230
   const icon = [`<path d="M-40 0 Q0 -40 40 0 Q0 40 -40 0Z" fill="${C.cream}"/><circle r="14" fill="${C.ink}"/>`,
     `<path d="M-16 -14 a17 17 0 1 1 22 20 q-6 4 -6 14" fill="none" stroke="${C.ink}" stroke-width="11" stroke-linecap="round"/><circle cy="36" r="7" fill="${C.ink}"/>`,
     `<g transform="rotate(38)"><rect x="-10" y="-40" width="20" height="54" fill="${C.cream}"/><path d="M-10 14 H10 L0 38Z" fill="${C.ink}"/></g>`,
     `<path d="M-26 2 L-7 22 L28 -22" fill="none" stroke="${C.cream}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`]
-  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * io(prog(t, 38.7, 1))}" transform="rotate(-90 ${cx} ${cy})"/>`
-  icon.forEach((d, i) => { const q = land(prog(t, 38.75 + i * .22, .55)); if (q <= 0) return; const a = (turn + i * 90 - 90) * Math.PI / 180; s += g(`translate(${cx + Math.cos(a) * R} ${cy + Math.sin(a) * R}) scale(${q})`, `<circle r="74" fill="${[C.blue, C.yellow, C.orange, C.ink][i]}"/>${d}`) })
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * io(prog(t, 39.2, .9))}" transform="rotate(-90 ${cx} ${cy})"/>`
+  icon.forEach((d, i) => { const q = i === 3 ? +(t >= 39.3) : land(prog(t, 39.3 + i * .22, .55)); if (q > 0) s += g(`translate(${node(t, i)}) scale(${q})`, `<circle r="74" fill="${[C.blue, C.yellow, C.orange, C.ink][i]}"/>${d}`) })
   return g(`translate(${cx * gone} ${cy * gone}) scale(${1 - gone})`, s)
 }
 /** The made room: he slips out, the sun goes down, and somebody sleeps well. */
@@ -246,9 +254,12 @@ const WORDS = {
   key: `<circle cx="-30" cy="-60" r="28" fill="none" stroke="${C.yellow}" stroke-width="16"/><path d="M-2 -60 H64 M40 -60 V-34 M60 -60 V-38" stroke="${C.yellow}" stroke-width="16"/>`,
   crown: `<path d="M-56 0 L-64 -84 L-26 -46 L0 -104 L26 -46 L64 -84 L56 0Z" fill="${C.orange}"/>`
 }
+const book = (t) => { const p = t - 47.9; return [mix(640, 740, io(prog(t, 48.6, 1))), mix(-260, 400, out(cl(p / 1.3))) + Math.max(0, p - 1.1) * 62, Math.sin(p * 1.7) * 12 - 7] }
+/** Everything above the water. */
+const sky = (t, c) => `<path d="M0 0 H1280 V${70} ${Array.from({ length: 9 }, (_, i) => `Q${1280 - i * 142 - 71} ${70 + (i % 2 ? 1 : -1) * 34 * Math.cos(t * 3)} ${1280 - (i + 1) * 142.3} 70`).join(' ')}Z" fill="${c}"/>`
 const SCENES = [
   // There. Hello again.
-  [12.5, (t) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { ...picked(NOW), arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }) }],
+  [12.5, (t, sun) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { ...picked(NOW), arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }, sun) }],
   // Cleaning rooms.
   [15.1, (t) => {
     const up = Math.sin(cl(prog(t, 16.0, 1.15)) * Math.PI) ** .8
@@ -261,13 +272,13 @@ const SCENES = [
     const p = io(prog(t, 23.2, .9)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p) + Math.sin(NOW * 1.6) * 9 * p
     const up = land(prog(t, 23.5, .9)), sway = Math.sin(NOW * 1.6) * 9
     const gone = io(prog(t, 25.3, .7)), keep = io(prog(t, 26, .7))
-    return bg(C.yellow) + `<g opacity="${1 - gone}">` + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + '</g>' + `<g transform="translate(${mix(x, 154, keep)} ${mix(y, 116, keep)}) rotate(${(4 + Math.sin(NOW * 1.1)) * p * (1 - keep)} 640 480) scale(${mix(s, .76, keep)})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}</g></g>`
+    return bg(C.yellow) + `<g opacity="${1 - gone}">` + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + '</g>' + `<g transform="translate(${mix(x, 154, keep)} ${mix(y, 116, keep)}) rotate(${(4 + Math.sin(NOW * 1.1)) * p * (1 - keep)} 640 480) scale(${mix(s, .76, keep)})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}${lesson(t)}</g></g>`
   }],
   // Stories get in through the ear.
   [26.9, (t) => {
     const K = Object.keys(WORDS); let s = bg(C.lilac)
-    s += g(`translate(${mix(700, 0, out(prog(t, 26.9, .7)))} 0)`, face)
-    const tug = out(prog(t, 27.15, .75)), slack = prog(t, 27.8, .5), X = mix(-950, -150, tug)
+    s += g(`translate(${mix(700, 0, out(prog(t, 27.5, .8)))} 0)`, face)
+    const tug = out(prog(t, 27.6, .7)), slack = prog(t, 28.15, .5), X = mix(-950, -150, tug)
     if (slack < 1) s += `<path d="M1040 580 Q${mix(700, 760, slack)} ${600 + slack * 260} ${X + 470} 700" fill="none" stroke="${C.orange}" stroke-width="9" stroke-linecap="round" opacity="${1 - slack}"/>`
     s += him(X, 250, .92, alive(t, { look: .55, smile: .7, tilt: Math.sin(NOW * 1.3) * 1.6 + 10 * Math.sin(tug * Math.PI) }))
     K.forEach((k, i) => { const p = prog(t, 28.6 + i * .52, 1.9); if (p <= 0 || p >= 1) return; const x = mix(400, 1060, p), y = mix(590, 600, p) - Math.sin(p * Math.PI) * 400 - Math.abs(Math.sin(p * 14)) * 22, q = Math.min(1, p * 5, (1 - p) * 5); s += g(`translate(${x} ${y}) rotate(${Math.sin(p * 14) * 9}) scale(${q * .98})`, WORDS[k]) })
@@ -291,32 +302,33 @@ const SCENES = [
   }],
   // Learning. No, knowing.
   [38.5, (t) => {
-    const a = out(prog(t, 40.3, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
+    const a = out(prog(t, 40.6, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
         let s = bg(C.ground) + method(t)
     s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(497, 392, 106, 'how people learn')}</g></g>`
     if (st > 0) s += `<path d="M480 376 C660 340 780 388 930 354 S1130 340 1206 356" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
     if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="400" width="${cl(wr / .42) * 560}" height="165"/><rect x="470" y="565" width="${cl((wr - .42) / .58) * 800}" height="300"/></clipPath><g clip-path="url(#kn)" class="hand" fill="${C.orange}"><text x="520" y="535" font-size="112" transform="rotate(-3 520 535)">The art of</text><text x="520" y="745" font-size="205" transform="rotate(-4 520 745)">knowing</text></g>`
     const px = st > 0 && st < 1 ? mix(480, 1206, st) : wr > 0 && wr < 1 ? (wr < .42 ? 500 + wr / .42 * 480 : 490 + (wr - .42) / .58 * 740) : null, py = wr > 0 ? (wr < .42 ? 505 : 690) + Math.sin(t * 34) * 32 : 360
-    s += him(-190, 330, .86, alive(t, { look: .75 * io(prog(t, 42.9, .25)), lookY: -.6 * io(prog(t, 42.9, .25)), brow: .3 + .7 * io(prog(t, 42.9, .2)) * (1 - io(prog(t, 44.3, .4))), smile: mix(.5 - .45 * io(prog(t, 42.9, .2)), 1, io(prog(t, 45.4, .5))), tilt: Math.sin(NOW * 1.3) * 1.6 + 6 * io(prog(t, 42.9, .3)) * (1 - io(prog(t, 44.2, .4))), arm: t < 40.6 ? [[930, mix(1000, 820, io(prog(t, 38.7, .5)) * (1 - io(prog(t, 40, .5))))], [900 + Math.sin(NOW * 3) * 12, mix(1250, 560, io(prog(t, 38.7, .6)) * (1 - io(prog(t, 40, .55))))], 'open', 20] : undefined }))
+    s += him(-190, 330, .86, alive(t, { look: .75 * io(prog(t, 42.9, .25)), lookY: -.6 * io(prog(t, 42.9, .25)), brow: .3 + .7 * io(prog(t, 42.9, .2)) * (1 - io(prog(t, 44.3, .4))), smile: mix(.5 - .45 * io(prog(t, 42.9, .2)), 1, io(prog(t, 45.4, .5))), tilt: Math.sin(NOW * 1.3) * 1.6 + 6 * io(prog(t, 42.9, .3)) * (1 - io(prog(t, 44.2, .4))), arm: t < 40.95 ? [[930, mix(1000, 820, io(prog(t, 39, .5)) * (1 - io(prog(t, 40.35, .5))))], [900 + Math.sin(NOW * 3) * 12, mix(1250, 560, io(prog(t, 39, .6)) * (1 - io(prog(t, 40.35, .55))))], 'open', 20] : undefined }))
     if (px) s += g(`translate(${px} ${py}) rotate(32)`, `<path d="M0 0 L-17 -46 H17Z" fill="${C.cream}"/><path d="M0 0 L-7 -18 H7Z" fill="${C.ink}"/><rect x="-17" y="-240" width="34" height="196" fill="${C.blue}"/><rect x="-17" y="-270" width="34" height="34" rx="8" fill="${C.orange}"/>`)
     return s
   }],
   // The swimming book.
   [47.3, (t) => {
-    const p = t - 47.3, y = mix(-260, 400, out(cl(p / 1.5))) + Math.max(0, p - 1.3) * 62, r = Math.sin(p * 1.7) * 12 - 7
-    return bg(C.blue) + `<path d="M0 0 H1280 V${70} ${Array.from({ length: 9 }, (_, i) => `Q${1280 - i * 142 - 71} ${70 + (i % 2 ? 1 : -1) * 34 * Math.cos(t * 3)} ${1280 - (i + 1) * 142.3} 70`).join(' ')}Z" fill="${C.lilac}"/><path d="M0 880 Q320 830 640 880 T1280 870 V960 H0Z" fill="${C.deep}"/>` + bubbles(t) +
-      g(`translate(${mix(640, 740, io(prog(t, 48.3, 1)))} ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>` + (t > 48.2 ? g(`translate(128 -190) rotate(12) scale(${land(prog(t, 48.2, .6))})`, `<circle r="78" fill="${C.yellow}"/><circle r="62" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M-30 2 L-8 26 L34 -26" fill="none" stroke="${C.ink}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`) : '')) +
-      (t > 48.7 ? g(`translate(${mix(-260, 200, out(prog(t, 48.7, .9)))} ${560 + Math.sin(NOW * 2) * 12})`, `<path d="M-92 0 L-150 -46 V46Z" fill="${C.orange}"/><path d="M-108 0 C-60 -78 60 -78 96 0 C60 78 -60 78 -108 0Z" fill="${C.yellow}"/><circle cx="46" cy="-14" r="13" fill="${C.cream}"/><circle cx="50" cy="-14" r="7" fill="${C.ink}"/><path d="M-10 -20 q22 20 0 42" fill="none" stroke="${C.orange}" stroke-width="7" stroke-linecap="round"/>` + g(`translate(96 -52) scale(${land(prog(t, 49.2, .5))})`, `<path d="M0 10 L26 -44 H60Z" fill="${C.cream}"/><rect x="-190" y="-168" width="330" height="128" rx="40" fill="${C.cream}"/><text class="serif" x="-25" y="-86" text-anchor="middle" font-size="52" fill="${C.ink}">Water is wet.</text>`)) : '')
+    const [x, y, r] = book(t)
+    return bg(C.blue) + `<path d="M0 880 Q320 830 640 880 T1280 870 V960 H0Z" fill="${C.deep}"/>` + bubbles(t) +
+      g(`translate(${x} ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>` + (t > 48.5 ? g(`translate(128 -190) rotate(12) scale(${land(prog(t, 48.5, .5))})`, `<circle r="78" fill="${C.yellow}"/><circle r="62" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M-30 2 L-8 26 L34 -26" fill="none" stroke="${C.ink}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`) : '')) +
+      (t > 48.7 ? g(`translate(${mix(-260, 200, out(prog(t, 48.7, .9)))} ${560 + Math.sin(NOW * 2) * 12})`, `<path d="M-92 0 L-150 -46 V46Z" fill="${C.orange}"/><path d="M-108 0 C-60 -78 60 -78 96 0 C60 78 -60 78 -108 0Z" fill="${C.yellow}"/><circle cx="46" cy="-14" r="13" fill="${C.cream}"/><circle cx="50" cy="-14" r="7" fill="${C.ink}"/><path d="M-10 -20 q22 20 0 42" fill="none" stroke="${C.orange}" stroke-width="7" stroke-linecap="round"/>` + g(`translate(96 -52) scale(${land(prog(t, 49.2, .5))})`, `<path d="M0 10 L26 -44 H60Z" fill="${C.cream}"/><rect x="-190" y="-168" width="330" height="128" rx="40" fill="${C.cream}"/><text class="serif" x="-25" y="-86" text-anchor="middle" font-size="52" fill="${C.ink}">Water is wet.</text>`)) : '') +
+      sky(t, C.ground)
   }],
   // Beyond the frame, past the checklist, and information that opens its eye.
   [52, (t) => {
-    const grow = io(prog(t, 53.9, .9)), ask = land(prog(t, 56, .9)), fall = prog(t, 57.3, .8) ** 2, shove = io(prog(t, 59.4, .8)), away = io(prog(t, 60.6, 1))
+    const grow = io(prog(t, 53.9, .9)), ask = io(prog(t, 56, 1.2)), fall = prog(t, 57.3, .8) ** 2, shove = io(prog(t, 59.4, .8)), away = io(prog(t, 60.6, 1))
     const x = mix(mix(210, 150, grow), -190, io(prog(t, 57.4, .8))), eye = land(prog(t, 61.4, 1.5)), see = io(prog(t, 64.7, 1.1)), flood = io(prog(t, 65.6, 2.8))
     let s = bg(C.ground)
     // The colours of the deck, turning, once he sees it.
-    if (flood > 0) for (let k = 0; k < 12; k++) { const a = (k * 30 + (t - 65) * 9) * Math.PI / 180, b = a + Math.PI / 6 + .01, R = flood * 1300, X = 860, Y = 430; s += `<path d="M${X} ${Y} L${X + Math.cos(a) * R} ${Y + Math.sin(a) * R} L${X + Math.cos(b) * R} ${Y + Math.sin(b) * R}Z" fill="${[C.orange, C.yellow, C.lilac, C.ink][k % 4]}"/>` }
-    const F = [330, 150, 640, 640], push = Math.sin(shove * Math.PI)
-    const man = him(x, mix(250, 170, grow), mix(.94, 1.08, grow), alive(t, { mic: true, look: mix(mix(0, .6, prog(t, 55.8, .4)), .75, prog(t, 57.6, .4)), lookY: -.5 * ask * (1 - prog(t, 57.6, .4)) - .35 * eye, brow: .25 + .6 * ask * (1 - prog(t, 57.6, .4)) + .5 * see, smile: mix(.5, .95, see), tilt: Math.sin(NOW * 1.3) * 1.6 + 7 * ask * (1 - prog(t, 57.6, .5)), arm: shove > 0 && away < 1 ? [[mix(860, 980, push), mix(960, 760, push)], [mix(860, 1150, push), mix(1200, 560, push)], 'open', 70 * push] : undefined }))
+    if (flood > 0) for (let k = 0; k < 12; k++) { const a = (k * 30 + NOW * 9) * Math.PI / 180, b = a + Math.PI / 6 + .01, R = flood * 1300, X = 860, Y = 430; s += `<path d="M${X} ${Y} L${X + Math.cos(a) * R} ${Y + Math.sin(a) * R} L${X + Math.cos(b) * R} ${Y + Math.sin(b) * R}Z" fill="${[C.orange, C.yellow, C.lilac, C.ink][k % 4]}"/>` }
+    const near = io(prog(t, 52.8, .8)), F = [mix(-40, 330, near), mix(-40, 150, near), mix(1360, 640, near), mix(1040, 640, near)], push = Math.sin(shove * Math.PI)
+    const man = him(x, mix(250, 170, grow) + 800 * (1 - out(prog(t, 52.3, .6))), mix(.94, 1.08, grow), alive(t, { mic: true, look: mix(mix(0, .6, prog(t, 55.8, .4)), .75, prog(t, 57.6, .4)), lookY: -.5 * ask * (1 - prog(t, 57.6, .4)) - .35 * eye, brow: .25 + .6 * ask * (1 - prog(t, 57.6, .4)) + .5 * see, smile: mix(.5, .95, see), tilt: Math.sin(NOW * 1.3) * 1.6 + 7 * ask * (1 - prog(t, 57.6, .5)), arm: shove > 0 && away < 1 ? [[mix(860, 980, push), mix(960, 760, push)], [mix(860, 1150, push), mix(1200, 560, push)], 'open', 70 * push] : undefined }))
     // At first he only exists inside the frame. Then he is bigger than it.
     const low = cl(grow * 3), L = mix(F[0], -20, low), top = mix(F[1], -20, grow), tilt = `translate(${fall * 120} ${fall * 1100}) rotate(${ask * 13 + fall * 50} 650 470)`
     const line = (d) => g(tilt, `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`)
@@ -328,14 +340,14 @@ const SCENES = [
     if (list > 0 && shove < 1) s += g(`translate(${mix(1500, 900, list) + shove * 800} ${430 - shove * 160}) rotate(${5 + shove * 38})`, `<rect x="-190" y="-270" width="400" height="560" rx="16" fill="${C.ink}" opacity=".16" transform="translate(8 16)"/><rect x="-190" y="-270" width="400" height="560" rx="16" fill="#FFFDF6"/>` + [0, 1, 2, 3].map((i) => { const k = prog(t, 58.1 + i * .27, .22), y = -180 + i * 125; return `<rect x="-140" y="${y - 32}" width="64" height="64" rx="10" fill="none" stroke="${C.ink}" stroke-width="9"/><path d="M-36 ${y} H${[150, 100, 140, 80][i]}" stroke="#D8CFBB" stroke-width="18" stroke-linecap="round"/><path d="M-126 ${y - 2} l18 20 l40 -48" fill="none" stroke="${C.orange}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - k)}"/>` }).join(''))
     // The i of information: its dot becomes the pupil, its circle becomes the eye.
     if (eye > 0) {
-      const w = mix(190, 300, see), h = mix(190, 170, see), k = mix(.5523, .28, see), blink = 1 - Math.sin(prog(t, 67, .5) * Math.PI) * .94, look = Math.sin((t - 65) * 1.6) * 34 * see
+      const w = mix(190, 300, see), h = mix(190, 170, see), k = mix(.5523, .28, see), blink = 1 - Math.sin(prog(t, 67, .5) * Math.PI) * .94, look = Math.sin(NOW * 1.3) * 34 * see
       const almond = `M${-w} 0 C${-w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${-w * mix(k, .42, see)} ${-h} 0 ${-h} S${w * mix(1, .62, see)} ${-h * mix(k, 1.05, see)} ${w} 0 C${w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${w * mix(k, .42, see)} ${h} 0 ${h} S${-w * mix(1, .62, see)} ${h * mix(k, 1.05, see)} ${-w} 0Z`
       s += g(`translate(860 430) scale(${eye} ${eye * blink})`, `<path d="${almond}" fill="${C.ink}" transform="scale(${1 + .1 * see})"/><path d="${almond}" fill="${blend(C.blue, C.cream, see)}"/><circle cx="${look}" r="${see * 122}" fill="${C.blue}"/><rect x="-24" y="-34" width="48" height="140" rx="10" fill="${C.cream}" transform="translate(0 ${see * 40}) scale(1 ${Math.max(0, 1 - see * 1.6)})"/><circle cx="${look}" cy="${mix(-92, 0, see)}" r="${mix(30, 58, see)}" fill="${blend(C.cream, C.ink, see)}"/><circle cx="${look + 24}" cy="-26" r="${18 * see}" fill="${C.cream}"/>`)
     }
     return s
   }],
   // As I always believe.
-  [70.6, (t) => { const p = out(prog(t, 70.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, out(prog(t, 70.6, 3))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
+  [70.6, (t) => { const p = Math.sin(prog(t, 71, 1.2) * Math.PI / 2); return bg(C.ink) + `<circle cx="640" cy="${mix(1360, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(1060, 110, out(prog(t, 71.15, 1.1))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
   // The verse.
   [74.3, (t) => {
     const p = io(prog(t, 74.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 83.2, 1.1))
@@ -355,13 +367,26 @@ const SCENES = [
     return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" transform="translate(0 ${mix(90, 0, io(prog(t, 74.3, .9)))})" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 74.6, 1.2)))}) scale(.44)`, behind(t, 6))
   }]
 ]
-/** Change of scene: the next one drops in like a card, unless it carries on from the last. */
-const CARRY = new Set([0, 2, 3, 5, 10])
+/** Change of scene. Nothing is cut: something in the last picture always becomes the next one. Those not listed carry on by themselves. */
+const hole = (id, x, y, r, s) => `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id})">${s}</g>`
+const TURN = {
+  // The sun behind him grows into the wall of a room.
+  1: [1, (q, t, was, now) => SCENES[0][1](t, io(cl(q * 1.5))) + (q > .3 ? hole('tn', 640, 500, io((q - .3) / .7) * 860, now()) : '')],
+  // Down into the blanket, until there is nothing but lilac.
+  4: [.75, (q, t, was, now) => { const s = Math.exp(Math.log(15) * io(q) ** 1.2); return g(`translate(671 694) scale(${s}) translate(-671 -694)`, was()) + `<rect width="1280" height="960" fill="${C.lilac}" opacity="${cl(q * 2.6 - 1.5)}"/>` }],
+  // The dark of the mind closes into one dot.
+  6: [.8, (q, t, was, now) => { const e = io(q), [x, y] = node(t, 3); return now() + hole('tn', mix(640, x, e), mix(480, y, e), mix(840, 74, e), was()) }],
+  // The page floods.
+  7: [.9, (q, t, was, now) => { const L = 1000 * (1 - io(q)); return was() + `<mask id="tn"><rect width="1280" height="960" fill="#fff"/>${sky(t, '#000')}</mask><g transform="translate(0 ${L})"><g mask="url(#tn)">${now()}</g></g>` }],
+  // The badge that says he finished swells until it is the whole view.
+  8: [.65, (q, t, was, now) => { const [x, y, r] = book(t), a = r * Math.PI / 180, bx = 128 * 1.18, by = -190 * 1.18; return was() + hole('tn', x + bx * Math.cos(a) - by * Math.sin(a), y + bx * Math.sin(a) + by * Math.cos(a), mix(90, 1400, q * q * (3 - 2 * q)), now()) }],
+  // Into the pupil.
+  9: [.75, (q, t, was, now) => { if (q > .75) return now(); const s = Math.exp(Math.log(26) * io(q / .75)), x = 860 + Math.sin(NOW * 1.3) * 34; return g(`translate(${x} 430) scale(${s}) translate(${-x} -430)`, was()) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${cl(q * 4 - 2)}"/>` }]
+}
 function drawn(t) {
   let i = SCENES.length - 1; while (i && t < SCENES[i][0]) i--
-  const q = prog(t, SCENES[i][0], .7), p = CARRY.has(i) ? 1 : 1 - (1 - q * q * (3 - 2 * q)) ** 2
-  const now = SCENES[i][1](t)
-  $('flat').innerHTML = p < 1 ? SCENES[i - 1][1](t) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${p * .4}"/><clipPath id="sc"><rect width="1280" height="960" rx="${60 * (1 - p)}"/></clipPath><g transform="translate(${90 * (1 - p)} ${980 * (1 - p)}) rotate(${7 * (1 - p)})"><g clip-path="url(#sc)">${now}</g></g>` : now
+  const [d, turn] = TURN[i] ?? [0], q = d ? prog(t, SCENES[i][0], d) : 1, now = () => SCENES[i][1](t)
+  $('flat').innerHTML = q < 1 ? turn(q, t, () => SCENES[i - 1][1](t), now) : now()
 }
 let ART_AT, MARK
 window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a'))); return document.fonts.size }

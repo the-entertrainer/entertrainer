@@ -1,6 +1,6 @@
 # Where the sounds come from
 
-Every sound in the film is a recording of a real thing, from Freesound, released by its maker under CC0 (public domain). The licence was checked on each sound's own page. Nothing needs credit, but here is the thanks anyway. Files are trimmed, filtered below the voice and faded, nothing else.
+Every sound in the film is a recording of a real thing, released by its maker under CC0 (public domain). The licence was checked on each sound's own page. Nothing needs credit, but here is the thanks anyway. Files are trimmed, filtered below the voice and faded, nothing else.
 
 | File | What it is | By | Page |
 | --- | --- | --- | --- |
@@ -14,12 +14,13 @@ Every sound in the film is a recording of a real thing, from Freesound, released
 | `sheet`, `tuck` | Bed sheets being shaken out | manimato2 | https://freesound.org/s/429993/ |
 | `wings` | A pigeon taking off | zouzmusic | https://freesound.org/s/414671/ |
 | `paper` | Paper sliding | eyesonlegs | https://freesound.org/s/464302/ |
-| `flip` | A page flipped | OnlyOz | https://freesound.org/s/828802/ |
-| `page1`, `page2`, `page3` | Pages turning | SpaceJoe, esperri, pierreluclandry | https://freesound.org/s/484968/ https://freesound.org/s/119128/ https://freesound.org/s/840192/ |
+| `page3` | A page turning | pierreluclandry | https://freesound.org/s/840192/ |
 | `stroke`, `write` | A marker on paper | SSkiba88 | https://freesound.org/s/751055/ |
 | `knock` | One knock on a wooden box | CuboRodante | https://freesound.org/s/812363/ |
 | `splash` | A big water splash | qubodup | https://freesound.org/s/442773/ |
-| `bubbles`, `bubbles2` | Bubbles under water | calebrankin, ristooooo1 | https://freesound.org/s/529383/ https://freesound.org/s/539823/ |
-| `kalimba`, `kalimba-intro` | A kalimba, played by hand | SamuelGremaud | https://freesound.org/s/517644/ https://freesound.org/s/517643/ |
-| `tanpura` | A tanpura, slowly strummed | luckylittleraven | https://freesound.org/s/416765/ |
+| `bubbles` | Bubbles under water | calebrankin | https://freesound.org/s/529383/ |
 | `bell` | The bell of Daitokuji temple, Kyoto | nahmandub | https://freesound.org/s/131348/ |
+
+## The music
+
+`bach.m4a` is the Prelude in C major, BWV 846, by J. S. Bach, played by Kimiko Ishizaka for the Open Well-Tempered Clavier. She released the recording under CC0: https://kimikoishizaka.bandcamp.com/album/bach-well-tempered-clavier-book-1. It is one performance with one join: bars 1 to 3, then bar 19 to the end. `bach.json` says when each note is played.

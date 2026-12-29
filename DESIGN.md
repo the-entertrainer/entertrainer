@@ -19,7 +19,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Neighbouring cards never share a ground colour.
 
 ## Naveen's film (`studio/about`)
-- It opens on Naveen talking, who splits into other styles of art until they fill a room, then a drawn Naveen in the card style. The paintings were made on Sogni, and the voice is a clone of his own, made at his request (`studio/about/README.md`). Use it only for words he has approved. The opening shot is AI video he made from his own photo and supplied himself. Every other version of him must read as artwork at first glance. Never make a new realistic picture of him. Its sounds are all CC0 recordings (`studio/about/sfx/SOURCES.md`), never synthesized.
+- It opens on Naveen talking, who splits into other styles of art until they fill a room, then a drawn Naveen in the card style. The paintings were made on Sogni, and the voiceover is the one he supplied (`studio/about/README.md`). Every scene is timed to one piano performance, and something in each picture always becomes the next, so nothing is simply cut. The opening shot is AI video he made from his own photo and supplied himself. Every other version of him must read as artwork at first glance. Never make a new realistic picture of him. Its sounds are all CC0 recordings (`studio/about/sfx/SOURCES.md`), never synthesized.
 - He is drawn over the photograph: blue suit, black shirt, cream buttons, moustache, short beard, his own skin tone (`#8A4B2C`). Keep every style true to that tone.
 
 ## Opening card on films

@@ -48,7 +48,8 @@ def words():
     wrong = voice.hear(film, WhisperModel('small.en', compute_type='int8')); heard = voice.align(W / 'voice.wav'); want = [w for l in voice.FILM['lines'] for w in t['words'][l['id']]]
     off = [abs(a[0] - w[1]) for a, w in zip(heard, want)]; k = int(np.argmax(off)); return wrong <= 3 and np.median(off) < .05 and max(off) < .3, f'{wrong} of {len(want)} not heard right, each within {np.median(off) * 1000:.0f} ms of its picture, the furthest {max(off) * 1000:.0f} ms ({want[k][0]})'
 def pace():
-    n = len(voice.SCRIPT); a = [t['at'][l['id']] for l in voice.FILM['lines']]; talk = sum(y - x for x, y in a); return n / talk < 3.6, f'{60 * n / (a[-1][1] - a[0][0]):.0f} words a minute with the pauses, {60 * n / talk:.0f} within a line'
+    """His own talking speed is his business. This only looks after the rests."""
+    a = [t['at'][l['id']] for l in voice.FILM['lines']]; said = 60 * len(voice.SCRIPT) / (a[-1][1] - a[0][0]); return said < 165, f'{said:.0f} words a minute with the pauses'
 def captions():
     v = re.findall(r'([\d:.]+) --> ([\d:.]+)', (WEB / 'naveen-en.vtt').read_text()); s = [[int(x[:2]) * 60 + float(x[3:]) for x in p] for p in v]; return len(s) == len(voice.FILM['lines']) and all(a < b for a, b in s) and all(a[1] <= b[0] for a, b in zip(s, s[1:])), f'{len(s)} lines, in order, none over another'
 with ThreadPoolExecutor() as pool:

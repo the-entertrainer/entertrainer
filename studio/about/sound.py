@@ -2,57 +2,71 @@
 
     python studio/about/sound.py WORK
 
-Reads film.json and voice/words.json. Slows the read to Naveen's own pace, sets every pause to the length
-film.json asks for, and works out from the words when each picture, mouth, caption and sound is due.
-Writes timing.js, timing.json, captions.vtt and mix.wav. Every sound is a recording in sfx/ (see sfx/SOURCES.md).
+Reads film.json, voice/words.json and sfx/bach.json. The voice is never changed, only the rests between its lines:
+they are nudged until each scene opens on a beat of the piano, and its last chord falls just after his last word.
+Then every picture is moved to the nearest note. Writes timing.js, timing.json, captions.vtt and mix.wav.
+Every sound is a recording in sfx/ (see sfx/SOURCES.md).
 """
 import json, re, subprocess, sys
 from pathlib import Path
 import numpy as np
-from pedalboard import time_stretch
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt
+from scipy.ndimage import gaussian_filter1d
 
 HERE, OUT = Path(__file__).parent, Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 FILM, READ = json.loads((HERE / 'film.json').read_text()), json.loads((HERE / 'voice/words.json').read_text())
-SR, FPS, LINES = 48000, 24, FILM['lines']
+SR, FPS, LINES = 48000, 24, FILM['lines']; NOTES = np.array(json.loads((HERE / 'sfx/bach.json').read_text())['notes'])
 def audio(p, *filters, channels=1):
     f = ['-af', ','.join(filters)] if filters else []
     a = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(p), *f, '-ac', str(channels), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
     return a.reshape(-1, channels) if channels > 1 else a.copy()
 
-# ── The voice ──────────────────────────────────────────────
-spoken = sum(READ[l['id']]['end'] - READ[l['id']]['start'] for l in LINES); pace = sum(len(READ[l['id']]['words']) for l in LINES) / spoken
-tempo = float(np.clip(FILM['pace'] / pace, FILM['slowest'], 1)); take = audio(HERE / 'voice/naveen.m4a')
-if tempo < .995: take = time_stretch(take[None], SR, tempo, high_quality=True, preserve_formants=True)[0]
-k = 1 / tempo; print(f'pace {pace:.2f} words a second, slowed to {pace / k:.2f}')
-take += .3 * sosfilt(butter(1, 2800, 'high', fs=SR, output='sos'), take)  # a little brighter, so the words sit on top
-take *= .16 / np.sqrt(np.mean(take[np.abs(take) > .02] ** 2))
-def breaths(a, b, starts):
-    """The little silences between words of a line, with the extra time each one gets. Never inside a word: the t of hotel is a silence too."""
-    h = SR // 100; e = np.array([np.sqrt((take[i:i + 2 * h] ** 2).mean()) for i in range(int(a * SR), int(b * SR) - 2 * h, h)]); q = [*(e < .16 * .09), False]; s = None
-    for i, x in enumerate(q):
-        if x and s is None: s = i
-        if not x and s is not None:
-            if i - s >= 9 and any(s - 3 <= (w - a) * 100 <= i + 4 for w in starts): yield a + (s + i) / 200 + .01, min(FILM['breath'], (i - s) / 100)
-            s = None
-at, now, prev, parts, f = {}, FILM['start'], 0., [], SR // 80
-for i, l in enumerate(LINES):
-    r = READ[l['id']]; a, b = r['start'] * k, r['end'] * k; after = READ[LINES[i + 1]['id']]['start'] * k if i + 1 < len(LINES) else len(take) / SR
-    # Keep the breath around a line, up to half of the silence it came with.
-    lead, tail = min((a - prev) / 2, .12), min((after - b) / 2, .25); more = list(breaths(a, b, [x * k for _, x, _ in r['words'][1:]])); t = lambda x: now + x - a + sum(m for y, m in more if y < x)
-    for x, y, shift in zip([a - lead, *[y for y, _ in more]], [*[y for y, _ in more], b + tail], np.cumsum([0, *[m for _, m in more]])):
-        s = take[int(x * SR):int(y * SR)].copy(); s[:f] *= np.linspace(0, 1, f); s[-f:] *= np.linspace(1, 0, f); parts.append((now + x - a + shift, s))
-    at[l['id']] = dict(start=now, end=t(b), words=[(w, t(x * k), t(y * k)) for w, x, y in r['words']]); now = t(b) + l['pause']; prev = b
+# ── The voice, on the music ────────────────────────────────
+take = audio(HERE / 'voice/naveen.m4a'); take *= .16 / np.sqrt(np.mean(take[np.abs(take) > .02] ** 2))
+long = [READ[l['id']]['end'] - READ[l['id']]['start'] for l in LINES]
+own = [READ[b['id']]['start'] - READ[a['id']]['end'] for a, b in zip(LINES, LINES[1:])]
+STEP = .02; T = np.arange(0, NOTES[-1] + 1, STEP)
+def beat(t):
+    """How far a moment is from the beat it would like: a bar or a half bar, or failing that a quarter."""
+    d = np.abs(np.asarray(t)[:, None] - NOTES[None]); near = lambda n, more: np.min(d[:, ::n], 1) / .05 + more
+    return np.minimum(np.minimum(near(16, 0), near(8, .6)), np.minimum(near(4, 1.8), 12))
+opens = {l['id']: beat(T - FILM['opens'][l['id']]) if l['id'] in FILM['opens'] else np.zeros(len(T)) for l in LINES}
+cost = np.full(len(T), 1e9); cost[round(FILM['start'] / STEP)] = 0; trail = []
+for i in range(1, len(LINES)):  # the cheapest way to say it all: rests close to the ones he took, scenes on the beat
+    want = LINES[i - 1].get('pause', own[i - 1]); rests = [own[i - 1]] if own[i - 1] < .12 else np.arange(max(.12, want * .6), want + 1.1, STEP); new = np.full(len(T), 1e9); came = np.zeros(len(T), int)
+    for r in rests:
+        k = round((long[i - 1] + r) / STEP); c = np.full(len(T), 1e9); c[k:] = cost[:len(T) - k] + ((r - want) / .3) ** 2; better = c < new; new[better] = c[better]; came[better] = k
+    cost = new + opens[LINES[i]['id']]; trail.append(came)
+last = NOTES[-1] - .45 - long[-1]; cost += ((T - last) / .1) ** 2; k = int(np.argmin(cost)); starts = [k]
+for came in reversed(trail): k -= came[k]; starts.append(k)
+starts = [k * STEP for k in reversed(starts)]; at, parts, f = {}, [], SR // 80
+for i, o in enumerate(own):
+    if o < .12: starts[i + 1] = starts[i] + long[i] + o  # he runs on, so nothing is touched
+for i, (l, now) in enumerate(zip(LINES, starts)):
+    r = READ[l['id']]; a, b = r['start'], r['end']; lead = min(own[i - 1] / 2, .15) if i else min(a, .15); tail = min(own[i] / 2, .3) if i < len(own) else .3
+    s = take[round((a - lead) * SR):round((b + tail) * SR)].copy()
+    if not i or own[i - 1] >= .12: s[:f] *= np.linspace(0, 1, f)
+    if i == len(own) or own[i] >= .12: s[-f:] *= np.linspace(1, 0, f)
+    parts.append((now - lead, s))
+    at[l['id']] = dict(start=now, end=now + b - a, words=[(w, now + x - a, now + y - a) for w, x, y in r['words']])
+print('rests', ' '.join(f"{a['id']} {y - x - n:.2f} (his {o:.2f})" for a, x, y, n, o in zip(LINES, starts, starts[1:], long, own)))
 def when(s):
-    """'one/just+.2': two tenths after he says just, in the line called one. 'one>' is when the line ends."""
-    n, w, end, more = re.fullmatch(r"(\w+)(?:/([a-z']+))?(>?)([+-][\d.]+)?", s).groups(); x = at[n]
+    """'one/just+.2': two tenths after he says just, in the line called one. 'one>' is when the line ends. 'end' is the last chord."""
+    n, w, end, more = re.fullmatch(r"(\w+)(?:/([a-z']+))?(>?)([+-][\d.]+)?", s).groups()
+    if n == 'end': return round(NOTES[-1] + float(more or 0), 3)
+    x = at[n]
     a, b = next((a, b) for v, a, b in x['words'] if v == w) if w else (x['start'], x['end'])
     return round((b if end else a) + float(more or 0), 3)
-END = round(when(LINES[-1]['id'] + '>') + FILM['end'], 2); N = int(END * SR)
+END = round(when(FILM['beats'][-1][1]), 2); N = int(END * SR)
 voice = np.zeros(N)
-for t, s in parts: i = int(t * SR); s = s[:N - i]; voice[i:i + len(s)] += s
-ROOM, BEATS = ([[c, when(w)] for c, w in FILM[n]] for n in ('room', 'beats')); ROOM = [[0, 0], *ROOM]; ROOM.append([ROOM[-1][0] + 1, ROOM[-1][1] + 1])
+for t, s in parts: i = max(0, round(t * SR)); s = s[:N - i]; voice[i:i + len(s)] += s
+def on_notes(b):
+    """Every moment moved to the nearest note, and never two on the same one."""
+    out = []
+    for c, w in b:
+        t = when(w); n = NOTES[np.argmin(np.abs(NOTES - t))] - .02; t = n if abs(n - t) < .16 else t; out.append([c, round(float(max(t, out[-1][1] + .06 if out else 0)), 3)])
+    return out
+ROOM, BEATS = on_notes(FILM['room']), on_notes(FILM['beats']); ROOM = [[0, 0], *ROOM]; ROOM.append([ROOM[-1][0] + 1, ROOM[-1][1] + 1])
 for n, b in (('room', ROOM), ('beats', BEATS)):
     for (a, x), (c, y) in zip(b, b[1:]):
         if y - x < .04: sys.exit(f'{n}: {c} comes before {a} is over ({x} to {y})')
@@ -77,7 +91,7 @@ for i in range(N // f): s = np.abs(np.fft.rfft(voice[i * f:(i + 1) * f])); q = n
 openness = np.clip(env / .2, 0, 1) ** .7; openness[env < .012] = 0; wide = np.clip((np.array(wide) - 900) / 2600, 0, 1)
 (OUT / 'timing.js').write_text('window.T=' + json.dumps(dict(json_, open=np.round(openness, 3).tolist(), wide=np.round(wide, 3).tolist())))
 clock = lambda s: f'{int(s // 60):02d}:{s % 60:06.3f}'
-(OUT / 'captions.vtt').write_text('WEBVTT\n\n' + '\n'.join(f"{clock(at[l['id']]['start'])} --> {clock(at[l['id']]['end'] + min(.3, max(.05, l['pause'] - .1)))}\n{l['show']}\n" for l in LINES))
+(OUT / 'captions.vtt').write_text('WEBVTT\n\n' + '\n'.join(f"{clock(at[l['id']]['start'])} --> {clock(at[l['id']]['end'] + min(.3, max(0, z - at[l['id']]['end'] - .05)))}\n{l['show']}\n" for l, z in zip(LINES, [*starts[1:], END])))
 
 # ── The sounds ─────────────────────────────────────────────
 SFX = {}
@@ -99,43 +113,31 @@ def bed(n, a, b, level, rise, fall, to=None):
     while len(o) < need: o[-x:] *= np.linspace(1, 0, x)[:, None]; n2 = s.copy(); n2[:x] *= np.linspace(0, 1, x)[:, None]; o = np.concatenate([o[:-x], o[-x:] + n2[:x], n2[x:]])
     o = o[:need] * np.minimum(1, np.minimum(np.arange(need) / (rise * SR), (need - np.arange(need)) / (fall * SR)))[:, None]; i = int(a * SR); o = o[:N - i]; (fx if to is None else to)[i:i + len(o)] += o * .16 * level
 
-# A slide projector runs while he turns into slides, and changes slide at every split.
-bed('kalimba-intro', .1, 8.2, .3, .3, 1.5, music)
-put('paper', when(FILM['title'][0]) + .02, .4, rate=1.2, length=.9); put('page3', when(FILM['title'][3]), .4)
-bed('projector', R(4.3), LAND + .2, .22, 1.2, .6)
-for n, c, p in zip(('slide', 'slide2', 'slide3'), CUTS, (.4, -.3, 0)): put(n, R(c) - .05, .75, p)
-for i in range(7): put(('slide', 'slide2', 'slide3')[i % 3], R(6.35) + i * .21, .3 - i * .03, (-.8, .7, -.4, .9, -.9, .5, 0)[i], .92 + i * .04)
-put('pull', R(6.0) - .2, .5)
-for c, p in ((9.95, -.5), (10.25, .5), (10.55, .1)): put('light', R(c), .45, p)
-put('fly', R(11.6) - .15, .6); put('flip', LAND - .05, .4)
-# The drawn part.
-bed('kalimba', S(13) + .4, S(44.2), .38, 1.5, 3, music)
-def drop(c): put('swing', S(c) - .05, .2); put('paper', S(c) + .02, .32, rate=1.3, length=.8)  # a new card
-put('swish1', S(13.75), .2, .3)
-drop(15.1); put('sheet', S(16.05), .6); put('tuck', S(17.1), .35)
-put('wings', S(20.0), .28, .3, length=.8); put('lamp', S(20.95) - .35, .3, .5)
-put('paper', S(23.2), .5, .4); drop(26.9)
-for i in range(5): t = S(28.6 + i * .52); put('wings' if i == 0 else ('page1', 'page2', 'page3', 'page1')[i - 1], t, .26, -.6 + i * .25, 1 + i * .06, .7)
-put('pull', S(32.05) - .1, .35, rate=1.2)
-put('swish1', S(25.3), .15, -.3, .8); put('swing', S(26), .2)
-for i in range(1, 6): put(('swish1', 'swish2', 'swish3')[i % 3], S(35.55 + i * .17), .13, (-.4, .5, -.2, .3, -.6)[i - 1], .85)
-drop(38.5)
-for i in range(4): put('knock', S(38.8 + i * .22), .3, (0, .4, 0, -.4)[i], 1 + i * .12)
-put('stroke', S(43.2) - .02, .6, .3, max(.6, min(1.4, .8 / (S(43.65) - S(43.2)))), S(43.65) - S(43.2) + .1)
-put('write', S(44.7), .55, .3, 1, S(45.85) - S(44.7) + .05)
-put('swing', S(47.3) - .05, .3); put('splash', S(47.3) + .22, .5); bed('bubbles', S(47.3) + .5, S(52) + .2, .35, .3, .8); put('bubbles2', S(48.7), .25, -.4)
-put('knock', S(48.2) + .06, .4, .2, 1.2)
-# The frame, the checklist, the eye.
-drop(52); put('pull', S(53.9) - .1, .25, rate=1.3); put('swish2', S(56), .3); put('knock', S(57.3) + .1, .3, .2, .8); put('fly', S(57.3), .25, rate=1.2)
-put('paper', S(57.8), .35, .5)
-for i in range(4): put('stroke', S(58.1 + i * .27), .25, .4, 1.5, .16)
-put('page3', S(59.4), .5, .6, 1.2); put('swish3', S(59.4) + .1, .3, .6)
-put('light', S(61.5), .35, .3); put('swing', S(64.7), .3, .2); put('fly', S(65.6) - .1, .35); bed('kalimba-intro', S(61.4), S(70.6), .3, 1, 1.5, music)
-put('swing', S(70.6), .22, rate=.8); bed('tanpura', S(70.6) + .1, END, .4, 1.2, 3, music); put('swing', S(74.3) - .1, .16, rate=.7)
-put('bell', S(79.6), .3)
+# The piano is one performance from the first note to the last chord. Everything else is small, and stays out of its way.
+bach = audio(HERE / 'sfx/bach.m4a', channels=2)[:N]; music[:len(bach)] += bach * .16 / np.sqrt(np.mean(bach ** 2)) * .42
+put('paper', when(FILM['title'][0]) + .02, .25, rate=1.2, length=.9); put('page3', when(FILM['title'][3]), .3)
+bed('projector', R(4.3), LAND + .2, .1, 1.2, .8)
+for n, c, p in zip(('slide', 'slide2', 'slide3'), CUTS, (.4, -.3, 0)): put(n, R(c) - .05, .45, p)
+put('pull', R(6.0) - .2, .3)
+for c, p in ((9.95, -.5), (10.25, .5), (10.55, .1)): put('light', R(c), .3, p)
+put('fly', R(11.6) - .15, .4)
+put('swing', S(15.1), .15); put('sheet', S(16.05), .4); put('tuck', S(17.1), .22)
+put('wings', S(20.0), .2, .3, length=.8); put('lamp', S(20.95) - .35, .2, .5)
+put('swing', S(26), .12); put('fly', S(26.9) - .1, .22, rate=1.3)
+put('wings', S(28.6), .16, -.6, length=.7)
+put('pull', S(32.05) - .1, .22, rate=1.2)
+for i in range(1, 6): put(('swish1', 'swish2', 'swish3')[i % 3], S(35.55 + i * .17), .06, (-.4, .5, -.2, .3, -.6)[i - 1], .85)
+put('swish2', S(38.7), .12, .3, .8)
+put('stroke', S(43.2) - .02, .4, .3, max(.6, min(1.4, .8 / (S(43.65) - S(43.2)))), S(43.65) - S(43.2) + .1)
+put('write', S(44.7), .32, .3, 1, S(45.85) - S(44.7) + .05)
+bed('bubbles', S(47.5), S(52), .22, .6, .8); put('splash', S(48.05), .3)
+put('swish1', S(52.1), .1); put('swish2', S(56), .15); put('knock', S(57.3) + .1, .18, .2, .8); put('fly', S(57.3), .15, rate=1.2)
+put('paper', S(57.8), .22, .5); put('page3', S(59.4), .3, .6, 1.2)
+put('light', S(61.5), .2, .3); put('fly', S(65.6) - .1, .2); put('pull', S(70.6) - .1, .2)
+put('bell', S(79.6), .16)
 
 # Everything steps back while he talks.
-talk = np.convolve((env > .012).astype(float), np.ones(9) / 9, 'same'); talk = np.interp(np.arange(N) / f - .5, np.arange(len(talk)), talk)[:, None]
-fade = np.minimum(1, (END - np.arange(N) / SR) / 1.6)[:, None]
-mix = (music * (1 - .55 * talk) + fx * (1 - .45 * talk) + voice[:, None]) * fade; mix = .9 * np.tanh(mix / .9)  # rounds off the sharpest clicks
+talk = gaussian_filter1d((env > .012).astype(float), 11); talk = np.interp(np.arange(N) / f - .5, np.arange(len(talk)), talk)[:, None]  # slow, so the piano never pumps
+fade = np.minimum(1, (END - np.arange(N) / SR) / 1.2)[:, None]
+mix = (music * (1 - .6 * talk) + fx * (1 - .6 * talk) + voice[:, None]) * fade; mix = .9 * np.tanh(mix / .9)
 wavfile.write(OUT / 'mix.wav', SR, (mix * 32767).astype(np.int16)); wavfile.write(OUT / 'voice.wav', SR, (np.clip(voice, -1, 1) * 32767).astype(np.int16)); print(f'film {END} s, talking {100 * (env > .012).mean():.0f}% of it')

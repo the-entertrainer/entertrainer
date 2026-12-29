@@ -337,11 +337,6 @@ onMounted(() => {
               <p class="card__big">Short films about how your mind works.</p>
               <p>Scroll or drag to go through the deck. New films are being made, and you'll find them here.</p>
             </template>
-            <template v-else-if="card.id === 'naveen'">
-              <p class="card__big">I'm Naveen Jose.</p>
-              <p>I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
-              <a :href="linkedin" target="_blank" rel="noopener noreferrer" @click.stop>Find me on LinkedIn <EdSignalIcon name="external" /></a>
-            </template>
             <template v-else-if="card.id === 'poub'">
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>

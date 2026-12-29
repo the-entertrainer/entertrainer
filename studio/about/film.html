@@ -1,0 +1,293 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The film about Naveen. render.mjs sets window.T, then calls at(seconds) for every frame. -->
+<style>
+@font-face { font-family: Fraunces; font-weight: 100 900; src: url(../../public/fonts/webfonts/fraunces-var-latin.woff2) }
+@font-face { font-family: Archivo; font-weight: 100 900; src: url(../../public/fonts/webfonts/archivo-var-latin.woff2) }
+@font-face { font-family: Hand; src: url(../../public/fonts/webfonts/kalam-400-latin.woff2) }
+@font-face { font-family: Deva; font-weight: 100 900; src: url(../stitch/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2) }
+* { margin: 0; box-sizing: border-box }
+body { width: 1280px; height: 960px; overflow: hidden; background: #17181B; position: relative }
+#flat, #room, #ink { position: absolute; inset: 0 }
+#flat, #ink { width: 1280px; height: 960px; display: block }
+#room { perspective: 1150px; background: #0C0D0F; overflow: hidden }
+#world { position: absolute; inset: 0; transform-style: preserve-3d }
+.scr { position: absolute; overflow: hidden; background: #000; backface-visibility: hidden }
+.scr img, .scr svg { position: absolute; width: 100%; height: 100%; object-fit: cover; display: block }
+.serif { font-family: Fraunces; font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.035em }
+.hand { font-family: Hand }
+</style>
+<div id="room"><div id="world"></div></div>
+<svg id="flat" viewBox="0 0 1280 960"></svg>
+<svg id="ink" viewBox="0 0 1280 960"></svg>
+<script>
+const C = { ink: '#17181B', cream: '#FBF1DC', orange: '#FF4A1C', blue: '#2257F5', deep: '#173FBF', yellow: '#FFCF33', lilac: '#C8B8FF', skin: '#8A4B2C', shade: '#6B3620', beard: '#55301C', lit: '#A65E38', ground: '#EBE7DC' }
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t
+const prog = (t, a, d) => cl((t - a) / d), out = (x) => 1 - (1 - x) ** 4, io = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2
+/** Lands with a trace of weight, like the cards. */
+const land = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(9 * x) * (1 - x)
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+const $ = (id) => document.getElementById(id)
+const g = (t, s) => `<g transform="${t}">${s}</g>`
+const text = (x, y, size, s, more = '') => `<text x="${x}" y="${y}" font-size="${size}" ${more}>${s}</text>`
+
+/* ── Naveen ──────────────────────────────────────────────────
+   Drawn over the photograph, so the head, the fade, the moustache and the suit
+   sit where they do in life. o: open, wide, look, lookY, brow, smile, blink,
+   tilt, bob, mic, shirt (hotel days), arm: [elbow, hand, pose]. */
+function hand(x, y, a, pose, c) {
+  const f = (d) => `<path d="${d}" fill="none" stroke="${c.skin}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>`
+  let s = ''
+  if (pose === 'point') s = f('M8 -40 L14 -122') + f('M-18 -34 Q-24 -62 -14 -58') + `<path d="M34 -32 q12 -24 -4 -34" fill="none" stroke="${c.skin}" stroke-width="23" stroke-linecap="round"/>`
+  else if (pose === 'hold') s = f('M-26 -30 Q-22 -58 -4 -52') + f('M4 -34 Q6 -62 20 -52') + f('M28 -26 Q34 -48 40 -40')
+  else s = f('M-24 -34 L-46 -100') + f('M-4 -42 L-10 -118') + f('M16 -40 L26 -112') + f('M32 -28 L58 -86') + f('M-34 -4 Q-70 -14 -80 -42')
+  return g(`translate(${x} ${y}) rotate(${a})`, `<rect x="-36" y="-52" width="76" height="86" rx="32" fill="${c.skin}"/>${s}${pose === 'open' ? `<path d="M-14 -20 Q8 -8 26 -24" fill="none" stroke="${c.shade}" stroke-width="5" stroke-linecap="round"/>` : ''}`)
+}
+function limb(sh, el, ha, a, pose, c, sleeve) {
+  const dx = ha[0] - el[0], dy = ha[1] - el[1], l = Math.hypot(dx, dy) || 1, ex = ha[0] - dx / l * 44, ey = ha[1] - dy / l * 44
+  return hand(ha[0], ha[1], a, pose, c) + `<path d="M${sh} Q${el} ${ex} ${ey}" fill="none" stroke="${sleeve}" stroke-width="104" stroke-linejoin="round"/><path d="M${ex} ${ey} l${dx / l * 14} ${dy / l * 14}" stroke="${C.ink}" stroke-width="90"/>`
+}
+function naveen(o = {}) {
+  const c = { ...C, ...(o.colours || {}) }
+  const { open = 0, wide = .4, look = 0, lookY = 0, brow = 0, smile = .35, blink = 0, tilt = 0, bob = 0, mic = true, shirt = false, arm, arm2 } = o
+  const coat = shirt ? c.cream : c.blue, dark = shirt ? '#E4D6BA' : c.deep
+  const mw = mix(40, 25, 1 - wide) + smile * 7, mh = open * 40
+  const lid = (x, y, w, h) => {
+    const k = 1 - blink
+    if (k < .15) return `<path d="M${x - w} ${y + 3} Q${x} ${y + 13} ${x + w} ${y + 3}" fill="none" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/>`
+    return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h * k}" fill="${c.cream}"/><circle cx="${x + look * w * .42}" cy="${y + lookY * 4 + 1}" r="${Math.min(8.6, h * k)}" fill="${c.ink}"/><circle cx="${x + look * w * .42 + 3}" cy="${y + lookY * 4 - 3}" r="${2.6 * k}" fill="${c.cream}"/><path d="M${x - w - 2} ${y - 2} Q${x} ${y - h * 1.75 * k - 2} ${x + w + 2} ${y - 1}" fill="none" stroke="${c.ink}" stroke-width="6" stroke-linecap="round"/>`
+  }
+  const head = `
+    <ellipse cx="366" cy="292" rx="25" ry="40" fill="${c.skin}" transform="rotate(-8 366 292)"/><path d="M356 274 Q378 270 374 296 Q370 312 360 312" fill="none" stroke="${c.shade}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M376 210 C380 140 440 122 490 124 C548 126 568 160 572 206 C584 236 586 290 578 332 C570 384 548 414 516 418 C470 424 428 404 406 372 C388 346 378 306 374 270Z" fill="${c.skin}"/>
+    <path d="M374 230 L392 236 C391 290 400 330 428 352 C450 368 470 352 486 330 L572 326 C578 322 580 318 581 312 C580 362 562 412 518 419 C466 424 424 402 404 370 C386 342 376 300 374 262Z" fill="${c.beard}"/>
+    <path d="M498 372 q22 9 46 -2" fill="none" stroke="${c.shade}" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <g transform="translate(528 347)">
+      <path d="M${-mw} ${-smile * 11} Q0 ${-2 - mh * .1} ${mw * .92} ${-smile * 11} Q${mw * .72} ${8 + mh * 1.12 + smile * 11} 0 ${10 + mh * 1.12 + smile * 7} Q${-mw * .8} ${8 + mh * 1.12 + smile * 11} ${-mw} ${-smile * 11}Z" fill="${open > .06 ? '#4B0F12' : '#9A5540'}"/>
+      ${open > .2 ? `<path d="M${-mw * .74} 1 H${mw * .7} Q${mw * .6} ${5 + mh * .22} 0 ${6 + mh * .24} Q${-mw * .6} ${5 + mh * .22} ${-mw * .74} 1Z" fill="${c.cream}"/>` : ''}
+      ${open > .45 ? `<ellipse cx="0" cy="${mh * .98}" rx="${mw * .45}" ry="${mh * .22}" fill="${c.orange}"/>` : ''}
+      <path d="M-46 4 C-42 -22 -18 -32 2 -26 C20 -32 40 -22 45 2 C26 -7 14 -9 2 -7 C-12 -9 -28 -5 -46 4Z" fill="${c.ink}"/>
+    </g>
+    <path d="M529 236 C536 262 560 282 554 300 C548 314 512 314 504 302 C498 292 508 284 516 280" fill="${c.lit}"/><path d="M506 303 Q526 315 551 303" fill="none" stroke="${c.shade}" stroke-width="7" stroke-linecap="round"/>
+    ${lid(476, 247, 23, 13)}${lid(555, 243, 16, 12)}
+    <path d="M438 ${223 - brow * 6} Q462 ${200 - brow * 14} 505 ${209 - brow * 16}" fill="none" stroke="${c.ink}" stroke-width="13" stroke-linecap="round"/><path d="M541 ${208 - brow * 16} Q562 ${199 - brow * 14} 577 ${216 - brow * 6}" fill="none" stroke="${c.ink}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M392 268 C388 244 386 222 391 196 C394 168 412 148 446 142 C486 130 536 132 558 160 C567 174 571 190 572 206 C580 178 578 144 560 122 C552 102 530 88 508 86 C486 72 454 74 438 82 C408 80 378 94 368 114 C346 130 336 160 340 186 C334 212 342 240 352 262 C364 248 380 252 392 268Z" fill="${c.ink}"/>
+    <path d="M398 116 q12 -14 30 -12 M446 106 q16 -10 32 -3 M496 110 q16 -5 28 7 M372 160 q3 -14 12 -22" fill="none" stroke="#3A3B40" stroke-width="6" stroke-linecap="round"/>`
+  return g(`translate(0 ${bob})`, `
+    <path d="M150 1300 L156 640 C158 540 186 494 250 470 C312 446 368 430 392 392 L560 398 C600 440 660 456 730 474 C790 490 814 536 828 600 L890 1300Z" fill="${coat}"/>
+    <path d="M392 392 L560 398 C576 470 566 640 556 1300 H452 C440 700 408 560 380 446Z" fill="${shirt ? '#F4E6C8' : c.ink}"/>
+    <path d="M398 330 L404 452 C430 510 466 532 484 536 C520 520 550 470 562 396 L552 352Z" fill="${c.skin}"/><path d="M400 372 C430 424 500 446 556 404 L558 420 C530 470 452 468 402 412Z" fill="${c.shade}"/>
+    <path d="M388 396 L404 380 C416 460 450 508 482 540 L452 580 C414 530 388 470 380 420Z" fill="${shirt ? c.cream : '#2C2E34'}"/><path d="M566 402 L556 384 C552 460 520 510 482 540 L528 576 C560 520 572 460 566 402Z" fill="${shirt ? c.cream : '#2C2E34'}"/>
+    ${[606, 676, 746, 816, 886].map((y) => `<circle cx="${486 + (y - 606) * .03}" cy="${y}" r="8" fill="${shirt ? c.ink : c.cream}"/>`).join('')}
+    ${shirt ? `<path d="M620 622 h86 v74 q-43 18 -86 0Z" fill="${dark}"/><rect x="628" y="590" width="74" height="22" rx="5" fill="${c.orange}"/>` : `
+    <path d="M382 410 C352 440 326 446 316 452 L338 560 L318 590 L444 900 L466 900 C452 720 420 560 382 446Z" fill="${dark}"/><path d="M568 408 C590 436 618 452 636 462 L604 556 L632 584 L556 900 L548 900 C566 700 580 540 568 408Z" fill="${dark}"/>
+    <path d="M622 720 l96 -30 l6 18 l-96 30Z" fill="${dark}"/>`}
+    <path d="M238 640 Q250 760 246 1000 M770 640 Q758 760 770 1000" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${g(`rotate(${tilt} 470 440)`, head)}
+    ${arm2 ? limb([222, 580], arm2[0], arm2[1], arm2[3] ?? 0, arm2[2], c, coat) : ''}
+    ${mic && !arm2 ? g('translate(0 14)', `<path d="M377 560 L386 800 H434 L432 560Z" fill="${c.ink}"/><path d="M402 566 V690" stroke="#55534D" stroke-width="6"/><rect x="374" y="536" width="62" height="26" rx="8" fill="#55534D"/><rect x="370" y="452" width="70" height="94" rx="35" fill="${c.ink}"/><path d="M380 478 h50 M376 496 h58 M378 514 h54 M392 460 v76 M406 455 v88 M420 460 v76" stroke="#55534D" stroke-width="3"/>
+      <path d="M352 660 C350 620 372 596 400 594 L440 600 C462 606 462 632 448 638 C464 642 462 666 446 668 C458 674 454 696 436 696 L420 716 L350 752Z" fill="${c.skin}"/><path d="M398 636 H444 M396 667 H440" stroke="${c.shade}" stroke-width="5" stroke-linecap="round"/><path d="M196 620 C196 780 210 850 260 852 C310 850 344 790 382 744 L340 690 C312 726 290 752 276 756 C268 720 274 660 280 616Z" fill="${coat}"/><path d="M280 640 Q270 710 276 756" fill="none" stroke="${dark}" stroke-width="7" stroke-linecap="round"/><path d="M336 688 L386 748" stroke="${c.orange}" stroke-width="13" stroke-linecap="round"/>`) : ''}
+    ${arm ? limb([778, 590], arm[0], arm[1], arm[3] ?? 0, arm[2], c, coat) : ''}`)
+}
+/** What his face is doing at a moment. */
+function alive(t, more = {}) {
+  const f = Math.min(T.open.length - 1, Math.floor(t * 24)), op = (T.open[f] + (T.open[f - 1] ?? 0)) / 2
+  const b = (t + .7) % 3.1, blink = b < .16 ? Math.sin(b / .16 * Math.PI) : 0
+  return { open: op, wide: T.wide[f] ?? .4, blink, tilt: Math.sin(t * 1.3) * 1.6 + op * 1.5, bob: Math.sin(t * 2.1) * 3 - op * 4, brow: .2 + op * .35, ...more }
+}
+const him = (x, y, s, o) => g(`translate(${x} ${y}) scale(${s})`, naveen(o))
+/** His own card, live: this is the screen he picks. */
+const portrait = (t, o = {}, a = C.yellow, b = C.orange) => `<rect width="1280" height="960" fill="${a}"/><circle cx="640" cy="430" r="350" fill="${b}"/>${him(52, 90, 1.18, alive(t, o))}`
+
+/* ── The room of screens ─────────────────────────────────── */
+const ART = ['halftone', 'pencil', 'pixels', 'screenprint', 'engraving', 'points', 'blueprint', 'stencil', 'glass', 'spiral', 'oil', 'neon', 'thermal', 'bricks', 'chalk', 'stitch', 'tube', 'ascii', 'wash', 'lino', 'scribble', 'lowpoly', 'popblue', 'dots_colour']
+const PICK = 6, screens = []
+function buildRoom() {
+  const w = $('world'), W = 1280, H = 960, cw = W / 4, ch = H / 4
+  const add = (art, tf, back) => {
+    const d = document.createElement('div'); d.className = 'scr'; d.style.width = cw + 'px'; d.style.height = ch + 'px'; d.style.transformOrigin = '0 0'
+    if (art) d.innerHTML = [0, 1, 2].map((k) => `<img src="${ART_AT}/${art}-${k}.jpg">`).join('')
+    w.append(d); screens.push({ d, tf, back, art, seed: screens.length })
+  }
+  const wall = ['halftone', 'pixels', 'engraving', 'popblue', 'blueprint', 'oil', null, 'stencil', 'neon', 'pencil', 'glass', 'spiral', 'lino', 'thermal', 'points', 'tube']
+  for (let i = 0; i < 16; i++) add(wall[i], `translate3d(${i % 4 * cw}px,${(i >> 2) * ch}px,0)`, i)
+  let k = 3; const nx = () => ART[(k += 7) % 24]
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) {
+    add(nx(), `translate3d(0,${r * ch}px,${(c + 1) * cw}px) rotateY(90deg)`)
+    add(nx(), `translate3d(${W}px,${r * ch}px,${c * cw}px) rotateY(-90deg)`)
+  }
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) add(nx(), `translate3d(${r * cw}px,0,${c * cw * .75}px) rotateX(-90deg)`)
+  // The floor is polished, so it holds the back wall upside down.
+  const f = document.createElement('div'); f.style.cssText = `position:absolute;left:0;top:960px;width:1280px;height:1440px;transform-origin:0 0;transform:rotateX(90deg);background:linear-gradient(#3a3c44,#1b1c20 45%,#101114)`; w.append(f)
+  for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'scr'; d.style.cssText = `width:308px;height:228px;opacity:${.2 - (3 - (i >> 2)) * .045};transform:translate3d(${i % 4 * cw + 6}px,${960 + (4 - (i >> 2)) * ch - 6}px,2px) scaleY(-1);transform-origin:0 0;filter:blur(3px)`; const a = wall[i]; if (a) d.innerHTML = `<img src="${ART_AT}/${a}-0.jpg">`; w.append(d) }
+}
+function room(t) {
+  const back = io(prog(t, 5.8, 2.5)), go = io(prog(t, 11.05, 1.45))
+  const gap = 12 * out(prog(t, 5.8, .8)) * (1 - go * .0)
+  const px = 2 * 320 + 160, py = 320 / 4 * 3 + 120
+  const turn = Math.sin(prog(t, 7.7, 3.2) * Math.PI * 2) * 17 * (1 - go), z = -1150 * back
+  const wob = back * (1 - go)
+  // Fly to the chosen screen: a 320 wide screen fills the window at a quarter of the distance.
+  const Z = mix(z, 1150 * .75, go), sx = mix(0, 640 - px, go), sy = mix(-40 * back, 480 - py, go)
+  $('world').style.transform = `translateZ(${Z}px) translateY(${sy}px) translateX(${sx}px) translate3d(640px,480px,700px) rotateX(${Math.sin(t * .9) * 1.2 * wob}deg) rotateY(${turn}deg) translate3d(-640px,-480px,-700px)`
+  const hop = t > 10.22 ? PICK : t > 9.92 ? 9 : t > 9.62 ? 3 : -1
+  for (const s of screens) {
+    const dim = s.back !== undefined && hop >= 0 && t < 12.6 ? (s.back === hop ? 1 : .42) : hop >= 0 ? .42 : 1
+    s.d.style.transform = `${s.tf} translate(${gap / 2}px,${gap / 2}px) scale(${1 - gap / 320},${1 - gap / 240})`
+    s.d.style.filter = dim < 1 ? `brightness(${dim})` : ''
+    if (s.art) { const k = Math.floor(t * 8 + s.seed * 1.7) % 3; [...s.d.children].forEach((m, j) => { m.style.visibility = j === k ? 'visible' : 'hidden' }) }
+    else s.d.innerHTML = `<svg viewBox="0 0 1280 960">${portrait(t, t > 9.4 ? { look: mix(-.5, .2, prog(t, 10.3, .3)), brow: t > 10.2 ? .9 : .2, smile: t > 10.3 ? .9 : .3 } : {})}</svg>`
+  }
+  // Someone to measure the room by.
+  const a = prog(t, 6.6, .8) * (1 - prog(t, 11.05, .5)), sc = mix(2.4, 1, out(prog(t, 5.9, 2.6)))
+  $('ink').innerHTML = a <= 0 ? '' : `<g opacity="${a}" transform="translate(${640 - turn * 5} 960) scale(${sc * .62})">${behind(t)}</g>`
+}
+/** Naveen from behind, looking up. */
+const behind = (t, up = 0) => `<path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206 L-30 -240 H30 L28 -206 L70 -190 C120 -170 132 -90 128 60Z" fill="${C.ink}"/><path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><path d="M128 60 C132 -90 120 -170 70 -190 L28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><g transform="rotate(${Math.sin(t * .9) * 3} 0 -230) translate(0 ${up})"><ellipse cx="-56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><ellipse cx="56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><path d="M-54 -262 C-62 -370 -30 -386 0 -386 C30 -386 62 -370 54 -262 C46 -226 -46 -226 -54 -262Z" fill="${C.ink}"/><path d="M-46 -252 C-40 -224 40 -224 46 -252 C30 -240 -30 -240 -46 -252Z" fill="${C.shade}"/></g>`
+
+/* ── First: the photograph, then the splits ──────────────── */
+function opening(t) {
+  const z = 1.02 + t * .012, n = T.cuts.filter((c) => t >= c).length
+  const photo = (vb) => `<image href="naveen.jpg" x="${640 - 640 * z}" y="${430 - 430 * z}" width="${1280 * z}" height="${960 * z}" preserveAspectRatio="xMidYMid slice"/>`
+  const im = (a, x, y, w, h, i) => `<image href="${ART_AT}/${a}-${Math.floor(t * 8 + i) % 3}.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`
+  const wipe = (i, x, y, w, h, s, at) => { const p = out(prog(t, at, .32)); return `<clipPath id="q${i}"><rect x="${x}" y="${y}" width="${w * p}" height="${h}"/></clipPath><g clip-path="url(#q${i})">${s}</g>` }
+  let s = photo()
+  if (n === 1) s = wipe(1, 640, 0, 640, 960, im('halftone', 640, 0, 640, 960, 0), T.cuts[0])
+  if (n === 1) s = photo() + s
+  if (n === 2) s = photo() + im('halftone', 640, 0, 640, 960, 0) + im('pencil', 0, 0, 640, 480, 0) + im('halftone', 640, 0, 640, 480, 1) + wipe(2, 0, 480, 640, 480, im('pixels', 0, 480, 640, 480, 2), T.cuts[1]) + wipe(3, 640, 480, 640, 480, im('screenprint', 640, 480, 640, 480, 3), T.cuts[1] + .12)
+  // His name, written as he says it.
+  const w = prog(t, 1.35, .75), gone = n ? 1 : 0
+  if (!gone && w > 0) s += `<clipPath id="nm"><rect x="60" y="560" width="${io(w) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="84" y="850" font-size="150" fill="${C.cream}">Naveen</text></g>` + (t > 2.75 ? `<path d="M92 878 Q300 838 560 846" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.75, .5))}"/>` : '')
+  $('flat').innerHTML = s
+}
+
+/* ── The drawn part ──────────────────────────────────────── */
+const bg = (c) => `<rect width="1280" height="960" fill="${c}"/>`
+function hotelRoom(t, night) {
+  const w = C.orange, sun = night, sky = night > .5 ? C.ink : C.yellow
+  return `${bg(w)}<rect y="700" width="1280" height="260" fill="#D93A10"/>
+  <rect x="120" y="130" width="270" height="330" rx="10" fill="${sky}"/>${night > .5 ? `<path d="M286 200 a56 56 0 1 0 40 92 a44 44 0 1 1 -40 -92Z" fill="${C.cream}"/>` : `<circle cx="255" cy="${300}" r="62" fill="${C.cream}"/>`}<path d="M255 130 V460 M120 295 H390" stroke="${C.cream}" stroke-width="12"/><rect x="120" y="130" width="270" height="330" rx="10" fill="none" stroke="${C.cream}" stroke-width="16"/>
+  <rect x="1080" y="560" width="150" height="230" fill="${C.ink}"/><path d="M1155 560 V440" stroke="${C.ink}" stroke-width="12"/><path d="M1096 440 L1122 340 H1188 L1214 440Z" fill="${night > .5 ? '#55534D' : C.yellow}"/>`
+}
+function bed(t, up, sleeper) {
+  // up: how high the sheet is thrown. 0 is tucked in.
+  const y = 640 - up * 210, b = Math.sin(t * 9) * 18 * up
+  return `<rect x="380" y="470" width="600" height="250" rx="34" fill="${C.ink}"/><rect x="350" y="660" width="660" height="170" rx="20" fill="${C.cream}"/><path d="M382 830 v52 M978 830 v52" stroke="${C.ink}" stroke-width="26" stroke-linecap="round"/>
+  <rect x="430" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/><rect x="706" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/>
+  ${sleeper ? `<g transform="translate(40 -46)"><path d="M700 662 C696 560 836 552 850 662Z" fill="${C.shade}"/><path d="M702 634 C690 540 850 528 850 640 C820 600 740 596 702 634Z" fill="${C.ink}"/><path d="M742 642 q12 9 24 0 M790 642 q12 9 24 0" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/></g>` : ''}
+  <path d="M342 ${mix(674, y, 1)} C480 ${y - 60 * up - (sleeper ? 6 : 0) + b} 560 ${y + 40 * up - b} ${680} ${y - 30 * up - (sleeper ? 14 : 0)} C800 ${y - 90 * up + b - (sleeper ? 20 : 0)} 900 ${y + 40 * up - b} 1018 ${y + 34 * (1 - up)} L1018 ${812 - up * 30} C900 ${812 + 40 * up} 460 ${812 - 40 * up} 342 ${812 - up * 10}Z" fill="${C.lilac}"/><path d="M342 ${y + 60} C560 ${y + 60 + 40 * up - b} 800 ${y + 60 - 50 * up + b} 1018 ${y + 60 + 10 * up}" fill="none" stroke="${C.cream}" stroke-width="20"/>`
+}
+const swan = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, `<path d="M-90 0 C-110 -70 -20 -90 20 -60 C70 -40 60 -110 40 -140 C20 -190 80 -210 92 -168 L122 -150 L88 -146 C110 -90 118 0 40 0Z" fill="#FFFDF6"/><path d="M-60 -22 C-30 -56 10 -44 30 -20" fill="none" stroke="#E4D6BA" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="-168" r="5" fill="${C.ink}"/>`)
+const bubbles = (t) => Array.from({ length: 26 }, (_, i) => { const y = 1000 - ((t * (120 + hash(i) * 160) + hash(i + 9) * 1100) % 1100); return `<circle cx="${100 + hash(i + 3) * 1080 + Math.sin(t * 3 + i) * 12}" cy="${y}" r="${5 + hash(i + 5) * 17}" fill="none" stroke="${C.cream}" stroke-width="5"/>` }).join('')
+const face = `<path d="M842 960 C850 900 838 872 800 868 C752 866 728 850 734 812 C736 794 726 786 720 776 C716 764 730 758 732 750 C716 746 710 734 720 722 C728 708 726 698 708 690 C686 682 668 672 676 654 C690 622 716 590 716 548 C700 470 712 400 742 340 C800 210 920 140 1060 140 C1190 140 1300 220 1340 330 V960Z" fill="${C.ink}"/><path d="M764 560 q26 -22 52 0" fill="none" stroke="${C.lilac}" stroke-width="9" stroke-linecap="round"/><path d="M1000 560 C958 470 1090 420 1130 510 C1152 580 1078 590 1072 650 C1066 700 1006 690 1004 640Z" fill="${C.shade}"/><path d="M1034 540 C1040 490 1102 500 1092 550 C1082 580 1050 580 1048 620" fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/>`
+
+const WORDS = {
+  pigeon: `<path d="M-34 0 C-62 -46 -40 -92 -12 -104 C-20 -140 22 -152 28 -120 L46 -112 L27 -106 C34 -88 38 -40 14 0 L-20 24 L-46 20Z" fill="${C.cream}"/><circle cx="10" cy="-122" r="5" fill="${C.ink}"/>`,
+  moon: `<path d="M10 -120 a58 58 0 1 0 44 92 a46 46 0 1 1 -44 -92Z" fill="${C.yellow}"/>`,
+  boat: `<path d="M-64 -40 H64 L38 0 H-38Z" fill="${C.orange}"/><path d="M0 -48 V-128 L52 -52Z" fill="${C.cream}"/>`,
+  key: `<circle cx="-30" cy="-60" r="28" fill="none" stroke="${C.yellow}" stroke-width="16"/><path d="M-2 -60 H64 M40 -60 V-34 M60 -60 V-38" stroke="${C.yellow}" stroke-width="16"/>`,
+  crown: `<path d="M-56 0 L-64 -84 L-26 -46 L0 -104 L26 -46 L64 -84 L56 0Z" fill="${C.orange}"/>`
+}
+const SCENES = [
+  // There. Hello again.
+  [12.5, (t) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { smile: .85, mic: true, arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }) }],
+  // Cleaning rooms.
+  [15.1, (t) => {
+    const up = Math.sin(cl(prog(t, 16.0, 1.15)) * Math.PI) ** .8
+    return hotelRoom(t, 0) + '<clipPath id="bh"><rect width="1280" height="760"/></clipPath><g clip-path="url(#bh)">' + him(272, 120, .8, alive(t, { shirt: true, mic: false, look: -.1, lookY: up > .3 ? -1 : .6, smile: .6, arm: [[900, mix(860, 620, up)], [860, mix(700, 400, up)], 'hold', 0], arm2: [[70, mix(860, 620, up)], [110, mix(700, 400, up)], 'hold', 0] })) + '</g>' + bed(t, up) + (t > 17.55 ? swan(680, mix(560, 792, land(prog(t, 17.55, .5))), 1.05) : '')
+  }],
+  // Nobody notices. They just feel looked after.
+  [18.5, (t) => {
+    const n = t > 20.9 ? 1 : 0
+    const s = hotelRoom(t, n) + bed(t, 0, t > 20.9) + (t < 20.9 ? swan(680, 792, 1.05) : g('translate(0 0)', swan(1155, 562, .5)))
+    const z = t > 20.9 ? [0, 1, 2].map((i) => { const p = ((t - 20.9) * .45 + i / 3) % 1; return `<text class="serif" x="${850 + p * 120 + Math.sin(p * 9) * 14}" y="${560 - p * 250}" font-size="${40 + p * 60}" fill="${C.cream}" opacity="${Math.sin(p * Math.PI)}">z</text>` }).join('') : ''
+    return s + (n ? `<rect width="1280" height="960" fill="${C.ink}" opacity=".5"/>` : '') + z
+  }],
+  // The best description of design.
+  [23.2, (t) => {
+    const p = land(prog(t, 23.2, 1)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p)
+    const up = land(prog(t, 23.5, .9))
+    return bg(C.yellow) + him(-150, 170, 1.05, alive(t, { look: .5 - .7 * prog(t, 24.9, .2), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up)], 'open', 38] })) + `<g transform="translate(${x} ${y}) rotate(${4 * p} 640 480) scale(${s})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${hotelRoom(t, 0)}${bed(t, 0)}${swan(680, 792, 1.05)}</g></g>`
+  }],
+  // Stories get in through the ear.
+  [26.9, (t) => {
+    const K = Object.keys(WORDS); let s = bg(C.lilac)
+    s += g(`translate(${mix(700, 0, out(prog(t, 26.9, .7)))} 0)`, face)
+    s += him(-150, 250, .92, alive(t, { look: .55, smile: .7 }))
+    K.forEach((k, i) => { const p = prog(t, 28.6 + i * .52, 1.9); if (p <= 0 || p >= 1) return; const x = mix(400, 1060, p), y = mix(590, 600, p) - Math.sin(p * Math.PI) * 400 - Math.abs(Math.sin(p * 14)) * 22, q = Math.min(1, p * 5, (1 - p) * 5); s += g(`translate(${x} ${y}) rotate(${Math.sin(p * 14) * 9}) scale(${q * .98})`, WORDS[k]) })
+    return s
+  }],
+  // What a mind keeps, and what it lets go.
+  [32.05, (t) => {
+    const z = io(prog(t, 32.05, 1.1)), hold = prog(t, 34.4, .6), S = [['circle', C.yellow, 640, 470], ['tri', C.orange, 430, 400], ['sq', C.cream, 850, 420], ['tri', C.lilac, 540, 250], ['circle', C.orange, 760, 230], ['sq', C.blue, 300, 560]]
+    let s = (z < 1 ? SCENES[4][1](t) : bg(C.ink)) + `<circle cx="1060" cy="560" r="${z * 1260}" fill="${C.ink}"/>`
+    const cup = out(prog(t, 34.2, .6))
+    S.forEach(([k, c, x, y], i) => {
+      const a = land(prog(t, 32.8 + i * .13, .7)); if (a <= 0) return
+      const kept = i === 0, go = kept ? 0 : prog(t, 35.55 + i * .17, 1.7), X = x + Math.sin(t * 1.4 + i * 2) * 16 + Math.sin(t * 2 + i) * 30 * go, Y = y + Math.cos(t * 1.2 + i) * 14 - go * go * 1000
+      const r = kept ? mix(74, 112, hold) : 58
+      const sh = k === 'circle' ? `<circle r="${r}" fill="${c}"/>` : k === 'sq' ? `<rect x="-54" y="-54" width="108" height="108" rx="8" fill="${c}"/>` : `<path d="M0 -66 L68 52 H-68Z" fill="${c}"/>`
+      s += g(`translate(${X} ${kept ? mix(Y, 706 + Math.sin(t * 1.6) * 5, io(hold)) : Y}) rotate(${kept ? 0 : Math.sin(t + i) * 14}) scale(${a})`, (kept ? '' : `<path d="M0 50 q${Math.sin(t * 3 + i) * 16} 50 0 110" stroke="${C.cream}" stroke-width="4" fill="none" opacity="${prog(t, 35.4, .3)}"/>`) + sh)
+    })
+    const c = { skin: C.skin, shade: C.shade }
+    s += `<g transform="translate(0 ${mix(520, 0, cup)})">${[1, -1].map((m) => `<g transform="translate(640 0) scale(${m} 1)"><path d="M-420 1000 L-372 866 L-250 930 L-262 1000Z" fill="${C.blue}"/><path d="M-352 900 C-372 800 -350 700 -306 640 C-288 616 -254 630 -258 662 C-262 720 -240 772 -190 796 C-120 826 -60 830 4 830 V1000 H-300Z" fill="${m > 0 ? C.skin : C.lit}"/><path d="M-196 838 C-130 866 -70 870 -14 868 M-176 890 C-120 912 -60 914 -14 912" fill="none" stroke="${C.shade}" stroke-width="7" stroke-linecap="round"/></g>`).join('')}</g>`
+    return s
+  }],
+  // Learning. No, knowing.
+  [38.5, (t) => {
+    const a = out(prog(t, 40.3, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
+    const no = t > 42.9 && t < 44.4
+    let s = bg(C.ground)
+    s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(494, 440, 168, 'learning')}</g></g>`
+    if (st > 0) s += `<path d="M486 414 C620 376 700 420 820 388 S1010 372 1088 392" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
+    if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="440" width="${wr * 800}" height="320"/></clipPath><g clip-path="url(#kn)"><text class="hand" x="520" y="650" font-size="205" fill="${C.orange}" transform="rotate(-4 520 650)">knowing</text></g>`
+    const px = st > 0 && st < 1 ? mix(486, 1088, st) : wr > 0 && wr < 1 ? 480 + wr * 760 : null, py = wr > 0 ? 600 + Math.sin(t * 34) * 38 : 396
+    s += him(-190, 330, .86, alive(t, { look: t > 42.9 ? .75 : 0, lookY: t > 42.9 ? -.6 : 0, brow: no ? 1 : .3, smile: t > 45.8 ? 1 : no ? .05 : .5, tilt: no ? 6 : undefined ?? 0 }))
+    if (px) s += g(`translate(${px} ${py}) rotate(32)`, `<path d="M0 0 L-17 -46 H17Z" fill="${C.cream}"/><path d="M0 0 L-7 -18 H7Z" fill="${C.ink}"/><rect x="-17" y="-240" width="34" height="196" fill="${C.blue}"/><rect x="-17" y="-270" width="34" height="34" rx="8" fill="${C.orange}"/>`)
+    return s
+  }],
+  // The swimming book.
+  [47.3, (t) => {
+    const p = t - 47.3, y = mix(-260, 400, out(cl(p / 1.5))) + Math.max(0, p - 1.3) * 62, r = Math.sin(p * 1.7) * 12 - 7
+    return bg(C.blue) + `<path d="M0 0 H1280 V${70} ${Array.from({ length: 9 }, (_, i) => `Q${1280 - i * 142 - 71} ${70 + (i % 2 ? 1 : -1) * 34 * Math.cos(t * 3)} ${1280 - (i + 1) * 142.3} 70`).join(' ')}Z" fill="${C.lilac}"/><path d="M0 880 Q320 830 640 880 T1280 870 V960 H0Z" fill="${C.deep}"/>` + bubbles(t) +
+      g(`translate(640 ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>`)
+  }],
+  // As I always believe.
+  [50.6, (t) => { const p = out(prog(t, 50.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, prog(t, 50.6, 4)), 1.24, alive(t, { smile: .3, brow: .15, tilt: Math.sin(t) * 1, look: 0 })) }],
+  // The verse.
+  [54.3, (t) => {
+    const p = io(prog(t, 54.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 63.2, 1.1))
+    const verse = ['य', 'स्त', 'न्न', ' ', 'वे', 'द', ' ', 'कि', 'मृ', 'चा', ' ', 'क', 'रि', 'ष्य', 'ति'], R = r - 66
+    let s = bg(C.ink)
+    for (let i = 0; i < 60; i++) s += `<circle cx="${hash(i) * 1280}" cy="${hash(i + 70) * 960}" r="${1 + hash(i + 9) * 2.4}" fill="${C.cream}" opacity="${p * (.35 + .4 * Math.sin(t * 1.5 + i))}"/>`
+    s += `<circle cx="640" cy="${cy}" r="${r + 26 + Math.sin(t * 1.2) * 7}" fill="none" stroke="${C.orange}" stroke-width="3" opacity="${p * .7}"/><circle cx="640" cy="${cy}" r="${r}" fill="${C.orange}"/>`
+    const turn = -t * 5
+    const ring = [...verse, ' ', '·', ' ', ...verse, ' ', '·', ' ']
+    s += `<g opacity="${p * (1 - fin)}" font-family="Deva" font-weight="600" font-size="50" fill="${C.ink}" text-anchor="middle">${ring.map((x, i) => x === ' ' ? '' : `<text x="640" y="${cy - R}" transform="rotate(${turn + i * 360 / ring.length} 640 ${cy})">${x}</text>`).join('')}</g>`
+    const L1 = [["If you don't know", 54.6], ['what the verse means,', 55.5]], L2 = [['what will you do', 57.3], ['with the verse?', 58.1]]
+    const ln = (a, y, size, col) => a.map(([w, at], i) => { const q = out(prog(t, at, .6)); return `<text class="serif" x="640" y="${y + i * size * 1.02 + (1 - q) * 18}" text-anchor="middle" font-size="${size}" fill="${col}" opacity="${q * (1 - fin)}">${w}</text>` }).join('')
+    s += ln(L1, 366, 60, C.ink) + ln(L2, 520, 82, C.cream)
+    s += `<text x="640" y="672" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="23" fill="${C.ink}" opacity="${prog(t, 59.6, .6) * (1 - fin)}">After Rig Veda 1.164.39</text>`
+    if (fin > 0) s += `<g opacity="${prog(t, 63.8, .7)}" transform="translate(${640 - 144} ${cy - 144}) scale(1.2)"><path d="${MARK}" fill="${C.cream}" fill-rule="evenodd" pathLength="1"/></g>`
+    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 54.6, 1.2)))}) scale(.44)`, behind(t, 6))
+  }]
+]
+/** Change of scene: the next one drops in like a card, unless it carries on from the last. */
+const CARRY = new Set([0, 2, 3, 5, 9])
+function drawn(t) {
+  let i = SCENES.length - 1; while (i && t < SCENES[i][0]) i--
+  const p = CARRY.has(i) ? 1 : out(prog(t, SCENES[i][0], .5))
+  const now = SCENES[i][1](t)
+  $('flat').innerHTML = p < 1 ? SCENES[i - 1][1](t) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${p * .4}"/><clipPath id="sc"><rect width="1280" height="960" rx="${60 * (1 - p)}"/></clipPath><g transform="translate(${90 * (1 - p)} ${980 * (1 - p)}) rotate(${7 * (1 - p)})"><g clip-path="url(#sc)">${now}</g></g>` : now
+}
+let ART_AT, MARK
+window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a')))
+  const pre = [...document.images]; const p = new Image(); p.src = 'naveen.jpg'; await Promise.all([p, ...pre].map((i) => i.decode())); return document.fonts.size }
+window.at = (t) => {
+  const inRoom = t >= T.cuts[2] && t < 12.5
+  $('room').style.display = inRoom ? 'block' : 'none'; $('flat').style.display = inRoom ? 'none' : 'block'
+  if (!inRoom) $('ink').innerHTML = ''
+  if (t < T.cuts[2]) opening(t); else if (inRoom) room(t); else drawn(t)
+  return Promise.all([...document.querySelectorAll('#flat image')].map((i) => i.decode ? i.decode().catch(() => {}) : 0)).then(() => 0)
+}
+</script>

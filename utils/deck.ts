@@ -21,7 +21,7 @@ export const CARDS: Card[] = [
   { id: 'ideas', group: 'about', title: 'I make ideas stick', note: 'Turn it over' },
   series('glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
   series('poub', 'originals', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
-  { id: 'naveen', group: 'about', title: 'Naveen Jose', note: 'Turn it over' },
+  films.find((c) => c.id === 'naveen')!,
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]
 

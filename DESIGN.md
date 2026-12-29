@@ -18,8 +18,12 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - One card uses a render of the steel serpent's scales (`public/cards`).
 - Neighbouring cards never share a ground colour.
 
+## Naveen's film (`studio/about`)
+- One photograph of him, redrawn by code in 24 styles, then a drawn Naveen in the card style. No image generator, and no realistic picture of him doing or saying something he did not.
+- He is drawn over the photograph: blue suit, black shirt, cream buttons, moustache, short beard, his own skin tone (`#8A4B2C`). Keep every style true to that tone.
+
 ## Opening card on films
-Every film starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
+Every film but Naveen's own starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
 
 ## Colour
 | Use | Value |
@@ -38,6 +42,7 @@ The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
 
 ## Type
 - Display: `Fraunces`, weight 400, `opsz` 144, `SOFT` 40, `WONK` 0.
+- Naveen's own hand, only in his note and his film: `Kalam`.
 - Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
 
 ## Mark and preloader

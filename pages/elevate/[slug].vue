@@ -11,7 +11,10 @@ if (!found) {
   throw createError({ statusCode: 404, statusMessage: 'Video not found', fatal: true })
 }
 const video = found
-const next = ELEVATE_VIDEOS[(ELEVATE_VIDEOS.indexOf(video) + 1) % ELEVATE_VIDEOS.length]!
+/** Naveen's own film has a note from him in place of the usual words, and leads on to the films about your mind. */
+const me = video.series === 'about'
+const films = ELEVATE_VIDEOS.filter((v) => v.series !== 'about')
+const next = me ? films.find((v) => v.series === 'mind-glitch') ?? films[0]! : films[(films.indexOf(video) + 1) % films.length]!
 // Set when you opened the card yourself, so the film starts at once.
 const playNow = useState<boolean>('et-play-now', () => false)
 const autoplay = playNow.value
@@ -48,8 +51,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <article class="ep__sheet">
       <EdElevateVideoPlayer :video="video" :autoplay="autoplay" />
       <div class="ep__words">
-        <h1 class="ep__title">{{ video.title }}</h1>
-        <p class="ep__dek">{{ video.dek }}</p>
+        <EdNaveenNote v-if="me" />
+        <template v-else>
+          <h1 class="ep__title">{{ video.title }}</h1>
+          <p class="ep__dek">{{ video.dek }}</p>
+        </template>
         <NuxtLink v-if="next !== video" :to="`/elevate/${next.slug}`" class="ep__next" @click="playNow = true">
           <span class="ep__thumb"><EdCardArt :id="next.slug" /></span>
           <span>Up next<b>{{ next.title }}</b></span>

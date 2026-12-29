@@ -9,7 +9,7 @@ Explainers acted by the U-Block cast. The canon rigs and sets are not in this re
 - `lines.py`, `film.py`: the words of the four films after it, and the clock they set. Each line starts when the slower language has finished the one before, so one picture fits both.
 - `cast.py`: the characters and the street, one call each.
 - `spotlight.py`, `dunning_kruger.py`, `zeigarnik.py`, `bamboo.py`: the pictures. `sound.py` is their sound kit, and each has its own `FILM_sound.py`.
-- `voice.py`: speaks the lines on this machine with VoxCPM2 (open model, Apache 2.0). The narrator is a made-up voice from a written description, kept in `voice/narrator.flac` so that every line sounds like the same person. To change a line, edit `lines.py` and give `voice.py` its id.
+- `voice.py`: speaks the lines and checks every one against the script. The narrators are fixed: Qwen3-TTS for English (this machine, copying `voice/narrator_en.flac`, a made-up voice) and Sarvam Bulbul v3, speaker shubh, for Hindi. To change a line, edit `lines.py` and give `voice.py` its id.
 - `music.py`: plays the score on this machine with ACE-Step 1.5 XL (open model, MIT). The chosen pieces are in `music/`.
 - `voice/`: the narration in Hindi and English, raw takes. Sunk Cost uses only the phrases listed in `VOICE`, because each take can start with the spoken direction. The others are cut from `FILM_LANG.json`.
 - `render.sh FILM OUTDIR LANG...`: draws the film once, then writes a web-ready film and captions for each language, at -14 LUFS.

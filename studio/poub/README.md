@@ -9,6 +9,6 @@ Explainers acted by the U-Block cast. The canon rigs and sets are not in this re
 - `voice/`: the narration in Hindi and English, raw takes. The film uses only the phrases listed in `VOICE`, because each take can start with the spoken direction.
 - `render.sh FILM OUTDIR LANG...`: draws the film once, then writes a web-ready film and captions for each language, at -14 LUFS.
 
-The site copies live in `public/videos/elevate`.
+Give the output folder to `studio/stitch`, which adds the opening card and writes the site copies in `public/videos/elevate`. Use `CRF=12` so the picture is not compressed twice.
 
 Needs `ffmpeg`, the fonts Bebas Neue and Inter, and `pip install pycairo numpy opencv-python-headless pillow`.

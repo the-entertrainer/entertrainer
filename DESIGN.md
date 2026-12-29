@@ -14,9 +14,12 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - One idea per card, in two or three flat colours, readable at thumbnail size. If the joke needs explaining, redraw it.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
 - Keep facts in the picture true.
-- Films from a series use frames of that series, never AI images.
+- Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
 - Two cards use renders of the steel serpent (`public/cards`): its scales, and its eye holding Naveen's portrait.
 - Neighbouring cards never share a ground colour.
+
+## Opening card on films
+Every film starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
 
 ## Colour
 | Use | Value |
@@ -44,7 +47,7 @@ The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloade
 | Route | What it is |
 |---|---|
 | `/` | The deck |
-| `/elevate/[slug]` | A film with sound, subtitles and Hindi |
+| `/elevate/[slug]` | A film with sound and subtitles. Adult films ask your age first |
 | anything else | A real 404 with a gap in the deck |
 
 Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts, brand marks and card renders, never videos.

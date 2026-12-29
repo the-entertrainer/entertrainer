@@ -8,19 +8,19 @@ import { ELEVATE_VIDEOS, type ElevateVideo } from '~/content/elevate-videos'
 export type Group = 'originals' | 'mind-glitch' | 'about'
 export interface Card { id: string; group: Group; title: string; note: string; film?: ElevateVideo; opens?: Group }
 
-const films: Card[] = ELEVATE_VIDEOS.map((v) => ({ id: v.slug, group: v.series, title: v.title, note: v.tracks.en.duration, film: v }))
+const films: Card[] = ELEVATE_VIDEOS.map((v) => ({ id: v.slug, group: v.series, title: v.title, note: (v.tracks.en ?? v.tracks.hi)!.duration, film: v }))
 
 /** The card of a series. With films it opens onto them, one card each. Without, it turns over. */
-function series(id: string, group: Group, title: string, empty: string): Card {
+function series(id: string, group: Group, title: string, empty: string, unit = 'film', lead = ''): Card {
   const n = films.filter((c) => c.group === group).length
-  return n ? { id, group, title, note: `${n} ${n === 1 ? 'film' : 'films'}`, opens: group } : { id, group, title, note: empty }
+  return n ? { id, group, title, note: `${lead}${n} ${unit}${n === 1 ? '' : 's'}`, opens: group } : { id, group, title, note: empty }
 }
 
 /** The deck you land on. */
 export const CARDS: Card[] = [
   { id: 'ideas', group: 'about', title: 'I make ideas stick', note: 'Turn it over' },
   series('glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
-  series('originals', 'originals', 'Entertrainer Originals', 'Coming soon'),
+  series('poub', 'originals', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
   { id: 'naveen', group: 'about', title: 'Naveen Jose', note: 'Turn it over' },
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]

@@ -12,30 +12,44 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 HERE, OUT = Path(__file__).parent, Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-SR, FPS, END = 48000, 24, 66.0
-#      take      from   what is said
+SR, FPS, END = 48000, 24, 70.0
+# The read, cut into breaths: name, take, from, to (seconds in the take), when it is said, caption.
 VOICE = [
-    ('hey', .7, "Hey y'all, I'm Naveen."), ('design', 2.55, 'I love design.'),
-    ('hmm', 9.5, 'Hmm.'), ('this', 10.55, "Let's go with this one."),
-    ('better', 13.0, 'There. Hello again.'),
-    ('hotel1', 15.1, 'I started out in a hotel, cleaning rooms.'),
-    ('hotel2', 18.7, 'Nobody notices a clean room.\nThey just feel looked after.'),
-    ('hotel3', 23.3, "I still think that's the best description of design."),
-    ('story1', 27.1, "I love stories. A good one gets in\nbefore you've even decided to listen."),
-    ('cog1', 32.7, 'I love cognitive science. What your mind\nholds on to, and what it lets go.'),
-    ('meth1', 38.8, 'And I love methods.\nBasically, the science of learning.'),
-    ('meth2', 43.2, 'No, wait.'), ('meth3', 44.8, 'The science of knowing.'),
-    ('diff', 47.6, 'You can learn a thing,\nand still not know it.'),
-    ('q0', 52.0, 'As I always believe,'), ('q1', 54.6, "if you don't know what the verse means,"), ('q2', 57.3, 'what will you do with the verse?')]
-CUTS = [4.2, 4.75, 5.25]
+    ('hey', 'open', 0, 1.6, .5, "Hey y'all, I'm Naveen."), ('design', 'open', 2.38, 3.4, 2.88, 'I love design.'),
+    ('one', 'open', 3.84, 6.65, 4.34, 'Which is why I can never pick\njust one version of anything.'),
+    ('hmm', 'read', 5.08, 5.7, 9.4, 'Hmm.'), ('this', 'read', 6.38, 7.75, 10.75, "Let's go with this one."),
+    ('there', 'read', 8.12, 9.78, 13.42, 'There. Hello again.'),
+    ('hotel1', 'read', 10.46, 13.38, 15.82, 'I started out in a hotel, cleaning rooms.'),
+    ('hotel2', 'read', 14.22, 15.95, 19.62, 'Nobody notices a clean room.'), ('hotel2b', 'read', 16.44, 17.95, 21.87, 'They just feel looked after.'),
+    ('hotel3', 'read', 18.82, 21.68, 24.37, "I still think that's the best description of design."),
+    ('story1', 'read', 22.28, 26.86, 28.12, "I love stories. A good one gets in\nbefore you've even decided to listen."),
+    ('cog1', 'read', 27.32, 29.58, 33.62, 'I love cognitive science.'), ('cog2', 'read', 30.36, 33.4, 36.67, 'What your mind holds on to,\nand what it lets go.'),
+    ('meth1', 'read', 34.06, 38.04, 40.92, 'And I love methods.\nBasically, the science of learning.'),
+    ('meth2', 'read', 38.76, 39.9, 45.67, 'No, wait.'), ('meth3', 'read', 40.76, 42.46, 47.67, 'The science of knowing.'),
+    ('diff', 'read', 43.64, 46.5, 50.77, 'You can learn a thing,\nand still not know it.'),
+    ('q0', 'read', 47.26, 48.86, 55.42, 'As I always believe,'), ('q1', 'read', 49.06, 51.56, 57.82, "if you don't know what the verse means,"),
+    ('q2', 'read', 52.34, 54.4, 61.72, 'what will you do with the verse?')]
+# He splits in two, then four, then sixteen.
+CUTS = [4.45, 5.15, 6.0]
+# The drawn scenes keep their own clock. Each pair ties a moment on it to when the voice gets there,
+# so a new read only moves the right hand side.
+BEATS = [(12.5, 12.5), (13.0, 13.5), (13.75, 14.35), (15.0, 15.7), (16.0, 17.5), (17.55, 18.7), (18.5, 19.5), (20.2, 21.0), (21.4, 22.4), (23.2, 24.2),
+         (24.9, 26.1), (26.9, 27.9), (28.6, 29.7), (31.6, 32.6), (32.05, 33.4), (34.2, 37.0), (35.4, 38.6), (38.5, 40.7), (40.3, 43.4), (42.9, 45.6), (43.2, 46.9),
+         (43.65, 47.4), (44.7, 48.4), (45.85, 49.4), (47.3, 50.6), (50.6, 54.6), (54.3, 57.4), (54.6, 57.8), (55.5, 58.6), (57.3, 61.7), (58.1, 62.6),
+         (59.6, 64.2), (63.2, 67.2), (66.0, 70.0)]
+said = lambda t: float(np.interp(t, *zip(*BEATS))) if t >= 12.5 else t
 N = int(END * SR); rng = np.random.default_rng(3)
 
-def take(n):
+def load(n):
     raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(HERE / f'voice/{n}.m4a'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).copy(); return a / np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)) * .16
+takes = {n: load(n) for n in ('open', 'read')}
 voice = np.zeros(N); at, spans = {}, []
-for n, t, words in VOICE:
-    a = take(n); i = int(t * SR); voice[i:i + len(a)] += a; at[n] = [t, round(t + len(a) / SR - .04, 3)]; spans.append((*at[n], words))
+for n, src, a0, a1, t, words in VOICE:
+    a = takes[src][int(a0 * SR):int(a1 * SR)].copy(); k = SR // 80; a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k)
+    i = int(t * SR); voice[i:i + len(a)] += a; at[n] = [t, round(t + len(a) / SR, 3)]; spans.append((*at[n], words))
+if len(sys.argv) > 2:  # just the first 14 seconds of voice, for the painted Naveens to lip-sync to
+    wavfile.write(OUT / 'opening.wav', SR, (voice[:14 * SR] / max(1, np.abs(voice).max() / .95) * 32767).astype(np.int16)); sys.exit()
 
 # Mouth: how open, and how wide, for every frame.
 f = SR // FPS; env = np.array([np.sqrt(np.mean(voice[i * f:(i + 1) * f] ** 2)) for i in range(N // f)])
@@ -44,12 +58,13 @@ for i in range(N // f):
     s = np.abs(np.fft.rfft(voice[i * f:(i + 1) * f])); q = np.fft.rfftfreq(f, 1 / SR); wide.append((s * q).sum() / (s.sum() + 1e-6))
 openness = np.clip(env / .2, 0, 1) ** .7; openness[env < .012] = 0
 wide = np.clip((np.array(wide) - 900) / 2600, 0, 1)
-(OUT / 'timing.js').write_text('window.T=' + json.dumps(dict(end=END, cuts=CUTS, at=at, open=np.round(openness, 3).tolist(), wide=np.round(wide, 3).tolist())))
+(OUT / 'timing.js').write_text('window.T=' + json.dumps(dict(end=END, cuts=CUTS, beats=BEATS, at=at, open=np.round(openness, 3).tolist(), wide=np.round(wide, 3).tolist())))
 clock = lambda s: f'{int(s // 60):02d}:{s % 60:06.3f}'
 (OUT / 'captions.vtt').write_text('WEBVTT\n\n' + '\n'.join(f'{clock(a)} --> {clock(b + .25)}\n{w}\n' for a, b, w in spans))
 
 L = np.zeros(N); Rr = np.zeros(N)
-def put(a, t, g=1., pan=0.):
+def put(a, t, g=1., pan=0., live=False):
+    if not live: t = said(t)
     pan = float(np.clip(pan, -1, 1))
     i = int(t * SR); a = a[:max(0, N - i)]; L[i:i + len(a)] += a * g * np.sqrt((1 - pan) / 2) * 1.4; Rr[i:i + len(a)] += a * g * np.sqrt((1 + pan) / 2) * 1.4
 def band(a, lo, hi): return sosfilt(butter(2, [lo, hi], 'band', fs=SR, output='sos'), a)
@@ -71,21 +86,21 @@ for i, m in enumerate((62, 69)): put(key(m, 3), .15 + i * .3, .07, -.2 + .4 * i)
 for i, t in enumerate(CUTS):
     put(click(1 + i * .2), t, .3); put(thud(), t, .5)
     for j, m in enumerate(((62, 66), (69, 74), (78, 81, 86))[i]): put(key(m, 2.4), t + j * .05, .11, (j - .5) * .7)
-put(whoosh(2.4, 120, 1500), 5.75, .6); put(thud(), 6.1, .6)
-for i in range(26): put(key(int(rng.choice([74, 76, 78, 81, 83, 86, 88, 90])), 1.4), 5.8 + i * .13 + rng.uniform(0, .05), .035, rng.uniform(-.9, .9))
-put(noise(6.4, 70, 260, lambda t: np.sin(np.pi * t) ** .5), 5.8, .10)
-for t in (9.62, 9.92, 10.22): put(click(.8), t, .12, rng.uniform(-.6, .6))
-put(whoosh(1.3, 200, 3000), 11.25, .65); put(thud(), 12.35, .55)
+put(whoosh(2.6, 120, 1500), 6.2, .6); put(thud(), 6.75, .5)
+for i in range(26): put(key(int(rng.choice([74, 76, 78, 81, 83, 86, 88, 90])), 1.4), 6.1 + i * .13 + rng.uniform(0, .05), .035, rng.uniform(-.9, .9))
+put(noise(6.6, 70, 260, lambda t: np.sin(np.pi * t) ** .5), 6.1, .10)
+for t in (9.95, 10.25, 10.55): put(click(.8), t, .12, rng.uniform(-.6, .6))
+put(whoosh(1.3, 200, 3000), 11.75, .65, live=True); put(thud(), 13.0, .5, live=True)
 
 # A light tune for the middle: D, Bm, G, A.
-beat, t, n = 60 / 100, 12.4, 0
+beat, t, n = 60 / 100, 13.2, 0
 CH = [(50, 66, 69, 74), (47, 62, 66, 74), (43, 62, 67, 71), (45, 61, 64, 73)]
-while t < 47:
+while t < 50.2:
     c = CH[(n // 8) % 4]; k = n % 8
-    if k in (0, 5): put(key(c[0], 1.8, .6), t, .13)
+    if k in (0, 5): put(key(c[0], 1.8, .6), t, .13, live=True)
     m = [None, 1, 2, None, 3, 2, 1, None][k]
-    if m: put(key(c[m], 1.5), t, .062, (m - 2) * .45)
-    if k == 0: put(key(c[3] + 12, 2), t, .03, .4)
+    if m: put(key(c[m], 1.5), t, .062, (m - 2) * .45, True)
+    if k == 0: put(key(c[3] + 12, 2), t, .03, .4, True)
     t += beat / 2; n += 1
 
 put(whoosh(.5), 15.0, .3); put(whoosh(.9, 250, 1700), 16.1, .75, -.2); put(thud(), 17.15, .28); put(thud(), 17.75, .22)
@@ -93,7 +108,7 @@ put(click(.7), 20.9, .4, .5); put(whoosh(.6), 23.2, .35); put(whoosh(.5), 26.9, 
 for i in range(5): put(key(81 + (0, 2, 5, 7, 9)[i], .7), 28.8 + i * .42, .05, -.6 + i * .3)
 put(whoosh(1.1, 150, 1200), 32.0, .5)
 for i, t in enumerate((35.7, 36.2, 36.7)): put(key(74 - i * 3, 1.2), t, .07, -.5 + i * .5)
-put(noise(.5, 1500, 6500, lambda t: np.sin(np.pi * t) * (.6 + .4 * np.sin(t * 60))), 43.15, .5, .2)
+put(noise(.5, 1500, 6500, lambda t: np.sin(np.pi * t) * (.6 + .4 * np.sin(t * 60))), 43.22, .4, .2)
 for i in range(6): put(noise(.13, 1800, 6000, lambda t: np.sin(np.pi * t)), 44.75 + i * .19, .2, .2)
 put(whoosh(.8, 90, 900), 47.25, .9); put(thud(), 47.4, .8)
 for i in range(16):

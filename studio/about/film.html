@@ -13,7 +13,7 @@ body { width: 1280px; height: 960px; overflow: hidden; background: #17181B; posi
 #room { perspective: 1150px; background: #0C0D0F; overflow: hidden }
 #world { position: absolute; inset: 0; transform-style: preserve-3d }
 .scr { position: absolute; overflow: hidden; background: #000; backface-visibility: hidden }
-.scr img, .scr svg { position: absolute; width: 100%; height: 100%; object-fit: cover; display: block }
+.scr canvas, .scr svg { position: absolute; width: 100%; height: 100%; object-fit: cover; display: block }
 .serif { font-family: Fraunces; font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.035em }
 .hand { font-family: Hand }
 </style>
@@ -22,6 +22,7 @@ body { width: 1280px; height: 960px; overflow: hidden; background: #17181B; posi
 <svg id="ink" viewBox="0 0 1280 960"></svg>
 <script>
 const C = { ink: '#17181B', cream: '#FBF1DC', orange: '#FF4A1C', blue: '#2257F5', deep: '#173FBF', yellow: '#FFCF33', lilac: '#C8B8FF', skin: '#8A4B2C', shade: '#6B3620', beard: '#55301C', lit: '#A65E38', ground: '#EBE7DC' }
+let NOW = 0
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t
 const prog = (t, a, d) => cl((t - a) / d), out = (x) => 1 - (1 - x) ** 4, io = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2
 /** Lands with a trace of weight, like the cards. */
@@ -90,8 +91,8 @@ function naveen(o = {}) {
     ${arm ? limb([778, 590], arm[0], arm[1], arm[3] ?? 0, arm[2], c, coat) : ''}`)
 }
 /** What his face is doing at a moment. */
-function alive(t, more = {}) {
-  const f = Math.min(T.open.length - 1, Math.floor(t * 24)), op = (T.open[f] + (T.open[f - 1] ?? 0)) / 2
+function alive(_, more = {}) {
+  const t = NOW, f = Math.min(T.open.length - 1, Math.floor(t * 24)), op = (T.open[f] + (T.open[f - 1] ?? 0)) / 2
   const b = (t + .7) % 3.1, blink = b < .16 ? Math.sin(b / .16 * Math.PI) : 0
   return { open: op, wide: T.wide[f] ?? .4, blink, tilt: Math.sin(t * 1.3) * 1.6 + op * 1.5, bob: Math.sin(t * 2.1) * 3 - op * 4, brow: .2 + op * .35, ...more }
 }
@@ -99,88 +100,139 @@ const him = (x, y, s, o) => g(`translate(${x} ${y}) scale(${s})`, naveen(o))
 /** His own card, live: this is the screen he picks. */
 const portrait = (t, o = {}, a = C.yellow, b = C.orange) => `<rect width="1280" height="960" fill="${a}"/><circle cx="640" cy="430" r="350" fill="${b}"/>${him(52, 90, 1.18, alive(t, o))}`
 
-/* ── The room of screens ─────────────────────────────────── */
-const ART = ['halftone', 'pencil', 'pixels', 'screenprint', 'engraving', 'points', 'blueprint', 'stencil', 'glass', 'spiral', 'oil', 'neon', 'thermal', 'bricks', 'chalk', 'stitch', 'tube', 'ascii', 'wash', 'lino', 'scribble', 'lowpoly', 'popblue', 'dots_colour']
-const PICK = 6, screens = []
+/* ── The painted Naveens ─────────────────────────────────────
+   One shot, no cuts. He starts full frame, halves, quarters, becomes a wall of sixteen,
+   and the camera keeps pulling back until the wall is one side of a room.
+   wall.py lays every moving screen of a frame out on one sheet, five across. */
+const SHEET = ['gouache', 'clay', 'woodcut', 'comic', 'kerala', 'anime', 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'silent', 'duo']
+const PICK = 7, FROM = 4, LEAVE = 11.6, LAND = 13.1, screens = []
+// Back wall, left to right and down. null is the drawn one he picks.
+const WALL = ['silent', 'kerala', 'pixel', 'blueprint', 'anime', 'gouache', 'clay', null, 'thermal', 'woodcut', 'comic', 'dots', 'riso', 'duo', 'neon', 'points']
+const BIG = { gouache: 0, clay: 1, woodcut: 2, comic: 3 }
+const pic = {}
+/** Every picture this frame needs, decoded before anything is drawn. */
+async function pictures(t) {
+  const n = (from) => String(Math.max(0, Math.round((t - from) * 24)) + 1).padStart(4, '0')
+  const want = { gouache: `hero/${n(0)}` }
+  if (t >= T.cuts[0] - .05) Object.assign(want, { clay: `clay/${n(FROM)}`, woodcut: `woodcut/${n(FROM)}`, comic: `comic/${n(FROM)}`, sheet: `sheet/${n(FROM)}` })
+  await Promise.all(Object.entries(want).map(async ([k, f]) => { const i = new Image(); i.src = `${ART_AT}/${f}.jpg`; await i.decode(); pic[k] = i }))
+}
 function buildRoom() {
   const w = $('world'), W = 1280, H = 960, cw = W / 4, ch = H / 4
-  const add = (art, tf, back) => {
+  const add = (art, tf, back, dim = 1) => {
     const d = document.createElement('div'); d.className = 'scr'; d.style.width = cw + 'px'; d.style.height = ch + 'px'; d.style.transformOrigin = '0 0'
-    if (art) d.innerHTML = [0, 1, 2].map((k) => `<img src="${ART_AT}/${art}-${k}.jpg">`).join('')
-    w.append(d); screens.push({ d, tf, back, art, seed: screens.length })
+    if (art) { const c = document.createElement('canvas'); c.width = art in BIG && back !== undefined ? 960 : 320; c.height = c.width * .75; d.append(c) }
+    w.append(d); screens.push({ d, tf, back, art, dim, cx: art && d.firstChild.getContext('2d') })
   }
-  const wall = ['halftone', 'pixels', 'engraving', 'popblue', 'blueprint', 'oil', null, 'stencil', 'neon', 'pencil', 'glass', 'spiral', 'lino', 'thermal', 'points', 'tube']
-  for (let i = 0; i < 16; i++) add(wall[i], `translate3d(${i % 4 * cw}px,${(i >> 2) * ch}px,0)`, i)
-  let k = 3; const nx = () => ART[(k += 7) % 24]
+  for (let i = 0; i < 16; i++) add(WALL[i], '', i)
+  let k = 3; const nx = () => SHEET[(k += 7) % SHEET.length]
   for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) {
     add(nx(), `translate3d(0,${r * ch}px,${(c + 1) * cw}px) rotateY(90deg)`)
     add(nx(), `translate3d(${W}px,${r * ch}px,${c * cw}px) rotateY(-90deg)`)
   }
   for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) add(nx(), `translate3d(${r * cw}px,0,${c * cw * .75}px) rotateX(-90deg)`)
   // The floor is polished, so it holds the back wall upside down.
-  const f = document.createElement('div'); f.style.cssText = `position:absolute;left:0;top:960px;width:1280px;height:1440px;transform-origin:0 0;transform:rotateX(90deg);background:linear-gradient(#3a3c44,#1b1c20 45%,#101114)`; w.append(f)
-  for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'scr'; d.style.cssText = `width:308px;height:228px;opacity:${.2 - (3 - (i >> 2)) * .045};transform:translate3d(${i % 4 * cw + 6}px,${960 + (4 - (i >> 2)) * ch - 6}px,2px) scaleY(-1);transform-origin:0 0;filter:blur(3px)`; const a = wall[i]; if (a) d.innerHTML = `<img src="${ART_AT}/${a}-0.jpg">`; w.append(d) }
+  const f = document.createElement('div'); f.id = 'floor'; f.style.cssText = `position:absolute;left:0;top:960px;width:1280px;height:1440px;transform-origin:0 0;transform:rotateX(90deg);background:linear-gradient(#3a3c44,#1b1c20 45%,#101114)`; w.append(f)
+  for (let i = 0; i < 16; i++) { if (!WALL[i]) continue; const d = document.createElement('div'); d.className = 'scr mirror'; d.style.cssText = `width:308px;height:228px;opacity:${.2 - (3 - (i >> 2)) * .045};transform:translate3d(${i % 4 * cw + 6}px,${960 + (4 - (i >> 2)) * ch - 6}px,2px) scaleY(-1);transform-origin:0 0;filter:blur(3px)`; const c = document.createElement('canvas'); c.width = 320; c.height = 240; d.append(c); w.append(d); screens.push({ d, mirror: true, art: WALL[i], cx: c.getContext('2d') }) }
 }
-function room(t) {
-  const back = io(prog(t, 5.8, 2.5)), go = io(prog(t, 11.05, 1.45))
-  const gap = 12 * out(prog(t, 5.8, .8)) * (1 - go * .0)
-  const px = 2 * 320 + 160, py = 320 / 4 * 3 + 120
-  const turn = Math.sin(prog(t, 7.7, 3.2) * Math.PI * 2) * 17 * (1 - go), z = -1150 * back
-  const wob = back * (1 - go)
-  // Fly to the chosen screen: a 320 wide screen fills the window at a quarter of the distance.
-  const Z = mix(z, 1150 * .75, go), sx = mix(0, 640 - px, go), sy = mix(-40 * back, 480 - py, go)
-  $('world').style.transform = `translateZ(${Z}px) translateY(${sy}px) translateX(${sx}px) translate3d(640px,480px,700px) rotateX(${Math.sin(t * .9) * 1.2 * wob}deg) rotateY(${turn}deg) translate3d(-640px,-480px,-700px)`
-  const hop = t > 10.22 ? PICK : t > 9.92 ? 9 : t > 9.62 ? 3 : -1
-  for (const s of screens) {
-    const dim = s.back !== undefined && hop >= 0 && t < 12.6 ? (s.back === hop ? 1 : .42) : hop >= 0 ? .42 : 1
-    s.d.style.transform = `${s.tf} translate(${gap / 2}px,${gap / 2}px) scale(${1 - gap / 320},${1 - gap / 240})`
-    s.d.style.filter = dim < 1 ? `brightness(${dim})` : ''
-    if (s.art) { const k = Math.floor(t * 8 + s.seed * 1.7) % 3; [...s.d.children].forEach((m, j) => { m.style.visibility = j === k ? 'visible' : 'hidden' }) }
-    else s.d.innerHTML = `<svg viewBox="0 0 1280 960">${portrait(t, t > 9.4 ? { look: mix(-.5, .2, prog(t, 10.3, .3)), brow: t > 10.2 ? .9 : .2, smile: t > 10.3 ? .9 : .3 } : {})}</svg>`
+/** Where a screen of the back wall is while the picture splits: x, y, width, height. */
+function place(i, t) {
+  const [a, b, c] = T.cuts, one = io(prog(t, a, .5)), two = io(prog(t, b, .55)), four = io(prog(t, c, .75))
+  const col = i % 4, row = i >> 2, big = { 5: [0, 0], 6: [1, 0], 9: [0, 1], 10: [1, 1] }[i], home = [col * 320, row * 240, 320, 240]
+  let r
+  if (big) {
+    const [x, y] = big, w = mix(1280, 640, one), h = mix(960, 480, two)
+    r = [x ? w : 0, y ? h : 0, x ? 640 : w, y ? 480 : h]
+  } else { // everyone else is waiting just outside the frame
+    const ux = (col - 1.5) * 640 + 640 - 320, uy = (row - 1.5) * 480 + 480 - 240
+    r = [ux, uy, 640, 480]
   }
-  // Someone to measure the room by.
-  const a = prog(t, 6.6, .8) * (1 - prog(t, 11.05, .5)), sc = mix(2.4, 1, out(prog(t, 5.9, 2.6)))
-  $('ink').innerHTML = a <= 0 ? '' : `<g opacity="${a}" transform="translate(${640 - turn * 5} 960) scale(${sc * .62})">${behind(t)}</g>`
+  return r.map((v, k) => mix(v, home[k], four))
+}
+/** The look on the drawn one's face as he is picked. It carries straight into the next scene. */
+const picked = (t) => { const p = io(prog(t, 10.55, .4)), q = io(prog(t, 13, .6)); return { look: mix(0, .1, p), brow: mix(mix(.2, .95, p), .35, q), smile: mix(.3, .85, p) } }
+function room(t) {
+  const back = io(prog(t, T.cuts[2] + .25, 2.9)), go = io(prog(t, LEAVE, LAND - LEAVE))
+  const split = prog(t, T.cuts[0], .4), gap = 12 * split * (1 - go)
+  const px = PICK % 4 * 320 + 160, py = (PICK >> 2) * 240 + 120
+  const swing = io(prog(t, 7.6, 1.2)) * (1 - go), turn = Math.sin((t - 7.6) * 1.15) * 15 * swing
+  // Fly to the chosen screen: a 320 wide screen fills the window at a quarter of the distance.
+  const Z = mix(-1150 * back, 1150 * .75, go), sx = mix(0, 640 - px, go), sy = mix(-40 * back, 480 - py, go)
+  $('world').style.transform = `translateZ(${Z}px) translateY(${sy}px) translateX(${sx}px) translate3d(640px,480px,700px) rotateX(${Math.sin(t * .9) * 1.2 * back * (1 - go)}deg) rotateY(${turn}deg) translate3d(-640px,-480px,-700px)`
+  // The light steps from screen to screen, and settles.
+  const at = [[9.95, 9], [10.25, 1], [10.55, PICK]], lit = (i) => { let v = 1; at.forEach(([w, k]) => { v = mix(v, i === k ? 1 : .4, out(prog(t, w, .22))) }); return v }
+  const others = lit(-1), deep = prog(t, T.cuts[2] + .1, .5)
+  $('floor').style.visibility = deep > 0 ? 'visible' : 'hidden'
+  for (const s of screens) {
+    if (s.back !== undefined) {
+      const [x, y, w, h] = place(s.back, t), l = lit(s.back)
+      s.d.style.visibility = x + w <= 0 || x >= 1280 || y + h <= 0 || y >= 960 ? 'hidden' : 'visible'
+      Object.assign(s.d.style, { left: x + gap / 2 + 'px', top: y + gap / 2 + 'px', width: w - gap + 'px', height: h - gap + 'px', filter: l < 1 ? `brightness(${l})` : '' })
+      // The one he picks is drawn at full size and shrunk, so it stays sharp as it fills the frame.
+      if (!s.art) Object.assign(s.d.style, { width: '1280px', height: '960px', transform: `scale(${(w - gap) / 1280},${(h - gap) / 960})` })
+    } else {
+      s.d.style.visibility = deep > 0 ? 'visible' : 'hidden'
+      if (deep <= 0) continue
+      if (!s.mirror) { s.d.style.transform = `${s.tf} translate(6px,6px) scale(${1 - 12 / 320},${1 - 12 / 240})`; s.d.style.filter = `brightness(${others * deep})` }
+    }
+    if (!s.art) { s.d.innerHTML = `<svg viewBox="0 0 1280 960">${portrait(t, picked(t))}</svg>`; continue }
+    const c = s.cx, W = c.canvas.width, H = c.canvas.height
+    if (s.back !== undefined && s.art in BIG) { if (pic[s.art]) c.drawImage(pic[s.art], 0, 0, W, H) }
+    else if (pic.sheet) { const k = SHEET.indexOf(s.art); c.drawImage(pic.sheet, k % 5 * 320, Math.floor(k / 5) * 240, 320, 240, 0, 0, W, H) }
+  }
+  // Someone to measure the room by. He walks in from below, and is gone before the camera moves.
+  const a = out(prog(t, 7.3, 1.1)), b = io(prog(t, LEAVE - .15, .7)), sc = .62
+  let ink = a <= 0 || b >= 1 ? '' : `<g transform="translate(${640 - turn * 5} ${960 + (1 - a) * 300 + b * 520}) scale(${sc * (1 + b * .8)})">${behind(t)}</g>`
+  // His name, written as he says it, then rubbed out by the first split.
+  const n = prog(t, 1.4, .7), off = io(prog(t, T.cuts[0] - .15, .45))
+  if (n > 0 && off < 1) ink += `<clipPath id="nm"><rect x="${60 + off * 660}" y="560" width="${io(n) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="74" y="890" font-size="150" fill="${C.cream}" stroke="${C.ink}" stroke-opacity=".35" stroke-width="10" paint-order="stroke">Naveen</text>${t > 2.95 ? `<path d="M82 918 Q290 878 550 886" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.95, .5))}"/>` : ''}</g>`
+  $('ink').innerHTML = ink
 }
 /** Naveen from behind, looking up. */
 const behind = (t, up = 0) => `<path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206 L-30 -240 H30 L28 -206 L70 -190 C120 -170 132 -90 128 60Z" fill="${C.ink}"/><path d="M-128 60 C-132 -90 -120 -170 -70 -190 L-28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><path d="M128 60 C132 -90 120 -170 70 -190 L28 -206" fill="none" stroke="${C.blue}" stroke-width="9"/><g transform="rotate(${Math.sin(t * .9) * 3} 0 -230) translate(0 ${up})"><ellipse cx="-56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><ellipse cx="56" cy="-284" rx="11" ry="19" fill="${C.shade}"/><path d="M-54 -262 C-62 -370 -30 -386 0 -386 C30 -386 62 -370 54 -262 C46 -226 -46 -226 -54 -262Z" fill="${C.ink}"/><path d="M-46 -252 C-40 -224 40 -224 46 -252 C30 -240 -30 -240 -46 -252Z" fill="${C.shade}"/></g>`
 
-/* ── First: the photograph, then the splits ──────────────── */
-function opening(t) {
-  const z = 1.02 + t * .012, n = T.cuts.filter((c) => t >= c).length
-  const photo = (vb) => `<image href="naveen.jpg" x="${640 - 640 * z}" y="${430 - 430 * z}" width="${1280 * z}" height="${960 * z}" preserveAspectRatio="xMidYMid slice"/>`
-  const im = (a, x, y, w, h, i) => `<image href="${ART_AT}/${a}-${Math.floor(t * 8 + i) % 3}.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`
-  const wipe = (i, x, y, w, h, s, at) => { const p = out(prog(t, at, .32)); return `<clipPath id="q${i}"><rect x="${x}" y="${y}" width="${w * p}" height="${h}"/></clipPath><g clip-path="url(#q${i})">${s}</g>` }
-  let s = photo()
-  if (n === 1) s = wipe(1, 640, 0, 640, 960, im('halftone', 640, 0, 640, 960, 0), T.cuts[0])
-  if (n === 1) s = photo() + s
-  if (n === 2) s = photo() + im('halftone', 640, 0, 640, 960, 0) + im('pencil', 0, 0, 640, 480, 0) + im('halftone', 640, 0, 640, 480, 1) + wipe(2, 0, 480, 640, 480, im('pixels', 0, 480, 640, 480, 2), T.cuts[1]) + wipe(3, 640, 480, 640, 480, im('screenprint', 640, 480, 640, 480, 3), T.cuts[1] + .12)
-  // His name, written as he says it.
-  const w = prog(t, 1.35, .75), gone = n ? 1 : 0
-  if (!gone && w > 0) s += `<clipPath id="nm"><rect x="60" y="560" width="${io(w) * 640}" height="400"/></clipPath><g clip-path="url(#nm)" transform="rotate(-5 90 840)"><text class="hand" x="84" y="850" font-size="150" fill="${C.cream}">Naveen</text></g>` + (t > 2.75 ? `<path d="M92 878 Q300 838 560 846" fill="none" stroke="${C.orange}" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * out(prog(t, 2.75, .5))}"/>` : '')
-  $('flat').innerHTML = s
-}
-
 /* ── The drawn part ──────────────────────────────────────── */
 const bg = (c) => `<rect width="1280" height="960" fill="${c}"/>`
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+const blend = (a, b, p) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], p)))})` }
 function hotelRoom(t, night) {
-  const w = C.orange, sun = night, sky = night > .5 ? C.ink : C.yellow
+  const w = C.orange, sky = blend(C.yellow, C.ink, night), sun = io(cl(night * 1.7)), moon = io(cl(night * 1.7 - .7))
   return `${bg(w)}<rect y="700" width="1280" height="260" fill="#D93A10"/>
-  <rect x="120" y="130" width="270" height="330" rx="10" fill="${sky}"/>${night > .5 ? `<path d="M286 200 a56 56 0 1 0 40 92 a44 44 0 1 1 -40 -92Z" fill="${C.cream}"/>` : `<circle cx="255" cy="${300}" r="62" fill="${C.cream}"/>`}<path d="M255 130 V460 M120 295 H390" stroke="${C.cream}" stroke-width="12"/><rect x="120" y="130" width="270" height="330" rx="10" fill="none" stroke="${C.cream}" stroke-width="16"/>
-  <rect x="1080" y="560" width="150" height="230" fill="${C.ink}"/><path d="M1155 560 V440" stroke="${C.ink}" stroke-width="12"/><path d="M1096 440 L1122 340 H1188 L1214 440Z" fill="${night > .5 ? '#55534D' : C.yellow}"/>`
+  <rect x="120" y="130" width="270" height="330" rx="10" fill="${sky}"/><clipPath id="win"><rect x="120" y="130" width="270" height="330" rx="10"/></clipPath><g clip-path="url(#win)"><circle cx="255" cy="${300 + Math.sin(t * .8) * 5 + sun * 260}" r="62" fill="${C.cream}"/><path transform="translate(0 ${(1 - moon) * -240})" d="M286 200 a56 56 0 1 0 40 92 a44 44 0 1 1 -40 -92Z" fill="${C.cream}"/></g><path d="M255 130 V460 M120 295 H390" stroke="${C.cream}" stroke-width="12"/><rect x="120" y="130" width="270" height="330" rx="10" fill="none" stroke="${C.cream}" stroke-width="16"/>
+  <rect x="1080" y="560" width="150" height="230" fill="${C.ink}"/><path d="M1155 560 V440" stroke="${C.ink}" stroke-width="12"/><path d="M1096 440 L1122 340 H1188 L1214 440Z" fill="${blend(C.yellow, '#55534D', night)}"/>`
 }
-function bed(t, up, sleeper) {
+function bed(t, up, sleeper = 0) {
   // up: how high the sheet is thrown. 0 is tucked in.
   const y = 640 - up * 210, b = Math.sin(t * 9) * 18 * up
   return `<rect x="380" y="470" width="600" height="250" rx="34" fill="${C.ink}"/><rect x="350" y="660" width="660" height="170" rx="20" fill="${C.cream}"/><path d="M382 830 v52 M978 830 v52" stroke="${C.ink}" stroke-width="26" stroke-linecap="round"/>
   <rect x="430" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/><rect x="706" y="570" width="220" height="104" rx="42" fill="${C.yellow}"/>
-  ${sleeper ? `<g transform="translate(40 -46)"><path d="M700 662 C696 560 836 552 850 662Z" fill="${C.shade}"/><path d="M702 634 C690 540 850 528 850 640 C820 600 740 596 702 634Z" fill="${C.ink}"/><path d="M742 642 q12 9 24 0 M790 642 q12 9 24 0" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/></g>` : ''}
-  <path d="M342 ${mix(674, y, 1)} C480 ${y - 60 * up - (sleeper ? 6 : 0) + b} 560 ${y + 40 * up - b} ${680} ${y - 30 * up - (sleeper ? 14 : 0)} C800 ${y - 90 * up + b - (sleeper ? 20 : 0)} 900 ${y + 40 * up - b} 1018 ${y + 34 * (1 - up)} L1018 ${812 - up * 30} C900 ${812 + 40 * up} 460 ${812 - 40 * up} 342 ${812 - up * 10}Z" fill="${C.lilac}"/><path d="M342 ${y + 60} C560 ${y + 60 + 40 * up - b} 800 ${y + 60 - 50 * up + b} 1018 ${y + 60 + 10 * up}" fill="none" stroke="${C.cream}" stroke-width="20"/>`
+  ${sleeper > 0 ? `<g opacity="${cl(sleeper * 1.6)}" transform="translate(40 ${-46 + (1 - sleeper) * 40 + Math.sin(t * 1.7) * 3})"><path d="M700 662 C696 560 836 552 850 662Z" fill="${C.shade}"/><path d="M702 634 C690 540 850 528 850 640 C820 600 740 596 702 634Z" fill="${C.ink}"/><path d="M742 642 q12 9 24 0 M790 642 q12 9 24 0" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/></g>` : ''}
+  <path d="M342 ${mix(674, y, 1)} C480 ${y - 60 * up - sleeper * (6 + Math.sin(t * 1.7) * 3) + b} 560 ${y + 40 * up - b} ${680} ${y - 30 * up - sleeper * (14 + Math.sin(t * 1.7) * 5)} C800 ${y - 90 * up + b - sleeper * (20 + Math.sin(t * 1.7) * 6)} 900 ${y + 40 * up - b} 1018 ${y + 34 * (1 - up)} L1018 ${812 - up * 30} C900 ${812 + 40 * up} 460 ${812 - 40 * up} 342 ${812 - up * 10}Z" fill="${C.lilac}"/><path d="M342 ${y + 60} C560 ${y + 60 + 40 * up - b} 800 ${y + 60 - 50 * up + b} 1018 ${y + 60 + 10 * up}" fill="none" stroke="${C.cream}" stroke-width="20"/>`
 }
 const swan = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, `<path d="M-90 0 C-110 -70 -20 -90 20 -60 C70 -40 60 -110 40 -140 C20 -190 80 -210 92 -168 L122 -150 L88 -146 C110 -90 118 0 40 0Z" fill="#FFFDF6"/><path d="M-60 -22 C-30 -56 10 -44 30 -20" fill="none" stroke="#E4D6BA" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="-168" r="5" fill="${C.ink}"/>`)
 const bubbles = (t) => Array.from({ length: 26 }, (_, i) => { const y = 1000 - ((t * (120 + hash(i) * 160) + hash(i + 9) * 1100) % 1100); return `<circle cx="${100 + hash(i + 3) * 1080 + Math.sin(t * 3 + i) * 12}" cy="${y}" r="${5 + hash(i + 5) * 17}" fill="none" stroke="${C.cream}" stroke-width="5"/>` }).join('')
 const face = `<path d="M842 960 C850 900 838 872 800 868 C752 866 728 850 734 812 C736 794 726 786 720 776 C716 764 730 758 732 750 C716 746 710 734 720 722 C728 708 726 698 708 690 C686 682 668 672 676 654 C690 622 716 590 716 548 C700 470 712 400 742 340 C800 210 920 140 1060 140 C1190 140 1300 220 1340 330 V960Z" fill="${C.ink}"/><path d="M764 560 q26 -22 52 0" fill="none" stroke="${C.lilac}" stroke-width="9" stroke-linecap="round"/><path d="M1000 560 C958 470 1090 420 1130 510 C1152 580 1078 590 1072 650 C1066 700 1006 690 1004 640Z" fill="${C.shade}"/><path d="M1034 540 C1040 490 1102 500 1092 550 C1082 580 1050 580 1048 620" fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/>`
 
+/** Look, ask, make, test, and round again. */
+function method(t) {
+  const gone = io(prog(t, 40.05, .55)); if (gone >= 1) return ''
+  const cx = 850, cy = 440, R = 230, turn = (t - 38.7) * 16
+  const icon = [`<path d="M-40 0 Q0 -40 40 0 Q0 40 -40 0Z" fill="${C.cream}"/><circle r="14" fill="${C.ink}"/>`,
+    `<path d="M-16 -14 a17 17 0 1 1 22 20 q-6 4 -6 14" fill="none" stroke="${C.ink}" stroke-width="11" stroke-linecap="round"/><circle cy="36" r="7" fill="${C.ink}"/>`,
+    `<g transform="rotate(38)"><rect x="-10" y="-40" width="20" height="54" fill="${C.cream}"/><path d="M-10 14 H10 L0 38Z" fill="${C.ink}"/></g>`,
+    `<path d="M-26 2 L-7 22 L28 -22" fill="none" stroke="${C.cream}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`]
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" stroke-dashoffset="${1.02 - 1.02 * io(prog(t, 38.7, 1))}" transform="rotate(-90 ${cx} ${cy})"/>`
+  icon.forEach((d, i) => { const q = land(prog(t, 38.75 + i * .22, .55)); if (q <= 0) return; const a = (turn + i * 90 - 90) * Math.PI / 180; s += g(`translate(${cx + Math.cos(a) * R} ${cy + Math.sin(a) * R}) scale(${q})`, `<circle r="74" fill="${[C.blue, C.yellow, C.orange, C.ink][i]}"/>${d}`) })
+  return g(`translate(${cx * gone} ${cy * gone}) scale(${1 - gone})`, s)
+}
+/** The made room: he slips out, the sun goes down, and somebody sleeps well. */
+function stay(t) {
+  const dusk = io(prog(t, 20.1, 1.5)), go = io(prog(t, 18.75, 1.5)), step = Math.sin(NOW * 9) * 10 * Math.sin(go * Math.PI)
+  const guest = out(prog(t, 20.95, .9)), hop = io(prog(t, 20.0, .8))
+  const zs = t > 21.3 ? [0, 1, 2].map((i) => { const p = ((t - 21.3) * .4 + i / 3) % 1, a = prog(t, 21.3 + i * .25, .5); return `<text class="serif" x="${850 + p * 120 + Math.sin(p * 9) * 14}" y="${560 - p * 250}" font-size="${40 + p * 60}" fill="${C.cream}" opacity="${Math.sin(p * Math.PI) * a}">z</text>` }).join('') : ''
+  const maid = go >= 1 ? '' : `<clipPath id="bh"><path d="M0 0 H1280 V960 H1010 V760 H0Z"/></clipPath><g clip-path="url(#bh)">${him(mix(272, 1330, go), 120 + step, .8, alive(t, { shirt: true, mic: false, look: mix(-.1, .8, prog(t, 18.75, .4)), lookY: .6 * (1 - go), smile: .8, arm: [[900, 860], [860, mix(700, 900, go)], 'hold', 0], arm2: [[70, 860], [110, mix(700, 900, go)], 'hold', 0] }))}</g>`
+  return hotelRoom(t, dusk) + maid + bed(t, 0, guest) + swan(mix(680, 1155, hop), mix(792, 562, hop) - Math.sin(hop * Math.PI) * 190, mix(1.05, .5, hop)) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${dusk * .5}"/>` + zs
+}
 const WORDS = {
   pigeon: `<path d="M-34 0 C-62 -46 -40 -92 -12 -104 C-20 -140 22 -152 28 -120 L46 -112 L27 -106 C34 -88 38 -40 14 0 L-20 24 L-46 20Z" fill="${C.cream}"/><circle cx="10" cy="-122" r="5" fill="${C.ink}"/>`,
   moon: `<path d="M10 -120 a58 58 0 1 0 44 92 a46 46 0 1 1 -44 -92Z" fill="${C.yellow}"/>`,
@@ -190,24 +242,19 @@ const WORDS = {
 }
 const SCENES = [
   // There. Hello again.
-  [12.5, (t) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { smile: .85, mic: true, arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }) }],
+  [12.5, (t) => { const w = out(prog(t, 13.75, .35)), a = Math.sin(prog(t, 14, 1) * Math.PI * 4) * 13 * (1 - prog(t, 14.2, 1)); return portrait(t, { ...picked(NOW), arm: w > 0 ? [[mix(860, 930, w), mix(960, 760, w)], [mix(840, 880, w), mix(1100, 480, w)], 'open', a] : undefined }) }],
   // Cleaning rooms.
   [15.1, (t) => {
     const up = Math.sin(cl(prog(t, 16.0, 1.15)) * Math.PI) ** .8
     return hotelRoom(t, 0) + '<clipPath id="bh"><rect width="1280" height="760"/></clipPath><g clip-path="url(#bh)">' + him(272, 120, .8, alive(t, { shirt: true, mic: false, look: -.1, lookY: up > .3 ? -1 : .6, smile: .6, arm: [[900, mix(860, 620, up)], [860, mix(700, 400, up)], 'hold', 0], arm2: [[70, mix(860, 620, up)], [110, mix(700, 400, up)], 'hold', 0] })) + '</g>' + bed(t, up) + (t > 17.55 ? swan(680, mix(560, 792, land(prog(t, 17.55, .5))), 1.05) : '')
   }],
   // Nobody notices. They just feel looked after.
-  [18.5, (t) => {
-    const n = t > 20.9 ? 1 : 0
-    const s = hotelRoom(t, n) + bed(t, 0, t > 20.9) + (t < 20.9 ? swan(680, 792, 1.05) : g('translate(0 0)', swan(1155, 562, .5)))
-    const z = t > 20.9 ? [0, 1, 2].map((i) => { const p = ((t - 20.9) * .45 + i / 3) % 1; return `<text class="serif" x="${850 + p * 120 + Math.sin(p * 9) * 14}" y="${560 - p * 250}" font-size="${40 + p * 60}" fill="${C.cream}" opacity="${Math.sin(p * Math.PI)}">z</text>` }).join('') : ''
-    return s + (n ? `<rect width="1280" height="960" fill="${C.ink}" opacity=".5"/>` : '') + z
-  }],
-  // The best description of design.
+  [18.5, (t) => stay(t)],
+  // The best description of design: the same room, now a card in his hand.
   [23.2, (t) => {
-    const p = land(prog(t, 23.2, 1)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p)
-    const up = land(prog(t, 23.5, .9))
-    return bg(C.yellow) + him(-150, 170, 1.05, alive(t, { look: .5 - .7 * prog(t, 24.9, .2), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up)], 'open', 38] })) + `<g transform="translate(${x} ${y}) rotate(${4 * p} 640 480) scale(${s})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${hotelRoom(t, 0)}${bed(t, 0)}${swan(680, 792, 1.05)}</g></g>`
+    const p = io(prog(t, 23.2, .9)), s = mix(1, .44, p), x = mix(0, 660, p), y = mix(0, 210, p) + Math.sin(NOW * 1.6) * 9 * p
+    const up = land(prog(t, 23.5, .9)), sway = Math.sin(NOW * 1.6) * 9
+    return bg(C.yellow) + him(mix(-700, -150, out(prog(t, 23.25, .8))), 170, 1.05, alive(t, { look: .5 - .7 * io(prog(t, 24.8, .35)), smile: .75, mic: false, arm: [[930, mix(1100, 850, up)], [900, mix(1200, 520, up) + sway], 'open', 38] })) + `<g transform="translate(${x} ${y}) rotate(${(4 + Math.sin(NOW * 1.1)) * p} 640 480) scale(${s})"><clipPath id="cd"><rect width="1280" height="960" rx="${44 * p}"/></clipPath><rect x="12" y="26" width="1280" height="960" rx="44" fill="${C.ink}" opacity="${.22 * p}"/><g clip-path="url(#cd)">${stay(t)}</g></g>`
   }],
   // Stories get in through the ear.
   [26.9, (t) => {
@@ -236,13 +283,12 @@ const SCENES = [
   // Learning. No, knowing.
   [38.5, (t) => {
     const a = out(prog(t, 40.3, .6)), st = io(prog(t, 43.2, .45)), wr = prog(t, 44.7, 1.15), rise = out(prog(t, 42.9, .5))
-    const no = t > 42.9 && t < 44.4
-    let s = bg(C.ground)
+        let s = bg(C.ground) + method(t)
     s += `<g class="serif" fill="${C.ink}" opacity="${a}" transform="translate(0 ${(1 - a) * 30})">${text(500, 270, 84, 'The science of')}<g opacity="${1 - st * .45}">${text(494, 440, 168, 'learning')}</g></g>`
     if (st > 0) s += `<path d="M486 414 C620 376 700 420 820 388 S1010 372 1088 392" fill="none" stroke="${C.orange}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1.05" stroke-dashoffset="${1.05 * (1 - st)}"/>`
     if (wr > 0) s += `<clipPath id="kn"><rect x="470" y="440" width="${wr * 800}" height="320"/></clipPath><g clip-path="url(#kn)"><text class="hand" x="520" y="650" font-size="205" fill="${C.orange}" transform="rotate(-4 520 650)">knowing</text></g>`
     const px = st > 0 && st < 1 ? mix(486, 1088, st) : wr > 0 && wr < 1 ? 480 + wr * 760 : null, py = wr > 0 ? 600 + Math.sin(t * 34) * 38 : 396
-    s += him(-190, 330, .86, alive(t, { look: t > 42.9 ? .75 : 0, lookY: t > 42.9 ? -.6 : 0, brow: no ? 1 : .3, smile: t > 45.8 ? 1 : no ? .05 : .5, tilt: no ? 6 : undefined ?? 0 }))
+    s += him(-190, 330, .86, alive(t, { look: .75 * io(prog(t, 42.9, .25)), lookY: -.6 * io(prog(t, 42.9, .25)), brow: .3 + .7 * io(prog(t, 42.9, .2)) * (1 - io(prog(t, 44.3, .4))), smile: mix(.5 - .45 * io(prog(t, 42.9, .2)), 1, io(prog(t, 45.4, .5))), tilt: Math.sin(NOW * 1.3) * 1.6 + 6 * io(prog(t, 42.9, .3)) * (1 - io(prog(t, 44.2, .4))), arm: t < 40.6 ? [[930, mix(1000, 820, io(prog(t, 38.7, .5)) * (1 - io(prog(t, 40, .5))))], [900 + Math.sin(NOW * 3) * 12, mix(1250, 560, io(prog(t, 38.7, .6)) * (1 - io(prog(t, 40, .55))))], 'open', 20] : undefined }))
     if (px) s += g(`translate(${px} ${py}) rotate(32)`, `<path d="M0 0 L-17 -46 H17Z" fill="${C.cream}"/><path d="M0 0 L-7 -18 H7Z" fill="${C.ink}"/><rect x="-17" y="-240" width="34" height="196" fill="${C.blue}"/><rect x="-17" y="-270" width="34" height="34" rx="8" fill="${C.orange}"/>`)
     return s
   }],
@@ -253,7 +299,7 @@ const SCENES = [
       g(`translate(640 ${y}) rotate(${r}) scale(1.18)`, `<path d="M-160 -210 H150 q18 0 18 18 V202 H-160Z" fill="${C.cream}"/><path d="M-176 -222 H140 q16 0 16 16 V206 q0 14 -14 14 H-176Z" fill="${C.orange}"/><rect x="-176" y="-222" width="34" height="442" fill="#D93A10"/><g class="serif" fill="${C.cream}">${text(-116, -92, 70, 'How')}${text(-116, -22, 70, 'to swim')}</g><path d="M-112 84 q26 -30 52 0 t52 0 t52 0 t52 0 M-112 128 q26 -30 52 0 t52 0 t52 0 t52 0" fill="none" stroke="${C.cream}" stroke-width="11" stroke-linecap="round"/>`)
   }],
   // As I always believe.
-  [50.6, (t) => { const p = out(prog(t, 50.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, prog(t, 50.6, 4)), 1.24, alive(t, { smile: .3, brow: .15, tilt: Math.sin(t) * 1, look: 0 })) }],
+  [50.6, (t) => { const p = out(prog(t, 50.6, 1.4)); return bg(C.ink) + `<circle cx="640" cy="${mix(1100, 440, p)}" r="360" fill="${C.orange}"/>` + him(20, mix(150, 110, out(prog(t, 50.6, 3))), 1.24, alive(t, { smile: .3, brow: .15, look: 0 })) }],
   // The verse.
   [54.3, (t) => {
     const p = io(prog(t, 54.3, 1.1)), r = mix(360, 415, p), cy = mix(440, 452, p), fin = io(prog(t, 63.2, 1.1))
@@ -261,6 +307,7 @@ const SCENES = [
     let s = bg(C.ink)
     for (let i = 0; i < 60; i++) s += `<circle cx="${hash(i) * 1280}" cy="${hash(i + 70) * 960}" r="${1 + hash(i + 9) * 2.4}" fill="${C.cream}" opacity="${p * (.35 + .4 * Math.sin(t * 1.5 + i))}"/>`
     s += `<circle cx="640" cy="${cy}" r="${r + 26 + Math.sin(t * 1.2) * 7}" fill="none" stroke="${C.orange}" stroke-width="3" opacity="${p * .7}"/><circle cx="640" cy="${cy}" r="${r}" fill="${C.orange}"/>`
+    if (p < 1) s += him(20, 110 + p * 1000, 1.24, alive(t, { smile: .3, brow: .15, look: 0 }))
     const turn = -t * 5
     const ring = [...verse, ' ', '·', ' ', ...verse, ' ', '·', ' ']
     s += `<g opacity="${p * (1 - fin)}" font-family="Deva" font-weight="600" font-size="50" fill="${C.ink}" text-anchor="middle">${ring.map((x, i) => x === ' ' ? '' : `<text x="640" y="${cy - R}" transform="rotate(${turn + i * 360 / ring.length} 640 ${cy})">${x}</text>`).join('')}</g>`
@@ -281,13 +328,15 @@ function drawn(t) {
   $('flat').innerHTML = p < 1 ? SCENES[i - 1][1](t) + `<rect width="1280" height="960" fill="${C.ink}" opacity="${p * .4}"/><clipPath id="sc"><rect width="1280" height="960" rx="${60 * (1 - p)}"/></clipPath><g transform="translate(${90 * (1 - p)} ${980 * (1 - p)}) rotate(${7 * (1 - p)})"><g clip-path="url(#sc)">${now}</g></g>` : now
 }
 let ART_AT, MARK
-window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a')))
-  const pre = [...document.images]; const p = new Image(); p.src = 'naveen.jpg'; await Promise.all([p, ...pre].map((i) => i.decode())); return document.fonts.size }
-window.at = (t) => {
-  const inRoom = t >= T.cuts[2] && t < 12.5
+window.setup = async (art, mark) => { ART_AT = art; MARK = mark; buildRoom(); await document.fonts.ready; await Promise.all(['100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a'))); return document.fonts.size }
+/** The drawn scenes keep their own clock. T.beats says when the voice reaches each moment of it. */
+const clock = (t) => { const b = T.beats; let i = 1; while (i < b.length - 1 && t > b[i][1]) i++; const [[a, A], [z, Z]] = [b[i - 1], b[i]]; return a + (z - a) * (t - A) / (Z - A) }
+window.at = async (t) => {
+  NOW = t
+  const inRoom = t < LAND
+  if (inRoom) await pictures(t)
   $('room').style.display = inRoom ? 'block' : 'none'; $('flat').style.display = inRoom ? 'none' : 'block'
-  if (!inRoom) $('ink').innerHTML = ''
-  if (t < T.cuts[2]) opening(t); else if (inRoom) room(t); else drawn(t)
-  return Promise.all([...document.querySelectorAll('#flat image')].map((i) => i.decode ? i.decode().catch(() => {}) : 0)).then(() => 0)
+  if (inRoom) room(t); else { $('ink').innerHTML = ''; drawn(clock(t)) }
+  return 0
 }
 </script>

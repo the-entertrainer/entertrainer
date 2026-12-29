@@ -1,18 +1,20 @@
 # The film about Naveen
 
-What plays when you open his card. One photograph, redrawn in 24 styles until they fill a room, then the drawn Naveen he picks tells you about himself.
+What plays when you open his card. A painted Naveen says hello, splits into every style there is until they fill a room, then the drawn one he picks tells you about himself.
 
 ```bash
-python studio/about/styles.py WORK/art     # the photograph in every style
-python studio/about/sound.py WORK          # timing, captions, sound
-node studio/about/render.mjs WORK          # the film, into public/videos/elevate
-node studio/about/render.mjs WORK 3 20.5   # or just these moments, as pictures
+python studio/about/sound.py WORK                       # timing, captions, sound
+python studio/about/wall.py studio/about/clips WORK/art # every moving screen, frame by frame
+node studio/about/render.mjs WORK                       # the film, into public/videos/elevate
+node studio/about/render.mjs WORK 3 20.5                # or just these moments, as pictures
 ```
 
-- `film.html`: every picture in the film, worked out from the time alone. `naveen()` is the character, `SCENES` is the edit.
-- `sound.py`: `VOICE` holds the script and when each line starts. Mouth shapes come from the voice, so a new take lip-syncs itself.
-- `voice/`: **a stand-in voice, not Naveen.** To replace it, save his takes under the same names and run the last two steps again. `voice.py` is how the stand-in was made (Kokoro, Apache 2.0).
-- `naveen.jpg`: the opening is this still photograph. To open on him talking, film the first two lines in the same suit and use that clip for the first 4.2 seconds.
+- `film.html`: every picture in the film, worked out from the time alone. `room()` is the opening, one camera move with no cuts. `naveen()` is the drawn character, `SCENES` is the rest.
+- `sound.py`: `VOICE` holds the script and when each line is said, `BEATS` ties the drawn scenes to it. Mouth shapes come from the voice, so a new read lip-syncs itself.
+- `voice/`: **not Naveen's own voice.** It is a voice invented from a description on Sogni. To use his, save his read as `read.m4a` and `open.m4a`, set the times in `VOICE`, then redo the steps above and `sogni.mjs move`.
+- `clips/`: the painted Naveens, lip-synced to that voice on Sogni from `naveen.jpg`. They are always clearly artwork. Nothing here makes a realistic picture of him say something he did not.
+- `sogni.mjs`: how both were made. It only ever uses the plan, never paid credits. `python studio/about/sound.py WORK opening` writes the audio that `move` needs.
+- To open on the real him, film the first two lines in the same suit and save it as `clips/hero.mp4`, starting to speak at 0.5 seconds.
 
 The verse is Rig Veda 1.164.39, यस्तन्न वेद किमृचा करिष्यति: one who does not know that, what will they do with the verse? The English in the film is a free rendering, so it says "After".
 

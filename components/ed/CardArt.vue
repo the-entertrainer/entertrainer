@@ -23,7 +23,29 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <img class="art__photo" src="/cards/scales.webp" alt="" width="1280" height="800" draggable="false" />
       <svg viewBox="0 0 800 500"><text x="400" y="288" text-anchor="middle" class="t-serif" font-size="98" fill="#F4EEDF">I make ideas stick.</text></svg>
     </template>
-    <img v-else-if="id === 'naveen'" class="art__photo" src="/cards/eye.webp" alt="" width="1280" height="800" draggable="false" />
+
+    <!-- Naveen, taking a closer look. -->
+    <svg v-else-if="id === 'naveen'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#FFCF33" /><circle cx="560" cy="206" r="150" fill="#FF4A1C" />
+      <g transform="translate(66 46) scale(.6)">
+        <path d="M150 820 C170 640 200 540 300 494 C370 464 424 430 462 366 L700 396 L758 456 C850 478 900 520 914 610 L950 820Z" fill="#17181B" />
+        <path d="M664 470 L700 396 L758 456 L742 640Z" fill="#FBF1DC" />
+        <path d="M448 312 L684 380 L690 452 L664 486 L520 440Z" fill="#6B3620" />
+        <path d="M462 236 C462 150 500 40 640 32 C676 48 692 88 706 122 C704 160 738 204 736 224 C734 240 716 242 712 246 L752 270 L746 306 L756 340 C750 378 706 398 664 400 C560 396 480 350 462 300Z" fill="#8A4B2C" />
+        <path d="M352 112 C346 40 420 -6 478 -12 C520 -52 622 -56 654 -14 C658 12 650 28 640 34 C584 36 536 58 512 104 C506 150 520 190 508 236 L478 246 L474 352 C416 322 384 262 372 206 C358 176 354 146 352 112Z" fill="#17181B" />
+        <path d="M652 400 C632 350 648 290 668 262 C692 236 740 236 756 278 C760 292 752 296 742 290 C724 280 704 286 700 300 L748 304 C742 316 748 324 758 340 C756 380 708 402 652 400Z" fill="#17181B" />
+        <ellipse cx="466" cy="288" rx="34" ry="46" fill="#8A4B2C" /><path d="M456 268 C478 264 482 292 466 308" fill="none" stroke="#6B3620" stroke-width="9" stroke-linecap="round" />
+        <path d="M640 126 Q676 122 700 132" fill="none" stroke="#17181B" stroke-width="17" stroke-linecap="round" />
+        <path d="M500 226 L640 172" stroke="#17181B" stroke-width="8" />
+        <path d="M632 164 C652 146 684 150 690 164 C696 196 684 226 662 230 C640 224 628 196 632 164Z M700 146 C710 126 738 124 744 136 C748 164 738 190 722 192 C708 186 698 170 700 146Z" fill="#17181B" /><path d="M686 162 L702 154" stroke="#17181B" stroke-width="7" />
+        <g class="a-glint"><path d="M650 208 L674 164 M716 176 L730 144" stroke="#FBF1DC" stroke-width="8" stroke-linecap="round" /></g>
+        <path d="M548 470 L590 306 C566 262 566 214 580 190 C598 158 630 164 652 186 L684 224 C688 240 670 244 658 236 L636 222 C664 268 664 312 654 350 L648 476Z" fill="#A65E38" />
+        <path d="M598 226 L628 252 M612 194 L644 226" stroke="#6B3620" stroke-width="7" stroke-linecap="round" />
+        <path d="M548 434 Q596 456 652 446" fill="none" stroke="#FBF1DC" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 17" />
+        <path d="M536 462 Q600 490 664 474 C700 510 690 590 640 660 L520 820 L300 820 C400 720 460 560 536 462Z" fill="#2257F5" />
+        <g fill="#FBF1DC"><circle cx="622" cy="552" r="10" /><circle cx="606" cy="586" r="10" /><circle cx="588" cy="620" r="10" /></g>
+      </g>
+    </svg>
 
     <!-- Four pigeons on a wire, and the one who runs it. -->
     <svg v-else-if="id === 'poub'" viewBox="0 0 800 500">
@@ -138,6 +160,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 @keyframes stare { 0%, 55%, 100% { transform: none; } 63%, 88% { transform: scale(1.32); } }
 .a-jolt { animation: jolt 1.1s ease-in-out infinite; }
 @keyframes jolt { 0%, 60%, 100% { transform: none; } 20% { transform: translateY(-7px) rotate(-0.4deg); } 40% { transform: translateY(2px); } }
+.a-glint { animation: glint 5s ease-in-out infinite; }
+@keyframes glint { 0%, 60%, 100% { transform: none; } 72%, 84% { transform: translateX(18px); } }
 .a-road { animation: road 0.9s linear infinite; }
 @keyframes road { to { transform: translateX(-160px); } }
 .a-chain { animation: chain 4s ease-in-out infinite; }

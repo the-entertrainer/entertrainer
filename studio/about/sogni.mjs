@@ -54,16 +54,14 @@ const STYLES = {
   kerala: 'a flat traditional Kerala temple mural figure: bold black outline, long almond shaped eyes, flat ochre, brick red and leaf green areas, floral border, no shading at all'
 }
 // RECORDING is 15 to 28 clean seconds of him, and stays out of the repository.
-const LINES = {
-  open: "Hey y'all, I'm Naveen. I love design. Which is why I can never pick just one version of anything. Hmm... let's go with this one. There. Hello again.",
-  hotel: "I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. I still think that's the best description of design.",
-  stories: "I love stories. A good one gets in before you've even decided to listen. I love cognitive science. What your mind holds on to, and what it lets go.",
-  mind: "And I love methods. Basically, the science of learning. No, wait. The science of knowing. You can learn a thing, and still not know it. As I always believe, if you don't know what the verse means, what will you do with the verse?",
-  methods: "And I love methods. Basically, the science of learning... No, wait. The science of knowing.\n\nYou can learn a thing... and still not know it."
-}
+// The whole script goes in one request, so it comes back as one steady read.
+const SCRIPT = ["Hey y'all, I'm Naveen. I love design. Which is why I can never pick just one version of anything.", "Hmm... let's go with this one.", 'There. Hello again.',
+  "I started out in a hotel, cleaning rooms. Nobody notices a clean room. They just feel looked after. I still think that's the best description of design.",
+  "I love stories. A good one gets in before you've even decided to listen.", 'I love cognitive science. What your mind holds on to, and what it lets go.',
+  'And I love methods. Basically, the science of learning.', 'No, wait.', 'The science of knowing.', 'You can learn a thing, and still not know it.',
+  "As I always believe, if you don't know what the verse means, what will you do with the verse?"].join('\n\n')
 if (what === 'voice') {
-  const him = await upload(audio, 'audio')
-  for (const [name, prompt] of Object.entries(LINES)) await run(name, 'generate_speech', { prompt, model: 'clone', voiceSourceIndex: -1, voiceTranscript: words, language: 'english', numberOfVariations: 3 }, '.wav', [him])
+  await run('naveen', 'generate_speech', { prompt: SCRIPT, model: 'clone', voiceSourceIndex: -1, voiceTranscript: words, language: 'english', numberOfVariations: 4 }, '.wav', [await upload(audio, 'audio')])
 }
 if (what === 'paint') {
   const photo = await upload(join(here, 'naveen.jpg'), 'image')

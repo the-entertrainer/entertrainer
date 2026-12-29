@@ -15,6 +15,8 @@ import numpy as np
 IN, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 FPS, FROM, TO = 24, 4, 13.3
 W, H = 320, 240
+# The clips were made to an earlier read of the same words: (when in the film, when in the clip).
+LIPS = [(0, 0), (3.4, 3.4), (4.44, 4.23), (5, 4.66), (5.64, 5.05), (6.12, 5.53), (6.76, 6.29), (7.1, 6.65), (9.3, 9.3), (20, 20)]
 CLIPS = ['clay', 'woodcut', 'comic', 'kerala', 'anime']
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
 INK, CREAM, ORANGE, BLUE, YELLOW, LILAC = map(rgb, ('#17181B', '#F4EEDF', '#FF4A1C', '#2257F5', '#FFCF33', '#C8B8FF'))
@@ -55,13 +57,24 @@ def filters(h, a, k, wood, clay, comic):
 
 ORDER = ['gouache', *CLIPS, 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'silent', 'duo']
 def read(name, start, count):
-    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); f = []
-    v.set(cv2.CAP_PROP_POS_FRAMES, start)
-    while len(f) < count:
+    """count frames from film frame start, with the clip eased so the lips keep up with the read."""
+    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); head = 0 if name == 'hero' else FROM
+    src = np.interp((np.arange(count) + start) / FPS + head, *zip(*LIPS)) * FPS - head * FPS
+    first = max(0, int(src[0])); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
+    while len(f) < int(src[-1]) - first + 2:
         ok, a = v.read()
         if not ok: break
         f.append(a)
-    return f + [f[-1]] * (count - len(f))
+    out = []
+    for s in np.clip(src - first, 0, len(f) - 1): i = int(s); out.append(between(f[i], f[min(i + 1, len(f) - 1)], float(s - i)))
+    return out
+def between(a, b, u):
+    """The frame a fraction u of the way from a to b, following the movement."""
+    if u < .04: return a
+    if u > .96: return b
+    g, q = (cv2.cvtColor(x, cv2.COLOR_BGR2GRAY) for x in (a, b)); d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    y, x = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32); go = lambda im, w: cv2.remap(im, x + w[..., 0], y + w[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(go(a, -u * d.calc(g, q, None)), 1 - u, go(b, -(1 - u) * d.calc(q, g, None)), u, 0)
 def crop43(a): h, w = a.shape[:2]; k = min(w, round(h * 4 / 3)); j = round(k * 3 / 4); return a[(h - j) // 2:(h + j) // 2, (w - k) // 2:(w + k) // 2]
 def write(p, a, q=92): cv2.imwrite(str(p), np.clip(a, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])
 def big(name):

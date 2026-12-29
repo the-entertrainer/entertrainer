@@ -15,7 +15,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
 - Keep facts in the picture true.
 - Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
-- Two cards use renders of the steel serpent (`public/cards`): its scales, and its eye holding Naveen's portrait.
+- One card uses a render of the steel serpent's scales (`public/cards`).
 - Neighbouring cards never share a ground colour.
 
 ## Opening card on films

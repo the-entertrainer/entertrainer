@@ -316,7 +316,7 @@ const SCENES = [
     s += ln(L1, 366, 60, C.ink) + ln(L2, 520, 82, C.cream)
     s += `<text x="640" y="672" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="23" fill="${C.ink}" opacity="${prog(t, 59.6, .6) * (1 - fin)}">After Rig Veda 1.164.39</text>`
     if (fin > 0) s += `<g opacity="${prog(t, 63.8, .7)}" transform="translate(${640 - 144} ${cy - 144}) scale(1.2)"><path d="${MARK}" fill="${C.cream}" fill-rule="evenodd" pathLength="1"/></g>`
-    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 54.6, 1.2)))}) scale(.44)`, behind(t, 6))
+    return s + `<path d="M0 960 V905 Q640 855 1280 905 V960Z" transform="translate(0 ${mix(90, 0, io(prog(t, 54.3, .9)))})" fill="#000"/>` + g(`translate(640 ${mix(1180, 950, out(prog(t, 54.6, 1.2)))}) scale(.44)`, behind(t, 6))
   }]
 ]
 /** Change of scene: the next one drops in like a card, unless it carries on from the last. */

@@ -85,7 +85,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'cards/*.webp', 'brand/wash*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

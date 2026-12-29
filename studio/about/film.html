@@ -104,17 +104,17 @@ const portrait = (t, o = {}, a = C.yellow, b = C.orange) => `<rect width="1280" 
    One shot, no cuts. He starts full frame, halves, quarters, becomes a wall of sixteen,
    and the camera keeps pulling back until the wall is one side of a room.
    wall.py lays every moving screen of a frame out on one sheet, five across. */
-const SHEET = ['gouache', 'clay', 'woodcut', 'comic', 'kerala', 'anime', 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'silent', 'duo']
+const SHEET = ['gouache', 'clay', 'woodcut', 'comic', 'kerala', 'anime', 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'rubber', 'chalk']
 const PICK = 7, FROM = 4, LEAVE = 11.6, LAND = 13.1, screens = []
 // Back wall, left to right and down. null is the drawn one he picks.
-const WALL = ['silent', 'kerala', 'pixel', 'blueprint', 'anime', 'gouache', 'clay', null, 'thermal', 'woodcut', 'comic', 'dots', 'riso', 'duo', 'neon', 'points']
-const BIG = { gouache: 0, clay: 1, woodcut: 2, comic: 3 }
+const WALL = ['comic', 'kerala', 'pixel', 'blueprint', 'anime', 'gouache', 'rubber', null, 'thermal', 'chalk', 'clay', 'dots', 'riso', 'woodcut', 'neon', 'points']
+const BIG = { gouache: 0, rubber: 1, chalk: 2, clay: 3 }  // the cartoons come first
 const pic = {}
 /** Every picture this frame needs, decoded before anything is drawn. */
 async function pictures(t) {
   const n = (from) => String(Math.max(0, Math.round((t - from) * 24)) + 1).padStart(4, '0')
   const want = { gouache: `hero/${n(0)}` }
-  if (t >= T.cuts[0] - .05) Object.assign(want, { clay: `clay/${n(FROM)}`, woodcut: `woodcut/${n(FROM)}`, comic: `comic/${n(FROM)}`, sheet: `sheet/${n(FROM)}` })
+  if (t >= T.cuts[0] - .05) Object.assign(want, { rubber: `rubber/${n(FROM)}`, chalk: `chalk/${n(FROM)}`, clay: `clay/${n(FROM)}`, sheet: `sheet/${n(FROM)}` })
   await Promise.all(Object.entries(want).map(async ([k, f]) => { const i = new Image(); i.src = `${ART_AT}/${f}.jpg`; await i.decode(); pic[k] = i }))
 }
 function buildRoom() {

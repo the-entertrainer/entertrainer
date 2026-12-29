@@ -40,6 +40,7 @@ N = int(END * SR); rng = np.random.default_rng(3)
 
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(HERE / 'voice/naveen.m4a'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
 take = np.frombuffer(raw, np.float32).copy(); take += .45 * sosfilt(butter(1, 2800, 'high', fs=SR, output='sos'), take)  # a little brighter, so the words sit on top
+take += .5 * sosfilt(butter(2, 170, 'low', fs=SR, output='sos'), take)  # and warmer underneath
 take *= .16 / np.sqrt(np.mean(take[np.abs(take) > .02] ** 2))
 when = lambda t: START + t + sum(more for p, more in PAUSES if p <= t)
 voice = np.zeros(N); edges = [0, *(p for p, _ in PAUSES), len(take) / SR]

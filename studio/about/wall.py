@@ -2,9 +2,10 @@
 
     python studio/about/wall.py CLIPS OUT/art
 
-CLIPS holds what sogni.mjs made: hero.mp4 (from 0 s) and a clip of each style (from 4 s).
-Writes hero/, clay/, woodcut/ and comic/ large, and sheet/: every screen of a frame side by side.
-The last fourteen screens are filters worked out here from the painted ones, so they move too.
+CLIPS holds what sogni.mjs made: real.mp4 (the opening shot),
+hero.mp4 (the painted one, from 0 s) and a clip of each style (from 4 s).
+Writes hero/, rubber/, chalk/ and clay/ large, and sheet/: every screen of a frame side by side.
+The twelve before the last two are filters worked out here from the painted ones, so they move too.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -17,7 +18,10 @@ FPS, FROM, TO = 24, 4, 13.3
 W, H = 320, 240
 # The clips were made to an earlier read of the same words: (when in the film, when in the clip).
 LIPS = [(0, 0), (3.4, 3.4), (4.44, 4.23), (5, 4.66), (5.64, 5.05), (6.12, 5.53), (6.76, 6.29), (7.1, 6.65), (9.3, 9.3), (20, 20)]
-CLIPS = ['clay', 'woodcut', 'comic', 'kerala', 'anime']
+# The same for real.mp4, the shot that opens the film. It runs out at TURN, and then plays backwards.
+REAL, TURN = [(0, .2), (.58, .78), (1, 1.22), (1.26, 1.52), (1.9, 2.14), (2.62, 2.82), (3.38, 3.58), (4.44, 4.34), (4.92, 4.84), (5.4, 5.23), (5.86, 5.7), (6.12, 6), (6.3, 6.28), (6.76, 6.8), (7.1, 7.16), (20, 20.06)], 9.8
+CLIPS = ['clay', 'woodcut', 'comic', 'kerala', 'anime', 'rubber', 'chalk']
+NEW = 'real', 'rubber', 'chalk'  # made to the read that is in the film, so these keep their own time
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (5, 3, 1)], np.float32)
 INK, CREAM, ORANGE, BLUE, YELLOW, LILAC = map(rgb, ('#17181B', '#F4EEDF', '#FF4A1C', '#2257F5', '#FFCF33', '#C8B8FF'))
 yy, xx = np.mgrid[:H, :W].astype(np.float32)
@@ -48,20 +52,18 @@ def filters(h, a, k, wood, clay, comic):
     b, c, d = cv2.split(clay.astype(np.float32)); s = 3 + (boil % 5 == 0) * 4
     out['tv'] = cv2.merge([np.roll(b, -s, 1), c, np.roll(d, s, 1)]) * (.72 + .28 * np.sin(yy * 2.1 - k * .5))[..., None]
     t = cv2.resize(a, (64, 48), interpolation=cv2.INTER_AREA); out['pixel'] = cv2.resize(t // 40 * 40 + 24, (W, H), interpolation=cv2.INTER_NEAREST).astype(np.float32)
-    out['silent'] = np.repeat((g * 235 * (.94 + .06 * r.random()) * np.clip(1.25 - np.hypot(xx / W - .5, yy / H - .5) * 1.1, 0, 1) + (np.abs(xx - r.integers(20, 300)) < 1) * 60 + r.normal(0, 7, g.shape))[..., None], 3, 2)
-    out['duo'] = paint(np.clip(gc * 1.5, 0, 1), YELLOW, rgb('#5B2A86'))
     p = np.full((H, W, 3), CREAM, np.float32); R = np.random.default_rng(5)
     for x, y, z in zip(R.integers(0, W, 5200), R.integers(0, H, 5200), R.uniform(.8, 1.2, 5200)): cv2.circle(p, (int(x), int(y)), 3, (np.clip(h[y, x] * z, 0, 255)).tolist(), -1, cv2.LINE_AA)
     out['points'] = p
     return out
 
-ORDER = ['gouache', *CLIPS, 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'silent', 'duo']
+ORDER = ['gouache', *CLIPS[:5], 'dots', 'blueprint', 'riso', 'thermal', 'neon', 'mosaic', 'ink', 'pop', 'engraving', 'tv', 'points', 'pixel', 'rubber', 'chalk']
 def read(name, start, count):
     """count frames from film frame start, with the clip eased so the lips keep up with the read."""
-    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); head = 0 if name == 'hero' else FROM
-    src = np.interp((np.arange(count) + start) / FPS + head, *zip(*LIPS)) * FPS - head * FPS
-    first = max(0, int(src[0])); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
-    while len(f) < int(src[-1]) - first + 2:
+    v = cv2.VideoCapture(str(IN / f'{name}.mp4')); head = 0 if name in ('hero', 'real') else FROM
+    src = np.interp((np.arange(count) + start) / FPS + head, *zip(*(REAL if name == 'real' else [(0, 0), (20, 20)] if name in NEW else LIPS))); src = np.where((name == 'real') & (src > TURN), 2 * TURN - src, src) * FPS - head * FPS
+    first = max(0, int(src.min())); v.set(cv2.CAP_PROP_POS_FRAMES, first); f = []
+    while len(f) < int(src.max()) - first + 2:
         ok, a = v.read()
         if not ok: break
         f.append(a)
@@ -78,8 +80,9 @@ def between(a, b, u):
 def crop43(a): h, w = a.shape[:2]; k = min(w, round(h * 4 / 3)); j = round(k * 3 / 4); return a[(h - j) // 2:(h + j) // 2, (w - k) // 2:(w + k) // 2]
 def write(p, a, q=92): cv2.imwrite(str(p), np.clip(a, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])
 def big(name):
+    """The four that are ever seen large. hero/ is the one the film opens on."""
     (OUT / name).mkdir(parents=True, exist_ok=True); n = round((TO - (0 if name == 'hero' else FROM)) * FPS)
-    for i, a in enumerate(read(name, 0, n)): write(OUT / name / f'{i + 1:04d}.jpg', cv2.resize(crop43(a), (1280, 960) if name == 'hero' else (960, 720), interpolation=cv2.INTER_LANCZOS4), 95)
+    for i, a in enumerate(read('real' if name == 'hero' else name, 0, n)): write(OUT / name / f'{i + 1:04d}.jpg', cv2.resize(crop43(a), (1280, 960) if name == 'hero' else (960, 720), interpolation=cv2.INTER_LANCZOS4), 95)
 def sheet(job):
     i0, n = job; hero = read('hero', FROM * FPS + i0, n); clips = {c: read(c, i0, n) for c in CLIPS}
     small = lambda a: cv2.resize(crop43(a), (W, H), interpolation=cv2.INTER_AREA)
@@ -92,5 +95,5 @@ def sheet(job):
 if __name__ == '__main__':
     (OUT / 'sheet').mkdir(parents=True, exist_ok=True); n = round((TO - FROM) * FPS); step = 28
     with ProcessPoolExecutor(4) as pool:
-        list(pool.map(big, ['hero', 'clay', 'woodcut', 'comic'])); list(pool.map(sheet, [(i, min(step, n - i)) for i in range(0, n, step)]))
+        list(pool.map(big, ['hero', 'rubber', 'chalk', 'clay'])); list(pool.map(sheet, [(i, min(step, n - i)) for i in range(0, n, step)]))
     print(n, 'frames')

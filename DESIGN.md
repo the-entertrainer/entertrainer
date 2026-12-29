@@ -15,7 +15,6 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
 - Keep facts in the picture true.
 - Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
-- One card uses a render of the steel serpent's scales (`public/cards`).
 - Neighbouring cards never share a ground colour.
 
 ## Naveen's film (`studio/about`)
@@ -46,7 +45,7 @@ The logo palette lives in [`utils/brandMark.ts`](utils/brandMark.ts).
 - Interface: `Archivo`. Devanagari: `Noto Sans Devanagari`.
 
 ## Mark and preloader
-The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it once per tab session, then it travels to its place above the deck while the cards are dealt. Run `node scripts/refresh-brand-icons.mjs` after changing it.
+The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloader draws it tail to head once per tab session. It flicks its tongue, then travels to its exact place above the deck while the cards come up as one pack and fan out. A tap hurries it along. Run `node scripts/refresh-brand-icons.mjs` after changing it.
 
 ## Routes
 | Route | What it is |
@@ -55,4 +54,4 @@ The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloade
 | `/elevate/[slug]` | A film with sound and subtitles. Adult films ask your age first |
 | anything else | A real 404 with a gap in the deck |
 
-Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts, brand marks and card renders, never videos.
+Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts and brand marks, never videos.

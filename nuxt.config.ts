@@ -31,6 +31,10 @@ export default defineNuxtConfig({
       title: 'Entertrainer',
       script: [
         {
+          // If a file of the site does not load, load the page again, once, instead of leaving you with an error or a preloader that never ends.
+          innerHTML: `(function(){var k='entertrainer.load-again';function again(e){try{if(Date.now()-Number(sessionStorage.getItem(k)||0)<20000)return;sessionStorage.setItem(k,String(Date.now()))}catch(x){return}if(e.type!=='error')e.preventDefault();location.reload()}addEventListener('error',function(e){var t=e.target,u=t&&(t.tagName==='SCRIPT'?t.src:t.tagName==='LINK'&&t.rel==='stylesheet'?t.href:'');if(u&&u.indexOf('/_nuxt/')>0)again(e)},true);addEventListener('vite:preloadError',again)})();`
+        },
+        {
           // Before first paint: skip the preloader for returning visitors in this tab and apply Settings.
           innerHTML: `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('entertrainer.preloader-done')==='1')h.classList.add('pl-skip')}catch(e){}try{var s=JSON.parse(localStorage.getItem('entertrainer.settings')||'{}');if(s.motion==='off')h.setAttribute('data-reduce-motion','on');else if(s.motion==='calm')h.setAttribute('data-motion','calm');if(s.uiSound===true)h.setAttribute('data-ui-sound','on')}catch(e){}})();`
         }
@@ -85,7 +89,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'cards/*.webp', 'brand/wash*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -106,7 +110,8 @@ export default defineNuxtConfig({
   },
   ssr: true,
   // Pages grow out of their card with their own animation, see utils/grow.ts.
-  experimental: { viewTransition: false },
+  // The deck never uses the app manifest, and the whole site showed an error when that one small file failed.
+  experimental: { viewTransition: false, appManifest: false },
   routeRules: {
     // Skills, tools and games are gone for good, so those addresses are real 404s.
     ...toDeck(RESTING_FILMS, 307),

@@ -21,14 +21,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 
 <template>
   <div class="art" :class="[`is-${id}`, { 'is-live': live }]" aria-hidden="true">
-    <!-- The serpent, too large to see whole. -->
-    <template v-if="id === 'ideas'">
-      <img class="art__photo" src="/cards/scales.webp" alt="" width="1280" height="800" draggable="false" />
-      <svg viewBox="0 0 800 500"><text x="400" y="288" text-anchor="middle" class="t-serif" font-size="98" fill="#F4EEDF">I make ideas stick.</text></svg>
-    </template>
-
     <!-- Naveen, taking a closer look. -->
-    <svg v-else-if="id === 'naveen'" viewBox="0 0 800 500">
+    <svg v-if="id === 'naveen'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#FFCF33" /><circle cx="560" cy="206" r="150" fill="#FF4A1C" />
       <g transform="translate(66 46) scale(.6)">
         <path d="M150 820 C170 640 200 540 300 494 C370 464 424 430 462 366 L700 396 L758 456 C850 478 900 520 914 610 L950 820Z" fill="#17181B" />
@@ -146,7 +140,7 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 
 <style scoped>
 .art { position: absolute; inset: 0; overflow: hidden; }
-.art svg, .art__photo { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); display: block; object-fit: cover; }
+.art svg { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); display: block; object-fit: cover; }
 .t-serif { font-family: var(--font-display); font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.035em; }
 /* The number and the name of a film. */
 .t-ep { font: 700 32px/1 var(--font-ui); letter-spacing: 0.04em; }
@@ -156,7 +150,6 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
   position: absolute; inset: 0; opacity: 0.2; mix-blend-mode: soft-light; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.is-ideas .art__photo { filter: brightness(0.42) contrast(1.1); transform: scale(1.08); }
 
 .art [class^="a-"] { transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
 .is-live [class^="a-"] { animation-play-state: running; }

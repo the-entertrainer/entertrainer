@@ -19,6 +19,13 @@ npm ci
 NUXT_TELEMETRY_DISABLED=1 npm run dev
 ```
 
+## Start from main, every time
+Several sessions work on this site at once, and `main` is the truth. Nobody's newer edit may be lost.
+- Before you start each piece of work, run `git fetch origin main` and begin from `origin/main`, not from an older copy or from memory.
+- Look at the open pull requests that touch the same files, and keep out of the lines they change where you can.
+- Fetch again before you push and before you merge. If `main` has moved, bring it in, keep both sides of any conflict, and run the checks again.
+- Never force-push over, revert or overwrite work you did not make.
+
 ## Before merge
 CI runs both on every push and PR:
 ```bash

@@ -14,6 +14,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - One idea per card, in two or three flat colours, readable at thumbnail size. If the joke needs explaining, redraw it.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
 - Keep facts in the picture true.
+- The Pigeons of U Block series card carries the show's own title in white (`utils/poubTitle.ts`, traced from the episodes). Never retype it in another font.
 - Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
 - Neighbouring cards never share a ground colour.
 

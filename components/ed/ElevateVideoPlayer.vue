@@ -6,14 +6,19 @@ const route = useRoute()
 const episode = computed(() => props.video ?? getElevateVideo(props.slug))
 
 const preferredLang = useState<VideoLang>('et-video-lang', () => 'en')
-const captionsOn = useState<boolean>('et-video-cc', () => false)
+/** Your own choice, once you have made one. */
+const captionsWish = useState<boolean | null>('et-video-cc', () => null)
+const grownUp = useState<boolean>('et-grown-up', () => false)
+const closed = computed(() => Boolean(episode.value?.adult) && !grownUp.value)
 
-const hasHindi = computed(() => Boolean(episode.value?.tracks.hi))
+const hasBoth = computed(() => Boolean(episode.value?.tracks.hi && episode.value.tracks.en))
 const lang = computed<VideoLang>({
-  get: () => (preferredLang.value === 'hi' && hasHindi.value ? 'hi' : 'en'),
+  get: () => (hasBoth.value ? preferredLang.value : episode.value?.tracks.en ? 'en' : 'hi'),
   set: (v) => { preferredLang.value = v }
 })
-const track = computed(() => (lang.value === 'hi' && episode.value?.tracks.hi ? episode.value.tracks.hi : episode.value!.tracks.en))
+const track = computed(() => episode.value!.tracks[lang.value]!)
+const captionLang = computed<VideoLang>(() => track.value.subtitles ?? lang.value)
+const captionsOn = computed(() => captionsWish.value ?? Boolean(track.value.subtitles))
 const hasCaptions = computed(() => Boolean(track.value.vtt))
 
 const videoEl = ref<HTMLVideoElement | null>(null)
@@ -24,13 +29,13 @@ function syncTextTracks() {
   if (!v || !v.textTracks) return
   for (let i = 0; i < v.textTracks.length; i++) {
     const tt = v.textTracks[i]!
-    tt.mode = captionsOn.value && tt.language === lang.value ? 'showing' : 'disabled'
+    tt.mode = captionsOn.value && tt.language === captionLang.value ? 'showing' : 'disabled'
   }
 }
 
 function toggleCaptions() {
   if (!hasCaptions.value) return
-  captionsOn.value = !captionsOn.value
+  captionsWish.value = !captionsOn.value
   playPress('toggle')
   haptic(6)
   syncTextTracks()
@@ -48,7 +53,7 @@ function seekTo(sec: number) {
 
 async function switchLang(nextLang: VideoLang) {
   if (lang.value === nextLang) return
-  if (nextLang === 'hi' && !hasHindi.value) return
+  if (!hasBoth.value) return
   const v = videoEl.value
   const wasPlaying = v ? !v.paused : false
   const prevRatio = v && v.duration && Number.isFinite(v.duration) ? v.currentTime / v.duration : 0
@@ -71,12 +76,20 @@ async function switchLang(nextLang: VideoLang) {
   else v.addEventListener('loadedmetadata', applyPos, { once: true })
 }
 
+async function comeIn() {
+  grownUp.value = true
+  playPress('page')
+  await nextTick()
+  videoEl.value?.focus()
+  void videoEl.value?.play().catch(() => {})
+}
+
 function onTimeUpdate() {
   if (videoEl.value) currentTime.value = videoEl.value.currentTime
 }
 
 onMounted(() => {
-  if (route.query.lang === 'hi' && hasHindi.value) {
+  if (route.query.lang === 'hi' && hasBoth.value) {
     preferredLang.value = 'hi'
   }
   const v = videoEl.value
@@ -84,7 +97,7 @@ onMounted(() => {
   syncTextTracks()
   v.addEventListener('loadedmetadata', syncTextTracks)
   v.addEventListener('timeupdate', onTimeUpdate)
-  if (props.autoplay) void v.play().catch(() => {})
+  if (props.autoplay && !closed.value) void v.play().catch(() => {})
 })
 
 onBeforeUnmount(() => {
@@ -101,7 +114,7 @@ watch(() => episode.value?.slug, async () => {
   if (!v) return
   v.load()
   syncTextTracks()
-  if (props.autoplay) void v.play().catch(() => {})
+  if (props.autoplay && !closed.value) void v.play().catch(() => {})
 })
 
 defineExpose({ seekTo, currentTime })
@@ -109,30 +122,36 @@ defineExpose({ seekTo, currentTime })
 
 <template>
   <div v-if="episode" class="evp">
-    <div class="evp__stage">
+    <div class="evp__stage" :style="episode.shape ? { aspectRatio: episode.shape } : undefined">
       <video
         ref="videoEl"
         class="evp__video"
         :src="track.video"
+        :inert="closed || undefined"
         :poster="episode.poster"
-        controls
+        :controls="!closed"
         playsinline
-        preload="metadata"
+        :preload="closed ? 'none' : 'metadata'"
         crossorigin="anonymous"
       >
         <track
           v-if="track.vtt"
           :key="`${episode.slug}-${lang}`"
           kind="subtitles"
-          :srclang="lang"
+          :srclang="captionLang"
           :label="track.label"
           :src="track.vtt"
           default
         />
       </video>
+      <div v-if="closed" class="evp__gate">
+        <p class="evp__gate-big">For adults only</p>
+        <p>{{ episode.adult }}</p>
+        <button type="button" @click="comeIn">I'm 18 or older</button>
+      </div>
     </div>
 
-    <div v-if="hasHindi || hasCaptions" class="evp__bar">
+    <div v-if="hasBoth || hasCaptions" class="evp__bar">
       <button
         v-if="hasCaptions"
         type="button"
@@ -143,10 +162,10 @@ defineExpose({ seekTo, currentTime })
         @click="toggleCaptions"
       >
         <EdSignalIcon name="captions" />
-        <span>Subtitles</span>
+        <span>{{ track.subtitles === 'en' ? 'English subtitles' : 'Subtitles' }}</span>
       </button>
 
-      <div v-if="hasHindi" class="evp__lang-bar" role="group" aria-label="Audio language">
+      <div v-if="hasBoth" class="evp__lang-bar" role="group" aria-label="Audio language">
         <span class="evp__lang-label">Audio</span>
         <div class="evp__lang-pills">
           <button
@@ -184,6 +203,23 @@ defineExpose({ seekTo, currentTime })
   box-shadow: var(--shadow-card);
 }
 .evp__video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.evp__gate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: #17181be8;
+  color: #f4eedf;
+  font: 400 16px/1.45 var(--font-ui);
+}
+.evp__gate p { margin: 0; max-width: 34ch; }
+.evp__gate .evp__gate-big { font: 400 clamp(32px, 6vw, 60px)/1 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.032em; }
+.evp__gate button { min-height: 48px; margin-top: 8px; padding: 0 24px; border: 0; border-radius: 999px; background: #ff4a1c; color: #17181b; font: 600 16px/1 var(--font-ui); cursor: pointer; }
+.evp__gate button:focus-visible { outline: 2px solid #f4eedf; outline-offset: 4px; }
 .evp__video::cue {
   background: rgba(0, 0, 0, 0.82);
   color: #FFFFFF;

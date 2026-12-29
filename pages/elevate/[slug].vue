@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ELEVATE_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
+import { SITE_URL } from '~/content/social-previews'
 import { playPress } from '~/utils/pressSound'
 
 const route = useRoute()
@@ -20,7 +21,7 @@ useSeoMeta({
   description: video.dek,
   ogTitle: `${video.title} · Entertrainer`,
   ogDescription: video.dek,
-  ogImage: video.poster
+  ogImage: `${SITE_URL}${video.poster}`
 })
 
 const page = ref<HTMLElement | null>(null)
@@ -43,7 +44,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div ref="page" class="ep" data-fx="off" data-theme="light" @click.self="close">
+  <div ref="page" class="ep" data-fx="off" data-theme="light" :style="video.shape ? { '--shape': video.shape } : undefined" @click.self="close">
     <article class="ep__sheet">
       <EdElevateVideoPlayer :video="video" :autoplay="autoplay" />
       <div class="ep__words">
@@ -72,7 +73,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   --accent: #17181b;
   --accent-ink: #f7f3e9;
   /* As wide as fits with the title still on screen. */
-  --sheet: min(100vw - 44px, 1120px, max(320px, (100svh - 210px) * 16 / 9));
+  --sheet: min(100vw - 44px, 1120px, max(320px, (100svh - 210px) * var(--shape, 1.7778)));
   position: fixed;
   inset: 0;
   overflow-y: auto;

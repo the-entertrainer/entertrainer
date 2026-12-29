@@ -6,6 +6,8 @@ export interface VideoTrack {
   nativeLabel: string
   video: string
   vtt?: string
+  /** Language of the subtitles, when it is not the language you hear. They start switched on. */
+  subtitles?: VideoLang
   duration: string
 }
 
@@ -16,20 +18,63 @@ export interface ElevateVideo {
   title: string
   dek: string
   poster: string
+  /** Width over height, when the film is not 16:9. */
+  shape?: number
   chapters?: { time: number; label: string }[]
-  tracks: {
-    en: VideoTrack
-    hi?: VideoTrack
-  }
+  /** What is in it. The film asks if you are 18 before it plays. */
+  adult?: string
+  /** By the language you hear. */
+  tracks: Partial<Record<VideoLang, VideoTrack>>
 }
 
 /**
- * Films on the site, newest first. Adding one here gives it a card, a page, a
+ * Films on the site, in the order they are dealt within a series. Adding one here gives it a card, a page, a
  * share preview and a place in the menu. It also needs artwork in
  * `components/ed/CardArt.vue` and a line in `public/sitemap.xml`; if it reuses
  * an old address, take that address out of `RESTING_FILMS` in `nuxt.config.ts`.
+ * `studio/stitch` puts the opening card on the film and writes the files.
  */
-export const ELEVATE_VIDEOS: ElevateVideo[] = []
+export const ELEVATE_VIDEOS: ElevateVideo[] = [
+  {
+    slug: 'pigeons-of-u-block-1',
+    series: 'originals',
+    seriesLabel: 'Pigeons of U Block',
+    title: 'The New Roommate',
+    dek: 'A village rat moves to the city with one bag and a room to share. On his first night he looks down from the balcony, and the pigeon who owns the block looks back up.',
+    poster: '/videos/elevate/pigeons-of-u-block-1-poster.jpg',
+    shape: 4 / 3,
+    adult: 'Violence, drug use, smoking and crime.',
+    tracks: {
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/elevate/pigeons-of-u-block-1.mp4', vtt: '/videos/elevate/pigeons-of-u-block-1-en.vtt', subtitles: 'en', duration: '4:06' }
+    }
+  },
+  {
+    slug: 'pigeons-of-u-block-2',
+    series: 'originals',
+    seriesLabel: 'Pigeons of U Block',
+    title: 'Sunday, 6 AM',
+    dek: 'It is Sunday, it is six in the morning, and your roommate has just fallen off the balcony into a moving garbage truck. So you run.',
+    poster: '/videos/elevate/pigeons-of-u-block-2-poster.jpg',
+    shape: 4 / 3,
+    adult: 'Violence, drug use, smoking and crime.',
+    tracks: {
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/elevate/pigeons-of-u-block-2.mp4', vtt: '/videos/elevate/pigeons-of-u-block-2-en.vtt', subtitles: 'en', duration: '3:58' }
+    }
+  },
+  {
+    slug: 'mind-glitch-sunk-cost-fallacy',
+    series: 'mind-glitch',
+    seriesLabel: 'Mind Glitch',
+    title: 'The Sunk Cost Fallacy',
+    dek: 'A crow waits in the rain for a bus that never comes, and every minute makes it harder to leave. See why your mind holds on to what is already gone, and the one question that sets you free.',
+    poster: '/videos/elevate/sunk-cost-poster.jpg',
+    shape: 4 / 3,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/sunk-cost-en.mp4', vtt: '/videos/elevate/sunk-cost-en.vtt', duration: '2:36' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/elevate/sunk-cost-hi.mp4', vtt: '/videos/elevate/sunk-cost-hi.vtt', duration: '2:36' }
+    }
+  }
+]
 
 export function getElevateVideo(slug?: string): ElevateVideo | undefined {
   return ELEVATE_VIDEOS.find((v) => v.slug === slug)

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 /**
  * The whole site is this deck. Cards recede up the page; the front one drops
- * toward you to show the next, round and round. Film cards grow into their
- * page, the others turn over. Scroll, drag, arrow keys, or tap a card behind.
+ * toward you to show the next, round and round. The card of a series opens onto
+ * its films, film cards grow into their page, and the others turn over. Scroll, drag, arrow keys, or tap a card behind.
  *
  * The deck stays mounted under every page, so a film always folds back into the
  * card it came from.
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
-import { CARDS, FILTERS, measure, type Card, type Group } from '~/utils/deck'
+import { CARDS, FILTERS, cardsFor, measure, type Card, type Group } from '~/utils/deck'
+import { ELEVATE_VIDEOS } from '~/content/elevate-videos'
 import { haptic } from '~/utils/haptic'
 import { playPress } from '~/utils/pressSound'
 import { useContentStore } from '~/stores/content'
@@ -20,15 +21,17 @@ const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
 const playNow = useState<boolean>('et-play-now', () => false)
 
-const filter = ref<'all' | Group>('all')
-const hand = computed(() => (filter.value === 'all' ? CARDS : CARDS.filter((c) => c.group === filter.value)))
-const count = (id: string) => (id === 'all' ? CARDS.length : CARDS.filter((c) => c.group === id).length)
-const startAt = Math.max(0, CARDS.findIndex((c) => c.id === props.slug))
+const groupOf = (slug?: string) => ELEVATE_VIDEOS.find((v) => v.slug === slug)?.series
+const filter = ref<'all' | Group>(groupOf(props.slug) ?? 'all')
+const hand = computed(() => cardsFor(filter.value))
+const startAt = Math.max(0, hand.value.findIndex((c) => c.id === props.slug))
 const front = ref(startAt)
 const current = computed(() => hand.value[front.value % hand.value.length]!)
 const turned = ref<string | null>(null)
 const dragging = ref(false)
 const swapping = ref(false)
+/** A series card turning into its films, or back: first half, then second. */
+const flip = ref<'' | 'out' | 'in'>('')
 const away = computed(() => !!props.slug)
 const reduced = ref(false)
 const paused = ref(false)
@@ -45,6 +48,8 @@ let size = { w: 0, h: 0, x: 0, y: 0 }
 let vh = 0
 /** 0 folded away below, 1 dealt. Each card follows a little after the last. */
 let dealt = 0
+/** How far a hand has fanned out from its front card. */
+let fan = 1
 /** When a card came round to the back, so it can fade in there. */
 const born = new Map<string, number>()
 const was = new Map<string, number>()
@@ -82,6 +87,7 @@ function draw(now = performance.now()) {
       vel += (150 * (goal - pos) - 21 * vel) * h
       pos += vel * h
     }
+    fan = Math.min(1, fan + dt / 0.75)
     if (!props.waiting) dealt = Math.min(1, dealt + dt / 1.5)
   }
   lookX += (wantX - lookX) * Math.min(1, dt * 7)
@@ -99,7 +105,7 @@ function draw(now = performance.now()) {
     was.set(c.id, d)
     const age = reduced.value ? 1 : Math.min(1, (now - (born.get(c.id) ?? -1e4)) / 420)
     if (age < 1) fresh = true
-    const p = place(d)
+    const p = place(d > 0 ? d * ease(fan) : d)
     p.a *= age
     p.y += (1 - ease(age)) * size.h * 0.12
     const late = ease(dealt * 1.9 - Math.max(0, Math.min(5, d)) * 0.17)
@@ -117,7 +123,7 @@ function draw(now = performance.now()) {
     el.style.setProperty('--gy', `${(50 - lookY * 46).toFixed(1)}%`)
     el.style.setProperty('--near', near.toFixed(3))
   })
-  const busy = fresh || Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
+  const busy = fresh || Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || fan < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
   if (busy) wake()
 }
 /** Frames only run while something is moving. */
@@ -129,15 +135,17 @@ watch(() => props.waiting, () => { before = performance.now(); wake() })
 
 function move(by: number) {
   turned.value = null
+  if (hand.value.length < 2) return
   goal = Math.round(goal) + by
   wake()
 }
 function open(card: Card, e?: Event) {
   if (dragged) { e?.preventDefault(); return }
   const i = hand.value.indexOf(card)
-  const d = Math.round(mod(i - goal + 1, hand.value.length) - 1)
+  const d = hand.value.length < 2 ? 0 : Math.round(mod(i - goal + 1, hand.value.length) - 1)
   if (d !== 0) { e?.preventDefault(); playPress('page'); move(d); return }
   if (card.film) { playNow.value = true; playPress('page'); return }
+  if (card.opens) { playPress('page'); turn(card.opens); return }
   playPress('toggle')
   turned.value = turned.value === card.id ? null : card.id
 }
@@ -146,8 +154,33 @@ function home() {
   else move(Math.round(mod(-goal + hand.value.length / 2, hand.value.length) - hand.value.length / 2))
 }
 let swap: ReturnType<typeof setTimeout> | undefined
+/** Turn a series card into its films, which fan out behind it, or turn back. */
+function turn(to: 'all' | Group) {
+  if (flip.value) return
+  const from = filter.value
+  turned.value = null
+  flip.value = 'out'
+  clearTimeout(swap)
+  const back = !!document.activeElement?.closest('.card')
+  swap = setTimeout(async () => {
+    filter.value = to
+    pos = goal = to === 'all' ? Math.max(0, CARDS.findIndex((c) => c.opens === from)) : 0
+    front.value = pos
+    vel = 0
+    dealt = 1
+    fan = reduced.value ? 1 : 0
+    was.clear()
+    born.clear()
+    flip.value = 'in'
+    await nextTick()
+    before = performance.now()
+    draw()
+    if (back) els.get(current.value.id)?.querySelector<HTMLElement>('.card__face')?.focus({ preventScroll: true })
+    swap = setTimeout(() => { flip.value = '' }, reduced.value ? 0 : 420)
+  }, reduced.value ? 0 : 210)
+}
 function pick(id: typeof filter.value) {
-  if (id === filter.value) return
+  if (id === filter.value || flip.value) return
   playPress('toggle')
   turned.value = null
   swapping.value = true
@@ -176,7 +209,7 @@ watch(() => props.slug, (slug) => {
   if (!slug) return
   turned.value = null
   let i = hand.value.findIndex((c) => c.id === slug)
-  if (i < 0) { filter.value = 'all'; i = CARDS.findIndex((c) => c.id === slug) }
+  if (i < 0) { filter.value = groupOf(slug) ?? 'all'; i = hand.value.findIndex((c) => c.id === slug) }
   if (i >= 0 && mod(Math.round(goal), hand.value.length) !== i) { pos = goal = i; vel = 0; nextTick(() => draw()) }
 })
 
@@ -187,6 +220,7 @@ let dragged = false
 function onWheel(e: WheelEvent) {
   if (props.slug || props.waiting || e.ctrlKey) return
   e.preventDefault()
+  if (hand.value.length < 2) return
   const by = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 30 : 1)
   turned.value = null
   goal += Math.max(-0.5, Math.min(0.5, by / 260))
@@ -198,6 +232,7 @@ function onWheel(e: WheelEvent) {
 function onDown(e: PointerEvent) {
   if (props.slug || props.waiting || e.button) return
   dragged = false
+  if (hand.value.length < 2) return
   down = { id: e.pointerId, y: e.clientY, from: goal, last: e.clientY, t: performance.now(), v: 0 }
 }
 function onMove(e: PointerEvent) {
@@ -236,7 +271,7 @@ function onKey(e: KeyboardEvent) {
   if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); move(1) }
   if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1) }
   if (e.key === 'Home') home()
-  if (e.key === 'Escape') turned.value = null
+  if (e.key === 'Escape') { if (turned.value || filter.value === 'all') turned.value = null; else turn('all') }
 }
 function fit() {
   if (!stage.value) return
@@ -279,7 +314,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="stage" class="deck" :class="{ 'is-away': away, 'is-dragging': dragging, 'is-swapping': swapping, 'is-waiting': waiting }" :inert="away || undefined" @pointerdown="onDown" @dragstart.prevent>
+  <div ref="stage" class="deck" :class="{ 'is-away': away, 'is-dragging': dragging, 'is-swapping': swapping, 'is-waiting': waiting, 'is-turning-out': flip === 'out', 'is-turning-in': flip === 'in' }" :inert="away || undefined" @pointerdown="onDown" @dragstart.prevent>
     <h1 v-if="!away" class="dp-sr">Entertrainer. I make ideas stick.</h1>
     <button type="button" class="deck__mark" :class="{ 'is-hidden': markless }" aria-label="Entertrainer, back to the first card" @click="home">
       <svg viewBox="0 0 240 240" aria-hidden="true"><path :d="SNAKE_MARK_PATH" fill="currentColor" fill-rule="evenodd" /></svg>
@@ -290,14 +325,14 @@ onMounted(() => {
         <div class="card__body">
           <component
             :is="card.film ? Link : 'button'" class="card__face"
-            v-bind="card.film ? { to: `/elevate/${card.id}` } : { type: 'button', 'aria-expanded': turned === card.id }"
-            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : `${card.title}. Turn the card over`"
+            v-bind="card.film ? { to: `/elevate/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
+            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
             draggable="false" @click.capture="open(card, $event)"
           >
             <EdCardArt :id="card.id" :live="card === current && !away && !waiting && !paused" />
             <i class="card__shine" />
           </component>
-          <div v-if="!card.film" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
+          <div v-if="!card.film && !card.opens" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
             <template v-if="card.id === 'ideas'">
               <p class="card__big">Short films about how your mind works.</p>
               <p>Scroll or drag to go through the deck. New films are being made, and you'll find them here.</p>
@@ -307,7 +342,7 @@ onMounted(() => {
               <p>I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
               <a :href="linkedin" target="_blank" rel="noopener noreferrer" @click.stop>Find me on LinkedIn <EdSignalIcon name="external" /></a>
             </template>
-            <template v-else-if="card.id === 'originals'">
+            <template v-else-if="card.id === 'poub'">
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>
             </template>
@@ -332,7 +367,7 @@ onMounted(() => {
       </p>
       <nav v-if="FILTERS.length" class="deck__menu" aria-label="Choose cards">
         <button v-for="f in FILTERS" :key="f.id" type="button" :aria-pressed="filter === f.id" @click="pick(f.id)">
-          {{ f.label }}<sup v-if="f.id !== 'all'">{{ count(f.id) }}</sup>
+          {{ f.label }}<sup v-if="f.id !== 'all'">{{ cardsFor(f.id).length }}</sup>
         </button>
       </nav>
     </div>
@@ -368,6 +403,11 @@ onMounted(() => {
 .card { position: absolute; inset: 0; visibility: hidden; will-change: transform; }
 .card__body { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 950ms cubic-bezier(0.3, 1.25, 0.4, 1); }
 .is-turned .card__body { transform: rotateY(180deg); }
+/* A series card turns edge on, and its first film comes round in its place. */
+.is-turning-out .is-front .card__body { transform: rotateY(90deg); transition: transform 210ms cubic-bezier(0.5, 0, 1, 0.6); }
+.is-turning-out .card:not(.is-front) .card__body { opacity: 0; transition: opacity 210ms ease; }
+.is-turning-in .is-front .card__body { animation: come-round 420ms cubic-bezier(0, 0.5, 0.2, 1) backwards; }
+@keyframes come-round { from { transform: rotateY(-90deg); } }
 .card__face, .card__back {
   position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden; background: none; cursor: pointer;
@@ -415,5 +455,5 @@ onMounted(() => {
 .deck__mark.is-hidden { opacity: 0; transition: none; }
 @media (max-width: 420px) { .deck__menu button { padding: 0 13px; font-size: 14.5px; } }
 @media (max-height: 560px) { .deck__foot { gap: 4px; bottom: 6px; } .deck__mark { top: 6px; } }
-@media (prefers-reduced-motion: reduce) { .card__body, .deck__stack, .deck__foot, .cap-enter-active { transition-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .card__body, .deck__stack, .deck__foot, .cap-enter-active { transition-duration: 1ms !important; } .is-turning-in .is-front .card__body { animation: none; } }
 </style>

@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Fraunces; src: url(../../public/fonts/webfonts/fraunces-var-latin.woff2); font-weight: 100 900; }
+  @font-face { font-family: Archivo; src: url(../../public/fonts/webfonts/archivo-var-latin.woff2); font-weight: 100 900; }
+  @font-face { font-family: Deva; src: url(fonts/noto-sans-devanagari-devanagari-wght-normal.woff2); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 960px; overflow: hidden; background: #EBE7DC; perspective: 1500px; }
+  .card { position: absolute; left: 100px; top: 178px; width: 1080px; height: 675px; border-radius: 34px; padding: 62px 68px; display: flex; flex-direction: column; box-shadow: 0 34px 70px -34px #17181b73; transform-origin: 50% 50%; }
+  h1 { font: 400 100px/1 Fraunces, Deva; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.035em; max-width: 9.6em; text-wrap: balance; }
+  .hi h1 { font: 500 74px/1.3 Deva; letter-spacing: -.01em; }
+  p { font: 400 33px/1.42 Archivo, Deva; max-width: 28em; text-wrap: pretty; }
+  .text { display: grid; gap: 18px; margin-top: 32px; }
+  .foot { margin-top: auto; display: grid; gap: 6px; }
+  .foot p { font-size: 26px; max-width: 36em; }
+  .mark { position: absolute; right: 62px; top: 56px; min-width: 150px; height: 104px; border-radius: 52px; padding: 0 30px; display: grid; place-items: center; background: #17181B; color: #FF4A1C; font: 600 54px/1 Archivo; }
+  .snake { position: absolute; left: 604px; top: 34px; width: 72px; height: 72px; }
+</style>
+<svg class="snake" viewBox="0 0 240 240"><path id="mark" fill="#17181B" fill-rule="evenodd" /></svg>
+<div id="deck"></div>
+<script>
+  const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 4
+  let cards = []
+  window.deal = (list, mark) => {
+    document.getElementById('mark').setAttribute('d', mark)
+    const p = (t) => `<p>${t}</p>`
+    document.getElementById('deck').innerHTML = list.map((c) => `<section class="card ${c.hindi ? 'hi' : ''}" style="background:${c.ground};color:${c.ink}">${c.mark ? `<b class="mark">${c.mark}</b>` : ''}<h1 ${c.mark ? 'style="max-width:7.4em"' : ''}>${c.title}</h1><div class="text">${c.text.map(p).join('')}</div>${c.foot ? `<div class="foot">${c.foot.map(p).join('')}</div>` : ''}</section>`).join('')
+    let end = 0
+    cards = [...document.querySelectorAll('.card')].map((el, i) => ({ el, end: (end += list[i].seconds) }))
+    return document.fonts.ready.then(() => [...document.querySelectorAll('.card')].every((el) => el.scrollHeight <= el.clientHeight + 1))
+  }
+  /** Like the deck on the site: the front card falls toward you and shows the next. */
+  window.at = (t) => {
+    const total = cards.at(-1).end
+    let front = 0
+    for (const c of cards.slice(0, -1)) front += ease((t - c.end + .15) / .9)
+    const dealt = (1 - ease(t / .8)) * 900
+    cards.forEach(({ el }, i) => {
+      const d = i - front
+      const y = d >= 0 ? -78 * d : -d * 900
+      const s = d >= 0 ? 1 - .07 * d : 1 - .3 * d
+      el.style.transform = `translateY(${y + dealt}px) scale(${s}) rotateX(${d < 0 ? 26 * d : 0}deg)`
+      el.style.zIndex = 20 - i
+      el.style.visibility = d <= -.999 ? 'hidden' : 'visible'
+    })
+    document.body.style.opacity = 1
+    document.documentElement.style.background = '#17181B'
+    document.body.style.opacity = 1 - ease((t - total + .45) / .45)
+  }
+</script>

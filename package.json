@@ -12,20 +12,16 @@
     "preview": "nuxt preview",
     "prepare": "nuxt prepare",
     "check": "npm run check:paper-signal",
-    "check:paper-signal": "node scripts/check-paper-signal.mjs",
-    "smoke:routes": "node scripts/route-smoke.mjs"
+    "check:paper-signal": "node scripts/check-paper-signal.mjs"
   },
   "dependencies": {
     "@pinia/nuxt": "^0.5.1",
     "@resvg/resvg-js": "^2.6.2",
-    "gsap": "^3.15.0",
     "pinia": "^2.1.7",
-    "satori": "^0.26.0",
-    "three": "^0.163.0"
+    "satori": "^0.26.0"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",
-    "@types/three": "^0.163.0",
     "@vite-pwa/nuxt": "^1.1.1",
     "nuxt": "^3.11.0"
   }

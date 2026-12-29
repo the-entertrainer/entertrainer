@@ -28,9 +28,8 @@ CI runs both on every push to `main` and on pull requests.
 | Area | Location |
 | --- | --- |
 | Routes | `pages/` |
-| Shared UI & Interactive Labs | `components/ed/`, `components/brand/` |
-| Content & Storyline Blueprints | `content/` |
+| Shared UI | `components/ed/` |
+| Films and share previews | `content/` |
 | Canonical Snake Mark & Palette | `utils/brandMark.ts` |
-| Portable Visitor Skills | `public/skills/` |
 | Server Icon & Social Card APIs | `server/` |
 | Static Assets | `public/` |

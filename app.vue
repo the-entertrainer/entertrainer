@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { grow } from '~/utils/grow'
 import { getSocialImage, getSocialPreview, SITE_URL } from '~/content/social-previews'
 
 const r = useRoute()
@@ -16,8 +17,13 @@ function shouldRunPreloader(path: string) {
   return true
 }
 
-const aboutOpen = useState<boolean>('dp-about-open', () => false)
+/** The deck stays under every page. A film page grows out of its card. */
+const slug = computed(() => (r.path.startsWith('/elevate/') ? String(r.params.slug ?? '') : undefined))
+const deckReady = ref(false)
+onMounted(() => { void document.fonts?.ready.then(() => { deckReady.value = true }) })
+const waiting = ref(true)
 const showPreloader = useState<boolean>('dp-preloader', () => r.path === '/')
+
 function onPreloaderComplete() {
   showPreloader.value = false
   if (!import.meta.client) return
@@ -58,13 +64,11 @@ onMounted(() => {
 
 <template>
   <div id="app-root">
-    <EdPreloader v-if="showPreloader" @complete="onPreloaderComplete" />
-    <!-- One living scene for the whole site; pages open inside it. -->
-    <EdSnakeSpaceScene :veiled="r.path !== '/' || aboutOpen" @open-about="aboutOpen = true" />
+    <EdPreloader v-if="showPreloader" :ready="deckReady" @leaving="waiting = false" @complete="onPreloaderComplete" />
+    <EdCardDeck :slug="slug" :waiting="waiting && showPreloader" :markless="showPreloader" />
     <main id="main" tabindex="-1">
-      <NuxtPage />
+      <NuxtPage :transition="grow" />
     </main>
-    <EdAboutModal :open="aboutOpen" @close="aboutOpen = false" />
   </div>
 </template>
 
@@ -75,13 +79,15 @@ onMounted(() => {
 }
 
 html.pl-skip .preloader { display: none !important; }
-html, body { overflow: hidden; }
+html, body { overflow: hidden; background: #ebe7dc; }
 
 #app-root {
   position: fixed;
   inset: 0;
-  color: var(--ink);
+  color: #17181b;
+  background: #ebe7dc;
 }
-/* Pages float above the scene; the empty home page lets touches through. */
+/* Pages sit above the deck; the empty home page lets touches through. */
 #main { position: relative; z-index: 1; }
+#main:focus { outline: none; }
 </style>

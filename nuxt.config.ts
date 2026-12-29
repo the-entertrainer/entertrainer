@@ -1,3 +1,26 @@
+/** Films taken down to be remade. Their old links wait at the deck until they return. */
+const RESTING_FILMS = [
+  'mind-glitch-zeigarnik-effect',
+  'mind-glitch-bamboo-principle',
+  'mind-glitch-dunning-kruger',
+  'mind-glitch-spotlight-effect',
+  'mind-glitch-sunk-cost-fallacy',
+  'google-willow-quantum-chip',
+  'sharks-older-than-trees',
+  'mythos-short'
+]
+/** Old essays that are not coming back. */
+const OLD_POSTS = [
+  'if-you-are-intelligent-life-might-not-be-easy',
+  'does-ai-understand-you',
+  'how-to-lie-perfectly',
+  'the-voice-in-your-head-is-not-the-whole-of-you',
+  'you-are-the-centre-of-the-universe',
+  'can-you-reverse-the-spin-of-a-schwarz-surface',
+  'the-sacred-frequencies-are-not-a-scale'
+]
+const toDeck = (slugs: string[], statusCode: 301 | 307) => Object.fromEntries(slugs.map((s) => [`/elevate/${s}`, { redirect: { to: '/', statusCode } }]))
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-10',
   devtools: { enabled: false },
@@ -15,11 +38,11 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Short psychology films, explainers, and animated shorts by Naveen Jose.' },
-        { name: 'theme-color', content: '#E8E1CF' },
+        { name: 'description', content: 'Naveen Jose designs learning and makes films about how your mind works.' },
+        { name: 'theme-color', content: '#EBE7DC' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
         { name: 'msapplication-TileColor', content: '#E8E1CF' },
         { name: 'msapplication-TileImage', content: '/mstile-150x150.png?v=3' },
@@ -37,7 +60,6 @@ export default defineNuxtConfig({
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
       ]
     },
-    pageTransition: false,
     layoutTransition: false
   },
   pwa: {
@@ -45,9 +67,9 @@ export default defineNuxtConfig({
     manifest: {
       name: 'Entertrainer',
       short_name: 'Entertrainer',
-      description: 'Short psychology films, explainers, and animated shorts by Naveen Jose.',
-      theme_color: '#E8E1CF',
-      background_color: '#E8E1CF',
+      description: 'Naveen Jose designs learning and makes films about how your mind works.',
+      theme_color: '#EBE7DC',
+      background_color: '#EBE7DC',
       display: 'standalone',
       orientation: 'any',
       scope: '/',
@@ -64,7 +86,7 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'cards/*.webp', 'brand/wash*.svg'],
       navigateFallback: '/',
       navigateFallbackDenylist: [/^\/api\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -84,22 +106,17 @@ export default defineNuxtConfig({
     devOptions: { enabled: false }
   },
   ssr: true,
-  experimental: { viewTransition: true },
+  // Pages grow out of their card with their own animation, see utils/grow.ts.
+  experimental: { viewTransition: false },
   routeRules: {
-    // Redirect removed non-video routes cleanly to the video library.
+    // Skills, tools and games are gone for good, so those addresses are real 404s.
+    ...toDeck(RESTING_FILMS, 307),
+    ...toDeck(OLD_POSTS, 301),
     '/elevate': { redirect: { to: '/', statusCode: 301 } },
-    '/empower': { redirect: { to: '/', statusCode: 301 } },
-    '/empower/**': { redirect: { to: '/', statusCode: 301 } },
-    '/engage': { redirect: { to: '/', statusCode: 301 } },
-    '/engage/**': { redirect: { to: '/', statusCode: 301 } },
-    '/tools': { redirect: { to: '/', statusCode: 301 } },
-    '/tools/**': { redirect: { to: '/', statusCode: 301 } },
     '/blogs': { redirect: { to: '/', statusCode: 301 } },
     '/blogs/**': { redirect: { to: '/', statusCode: 301 } },
     '/educate': { redirect: { to: '/', statusCode: 301 } },
-    '/educate/**': { redirect: { to: '/', statusCode: 301 } },
-    '/games': { redirect: { to: '/', statusCode: 301 } },
-    '/games/**': { redirect: { to: '/', statusCode: 301 } }
+    '/educate/**': { redirect: { to: '/', statusCode: 301 } }
   },
   nitro: {
     preset: process.env.NETLIFY ? 'netlify' : 'vercel',

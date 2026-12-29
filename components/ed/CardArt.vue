@@ -4,6 +4,7 @@
  * They only move while their card is at the front (`live`).
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
+import { POUB_TITLE_PATH } from '~/utils/poubTitle'
 import { getElevateVideo } from '~/content/elevate-videos'
 
 const props = defineProps<{ id: string; live?: boolean }>()
@@ -14,7 +15,7 @@ const uid = useId()
 /** Bands of the picture, and how far each one slips. */
 const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 70, x: -34 }, { y: 268, h: 40, x: 112 }, { y: 308, h: 62, x: -66 }, { y: 370, h: 130, x: 18 }]
 /** The pigeons who only watch: place on the wire, and the way they face. */
-const FLOCK = [{ x: 92, y: 366, s: 1 }, { x: 196, y: 374, s: -1 }, { x: 610, y: 374, s: -1 }, { x: 716, y: 362, s: 1 }]
+const FLOCK = [{ x: 92, y: 432, s: 1 }, { x: 206, y: 439, s: -1 }, { x: 596, y: 439, s: -1 }, { x: 712, y: 430, s: 1 }]
 /** Links of the paper chain: x, y, turn. */
 const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100], [154, 328, 70], [170, 362, 40], [204, 384, 15], [242, 392, -10], [282, 386, 20], [320, 396, -5], [358, 390, 15], [396, 398, -10], [436, 394, 20], [474, 400, -5]] as const
 </script>
@@ -44,14 +45,15 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       </g>
     </svg>
 
-    <!-- Four pigeons on a wire, and the one who runs it. -->
+    <!-- The series title, over four pigeons on a wire and the one who runs it. -->
     <svg v-else-if="id === 'poub'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#FF4A1C" />
-      <path d="M-10 356 Q400 396 810 350" fill="none" stroke="#17181B" stroke-width="7" />
-      <g v-for="p in FLOCK" :key="p.x" :transform="`translate(${p.x} ${p.y}) scale(${p.s} 1)`" fill="#17181B">
+      <path d="M-10 422 Q400 462 810 418" fill="none" stroke="#17181B" stroke-width="7" />
+      <g v-for="p in FLOCK" :key="p.x" :transform="`translate(${p.x} ${p.y}) scale(${p.s * 0.84} 0.84)`" fill="#17181B">
         <path d="M-34 0 C-62 -46 -40 -92 -12 -104 C-20 -140 22 -152 28 -120 L46 -112 L27 -106 C34 -88 38 -40 14 0 L-20 44 L-46 40Z" /><circle cx="10" cy="-122" r="5" fill="#FF4A1C" />
       </g>
-      <g transform="translate(408 376)">
+      <path :d="POUB_TITLE_PATH" transform="translate(400 160) scale(0.72)" fill="#FFFFFF" />
+      <g transform="translate(404 440) scale(0.52)">
         <path d="M-74 0 C-130 -96 -92 -190 -36 -218 C-50 -300 52 -320 62 -246 C80 -190 84 -84 34 0 L-34 96 L-98 88Z" fill="#FBF1DC" />
         <path d="M58 -262 L104 -240 L60 -226Z" fill="#17181B" />
         <path d="M-52 -196 Q6 -138 72 -186" fill="none" stroke="#FFCF33" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 20" />

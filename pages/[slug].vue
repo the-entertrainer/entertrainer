@@ -1,31 +1,22 @@
 <script setup lang="ts">
-import { ELEVATE_VIDEOS, getElevateVideo } from '~/content/elevate-videos'
-import { SITE_URL } from '~/content/social-previews'
+import { FILMS, getFilm } from '~/content/films'
 import { playPress } from '~/utils/pressSound'
 
 const route = useRoute()
 const router = useRouter()
 // Read once: while this page folds away the route already names another place.
-const found = getElevateVideo(String(route.params.slug || ''))
+const found = getFilm(String(route.params.slug || ''))
 if (!found) {
-  throw createError({ statusCode: 404, statusMessage: 'Video not found', fatal: true })
+  throw createError({ statusCode: 404, statusMessage: 'Film not found', fatal: true })
 }
 const video = found
 /** Naveen's own film has a note from him in place of the usual words, and leads on to the films about your mind. */
 const me = video.series === 'about'
-const films = ELEVATE_VIDEOS.filter((v) => v.series !== 'about')
+const films = FILMS.filter((v) => v.series !== 'about')
 const next = me ? films.find((v) => v.series === 'mind-glitch') ?? films[0]! : films[(films.indexOf(video) + 1) % films.length]!
 // Set when you opened the card yourself, so the film starts at once.
 const playNow = useState<boolean>('et-play-now', () => false)
 const autoplay = playNow.value
-
-useSeoMeta({
-  title: `${video.title} · Entertrainer`,
-  description: video.dek,
-  ogTitle: `${video.title} · Entertrainer`,
-  ogDescription: video.dek,
-  ogImage: `${SITE_URL}${video.poster}`
-})
 
 const page = ref<HTMLElement | null>(null)
 function onKey(e: KeyboardEvent) {
@@ -49,14 +40,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
   <div ref="page" class="ep" data-fx="off" data-theme="light" :style="video.shape ? { '--shape': video.shape } : undefined" @click.self="close">
     <article class="ep__sheet">
-      <EdElevateVideoPlayer :video="video" :autoplay="autoplay" />
+      <EdFilmPlayer :video="video" :autoplay="autoplay" />
       <div class="ep__words">
         <EdNaveenNote v-if="me" />
         <template v-else>
           <h1 class="ep__title">{{ video.title }}</h1>
           <p class="ep__dek">{{ video.dek }}</p>
         </template>
-        <NuxtLink v-if="next !== video" :to="`/elevate/${next.slug}`" class="ep__next" @click="playNow = true">
+        <NuxtLink v-if="next !== video" :to="`/${next.slug}`" class="ep__next" @click="playNow = true">
           <span class="ep__thumb"><EdCardArt :id="next.slug" /></span>
           <span>Up next<b>{{ next.title }}</b></span>
         </NuxtLink>

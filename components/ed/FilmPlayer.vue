@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { getElevateVideo, type ElevateVideo, type VideoLang } from '~/content/elevate-videos'
+import { getFilm, type Film, type VideoLang } from '~/content/films'
 
-const props = withDefaults(defineProps<{ video?: ElevateVideo; slug?: string; autoplay?: boolean }>(), { autoplay: false })
+const props = withDefaults(defineProps<{ video?: Film; slug?: string; autoplay?: boolean }>(), { autoplay: false })
 const route = useRoute()
-const episode = computed(() => props.video ?? getElevateVideo(props.slug))
+const episode = computed(() => props.video ?? getFilm(props.slug))
 
 const preferredLang = useState<VideoLang>('et-video-lang', () => 'en')
 /** Your own choice, once you have made one. */

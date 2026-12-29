@@ -9,7 +9,7 @@ Only the steps whose files have changed since last time are run again.
 import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
-HERE = Path(__file__).parent; ROOT = HERE.parent.parent; WEB = ROOT / 'public/videos/elevate'
+HERE = Path(__file__).parent; ROOT = HERE.parent.parent; WEB = ROOT / 'public/videos'
 q = argparse.ArgumentParser(); q.add_argument('work', type=Path); q.add_argument('--me', type=Path); q.add_argument('--takes', default='4'); q.add_argument('--check', action='store_true'); o = q.parse_args()
 W = o.work.resolve(); W.mkdir(parents=True, exist_ok=True)
 
@@ -25,7 +25,7 @@ if not o.check:
     t = json.loads((W / 'timing.json').read_text()); (W / 'mouths.json').write_text(json.dumps([t['mouths'], t['start'], t['land']]))
     step('mouths', [W / 'mouths.json', HERE / 'wall.py', *(HERE / 'clips').iterdir()], [sys.executable, HERE / 'wall.py', W])
     step('film', [W / 'timing.js', W / 'mix.wav', W / 'captions.vtt', W / 'mouths.json', HERE / 'wall.py', HERE / 'film.html', HERE / 'render.mjs'], ['node', HERE / 'render.mjs', W])
-    p = ROOT / 'content/elevate-videos.ts'; s = p.read_text(); i = s.index("slug: 'naveen'"); n = round(t['end'])
+    p = ROOT / 'content/films.ts'; s = p.read_text(); i = s.index("slug: 'naveen'"); n = round(t['end'])
     p.write_text(s[:i] + re.sub(r"duration: '[\d:]+'", f"duration: '{n // 60}:{n % 60:02d}'", s[i:], count=1))
 
 # ── Checks, on the finished file ───────────────────────────

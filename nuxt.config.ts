@@ -47,17 +47,17 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'Entertrainer' },
-        { name: 'msapplication-TileColor', content: '#E8E1CF' },
-        { name: 'msapplication-TileImage', content: '/mstile-150x150.png?v=3' },
+        { name: 'msapplication-TileColor', content: '#EBE7DC' },
+        { name: 'msapplication-TileImage', content: '/mstile-150x150.png?v=4' },
         { property: 'og:site_name', content: 'Entertrainer' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=3' },
-        { rel: 'icon', href: '/favicon.ico?v=3', sizes: 'any' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png?v=3' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png?v=3' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png?v=3' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg?v=3', color: '#17181B' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=4' },
+        { rel: 'icon', href: '/favicon.ico?v=4', sizes: 'any' },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png?v=4' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png?v=4' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/brand/icon-180.png?v=4' },
+        { rel: 'mask-icon', href: '/safari-pinned-tab.svg?v=4', color: '#17181B' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/archivo-var-latin.woff2' },
         { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/fonts/webfonts/fraunces-var-latin.woff2' }
@@ -78,10 +78,10 @@ export default defineNuxtConfig({
       scope: '/',
       start_url: '/',
       icons: [
-        { src: '/favicon.svg?v=3', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-        { src: '/brand/icon-192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/brand/icon-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: '/brand/maskable-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        { src: '/favicon.svg?v=4', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: '/brand/icon-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/brand/icon-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/brand/maskable-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
       ]
     },
     workbox: {
@@ -89,9 +89,9 @@ export default defineNuxtConfig({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // Precache app shell + fonts + brand marks only — never videos or large media.
-      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg', 'brand/*.webp', 'brand/wash*.svg'],
+      globPatterns: ['**/*.{js,css,html,woff2}', 'favicon.svg'],
       navigateFallback: '/',
-      navigateFallbackDenylist: [/^\/api\//],
+      navigateFallbackDenylist: [/^\/api\//, /^\/elevate/, /^\/videos\//],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       runtimeCaching: [
         {
@@ -116,7 +116,11 @@ export default defineNuxtConfig({
     // Skills, tools and games are gone for good, so those addresses are real 404s.
     ...toDeck(RESTING_FILMS, 307),
     ...toDeck(OLD_POSTS, 301),
+    // Films used to live under /elevate.
     '/elevate': { redirect: { to: '/', statusCode: 301 } },
+    '/elevate/**': { redirect: { to: '/**', statusCode: 301 } },
+    '/videos/elevate/**': { redirect: { to: '/videos/**', statusCode: 301 } },
+    '/og-card-cream.png': { redirect: { to: '/share/home.jpg', statusCode: 301 } },
     '/blogs': { redirect: { to: '/', statusCode: 301 } },
     '/blogs/**': { redirect: { to: '/', statusCode: 301 } },
     '/educate': { redirect: { to: '/', statusCode: 301 } },
@@ -125,7 +129,7 @@ export default defineNuxtConfig({
   nitro: {
     preset: process.env.NETLIFY ? 'netlify' : 'vercel',
     externals: {
-      external: ['satori', '@resvg/resvg-js']
+      external: ['@resvg/resvg-js']
     },
     vercel: {
       functions: {

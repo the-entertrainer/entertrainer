@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const work = resolve(process.argv[2]), stills = process.argv.slice(3).map(Number)
-const web = join(here, '../../public/videos/elevate')
+const web = join(here, '../../public/videos')
 const mark = readFileSync(join(here, '../../utils/brandMark.ts'), 'utf8').match(/SNAKE_MARK_PATH\s*=\s*['"`]([^'"`]+)/)[1]
 const timing = readFileSync(join(work, 'timing.js'), 'utf8')
 const FPS = 24, frames = Math.round(JSON.parse(timing.slice(9)).end * FPS), hands = Math.min(4, cpus().length)

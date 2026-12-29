@@ -17,7 +17,7 @@ Open `http://localhost:3000`. Health check: `GET /api/ping` returns `{"ok":true}
 | --- | --- |
 | `npm run dev` | Local development server |
 | `npm run build` | Production build (same as CI) |
-| `npm run check` | Paper Signal compliance check |
+| `npm run check` | No emoji or stray images in the interface |
 
 ## Brand & architecture
 

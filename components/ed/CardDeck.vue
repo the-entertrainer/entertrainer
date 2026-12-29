@@ -9,7 +9,7 @@
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
 import { FILTERS, cardsFor, handOf, measure, type Card, type Group } from '~/utils/deck'
-import { ELEVATE_VIDEOS } from '~/content/elevate-videos'
+import { FILMS } from '~/content/films'
 import { haptic } from '~/utils/haptic'
 import { playPress } from '~/utils/pressSound'
 import { useContentStore } from '~/stores/content'
@@ -21,7 +21,7 @@ const store = useContentStore()
 const linkedin = computed(() => store.socialLinks.find((s) => s.platform === 'linkedin')?.url ?? 'https://linkedin.com/in/entertrainer')
 const playNow = useState<boolean>('et-play-now', () => false)
 
-const groupOf = (slug?: string) => { const v = ELEVATE_VIDEOS.find((x) => x.slug === slug); return v && handOf(v) }
+const groupOf = (slug?: string) => { const v = FILMS.find((x) => x.slug === slug); return v && handOf(v) }
 const filter = ref<'all' | Group>(groupOf(props.slug) ?? 'all')
 const hand = computed(() => cardsFor(filter.value))
 /** Where an opened series folds back to. */
@@ -347,7 +347,7 @@ onMounted(() => {
         <div class="card__body">
           <component
             :is="card.film ? Link : 'button'" class="card__face"
-            v-bind="card.film ? { to: `/elevate/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
+            v-bind="card.film ? { to: `/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
             :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
             draggable="false" @click.capture="open(card, $event)"
           >

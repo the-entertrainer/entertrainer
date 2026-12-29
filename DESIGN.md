@@ -15,7 +15,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Drawn as vectors, so it stays sharp and can move. It only moves at the front of the deck, one small movement each.
 - Keep facts in the picture true.
 - The Pigeons of U Block series card carries the show's own title in white (`utils/poubTitle.ts`, traced from the episodes). Never retype it in another font.
-- Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster and share picture.
+- Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster, and its link preview (`node scripts/build-share-art.mjs` draws `public/share/` from the running site; run it after changing art or adding a film).
 - Neighbouring cards never share a ground colour.
 
 ## Naveen's film (`studio/about`)
@@ -52,7 +52,8 @@ The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloade
 | Route | What it is |
 |---|---|
 | `/` | The deck |
-| `/elevate/[slug]` | A film with sound and subtitles. Adult films ask your age first |
+| `/[slug]` | A film with sound and subtitles. Adult films ask your age first |
+| `/elevate/...` | Old links. They redirect to the same film |
 | anything else | A real 404 with a gap in the deck |
 
 Canonical origin: `https://www.entertrainer.in`. Workbox precaches the app shell, fonts and brand marks, never videos.

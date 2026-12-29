@@ -1,4 +1,4 @@
-"""The soundtrack for sunk_cost.py, timed to its cuts. python3 sunk_cost_sound.py OUT.wav
+"""The soundtrack for sunk_cost.py, timed to its cuts. python3 sunk_cost_sound.py OUT.wav LANG
 x. Recorded effects: set SFX to a folder with the files named in `fx` calls."""
 import os
 import subprocess
@@ -9,6 +9,8 @@ import numpy as np
 
 from sunk_cost import END, VOICE
 
+LANG = sys.argv[2]
+PHRASES = VOICE[LANG]
 SR, HERE, SFX = 48000, os.path.dirname(os.path.abspath(__file__)), os.environ['SFX']
 N = int(END * SR)
 rng = np.random.default_rng(8)
@@ -78,8 +80,8 @@ def thump(hz, sec=.5, drop=1.4, decay=9):
 
 # ---- narration
 takes = {}
-for t, k, a, b in VOICE:
-    x = takes.setdefault(k, load(f'{HERE}/voice/sunk_cost_{k}.m4a', 'highpass=f=70', 'equalizer=f=250:t=q:w=1:g=-1.5', 'equalizer=f=3600:t=q:w=1.2:g=1.5', 'acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:makeup=1'))
+for t, k, a, b in PHRASES:
+    x = takes.setdefault(k, load(f'{HERE}/voice/sunk_cost_{LANG}_{k}.m4a', 'highpass=f=70', 'equalizer=f=250:t=q:w=1:g=-1.5', 'equalizer=f=3600:t=q:w=1.2:g=1.5', 'acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:makeup=1'))
     y = x[int((a - .10) * SR):int((b + .14) * SR)].copy()
     n = int(.05 * SR); y[:n] *= np.linspace(0, 1, n)[:, None]; y[-n:] *= np.linspace(1, 0, n)[:, None]
     put(y, t - .10, 1, 0, voice)
@@ -90,6 +92,9 @@ rain = line((0, .7), (9.2, .75), (12.6, 1), (30.0, 1), (30.6, .38), (38.6, .38),
 bed('rain-umbrella-bed.m4a', rain, .034); bed('rain-stream-dripping-bed.m4a', rain, .014)
 bed('birds-outdoor-bed.m4a', line((0, 0), (42.6, 0), (43.6, .5), (46.8, .5), (47.0, 0), (72.0, 0), (72.6, .25), (75.1, .3), (75.4, .9), (76.5, .7), (76.6, 0), (131.6, 0), (131.8, .8), (135.6, .8), (135.7, 0), (140, 0), (140.3, .8), (END, 1)), .013)
 bed('crowd-chatter.m4a', line((0, 0), (93.5, 0), (93.8, 1), (95.6, .35), (97.4, .6), (103.3, .5), (104.2, .25), (109, .25), (109.2, 0), (END, 0)), .013)
+air = line((0, 0), (42.2, 0), (43.4, 1), (46.8, 1), (47.1, 0), (143.0, 0), (143.6, .8), (145.4, .8), (145.7, .2), (147, 0), (END, 0)) * (1 + .35 * np.sin(2 * np.pi * .31 * T))
+for ch in (0, 1):  # wind past his ears
+    room[:, ch] += band(END, 180, 850) * air * .055
 for t, g in ((.2, .20), (12.3, .22), (23.0, .24), (82.4, .12), (122.0, .13)):
     fx('low-impact-thunder-short.m4a', t, g, pan=rng.uniform(-.4, .4), fade=(.4, 1.5))
 
@@ -201,9 +206,9 @@ duck = np.interp(np.arange(N), np.arange(len(lvl)) * hop, duck)[:, None]
 out = voice * .13 + room * (1 - .45 * duck) + fxs * (1 - .50 * duck) + music * (1 - .62 * duck)
 out *= line((0, 0), (.05, 1), (END - 1.2, 1), (END, 0))[:, None]
 out = np.tanh(out * 1.15) * .85
-if len(sys.argv) > 2:  # how far the narrator stands above everything else, per phrase
+if len(sys.argv) > 3:  # how far the narrator stands above everything else, per phrase
     back = room * (1 - .45 * duck) + fxs * (1 - .50 * duck) + music * (1 - .62 * duck)
     db = lambda x: 10 * np.log10((x ** 2).mean() + 1e-12)
-    print(*[f'{t}:{db(voice[int(t * SR):int((t + b - a) * SR)] * .13) - db(back[int(t * SR):int((t + b - a) * SR)]):.0f}' for t, _, a, b in VOICE])
+    print(*[f'{t}:{db(voice[int(t * SR):int((t + b - a) * SR)] * .13) - db(back[int(t * SR):int((t + b - a) * SR)]):.0f}' for t, _, a, b in PHRASES])
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype('<i2').tobytes())

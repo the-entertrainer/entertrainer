@@ -6,27 +6,89 @@ from animals_part_rig_v6 import draw_animals_pigeon
 END = 150.5
 RED, GOLD, WOOD = (.42, .08, .10), (.95, .72, .30), (.30, .19, .13)
 
-# (film time, take, from, to): the phrases of the narration as recorded
-VOICE = (
-    (.7, 'A', 24.92, 26.01), (2.2, 'A', 26.59, 27.08), (3.1, 'A', 27.49, 28.60), (5.1, 'A', 29.42, 30.66), (6.9, 'A', 31.23, 33.23),
-    (9.3, 'A', 34.34, 34.88), (10.65, 'A', 35.95, 36.44), (11.75, 'A', 37.35, 37.75), (12.9, 'A', 38.44, 41.89), (17.4, 'A', 42.91, 44.79), (19.9, 'A', 45.62, 46.71), (21.6, 'A', 47.31, 49.11),
-    (27.75, 'A', 50.00, 50.55), (28.75, 'A', 51.10, 51.85), (31.0, 'A', 52.76, 53.95), (32.9, 'A', 54.78, 56.95), (35.5, 'A', 57.43, 58.04), (36.9, 'A', 59.07, 60.13), (38.7, 'A', 60.80, 61.24), (43.1, 'A', 62.13, 64.30),
-    (47.6, 'B', 27.39, 28.63), (49.2, 'B', 29.56, 31.79), (52.2, 'B', 32.68, 33.78), (53.9, 'B', 34.67, 35.87), (55.6, 'B', 36.38, 37.70), (57.6, 'B', 39.15, 39.96), (58.7, 'B', 40.86, 43.72),
-    (62.2, 'B', 44.64, 45.99), (63.9, 'B', 46.53, 47.84), (65.8, 'B', 48.77, 52.49), (70.2, 'B', 53.86, 55.29), (72.1, 'B', 56.40, 57.71), (74.0, 'B', 58.47, 59.22), (75.2, 'B', 59.78, 60.11),
-    (76.9, 'B', 61.36, 62.74), (78.8, 'B', 63.91, 66.31), (82.5, 'B', 67.39, 70.44), (86.1, 'B', 71.44, 74.55), (89.7, 'B', 75.36, 78.60),
-    (93.9, 'C', 28.07, 34.64), (101.0, 'C', 35.28, 37.18), (103.6, 'C', 38.03, 39.24), (105.3, 'C', 39.83, 43.32), (109.3, 'C', 43.71, 46.80), (113.1, 'C', 47.59, 50.44), (116.3, 'C', 51.04, 53.36), (119.1, 'C', 53.97, 56.14),
-    (122.6, 'C', 56.91, 58.55), (124.8, 'C', 59.24, 61.27), (127.3, 'C', 61.89, 63.21), (129.1, 'C', 63.79, 64.46), (131.9, 'C', 65.23, 67.27), (134.4, 'C', 67.76, 68.82), (135.9, 'C', 69.47, 72.95), (140.4, 'C', 73.47, 75.84), (143.6, 'C', 76.34, 78.62))
+# (film time, take, from, to): the phrases of the narration as recorded, in each language
+VOICE = {
+    'hi': (
+           (0.7, 'A', 24.92, 26.01), (2.2, 'A', 26.59, 27.08), (3.1, 'A', 27.49, 28.6), (5.1, 'A', 29.42, 30.66), (6.9, 'A', 31.23, 33.23), (9.3, 'A', 34.34, 34.88),
+           (10.65, 'A', 35.95, 36.44), (11.75, 'A', 37.35, 37.75), (12.9, 'A', 38.44, 41.89), (17.4, 'A', 42.91, 44.79), (19.9, 'A', 45.62, 46.71), (21.6, 'A', 47.31, 49.11),
+           (27.75, 'A', 50.0, 50.55), (28.75, 'A', 51.1, 51.85), (31.0, 'A', 52.76, 53.95), (32.9, 'A', 54.78, 56.95), (35.5, 'A', 57.43, 58.04), (36.9, 'A', 59.07, 60.13),
+           (38.7, 'A', 60.8, 61.24), (43.1, 'A', 62.13, 64.3), (47.6, 'B', 27.39, 28.63), (49.2, 'B', 29.56, 31.79), (52.2, 'B', 32.68, 33.78), (53.9, 'B', 34.67, 35.87),
+           (55.6, 'B', 36.38, 37.7), (57.6, 'B', 39.15, 39.96), (58.7, 'B', 40.86, 43.72), (62.2, 'B', 44.64, 45.99), (63.9, 'B', 46.53, 47.84), (65.8, 'B', 48.77, 52.49),
+           (70.2, 'B', 53.86, 55.29), (72.1, 'B', 56.4, 57.71), (74.0, 'B', 58.47, 59.22), (75.2, 'B', 59.78, 60.11), (76.9, 'B', 61.36, 62.74), (78.8, 'B', 63.91, 66.31),
+           (82.5, 'B', 67.39, 70.44), (86.1, 'B', 71.44, 74.55), (89.7, 'B', 75.36, 78.6), (93.9, 'C', 28.07, 34.64), (101.0, 'C', 35.28, 37.18), (103.6, 'C', 38.03, 39.24),
+           (105.3, 'C', 39.83, 43.32), (109.3, 'C', 43.71, 46.8), (113.1, 'C', 47.59, 50.44), (116.3, 'C', 51.04, 53.36), (119.1, 'C', 53.97, 56.14), (122.6, 'C', 56.91, 58.55),
+           (124.8, 'C', 59.24, 61.27), (127.3, 'C', 61.89, 63.21), (129.1, 'C', 63.79, 64.46), (131.9, 'C', 65.23, 67.27), (134.4, 'C', 67.76, 68.82), (135.9, 'C', 69.47, 72.95),
+           (140.4, 'C', 73.47, 75.84), (143.6, 'C', 76.34, 78.62),
+    ),
+    'en': (
+           # A
+           (47.6, 'B', 6.77, 8.38), (49.35, 'B', 9.06, 11.17), (52.2, 'B', 12.46, 13.25), (53.9, 'B', 13.68, 14.88), (55.6, 'B', 15.57, 17.30), (57.6, 'B', 18.75, 19.72),
+           (58.75, 'B', 20.04, 22.11), (62.2, 'B', 22.99, 24.40), (63.9, 'B', 25.22, 26.76), (65.8, 'B', 27.97, 31.28), (70.2, 'B', 32.25, 33.69), (72.05, 'B', 34.74, 36.81), (74.3, 'B', 37.61, 38.17), (75.2, 'B', 38.89, 39.23),
+           (76.9, 'B', 40.36, 41.79), (78.8, 'B', 42.91, 45.53), (82.5, 'B', 46.54, 48.71), (86.1, 'B', 49.43, 52.87), (89.7, 'B', 53.74, 55.85),
+           (93.9, 'C', 8.06, 11.94), (98.1, 'C', 12.65, 13.70), (100.0, 'C', 14.09, 14.94), (101.0, 'C', 15.84, 17.56), (103.6, 'C', 18.21, 19.60), (105.3, 'C', 20.09, 23.61), (109.3, 'C', 24.10, 27.08),
+           (113.1, 'C', 28.05, 30.28), (116.3, 'C', 30.81, 32.38), (119.1, 'C', 32.94, 35.18), (122.6, 'C', 35.76, 37.64), (124.8, 'C', 38.37, 40.01), (127.3, 'C', 40.43, 41.83), (129.1, 'C', 42.49, 42.95),
+           (131.7, 'C', 43.46, 46.16), (134.5, 'C', 46.84, 48.02), (135.9, 'C', 48.73, 51.94), (140.4, 'C', 52.69, 54.73), (143.6, 'C', 55.62, 57.78)),
+}
 
+# (from, to, English, Hindi): the captions, kept out of the picture
 SUBS = (
-    (.7, 1.95, 'This crow wants to go home.'), (2.2, 4.5, 'And the bus… should be here any minute.'), (5.1, 6.7, 'But waiting isn’t free.'), (6.9, 9.1, 'Every minute prints a receipt.'),
-    (9.3, 10.4, 'Ten minutes.'), (10.6, 11.45, 'Twenty.'), (11.7, 12.5, 'Thirty.'), (12.9, 16.7, 'If he leaves now, all that waiting is wasted.'), (17.4, 19.6, 'In that time, even a snail has overtaken him.'), (19.9, 21.2, 'But he has one argument.'), (21.6, 23.8, '“I’ve already waited forty minutes.”'),
-    (27.75, 28.55, 'That…'), (28.75, 30.0, 'was not the bus.'), (31.0, 32.5, 'Then he looks down.'), (32.9, 35.3, 'The chain that has been holding him…'), (35.5, 36.5, 'is made of paper.'), (36.9, 38.4, 'And he has…'), (38.7, 40.0, 'wings.'),
-    (47.6, 49.0, 'Now let’s go back a little.'), (49.2, 51.8, 'To the exact moment he had to decide.'), (52.2, 53.6, 'He has two futures.'), (53.9, 55.4, 'In one, he stays.'), (55.6, 57.2, 'In the other, he flies away.'), (57.6, 58.55, 'Now look closely.'), (58.7, 61.9, 'Those forty-one minutes are lying in both.'),
-    (62.2, 63.75, 'If he stays, they’re gone.'), (63.9, 65.5, 'If he leaves, they’re gone.'), (65.8, 69.8, 'If it’s the same on both sides, how can it decide anything?'), (70.2, 71.9, 'So take it away from both.'), (72.1, 73.7, 'Now only what’s ahead is left.'), (74.0, 75.05, 'More waiting…'), (75.2, 76.4, 'or home.'),
-    (76.9, 78.5, 'So why does the mind get stuck?'), (78.8, 81.8, 'Because losing hurts more than gaining feels good.'), (82.5, 85.9, 'Leaving means admitting those minutes are lost.'), (86.1, 89.4, 'To dodge that sting, we hand over one more minute.'), (89.7, 93.2, 'And the chain grows one link longer.'),
-    (93.9, 97.3, 'In a 1985 study, people bought theatre season tickets.'), (97.4, 100.8, 'Some paid full price. Some got a discount.'), (101.0, 103.2, 'Who got which was pure chance.'), (103.6, 105.1, 'The plays were the same for everyone.'), (105.3, 109.1, 'Yet in the first months, full-price buyers came more often.'), (109.3, 112.8, 'As if they came for their money’s worth, not for the play.'),
-    (113.1, 116.0, 'It’s the same chain in the film you aren’t enjoying.'), (116.3, 118.8, 'In the course you no longer want.'), (119.1, 121.9, 'In the relationship that ended long ago.'), (122.6, 124.5, 'So ask yourself just one question.'), (124.8, 127.1, 'If I had only just arrived here,'), (127.3, 128.9, 'without losing a single minute,'), (129.1, 130.6, 'would I wait?'),
-    (131.9, 134.2, 'If the answer is yes, then by all means wait.'), (134.4, 135.7, 'Waiting isn’t the mistake.'), (135.9, 139.8, 'Waiting only because you’ve already waited is.'), (140.4, 143.1, 'The minute that’s gone belongs to no one now.'), (143.6, 147.0, 'But the next minute… is still yours.'))
+    (0.7, 1.95, 'This crow wants to go home.', 'इस कौए को घर जाना है।'),
+    (2.2, 4.5, 'And the bus… should be here any minute.', 'और बस… आती ही होगी।'),
+    (5.1, 6.7, 'But waiting isn’t free.', 'पर इंतज़ार मुफ़्त नहीं होता।'),
+    (6.9, 9.1, 'Every minute prints a receipt.', 'यहाँ हर मिनट की एक रसीद कटती है।'),
+    (9.3, 10.4, 'Ten minutes.', 'दस मिनट।'),
+    (10.6, 11.45, 'Twenty.', 'बीस।'),
+    (11.7, 12.5, 'Thirty.', 'तीस।'),
+    (12.9, 16.7, 'If he leaves now, all that waiting is wasted.', 'अब चला गया, तो इतना सारा इंतज़ार बेकार हो जाएगा।'),
+    (17.4, 19.6, 'By now, even a snail has overtaken him.', 'इतनी देर में तो घोंघा भी आगे निकल गया।'),
+    (19.9, 21.2, 'But he has one argument.', 'पर उसकी एक ही दलील है।'),
+    (21.6, 23.8, '“I’ve already waited forty minutes.”', '“चालीस मिनट तो रुक ही चुका हूँ।”'),
+    (27.75, 28.55, 'That…', 'ये…'),
+    (28.75, 30.0, 'was not the bus.', 'बस नहीं थी।'),
+    (31.0, 32.5, 'Then he looks down.', 'तब वो नीचे देखता है।'),
+    (32.9, 35.3, 'The chain that’s been holding him…', 'जिस ज़ंजीर ने उसे रोक रखा है,'),
+    (35.5, 36.5, 'is made of paper.', 'वो काग़ज़ की है।'),
+    (36.9, 38.4, 'And he has…', 'और उसके पास…'),
+    (38.7, 40.0, 'wings.', 'पंख हैं।'),
+    (43.1, 46.2, 'This is called the sunk cost fallacy.', 'इसे कहते हैं, संक कॉस्ट फ़ैलेसी।'),
+    (47.6, 49.0, 'Now, let’s go back a little.', 'अब ज़रा पीछे चलते हैं।'),
+    (49.2, 51.8, 'To the exact moment he had to decide.', 'ठीक उस पल पर, जब फ़ैसला होना था।'),
+    (52.2, 53.6, 'He has two futures.', 'उसके सामने दो रास्ते हैं।'),
+    (53.9, 55.4, 'In one, he stays.', 'एक में वो रुकता है।'),
+    (55.6, 57.2, 'In the other, he flies away.', 'दूसरे में वो उड़ जाता है।'),
+    (57.6, 58.55, 'Now look closely.', 'अब ध्यान से देखिए।'),
+    (58.7, 61.9, 'Those forty-one minutes are lying in both.', 'इकतालीस मिनट की रसीदें, दोनों तरफ़ पड़ी हैं।'),
+    (62.2, 63.75, 'If he stays, they’re gone.', 'वो रुके, तो भी गईं।'),
+    (63.9, 65.5, 'If he leaves, they’re gone.', 'वो उड़े, तो भी गईं।'),
+    (65.8, 69.8, 'If it’s the same on both sides, how can it decide anything?', 'जो चीज़ दोनों तरफ़ बराबर है, वो फ़ैसला कैसे कर सकती है?'),
+    (70.2, 71.9, 'So take it away from both.', 'तो उसे दोनों तरफ़ से हटा दीजिए।'),
+    (72.1, 73.7, 'Now only what’s ahead is left.', 'अब सिर्फ़ आगे का सवाल बचता है।'),
+    (74.0, 75.05, 'More waiting…', 'और इंतज़ार…'),
+    (75.2, 76.4, 'or home.', 'या घर।'),
+    (76.9, 78.5, 'So why does the mind get stuck?', 'तो फिर दिमाग़ फँसता क्यों है?'),
+    (78.8, 81.8, 'Because losing hurts more than gaining feels good.', 'क्योंकि खोना, पाने से ज़्यादा चुभता है।'),
+    (82.5, 85.9, 'Leaving means admitting those minutes are lost.', 'चले जाने का मतलब है, मान लेना कि वो मिनट डूब गए।'),
+    (86.1, 89.4, 'So, to dodge that sting, we hand over one more minute.', 'उस चुभन से बचने के लिए, हम एक मिनट और दे देते हैं।'),
+    (89.7, 93.2, 'And the chain grows one link longer.', 'और ज़ंजीर, एक कड़ी और लंबी हो जाती है।'),
+    (93.9, 97.3, 'In a 1985 study, people bought season tickets to the theatre.', 'उन्नीस सौ पचासी की एक स्टडी में, थिएटर के सीज़न टिकट'),
+    (97.4, 100.8, 'Some paid full price. Some got a discount.', 'कुछ लोगों को पूरे दाम पर मिले, और कुछ को छूट पर।'),
+    (101.0, 103.2, 'Who got which was pure chance.', 'किसे क्या मिला, ये बस इत्तेफ़ाक़ था।'),
+    (103.6, 105.1, 'The plays were the same for everyone.', 'नाटक सबके लिए वही थे।'),
+    (105.3, 109.1, 'Yet in the first months, the full-price buyers came more often.', 'फिर भी शुरू के महीनों में, पूरा दाम देने वाले ज़्यादा बार आए।'),
+    (109.3, 112.8, 'As if they’d come for their money’s worth, not for the play.', 'जैसे नाटक देखने नहीं, पैसा वसूल करने आए हों।'),
+    (113.1, 116.0, 'It’s the same chain in the film you aren’t enjoying.', 'यही ज़ंजीर उस फ़िल्म में है, जो अच्छी नहीं लग रही।'),
+    (116.3, 118.8, 'In the course you no longer want.', 'उस कोर्स में, जो अब करना ही नहीं है।'),
+    (119.1, 121.9, 'In the relationship that ended long ago.', 'उस रिश्ते में, जो कब का ख़त्म हो चुका है।'),
+    (122.6, 124.5, 'So ask yourself just one question.', 'तो ख़ुद से बस एक सवाल पूछिए।'),
+    (124.8, 127.1, 'If I had only just arrived here,', 'अगर मैं अभी-अभी यहाँ पहुँचा होता,'),
+    (127.3, 128.9, 'without losing a single minute,', 'एक भी मिनट गँवाए बिना,'),
+    (129.1, 130.6, 'would I wait?', 'तो क्या मैं रुकता?'),
+    (131.9, 134.2, 'If the answer is yes, then by all means wait.', 'अगर जवाब हाँ है, तो बेशक रुकिए।'),
+    (134.4, 135.7, 'Waiting isn’t the mistake.', 'रुकना ग़लती नहीं है।'),
+    (135.9, 139.8, 'Waiting only because you’ve already waited is.', 'सिर्फ़ इसलिए रुकना ग़लती है, कि आप पहले से रुके हुए हैं।'),
+    (140.4, 143.1, 'The minute that’s gone belongs to no one now.', 'जो मिनट चला गया, वो अब किसी का नहीं।'),
+    (143.6, 147.0, 'But the next minute… is still yours.', 'पर अगला मिनट… अब भी आपका है।'),
+)
 
 
 def bounce(u):
@@ -763,11 +825,17 @@ def frame(T):
     T += 1e-6
     sh = [f for a, f in SHOTS if T >= a][-1](T)
     sh.title((('THE SUNK COST', 178, 9), ('FALLACY', 178, 9)), min(ease((T - 43.8) / .7), 1) if 43 < T < 47 else 0, 250)
-    for a, b, text in SUBS:
-        sh.subtitle(text, min(ease((T - a + .05) / .18), ease((b - T) / .18)))
     sh.wash((0, 0, 0), max(ease((T - END + 1.1) / 1.0), 1 - ease(T / .35)))
     return sh.s
 
 
-if __name__ == '__main__':
-    frame(float(sys.argv[1])).write_to_png(sys.argv[2])
+def vtt(lang):
+    stamp = lambda s: f'{int(s // 60):02d}:{s % 60:06.3f}'
+    return 'WEBVTT\n\n' + '\n'.join(f'{stamp(a)} --> {stamp(b)}\n{en if lang == "en" else hi}\n' for a, b, en, hi in SUBS)
+
+
+if __name__ == '__main__':  # SECOND OUT.png, or vtt LANG OUT.vtt
+    if sys.argv[1] == 'vtt':
+        open(sys.argv[3], 'w').write(vtt(sys.argv[2]))
+    else:
+        frame(float(sys.argv[1])).write_to_png(sys.argv[2])

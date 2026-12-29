@@ -6,7 +6,9 @@ Explainers acted by the U-Block cast. The canon rigs and sets are not in this re
 - `sunk_cost_world.py`: the bus stop, the crow and what happens to him.
 - `sunk_cost.py`: the edit of The Sunk Cost Fallacy. Every shot, gesture and subtitle is timed to the narration.
 - `sunk_cost_sound.py`: the soundtrack. Set `SFX` to a folder with the recorded effects it names (from the Cardboard library).
-- `voice/`: the Hindi narration, three raw takes. The film uses only the phrases listed in `VOICE`, because each take can start with the spoken direction.
-- `render.sh FILM OUT.mp4`: draws the film, 1440x1080 at 24 frames a second, at -14 LUFS.
+- `voice/`: the narration in Hindi and English, raw takes. The film uses only the phrases listed in `VOICE`, because each take can start with the spoken direction.
+- `render.sh FILM OUTDIR LANG...`: draws the film once, then writes a web-ready film and captions for each language, at -14 LUFS.
+
+The site copies live in `public/videos/elevate`.
 
 Needs `ffmpeg`, the fonts Bebas Neue and Inter, and `pip install pycairo numpy opencv-python-headless pillow`.

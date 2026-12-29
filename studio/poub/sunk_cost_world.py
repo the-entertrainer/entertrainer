@@ -382,7 +382,7 @@ def camera(t):
         return Shot(key(t, (T_LOOK, -66), (20.6, -66), (21.5, -14)), key(t, (T_LOOK, -92), (20.3, -92), (21.5, -132)), key(t, (T_LOOK, 3.1), (22.6, 2.75)), 1.0, t=t, aperture=9)
     x, y = flight(t)
     u = ease((t - T_FLY - .25) / 1.0)
-    return Shot(-14 + (x + 10 + key(t, (T_SNAP, 0), (END, 30)) + 14) * u, -132 + (y + 42 + key(t, (T_TITLE - 1, 0), (T_TITLE + 1.2, -200)) + 132) * u,
+    return Shot(-14 + (x + 10 + key(t, (T_SNAP, 0), (END, 30)) + 14) * u, -132 + (y + 42 + key(t, (T_TITLE - 1, 0), (T_TITLE + 1.2, -200)) + 9 * math.sin(t * 2.7) * ease((t - 26) / 1.5) + 132) * u,
                 key(t, (T_FLY + .25, 2.75), (T_SNAP + .9, 1.55), (END, 1.25)), 1.0, t=t, aperture=6, shake=1.5 * (t < T_SNAP))
 
 
@@ -394,23 +394,52 @@ def sunshine(sh, t, a0):
         c.set_source(g); c.arc(*sun, r, 0, math.tau); c.fill()
 
 
+def flown(t):
+    """How far he has travelled once he levels out. The air goes past him by this much."""
+    return 640 * .5 * math.log1p(math.exp((t - 25.9) / .5))
+
+
 def clouds(sh, t, up, high, behind):
-    """First the layer he climbs through, then a sea of cloud that stays below him."""
+    """First the layer he climbs through, then a sea of cloud streaming by below him, near rows faster than far ones."""
     if high < 700:
         return
     tint = (*mix((.17, .22, .34), (1, .80, .58), up), .62 * (1 - up) + .10)
-    layer = [((.55, .75, 1.25, 1.7, 2.6, 4.0)[i % 6], (hsh(i, 3) - .5) * 1700, -1100 - 760 * hsh(i, 2), i) for i in range(18)]
+    d = flown(t)
+    layer = [((.55, .75, 1.25, 1.7, 2.6, 4.0)[i % 6], (hsh(i, 3) - .5) * 1700 - .35 * d, -1100 - 760 * hsh(i, 2), i, 1, tint) for i in range(18)]
     rise = 1 - ease((high - 1500) / 900)
-    for i in range(15):  # rows of the sea, far rows higher in the picture
-        row = i // 5
-        z = (3.4, 2.4, 1.6)[row]
-        k = sh.size(z)
-        layer.append((z, sh.x * .97 + ((i % 5) - 2 + .4 * (row % 2) + .3 * hsh(i, 8)) * 215 * z, sh.y + ((225, 320, 440)[row] + 700 * rise) / k, 40 + i))
-    for i in range(4):
-        layer.append((.6, sh.x + (i - 1.5) * 330 + 30 * hsh(i, 9), sh.y + (560 + 700 * rise) / sh.size(.6), 60 + i))
-    for z, x, y, i in sorted(layer, reverse=True):
+
+    def stream(n, z, gap, y, tall, first, alpha=1.0, tone=None):
+        span = n * gap
+        for i in range(n):
+            x = (i * gap + gap * .5 * hsh(first + i, 8) - d + span / 2) % span - span / 2
+            layer.append((z, sh.x + x, sh.y + (y + 700 * rise - tall * hsh(first + i, 7)) / sh.size(z), first + i, alpha, tone or tint))
+    pink = lambda k: (*mix((.17, .22, .34), (.98, .66, .52), up), .62 * (1 - up) + k)
+    stream(9, 3.6, 620, 250, 60, 40, 1, pink(.42))
+    stream(9, 2.5, 520, 330, 100, 60, 1, pink(.24))
+    stream(9, 1.6, 420, 455, 120, 80, 1, pink(.10))
+    stream(7, .62, 420, 720, 60, 100, 1)
+    if up > .6:  # single puffs at his own height, so you can see him pass them
+        a = ease((up - .6) / .4)
+        stream(4, 5.2, 2300, 120, 170, 120, .55 * a, pink(.30))
+        stream(3, 2.9, 1900, 150, 130, 140, .80 * a, pink(.12))
+        stream(2, .80, 1700, 640, 60, 160, .8 * a)
+    for z, x, y, i, al, tn in sorted(layer, key=lambda q: -q[0]):
         if (z > 1) == behind:
-            sh.plate(CLOUDS[i % 4], z, x + 14 * t * (.4 + hsh(i, 6)) * (i < 40), y, tint=tint, alpha=key(high, (700, 0), (1000, .97)))
+            sh.plate(CLOUDS[i % 4], z, x, y, tint=tn, alpha=al * key(high, (700, 0), (1000, .97)))
+
+
+def rush(sh, t, a):
+    """Thin streaks of air."""
+    c = sh.c
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(9):
+        z = .7 + 1.6 * hsh(i, 31)
+        x = (hsh(i, 32) * 2600 - 1.7 * flown(t) * sh.size(z)) % 2600 - 500
+        y = 420 + 520 * hsh(i, 33)
+        n = 260 / z
+        g = cairo.LinearGradient(x, 0, x + n, 0)
+        g.add_color_stop_rgba(0, 1, .98, .92, 0); g.add_color_stop_rgba(.25, 1, .98, .92, .42 * a); g.add_color_stop_rgba(1, 1, .98, .92, 0)
+        c.set_source(g); c.set_line_width(3.4 / z); c.move_to(x, y); c.line_to(x + n, y); c.stroke()
 
 
 def story(t, cam=None, **asked):
@@ -490,10 +519,12 @@ def story(t, cam=None, **asked):
             sh.live(.46, near, soft=13)
     rain(sh, clock, (1 - up) * G.get('rain', 1))
     clouds(sh, t, up, high, False)
+    if up > .5:
+        rush(sh, t, up)
     if high > 700:
         if up > .5:
             for i in range(5):
-                far_bird(c, W * (.05 + .05 * i) + 22 * (t - 26), H * (.45 + .02 * ((i * 3) % 4)) - 6 * (t - 26), .8 + .25 * (i % 2), t * 9 + i)
+                far_bird(c, W * (.16 + .05 * i) - 26 * (t - 26), H * (.45 + .02 * ((i * 3) % 4)) - 6 * (t - 26), .8 + .25 * (i % 2), t * 9 + i)
     sh.wash((1, .68, .34), .05 * up, cairo.OPERATOR_ADD)
     sh.vignette(.55 - .33 * up)
     return sh

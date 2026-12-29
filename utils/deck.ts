@@ -22,9 +22,8 @@ function series(id: string, group: Group, opens: Group, title: string, empty: st
 
 /** The deck you land on. */
 export const CARDS: Card[] = [
-  { id: 'ideas', group: 'about', title: 'I make ideas stick', note: 'Turn it over' },
-  series('glitch', 'mind-glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
   series('poub', 'originals', 'pigeons', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
+  series('glitch', 'mind-glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
   { id: 'naveen', group: 'about', title: 'Naveen Jose', note: 'Turn it over' },
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]

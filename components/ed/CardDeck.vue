@@ -38,6 +38,8 @@ const swapping = ref(false)
 const flip = ref<'' | 'out' | 'in'>('')
 const away = computed(() => !!props.slug)
 const reduced = ref(false)
+/** The first deal: the words below wait for the cards. */
+const arriving = ref(!!props.waiting)
 const paused = ref(false)
 
 const stage = ref<HTMLElement | null>(null)
@@ -53,7 +55,7 @@ let vel = 0
 let goal = startAt
 let size = { w: 0, h: 0, x: 0, y: 0 }
 let vh = 0
-/** 0 folded away below, 1 dealt. Each card follows a little after the last. */
+/** 0 out of sight below, 1 dealt. The deck comes up as one pack, then fans out. */
 let dealt = 0
 /** How far a hand has fanned out from its front card. */
 let fan = 1
@@ -65,6 +67,9 @@ let raf = 0
 let before = 0
 
 const ease = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 4
+
+/** Lands a touch past its place and settles back. */
+const settle = (t: number) => { const u = Math.min(1, Math.max(0, t)) - 1; return 1 + 1.9 * u ** 3 + 0.9 * u ** 2 }
 
 /** Where a card stands at depth `d`: 0 front, 1.. behind, below 0 leaving. */
 function place(d: number) {
@@ -98,6 +103,8 @@ function draw(now = performance.now()) {
   lookY += (wantY - lookY) * Math.min(1, dt * 7)
   const f = mod(Math.round(pos), n)
   if (f !== front.value) { front.value = f; haptic(4) }
+  const rise = ease((dealt - 0.1) / 0.6)
+  const open = settle((dealt - 0.36) / 0.64) * ease(fan)
   hand.value.forEach((c, i) => {
     const el = els.get(c.id)
     if (!el) return
@@ -118,9 +125,8 @@ function draw(now = performance.now()) {
         twin.style.zIndex = String(199 - Math.round((n - 1) * 10))
       }
     }
-    const p = place(d > 0 ? d * ease(fan) : d)
-    const late = ease(dealt * 1.9 - Math.max(0, Math.min(5, d)) * 0.17)
-    const y = p.y + (1 - late) * (vh - size.y + size.h)
+    const p = place(d > 0 ? d * open : d)
+    const y = p.y + (1 - rise) * (vh - size.y + size.h)
     const show = d < 5.7
     el.style.visibility = show ? 'visible' : 'hidden'
     if (!show) return
@@ -133,6 +139,8 @@ function draw(now = performance.now()) {
     el.style.setProperty('--gx', `${(50 + lookX * 46).toFixed(1)}%`)
     el.style.setProperty('--gy', `${(50 - lookY * 46).toFixed(1)}%`)
     el.style.setProperty('--near', near.toFixed(3))
+    // Packed together, only the front card casts a shadow.
+    el.style.setProperty('--lift', d > 0.5 ? Math.min(1, Math.max(0, open)).toFixed(2) : '1')
   })
   const busy = Math.abs(goal - pos) > 0.0004 || Math.abs(vel) > 0.002 || dealt < 1 || fan < 1 || Math.abs(wantX - lookX) + Math.abs(wantY - lookY) > 0.002
   if (busy) wake()
@@ -142,7 +150,7 @@ function wake() {
   if (raf || typeof window === 'undefined') return
   raf = requestAnimationFrame(draw)
 }
-watch(() => props.waiting, () => { before = performance.now(); wake() })
+watch(() => props.waiting, () => { before = performance.now(); wake(); setTimeout(() => { arriving.value = false }, 1600) })
 
 function move(by: number) {
   turned.value = null
@@ -328,7 +336,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="stage" class="deck" :class="{ 'is-away': away, 'is-dragging': dragging, 'is-swapping': swapping, 'is-waiting': waiting, 'is-turning-out': flip === 'out', 'is-turning-in': flip === 'in' }" :inert="away || undefined" @pointerdown="onDown" @dragstart.prevent>
+  <div ref="stage" class="deck" :class="{ 'is-away': away, 'is-dragging': dragging, 'is-swapping': swapping, 'is-waiting': waiting, 'is-arriving': arriving, 'is-turning-out': flip === 'out', 'is-turning-in': flip === 'in' }" :inert="away || undefined" @pointerdown="onDown" @dragstart.prevent>
     <h1 v-if="!away" class="dp-sr">Entertrainer. I make ideas stick.</h1>
     <button type="button" class="deck__mark" :class="{ 'is-hidden': markless }" aria-label="Entertrainer, back to the first card" @click="home">
       <svg viewBox="0 0 240 240" aria-hidden="true"><path :d="SNAKE_MARK_PATH" fill="currentColor" fill-rule="evenodd" /></svg>
@@ -347,13 +355,9 @@ onMounted(() => {
             <i class="card__shine" />
           </component>
           <div v-if="!card.film && !card.opens" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
-            <template v-if="card.id === 'ideas'">
-              <p class="card__big">Short films about how your mind works.</p>
-              <p>Scroll or drag to go through the deck. New films are being made, and you'll find them here.</p>
-            </template>
-            <template v-else-if="card.id === 'naveen'">
-              <p class="card__big">I'm Naveen Jose.</p>
-              <p>I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
+            <template v-if="card.id === 'naveen'">
+              <p class="card__big">I make ideas stick.</p>
+              <p>I'm Naveen Jose. I design learning and make short films about how your mind works. If it can't hold your attention, it can't teach you a thing.</p>
               <a :href="linkedin" target="_blank" rel="noopener noreferrer" @click.stop>Find me on LinkedIn <EdSignalIcon name="external" /></a>
             </template>
             <template v-else-if="card.id === 'poub'">
@@ -427,7 +431,7 @@ onMounted(() => {
 .card__face, .card__back {
   position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden; background: none; cursor: pointer;
-  box-shadow: 0 -1px 0 #ffffff24 inset, 0 1px 2px #17181b26, 0 18px 40px -18px #17181b59;
+  box-shadow: 0 -1px 0 #ffffff24 inset, 0 1px 2px rgb(23 24 27 / calc(0.15 * var(--lift, 1))), 0 18px 40px -18px rgb(23 24 27 / calc(0.35 * var(--lift, 1)));
 }
 .is-dragging .card__face { cursor: grabbing; }
 /* Light slides over the front card as you move. */
@@ -468,7 +472,8 @@ onMounted(() => {
 .is-away .deck__foot, .is-waiting .deck__foot { transform: translateY(40px); opacity: 0; }
 .is-away .deck__mark { opacity: 0; }
 /* The preloader's own mark lands here first. */
-.deck__mark.is-hidden { opacity: 0; transition: none; }
+.deck__mark.is-hidden { visibility: hidden; }
+.is-arriving:not(.is-waiting) .deck__foot { transition-delay: 620ms; }
 @media (max-width: 420px) { .deck__menu button { padding: 0 13px; font-size: 14.5px; } }
 @media (max-height: 560px) { .deck__foot { gap: 4px; bottom: 6px; } .deck__mark { top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .card__body, .deck__stack, .deck__foot, .cap-enter-active { transition-duration: 1ms !important; } .is-turning-in .is-front .card__body { animation: none; } }

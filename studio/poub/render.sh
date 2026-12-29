@@ -23,5 +23,5 @@ wait $snd
 for f in "$tmp"/p?????.mkv; do echo "file '$(realpath "$f")'"; done > "$tmp/list.txt"
 lufs=$(ffmpeg -i "$tmp/s.wav" -af ebur128 -f null - 2>&1 | grep -oE 'I: +-?[0-9.]+' | tail -1 | grep -oE '\-?[0-9.]+$')
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$tmp/list.txt" -i "$tmp/s.wav" -vf "scale=out_color_matrix=bt709,format=yuv420p" \
-  -af "volume=$(python3 -c "print(-14 - ($lufs))")dB,alimiter=limit=0.84:level=false" -c:v libx264 -crf 17 -preset fast -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -af "volume=$(python3 -c "print(-14 - ($lufs))")dB,alimiter=limit=0.84:level=false" -c:v libx264 -crf 18 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
   -c:a aac -b:a 192k -shortest -movflags +faststart "$out"

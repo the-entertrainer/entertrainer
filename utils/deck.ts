@@ -24,7 +24,7 @@ function series(id: string, group: Group, opens: Group, title: string, empty: st
 export const CARDS: Card[] = [
   series('poub', 'originals', 'pigeons', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
   series('glitch', 'mind-glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
-  { id: 'naveen', group: 'about', title: 'Naveen Jose', note: 'Turn it over' },
+  films.find((c) => c.id === 'naveen')!,
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]
 

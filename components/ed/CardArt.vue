@@ -132,7 +132,7 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <rect width="800" height="500" fill="#17181B" />
       <g transform="translate(220 70) scale(1.5)"><path :d="SNAKE_MARK_PATH" fill="#EDE8DB" fill-rule="evenodd" /></g>
     </svg>
-    <svg v-if="film" viewBox="0 0 800 500" class="art__label" :fill="id === 'pigeons-of-u-block-1' ? '#17181B' : '#FBF1DC'">
+    <svg v-if="film?.episode" viewBox="0 0 800 500" class="art__label" :fill="id === 'pigeons-of-u-block-1' ? '#17181B' : '#FBF1DC'">
       <text x="40" y="478" class="t-ep">EPISODE {{ String(film.episode).padStart(2, '0') }}</text>
       <text x="760" y="478" text-anchor="end" class="t-name">{{ film.title }}</text>
     </svg>

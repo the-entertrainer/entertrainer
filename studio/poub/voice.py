@@ -6,7 +6,7 @@ The two narrators are fixed. Do not change them unless Naveen asks.
 - Hindi: Sarvam Bulbul v3, speaker shubh (Qwen3-TTS has no Hindi). The lines are sent to api.sarvam.ai. The key is added by
   the environment's proxy, or set SARVAM_API_KEY.
 
-Each take is transcribed with Whisper and compared with the script. A take that does not match is said again, and the best
+Each take is transcribed (Sarvam's speech to text for Hindi, Whisper for English) and compared with the script. A take that does not match is said again, and the best
 one is kept. Lines that never match are listed at the end: listen to them. Takes are kept in WORK, so naming ids says only
 those again. Writes voice/FILM_LANG.m4a and .json, {id: [from, to]}. Needs qwen-tts, faster-whisper, soundfile and scipy.
 """
@@ -17,7 +17,9 @@ import json
 import os
 import subprocess
 import sys
+import time
 import unicodedata
+import urllib.error
 import urllib.request
 from difflib import SequenceMatcher
 
@@ -43,6 +45,20 @@ def trim(x):
     return x[max(0, on[0] - 4) * 480:(on[-1] + 8) * 480]
 
 
+def sarvam(path, body, kind):
+    head = {'content-type': kind}
+    if os.environ.get('SARVAM_API_KEY'):
+        head['api-subscription-key'] = os.environ['SARVAM_API_KEY']
+    for wait in (5, 15, 30, None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'https://api.sarvam.ai/{path}', body, head), timeout=120) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait is None:
+                raise
+            time.sleep(wait)
+
+
 def english(text, take):
     import torch
     if 'qwen' not in loaded:
@@ -60,24 +76,35 @@ def hindi(text, take):
     # Bulbul reads an ellipsis out as stray letters, so it gets a comma.
     body = {'text': text.replace('…', ','), 'language_code': 'hi-IN', 'model': 'bulbul:v3', 'speaker': 'shubh', 'pace': .95,
             'temperature': (.7, .6, .5, .4)[(take - 1) % 4], 'speech_sample_rate': SR}
-    head = {'content-type': 'application/json'}
-    if os.environ.get('SARVAM_API_KEY'):
-        head['api-subscription-key'] = os.environ['SARVAM_API_KEY']
-    ask = urllib.request.Request('https://api.sarvam.ai/text-to-speech', json.dumps(body).encode(), head)
-    with urllib.request.urlopen(ask, timeout=120) as r:
-        return sf.read(io.BytesIO(base64.b64decode(json.load(r)['audios'][0])))[0]
+    reply = sarvam('text-to-speech', json.dumps(body).encode(), 'application/json')
+    return sf.read(io.BytesIO(base64.b64decode(reply['audios'][0])))[0]
+
+
+def hear_hindi(x):
+    wav, edge = io.BytesIO(), '----poubvoice'
+    sf.write(wav, np.pad(x, SR // 4), SR, format='WAV')
+    body = b''
+    for k, v in (('model', 'saaras:v3'), ('language_code', 'hi-IN'), ('mode', 'verbatim')):
+        body += f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    body += f'--{edge}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode()
+    body += wav.getvalue() + f'\r\n--{edge}--\r\n'.encode()
+    return sarvam('speech-to-text', body, f'multipart/form-data; boundary={edge}')['transcript']
 
 
 def plain(s):
-    s = unicodedata.normalize('NFD', s.lower()).replace('\u093c', '')  # a nukta more or less is the same word
+    # A nukta more or less, or one nasal mark for the other, is the same word.
+    s = unicodedata.normalize('NFD', s.lower()).replace('\u093c', '').replace('\u0901', '\u0902')
     return ''.join(c for c in s if unicodedata.category(c)[0] in 'LN' or unicodedata.category(c).startswith('M'))
 
 
 def match(x, text):
-    if 'ear' not in loaded:
-        loaded['ear'] = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=4)
-    y = np.pad(resample_poly(x, 1, 3), 8000).astype(np.float32)
-    heard = ' '.join(s.text.strip() for s in loaded['ear'].transcribe(y, language=lang, beam_size=5, condition_on_previous_text=False)[0])
+    if lang == 'hi':
+        heard = hear_hindi(x)
+    else:
+        if 'ear' not in loaded:
+            loaded['ear'] = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=4)
+        y = np.pad(resample_poly(x, 1, 3), 8000).astype(np.float32)
+        heard = ' '.join(s.text.strip() for s in loaded['ear'].transcribe(y, language=lang, beam_size=5, condition_on_previous_text=False)[0])
     return SequenceMatcher(None, plain(text), plain(heard), autojunk=False).ratio(), heard
 
 

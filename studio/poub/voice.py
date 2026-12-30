@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -91,7 +92,23 @@ def hear_hindi(x):
     return sarvam('speech-to-text', body, f'multipart/form-data; boundary={edge}')['transcript']
 
 
+ONES = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen '
+        'eighteen nineteen').split()
+TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+
+
+def words(n):
+    n = int(n)
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10 - 2] + (' ' + ONES[n % 10] if n % 10 else '')
+    return str(n)  # years and larger numbers stay as they are
+
+
 def plain(s):
+    if lang == 'en':  # Whisper writes "62" for "sixty-two"
+        s = re.sub(r'\d+', lambda m: words(m[0]), s)
     # A nukta more or less, or one nasal mark for the other, is the same word.
     s = unicodedata.normalize('NFD', s.lower()).replace('\u093c', '').replace('\u0901', '\u0902')
     return ''.join(c for c in s if unicodedata.category(c)[0] in 'LN' or unicodedata.category(c).startswith('M'))

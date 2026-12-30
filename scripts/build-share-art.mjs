@@ -58,7 +58,7 @@ await save('home', {
   cards: [card('hello', 660, 70, 420), card('naveen', 635, 135, 470), card('glitch', 610, 205, 520), card('poub', 585, 280, 570)],
   text: [
     { html: 'entertrainer', css: `left:72px;top:236px;${display};font-size:76px;line-height:1` },
-    { html: 'Naveen designs learning and makes films about how your mind works.', css: 'left:72px;top:344px;width:430px;font:400 29px/1.4 var(--font-ui);color:#3b3a36' },
+    { html: 'Celebrating the complex human mind, through short films, learning design and a little philosophy.', css: 'left:72px;top:344px;width:430px;font:400 29px/1.4 var(--font-ui);color:#3b3a36' },
     { html: 'entertrainer.in', css: 'left:72px;top:540px;font:500 22px/1 var(--font-ui)' }
   ]
 })

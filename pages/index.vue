@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useSeoMeta({
   title: 'Entertrainer',
-  description: 'Naveen designs learning and makes films about how your mind works.'
+  description: 'Celebrating the complex human mind, through short films, learning design and a little philosophy.'
 })
 </script>
 

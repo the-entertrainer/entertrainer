@@ -1,9 +1,5 @@
 /** Films taken down to be remade. Their old links wait at the deck until they return. */
 const RESTING_FILMS = [
-  'mind-glitch-zeigarnik-effect',
-  'mind-glitch-bamboo-principle',
-  'mind-glitch-dunning-kruger',
-  'mind-glitch-spotlight-effect',
   'google-willow-quantum-chip',
   'sharks-older-than-trees',
   'mythos-short'

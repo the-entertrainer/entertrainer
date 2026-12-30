@@ -6,7 +6,12 @@ Explainers acted by the U-Block cast. The canon rigs and sets are not in this re
 - `sunk_cost_world.py`: the bus stop, the crow and what happens to him.
 - `sunk_cost.py`: the edit of The Sunk Cost Fallacy. Every shot, gesture and subtitle is timed to the narration.
 - `sunk_cost_sound.py`: the soundtrack. Set `SFX` to a folder with the recorded effects it names (from the Cardboard library).
-- `voice/`: the narration in Hindi and English, raw takes. The film uses only the phrases listed in `VOICE`, because each take can start with the spoken direction.
+- `lines.py`, `film.py`: the words of the four films after it, and the clock they set. Each line starts when the slower language has finished the one before, so one picture fits both.
+- `cast.py`: the characters and the street, one call each.
+- `spotlight.py`, `dunning_kruger.py`, `zeigarnik.py`, `bamboo.py`: the pictures. `sound.py` is their sound kit, and each has its own `FILM_sound.py`.
+- `voice.py`: speaks the lines and checks every one against the script. The narrators are fixed: Qwen3-TTS for English (this machine, copying `voice/narrator_en.flac`, a made-up voice) and Sarvam Bulbul v3, speaker shubh, for Hindi. To change a line, edit `lines.py` and give `voice.py` its id.
+- `music.py`: plays the score on this machine with ACE-Step 1.5 XL (open model, MIT). The chosen pieces are in `music/`.
+- `voice/`: the narration in Hindi and English, raw takes. Sunk Cost uses only the phrases listed in `VOICE`, because each take can start with the spoken direction. The others are cut from `FILM_LANG.json`.
 - `render.sh FILM OUTDIR LANG...`: draws the film once, then writes a web-ready film and captions for each language, at -14 LUFS.
 
 Give the output folder to `studio/stitch`, which adds the opening card and writes the site copies in `public/videos`. Use `CRF=12` so the picture is not compressed twice.

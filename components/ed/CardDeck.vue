@@ -164,6 +164,7 @@ function open(card: Card, e?: Event) {
   const d = hand.value.length < 2 ? 0 : Math.round(mod(i - goal + 1, hand.value.length) - 1)
   if (d !== 0) { e?.preventDefault(); playPress('page'); move(d); return }
   if (card.film) { playNow.value = true; playPress('page'); return }
+  if (card.page) { playPress('page'); return }
   if (card.opens) { playPress('page'); turn(card.opens); return }
   playPress('toggle')
   turned.value = turned.value === card.id ? null : card.id
@@ -346,15 +347,15 @@ onMounted(() => {
       <article v-for="card in hand" :key="card.id" :ref="keep(card.id)" class="card" :class="{ 'is-front': card === current, 'is-turned': turned === card.id }" :aria-hidden="card !== current || undefined">
         <div class="card__body">
           <component
-            :is="card.film ? Link : 'button'" class="card__face"
-            v-bind="card.film ? { to: `/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
-            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
+            :is="card.film || card.page ? Link : 'button'" class="card__face"
+            v-bind="card.film || card.page ? { to: `/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
+            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.page ? `Open ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
             draggable="false" @click.capture="open(card, $event)"
           >
             <EdCardArt :id="card.id" :live="card === current && !away && !waiting && !paused" />
             <i class="card__shine" />
           </component>
-          <div v-if="!card.film && !card.opens" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
+          <div v-if="!card.film && !card.opens && !card.page" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
             <template v-if="card.id === 'poub'">
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>

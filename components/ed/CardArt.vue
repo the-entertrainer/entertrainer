@@ -5,11 +5,11 @@
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
 import { POUB_TITLE_PATH } from '~/utils/poubTitle'
-import { getElevateVideo } from '~/content/elevate-videos'
+import { getFilm } from '~/content/films'
 
 const props = defineProps<{ id: string; live?: boolean }>()
 /** A film card prints its number and name along the foot. */
-const film = computed(() => getElevateVideo(props.id))
+const film = computed(() => getFilm(props.id))
 
 const uid = useId()
 /** Bands of the picture, and how far each one slips. */

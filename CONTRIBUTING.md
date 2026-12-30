@@ -31,5 +31,6 @@ CI runs both on every push to `main` and on pull requests.
 | Shared UI | `components/ed/` |
 | Films and share previews | `content/` |
 | Canonical Snake Mark & Palette | `utils/brandMark.ts` |
-| Server Icon & Social Card APIs | `server/` |
+| Link preview art | `scripts/build-share-art.mjs` writes `public/share/` |
+| Server icon route | `server/` |
 | Static Assets | `public/` |

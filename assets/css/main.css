@@ -29,7 +29,7 @@
   --gray-900:  #09090B;
   --gray-1000: #000000;
 
-  --paper:            #E8E1CF;
+  --paper:            #EBE7DC;
   --paper-2:          #E1D9C4;
   --paper-3:          #D5CCB5;
   --surface:          #E1D9C4;
@@ -542,7 +542,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .pixel-edge { border-radius: var(--radius-s); }
 
 /* ============================================================
-   Paper Signal primitives
+   Entertrainer primitives
    ------------------------------------------------------------
    Use these four shapes for every non-brand illustration. They intentionally
    avoid card gradients, photo treatment, rounded app panels, emoji, and

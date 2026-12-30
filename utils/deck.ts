@@ -3,16 +3,16 @@
  * card stands at each depth. Shared by the deck itself and by the film page,
  * which grows out of the front card and folds back into it.
  */
-import { ELEVATE_VIDEOS, type ElevateVideo } from '~/content/elevate-videos'
+import { FILMS, type Film } from '~/content/films'
 
 /** `originals` is a kind of series, and holds their cards. `pigeons` is one opened: its episodes. */
 export type Group = 'originals' | 'pigeons' | 'mind-glitch' | 'about'
-export interface Card { id: string; group: Group; title: string; note: string; film?: ElevateVideo; opens?: Group }
+export interface Card { id: string; group: Group; title: string; note: string; film?: Film; opens?: Group }
 
 /** The hand a film is dealt in. */
-export const handOf = (v: ElevateVideo): Group => (v.series === 'originals' ? 'pigeons' : v.series)
+export const handOf = (v: Film): Group => (v.series === 'originals' ? 'pigeons' : v.series)
 
-const films: Card[] = ELEVATE_VIDEOS.map((v) => ({ id: v.slug, group: handOf(v), title: v.title, note: (v.tracks.en ?? v.tracks.hi)!.duration, film: v }))
+const films: Card[] = FILMS.map((v) => ({ id: v.slug, group: handOf(v), title: v.title, note: (v.tracks.en ?? v.tracks.hi)!.duration, film: v }))
 
 /** The card of a series. With films it opens onto them, one card each. Without, it turns over. */
 function series(id: string, group: Group, opens: Group, title: string, empty: string, unit = 'film', lead = ''): Card {

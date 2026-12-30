@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 export const useContentStore = defineStore('content', {
   state: () => ({
-    name: 'Naveen Jose',
+    name: 'Naveen',
     brand: 'Entertrainer',
     email: 'mail@entertrainer.in',
     socialLinks: [

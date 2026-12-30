@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
-<filter id="r" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="54" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="s" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="70"/></filter>
-<g fill="#7C9AB2">
-<ellipse cx="1500" cy="70" rx="250" ry="200" opacity="0.16" filter="url(#s)"/>
-<ellipse cx="1520" cy="760" rx="150" ry="230" opacity="0.16" filter="url(#s)"/>
-<path filter="url(#r)" opacity="0.2" d="M-60 1060 L-60 800 C0 790 20 720 70 710 C50 620 110 540 190 550 C290 545 330 650 300 730 C380 760 430 880 440 1060 Z"/>
-</g></svg>

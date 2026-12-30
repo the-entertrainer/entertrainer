@@ -1,5 +1,5 @@
 export type VideoLang = 'en' | 'hi'
-export type ElevateSeriesId = 'originals' | 'mind-glitch' | 'about'
+export type FilmSeries = 'originals' | 'mind-glitch' | 'about'
 
 export interface VideoTrack {
   label: string
@@ -11,9 +11,9 @@ export interface VideoTrack {
   duration: string
 }
 
-export interface ElevateVideo {
+export interface Film {
   slug: string
-  series: ElevateSeriesId
+  series: FilmSeries
   seriesLabel: string
   title: string
   /** Its number in the series, printed on the card with its name. Naveen's own film has none. */
@@ -38,7 +38,7 @@ export interface ElevateVideo {
  * an old address, take that address out of `RESTING_FILMS` in `nuxt.config.ts`.
  * `studio/stitch` puts the opening card on the film and writes the files.
  */
-export const ELEVATE_VIDEOS: ElevateVideo[] = [
+export const FILMS: Film[] = [
   {
     slug: 'pigeons-of-u-block-1',
     series: 'originals',
@@ -46,12 +46,12 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     title: 'The New Roommate',
     episode: 1,
     dek: 'A village rat moves to the city with one bag and a room to share. On his first night he looks down from the balcony, and the pigeon who owns the block looks back up.',
-    poster: '/videos/elevate/pigeons-of-u-block-1-poster.jpg',
+    poster: '/videos/pigeons-of-u-block-1-poster.jpg',
     shape: 4 / 3,
     adult: 'Violence, drug use, smoking and crime.',
     opening: 17,
     tracks: {
-      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/elevate/pigeons-of-u-block-1.mp4', vtt: '/videos/elevate/pigeons-of-u-block-1-en.vtt', subtitles: 'en', duration: '4:06' }
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-1.mp4', vtt: '/videos/pigeons-of-u-block-1-en.vtt', subtitles: 'en', duration: '4:06' }
     }
   },
   {
@@ -61,12 +61,12 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     title: 'Sunday, 6 AM',
     episode: 2,
     dek: 'It is Sunday, it is six in the morning, and your roommate has just fallen off the balcony into a moving garbage truck. So you run.',
-    poster: '/videos/elevate/pigeons-of-u-block-2-poster.jpg',
+    poster: '/videos/pigeons-of-u-block-2-poster.jpg',
     shape: 4 / 3,
     adult: 'Violence, drug use, smoking and crime.',
     opening: 17,
     tracks: {
-      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/elevate/pigeons-of-u-block-2.mp4', vtt: '/videos/elevate/pigeons-of-u-block-2-en.vtt', subtitles: 'en', duration: '4:37' }
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-2.mp4', vtt: '/videos/pigeons-of-u-block-2-en.vtt', subtitles: 'en', duration: '4:37' }
     }
   },
   {
@@ -76,12 +76,12 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     title: 'The Sunk Cost Fallacy',
     episode: 1,
     dek: 'A crow waits in the rain for a bus that never comes, and every minute makes it harder to leave. See why your mind holds on to what is already gone, and the one question that sets you free.',
-    poster: '/videos/elevate/sunk-cost-poster.jpg',
+    poster: '/videos/sunk-cost-poster.jpg',
     shape: 4 / 3,
     opening: 6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/sunk-cost-en.mp4', vtt: '/videos/elevate/sunk-cost-en.vtt', duration: '2:36' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/elevate/sunk-cost-hi.mp4', vtt: '/videos/elevate/sunk-cost-hi.vtt', duration: '2:36' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/sunk-cost-en.mp4', vtt: '/videos/sunk-cost-en.vtt', duration: '2:36' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/sunk-cost-hi.mp4', vtt: '/videos/sunk-cost-hi.vtt', duration: '2:36' }
     }
   },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
@@ -89,17 +89,17 @@ export const ELEVATE_VIDEOS: ElevateVideo[] = [
     slug: 'naveen',
     series: 'about',
     seriesLabel: 'About',
-    title: 'Naveen Jose',
+    title: 'Naveen',
     opening: 0,
     dek: 'I started out cleaning hotel rooms. Now I design learning and tell stories. A minute and a half about me, and the difference between learning a thing and knowing it.',
-    poster: '/videos/elevate/naveen-poster.jpg',
+    poster: '/videos/naveen-poster.jpg',
     shape: 4 / 3,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/elevate/naveen.mp4', vtt: '/videos/elevate/naveen-en.vtt', duration: '1:32' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/naveen.mp4', vtt: '/videos/naveen-en.vtt', duration: '1:32' }
     }
   }
 ]
 
-export function getElevateVideo(slug?: string): ElevateVideo | undefined {
-  return ELEVATE_VIDEOS.find((v) => v.slug === slug)
+export function getFilm(slug?: string): Film | undefined {
+  return FILMS.find((v) => v.slug === slug)
 }

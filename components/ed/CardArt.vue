@@ -18,16 +18,20 @@ const SLICES = [{ y: 0, h: 224, x: 0 }, { y: 224, h: 46, x: 74 }, { y: 270, h: 6
 const FLOCK = [{ x: 92, y: 432, s: 1 }, { x: 206, y: 439, s: -1 }, { x: 596, y: 439, s: -1 }, { x: 712, y: 430, s: 1 }]
 /** The street, minding its own business. */
 const CROWD = [{ x: 74, y: 404, s: -1.05 }, { x: 178, y: 372, s: -0.8 }, { x: 640, y: 372, s: 0.8 }, { x: 742, y: 404, s: 1.05 }]
+/** Sleep, drifting off the boring section: place and size. */
+const ZEDS = [{ x: 624, y: 330, size: 46 }, { x: 670, y: 300, size: 58 }, { x: 722, y: 334, size: 40 }]
 /** Links of the paper chain: x, y, turn. */
 const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100], [154, 328, 70], [170, 362, 40], [204, 384, 15], [242, 392, -10], [282, 386, 20], [320, 396, -5], [358, 390, 15], [396, 398, -10], [436, 394, 20], [474, 400, -5]] as const
 </script>
 
 <template>
   <div class="art" :class="[`is-${id}`, { 'is-live': live }]" aria-hidden="true">
-    <!-- Naveen, taking a closer look. -->
+    <!-- Naveen, taking a closer look. The about card. -->
     <svg v-if="id === 'naveen'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#FFCF33" /><circle cx="540" cy="250" r="150" fill="#FF4A1C" />
-      <g transform="translate(-14 46) scale(.6)">
+      <rect width="800" height="500" fill="#FFCF33" />
+      <circle class="a-sun" cx="556" cy="372" r="132" fill="#FF4A1C" />
+      <circle class="a-ring" cx="556" cy="372" r="158" fill="none" stroke="#FF4A1C" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 39.36" />
+      <g class="a-breathe"><g transform="translate(-14 46) scale(.6)">
         <path d="M150 820 C170 640 200 540 300 494 C370 464 424 430 462 366 L700 396 L758 456 C850 478 900 520 914 610 L950 820Z" fill="#17181B" />
         <path d="M664 470 L700 396 L758 456 L742 640Z" fill="#FBF1DC" />
         <path d="M448 312 L684 380 L690 452 L664 486 L520 440Z" fill="#6B3620" />
@@ -44,10 +48,17 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
         <path d="M548 434 Q596 456 652 446" fill="none" stroke="#FBF1DC" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 17" />
         <path d="M536 462 Q600 490 664 474 C700 510 690 590 640 660 L520 820 L300 820 C400 720 460 560 536 462Z" fill="#2257F5" />
         <g fill="#FBF1DC"><circle cx="622" cy="552" r="10" /><circle cx="606" cy="586" r="10" /><circle cx="588" cy="620" r="10" /></g>
+      </g></g>
+      <!-- Written the way his note is, and owning up to it. -->
+      <g class="t-hand" font-size="66" fill="#17181B" text-anchor="end">
+        <text class="a-sign is-1" x="764" y="88">The boring</text>
+        <text class="a-sign is-2" x="764" y="160">about me</text>
+        <text class="a-sign is-3" x="764" y="232">section</text>
       </g>
-      <!-- Signed, the way his note is. -->
-      <text class="a-sign t-hand" x="756" y="104" text-anchor="end" font-size="104" fill="#17181B">Naveen</text>
-      <path class="a-flourish" d="M482 132 Q612 106 758 120" fill="none" stroke="#17181B" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2" />
+      <path class="a-flourish" d="M556 258 Q664 238 768 250" fill="none" stroke="#17181B" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2" />
+      <g class="t-hand" fill="#17181B">
+        <text v-for="(z, i) in ZEDS" :key="i" class="a-zed" :x="z.x" :y="z.y" :font-size="z.size" :style="{ animationDelay: `${i * 0.9}s` }">z</text>
+      </g>
     </svg>
 
     <!-- AstroClock: its own day clock. -->
@@ -277,10 +288,24 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 .a-shoot { transform-origin: 50% 100% !important; animation: shoot 5s cubic-bezier(0.3, 0, 0.1, 1) infinite; }
 @keyframes shoot { 0% { transform: translateY(300px); } 40%, 100% { transform: none; } }
 /* The three names. Each rests whole, so it reads on a card that is standing still. */
-.a-sign { animation: sign 7s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
-@keyframes sign { 0%, 68% { clip-path: inset(-30% -5% -30% -5%); opacity: 1; } 74% { clip-path: inset(-30% -5% -30% -5%); opacity: 0; } 75% { clip-path: inset(-30% 105% -30% -5%); opacity: 1; } 92%, 100% { clip-path: inset(-30% -5% -30% -5%); } }
-.a-flourish { animation: flourish 7s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
-@keyframes flourish { 0%, 68% { stroke-dashoffset: 0; opacity: 1; } 74% { opacity: 0; } 75%, 90% { stroke-dashoffset: 1.01; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; } }
+.a-sign { animation: 8s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+.a-sign.is-1 { animation-name: sign-1; }
+.a-sign.is-2 { animation-name: sign-2; }
+.a-sign.is-3 { animation-name: sign-3; }
+/* The three lines clear together, then are written one after another. */
+@keyframes sign-1 { 0%, 58% { clip-path: inset(-30% -5%); opacity: 1; } 63% { clip-path: inset(-30% -5%); opacity: 0; } 64% { clip-path: inset(-30% 105% -30% -5%); opacity: 1; } 74%, 100% { clip-path: inset(-30% -5%); } }
+@keyframes sign-2 { 0%, 58% { clip-path: inset(-30% -5%); opacity: 1; } 63% { clip-path: inset(-30% -5%); opacity: 0; } 64%, 74% { clip-path: inset(-30% 105% -30% -5%); opacity: 1; } 83%, 100% { clip-path: inset(-30% -5%); } }
+@keyframes sign-3 { 0%, 58% { clip-path: inset(-30% -5%); opacity: 1; } 63% { clip-path: inset(-30% -5%); opacity: 0; } 64%, 83% { clip-path: inset(-30% 105% -30% -5%); opacity: 1; } 91%, 100% { clip-path: inset(-30% -5%); } }
+.a-flourish { animation: flourish 8s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+@keyframes flourish { 0%, 58% { stroke-dashoffset: 0; opacity: 1; } 63% { opacity: 0; } 64%, 91% { stroke-dashoffset: 1.01; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; } }
+.a-sun { animation: sun 4s ease-in-out infinite; }
+@keyframes sun { 50% { transform: scale(1.07); } }
+.a-ring { animation: ring 24s linear infinite; }
+@keyframes ring { to { transform: rotate(360deg); } }
+.a-breathe { transform-origin: 50% 100% !important; animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.018); } }
+.a-zed { opacity: 0; animation: zed 2.7s ease-out infinite; }
+@keyframes zed { 0% { opacity: 0; transform: translate(0, 14px) scale(0.7); } 30%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(16px, -44px) rotate(12deg); } }
 .a-dawn { animation: dawn 4.2s ease-in-out infinite; }
 @keyframes dawn { 0%, 30%, 100% { fill: #fbf1dc; } 12% { fill: #ffcf33; } }
 .a-star { animation: star 4.2s ease-in-out infinite; }

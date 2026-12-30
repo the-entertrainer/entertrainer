@@ -53,5 +53,13 @@ export const FILMS = {
     captions: { 'pigeons-of-u-block-2-en': 'pigeons-of-u-block-2-en.txt' }
   },
   'sunk-cost-hi': { open: DISCLAIMER['glitch-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
-  'sunk-cost-en': { open: DISCLAIMER['glitch-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } }
+  'sunk-cost-en': { open: DISCLAIMER['glitch-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
+  'spotlight-hi': { open: DISCLAIMER['glitch-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },
+  'spotlight-en': { open: DISCLAIMER['glitch-en'], shots: ['spotlight-en.mp4'], captions: { 'spotlight-en': 'spotlight-en.vtt' } },
+  'dunning-kruger-hi': { open: DISCLAIMER['glitch-hi'], shots: ['dunning_kruger-hi.mp4'], captions: { 'dunning-kruger-hi': 'dunning_kruger-hi.vtt' } },
+  'dunning-kruger-en': { open: DISCLAIMER['glitch-en'], shots: ['dunning_kruger-en.mp4'], captions: { 'dunning-kruger-en': 'dunning_kruger-en.vtt' } },
+  'zeigarnik-hi': { open: DISCLAIMER['glitch-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
+  'zeigarnik-en': { open: DISCLAIMER['glitch-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
+  'bamboo-hi': { open: DISCLAIMER['glitch-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
+  'bamboo-en': { open: DISCLAIMER['glitch-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
 }

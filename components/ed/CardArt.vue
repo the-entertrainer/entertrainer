@@ -16,6 +16,8 @@ const uid = useId()
 const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 70, x: -34 }, { y: 268, h: 40, x: 112 }, { y: 308, h: 62, x: -66 }, { y: 370, h: 130, x: 18 }]
 /** The pigeons who only watch: place on the wire, and the way they face. */
 const FLOCK = [{ x: 92, y: 432, s: 1 }, { x: 206, y: 439, s: -1 }, { x: 596, y: 439, s: -1 }, { x: 712, y: 430, s: 1 }]
+/** The street, minding its own business. */
+const CROWD = [{ x: 74, y: 404, s: -1.05 }, { x: 178, y: 372, s: -0.8 }, { x: 640, y: 372, s: 0.8 }, { x: 742, y: 404, s: 1.05 }]
 /** Links of the paper chain: x, y, turn. */
 const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100], [154, 328, 70], [170, 362, 40], [204, 384, 15], [242, 392, -10], [282, 386, 20], [320, 396, -5], [358, 390, 15], [396, 398, -10], [436, 394, 20], [474, 400, -5]] as const
 </script>
@@ -101,6 +103,73 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <g class="a-chain" fill="none" stroke="#FBF1DC" stroke-width="13"><ellipse v-for="(l, i) in LINKS" :key="i" :cx="l[0]" :cy="l[1]" rx="26" ry="16" :transform="`rotate(${l[2]} ${l[0]} ${l[1]})`" /></g>
     </svg>
 
+    <!-- One light, and everybody else looking the other way. -->
+    <svg v-else-if="id === 'mind-glitch-spotlight-effect'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#17181B" />
+      <g class="a-cone"><path d="M322 -10 H478 L604 392 H196Z" fill="#FFCF33" /><ellipse cx="400" cy="392" rx="204" ry="40" fill="#FFCF33" /></g>
+      <g v-for="p in CROWD" :key="p.x" :transform="`translate(${p.x} ${p.y}) scale(${p.s} ${Math.abs(p.s)})`" fill="#2257F5">
+        <path d="M-34 0 C-62 -46 -40 -92 -12 -104 C-20 -140 22 -152 28 -120 L46 -112 L27 -106 C34 -88 38 -40 14 0 L-20 44 L-46 40Z" /><circle cx="10" cy="-122" r="5" fill="#17181B" />
+      </g>
+      <g transform="translate(398 392)">
+        <path d="M-52 -30 L-150 14 L-122 38 L-10 -4Z" fill="#17181B" /><path d="M-14 -8 V6 M26 -8 V6" stroke="#FF4A1C" stroke-width="10" stroke-linecap="round" />
+        <path d="M-60 -20 C-104 -110 -62 -176 -40 -206 C-52 -300 56 -312 68 -236 C76 -200 104 -92 46 -8Z" fill="#FBF1DC" />
+        <path d="M-118 -214 C-148 -232 -128 -276 -92 -268 C-40 -284 60 -284 106 -268 C142 -276 162 -232 132 -214 L132 -112 Q8 -96 -118 -112Z M-40 -212 V-176 Q14 -164 74 -176 V-212 C66 -246 -30 -250 -40 -212Z" fill="#FF4A1C" fill-rule="evenodd" />
+        <path d="M-100 -224 C-128 -238 -112 -258 -88 -250 C-36 -266 56 -266 102 -250 C126 -258 142 -238 114 -224 L114 -128 Q8 -114 -100 -128Z" fill="#FFCF33" /><path d="M-84 -196 h12 M-68 -160 h12 M-30 -144 h12 M18 -138 h12 M62 -148 h12 M88 -178 h10 M86 -212 h12" stroke="#FF4A1C" stroke-width="9" stroke-linecap="round" />
+        <path d="M-46 -200 C-58 -304 60 -318 74 -236 L82 -186 Q14 -172 -46 -186Z" fill="#FF4A1C" /><path d="M-40 -206 C-52 -300 56 -312 68 -236 L74 -192 Q14 -180 -40 -192Z" fill="#FBF1DC" />
+        <path d="M64 -250 L116 -226 L68 -214Z" fill="#17181B" /><path d="M8 -270 L56 -258" stroke="#17181B" stroke-width="9" stroke-linecap="round" />
+        <g class="a-blink"><circle cx="34" cy="-244" r="15" fill="#FFCF33" /><circle cx="38" cy="-243" r="6.500" fill="#17181B" /></g>
+      </g>
+    </svg>
+
+    <!-- A perfect shelf, checked with a perfect ruler. The marble has its own view. -->
+    <svg v-else-if="id === 'mind-glitch-dunning-kruger'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#FF4A1C" /><rect y="418" width="800" height="82" fill="#17181B" />
+      <path d="M372 418 L380 214 H410 L406 418Z M668 418 L654 262 H684 L702 418Z" fill="#17181B" />
+      <path d="M336 192 Q560 196 736 262 L728 290 Q556 226 336 222Z M364 318 Q540 312 706 344 L704 366 Q540 336 364 342Z" fill="#17181B" />
+      <path d="M336 146 Q560 150 746 216 L734 252 Q556 188 336 184Z" fill="#FFCF33" /><path d="M364 150 V166 M396 151 V174 M428 153 V169 M460 156 V179 M492 160 V176 M524 165 V188 M556 171 V187 M588 178 V201 M620 187 V203 M652 196 V219 M684 207 V223" stroke="#17181B" stroke-width="6" />
+      <g class="a-roll"><circle cx="392" cy="122" r="25" fill="#2257F5" /><path d="M374 122 q18 -18 36 0" fill="none" stroke="#FBF1DC" stroke-width="7" stroke-linecap="round" /></g>
+      <g transform="translate(176 418)">
+        <path d="M-66 -10 C-116 -4 -120 -34 -158 -18" fill="none" stroke="#C8B8FF" stroke-width="11" stroke-linecap="round" />
+        <path d="M-70 0 C-92 -96 -66 -186 -20 -224 C20 -254 74 -238 146 -184 C156 -176 150 -164 138 -164 L62 -146 C84 -96 82 -36 62 0Z" fill="#C8B8FF" />
+        <circle cx="-22" cy="-222" r="42" fill="#C8B8FF" /><circle cx="-22" cy="-222" r="23" fill="#17181B" /><circle cx="148" cy="-176" r="10" fill="#17181B" />
+        <path d="M34 -210 L80 -202" stroke="#17181B" stroke-width="8" stroke-linecap="round" /><path d="M42 -190 q14 14 30 2" fill="none" stroke="#17181B" stroke-width="8" stroke-linecap="round" />
+        <path d="M-56 -240 L38 -286 L46 -270 L-48 -224Z" fill="#FFCF33" /><path d="M38 -286 L62 -290 L46 -270Z" fill="#FBF1DC" />
+        <path d="M16 -122 H48 L42 -78 H22Z" fill="#17181B" /><circle cx="32" cy="-62" r="25" fill="#FFCF33" /><circle cx="32" cy="-62" r="10" fill="#FF4A1C" />
+      </g>
+    </svg>
+
+    <!-- A letter he did not finish, circling the light. -->
+    <svg v-else-if="id === 'mind-glitch-zeigarnik-effect'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#2257F5" />
+      <circle class="a-lamp" cx="560" cy="196" r="150" fill="#FFCF33" /><path d="M560 -10 V112" stroke="#17181B" stroke-width="9" /><rect x="536" y="104" width="48" height="44" rx="6" fill="#17181B" /><path d="M540 148 C540 170 508 178 508 218 A52 52 0 0 0 612 218 C612 178 580 170 580 148Z" fill="#FBF1DC" /><path d="M542 160 V206 L560 188 L578 206 V160" fill="none" stroke="#FF4A1C" stroke-width="7" stroke-linejoin="round" />
+      <g transform="translate(330 206) rotate(-10)">
+        <g v-for="s in [-1, 1]" :key="s" :transform="`scale(${s} 1)`"><g class="a-wing">
+          <path d="M8 14 C48 30 96 34 124 26 L106 98 C74 120 28 114 8 44Z" fill="#C8B8FF" /><path d="M8 -18 L48 -122 C100 -140 160 -122 176 -84 L148 22 C102 32 46 26 8 10Z" fill="#FBF1DC" />
+          <path d="M52 -86 q12 -9 24 0 t24 0 t24 0 t20 0 M46 -54 q12 -9 24 0 t24 0 t24 0 t18 0 M40 -22 q12 -9 24 0 t24 0" fill="none" stroke="#2257F5" stroke-width="8" stroke-linecap="round" />
+        </g></g>
+        <path d="M-6 -48 C-16 -84 -32 -96 -50 -96 M6 -48 C16 -84 32 -96 50 -96" fill="none" stroke="#17181B" stroke-width="7" stroke-linecap="round" />
+        <ellipse cy="16" rx="19" ry="58" fill="#17181B" /><circle cy="-38" r="21" fill="#17181B" /><circle cx="-8" cy="-41" r="5" fill="#FFCF33" /><circle cx="9" cy="-41" r="5" fill="#FFCF33" />
+      </g>
+      <path d="M-10 500 V396 C40 340 124 344 176 390 L810 418 V500Z" fill="#17181B" />
+      <g transform="translate(96 384)"><circle cx="-34" cy="-46" r="36" fill="#C8B8FF" /><circle cx="-34" cy="-46" r="18" fill="#17181B" /><path d="M-54 34 C-66 -52 14 -92 76 -44 L126 -14 C134 -6 128 6 116 4 L60 20Z" fill="#C8B8FF" /><circle cx="124" cy="-6" r="9" fill="#17181B" /><g class="a-blink"><circle cx="46" cy="-32" r="15" fill="#FBF1DC" /><circle cx="51" cy="-36" r="7" fill="#17181B" /></g></g>
+    </svg>
+
+    <!-- What you see in a few weeks, and what was going on below. -->
+    <svg v-else-if="id === 'mind-glitch-bamboo-principle'" viewBox="0 0 800 500">
+      <defs><clipPath :id="`ground-${uid}`"><rect y="-40" width="800" height="329" /></clipPath></defs>
+      <rect width="800" height="500" fill="#FFCF33" /><circle cx="250" cy="176" r="96" fill="#FF4A1C" /><rect y="290" width="800" height="210" fill="#17181B" />
+      <path d="M84 378 C160 330 226 420 320 384 S470 344 552 392 S640 398 652 380" fill="none" stroke="#FBF1DC" stroke-width="17" stroke-linecap="round" />
+      <path d="M130 370 L118 412 M196 376 L204 426 M268 394 L256 432 M352 376 L362 420 M430 362 L420 412 M506 372 L520 424 M584 398 L574 434" stroke="#FBF1DC" stroke-width="6" stroke-linecap="round" />
+      <path d="M112 362 V292 M226 382 V292 M356 372 V292 M494 366 V292 M646 380 V292" stroke="#FBF1DC" stroke-width="12" />
+      <g class="a-sap" fill="none" stroke="#FFCF33" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 71"><path d="M84 378 C160 330 226 420 320 384 S470 344 552 392 S640 398 652 380" /></g>
+      <g stroke="#17181B" stroke-width="6" stroke-linejoin="round">
+        <path d="M106 292 V252 H118 V292Z M218 292 V212 H234 V292Z M345 292 V158 H367 V292Z M480 292 V96 H508 V292Z" fill="#2257F5" />
+        <path d="M218 252 H234 M345 246 H367 M345 202 H367 M480 242 H508 M480 192 H508 M480 144 H508" />
+        <g :clip-path="`url(#ground-${uid})`"><g class="a-shoot"><path d="M622 292 V-20 H670 V292Z" fill="#2257F5" /><path d="M622 222 H670 M622 150 H670 M622 78 H670 M622 8 H670" /><path stroke="none" fill="#17181B" d="M646 78 Q690 26 740 48 Q700 96 646 78Z M646 150 Q604 98 556 122 Q596 168 646 150Z" /></g></g>
+      </g>
+      <g fill="#17181B"><path d="M112 254 Q92 224 66 232 Q82 262 112 254 Q136 224 160 236 Q142 262 112 254Z M226 214 Q202 178 172 188 Q194 224 226 214 Q252 176 284 192 Q258 224 226 214Z M356 162 Q328 118 290 132 Q318 172 356 162 Q388 116 424 136 Q394 172 356 162Z M494 100 Q462 48 418 64 Q450 112 494 100 Q532 48 574 70 Q538 112 494 100Z" /></g>
+    </svg>
+
     <!-- New in the block, and already noticed. -->
     <svg v-else-if="id === 'pigeons-of-u-block-1'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
@@ -177,6 +246,19 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 @keyframes road { to { transform: translateX(-160px); } }
 .a-chain { animation: chain 4s ease-in-out infinite; }
 @keyframes chain { 50% { transform: translateX(7px); } }
+/* The light flickers, the marble tries the shelf, the moth flutters, the grove sends sunlight along. */
+.a-cone { animation: cone 6s linear infinite; }
+@keyframes cone { 0%, 70%, 73%, 76%, 100% { opacity: 1; } 71.5%, 74.5% { opacity: 0.25; } }
+.a-roll { animation: roll 6s cubic-bezier(0.6, 0, 0.9, 0.5) infinite; }
+@keyframes roll { 0%, 45% { transform: none; } 72% { transform: translate(300px, 74px) rotate(690deg); } 82%, 100% { transform: translate(420px, 420px) rotate(900deg); } }
+.a-wing { transform-origin: 0 50% !important; animation: wing 2.4s ease-in-out infinite; }
+@keyframes wing { 0%, 24%, 48%, 100% { transform: none; } 12%, 36% { transform: scaleX(0.55); } }
+.a-lamp { animation: lamp 2.4s ease-in-out infinite; }
+@keyframes lamp { 50% { transform: scale(1.05); } }
+.a-sap { animation: sap 1.8s linear infinite; }
+@keyframes sap { to { stroke-dashoffset: -72; } }
+.a-shoot { transform-origin: 50% 100% !important; animation: shoot 5s cubic-bezier(0.3, 0, 0.1, 1) infinite; }
+@keyframes shoot { 0% { transform: translateY(300px); } 40%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .art [class^="a-"] { animation: none !important; } }
 html[data-reduce-motion="on"] .art [class^="a-"] { animation: none !important; }
 </style>

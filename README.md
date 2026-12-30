@@ -17,7 +17,7 @@ Open `http://localhost:3000`. Health check: `GET /api/ping` returns `{"ok":true}
 | --- | --- |
 | `npm run dev` | Local development server |
 | `npm run build` | Production build (same as CI) |
-| `npm run check` | No emoji or stray images in the interface |
+| `npm run check` | No emoji or stray images in the interface, and AstroClock's sky against Swiss Ephemeris |
 
 ## Brand & architecture
 

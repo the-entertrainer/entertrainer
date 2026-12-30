@@ -45,6 +45,9 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       </g>
     </svg>
 
+    <!-- AstroClock: its own day clock. -->
+    <div v-else-if="id === 'astroclock'" class="art__clock"><EdAstroDial /></div>
+
     <!-- The series title, over four pigeons on a wire and the one who runs it. -->
     <svg v-else-if="id === 'poub'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#FF4A1C" />
@@ -155,6 +158,9 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 
 .art [class^="a-"] { transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
 .is-live [class^="a-"] { animation-play-state: running; }
+.art__clock { position: absolute; inset: 0; background: #ff4a1c; --play: paused; }
+.art .art__clock .dial { position: absolute; inset: 8% auto auto 23.75%; width: 52.5%; height: 84%; }
+.is-live .art__clock { --play: running; }
 .a-blink { animation: blink 4.6s linear infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.06); } }
 .a-slip { transform: translateX(var(--x)); animation: slip 5s cubic-bezier(0.7, 0, 0.2, 1) infinite; }

@@ -18,7 +18,7 @@ function shouldRunPreloader(path: string) {
 }
 
 /** The deck stays under every page. A film page grows out of its card. */
-const slug = computed(() => (r.params.slug ? String(r.params.slug) : undefined))
+const slug = computed(() => (r.params.slug ? String(r.params.slug) : r.path.replace(/\/+$/, '') === '/astroclock' ? 'astroclock' : undefined))
 const deckReady = ref(false)
 onMounted(() => { void document.fonts?.ready.then(() => { deckReady.value = true }) })
 const waiting = ref(true)

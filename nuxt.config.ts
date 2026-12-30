@@ -77,6 +77,7 @@ export default defineNuxtConfig({
       orientation: 'any',
       scope: '/',
       start_url: '/',
+      shortcuts: [{ name: 'AstroClock', url: '/astroclock', icons: [{ src: '/brand/icon-192.png?v=4', sizes: '192x192', type: 'image/png' }] }],
       icons: [
         { src: '/favicon.svg?v=4', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         { src: '/brand/icon-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },

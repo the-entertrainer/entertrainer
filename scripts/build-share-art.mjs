@@ -63,7 +63,7 @@ await save('home', {
   ]
 })
 
-for (const slug of slugs) {
+for (const slug of [...slugs, 'astroclock']) {
   await open('/' + slug)
   const title = await page.locator(`.ep__art .art`).evaluate(() => document.title.replace(' · Entertrainer', ''))
   await save(slug, {

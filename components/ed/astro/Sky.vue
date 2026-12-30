@@ -1,10 +1,13 @@
 <script setup lang="ts">
 /** Your birth sky as a wheel: Mesha at the top, every planet where it really was. */
-import { GRAHAS, NAKSHATRAS, RASHIS, SIGNS, nakshatraOf, padaOf, rashiOf, type Chart, type Graha } from '~/utils/astro/engine'
-import { COLORS, SHORT } from '~/utils/astro/words'
+import { GRAHAS, NAKSHATRAS, RASHIS, against, dasha, nakshatraOf, padaOf, rashiOf, type Chart, type Graha } from '~/utils/astro/engine'
+import { COLORS, DASHA_LINES, SHORT } from '~/utils/astro/words'
 import type { Saved } from '~/utils/astro/saved'
 
-const props = defineProps<{ saved: Saved; chart: Chart }>()
+const props = defineProps<{ saved: Saved; chart: Chart; now: Date }>()
+const d = computed(() => dasha(props.chart, props.now))
+const a = computed(() => against(props.chart, props.now))
+const month = (t: Date) => t.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
 defineEmits<{ edit: []; erase: [] }>()
 const picked = ref<Graha>('Moon')
 const xy = (lon: number, r: number) => { const a = (lon - 90) * Math.PI / 180; return { x: 200 + r * Math.cos(a), y: 200 + r * Math.sin(a) } }
@@ -29,12 +32,7 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
 
 <template>
   <div class="sk">
-    <div class="sk__three">
-      <p class="a"><span>Moon sign</span><b>{{ RASHIS[chart.rashi] }}</b>{{ SIGNS[chart.rashi] }}</p>
-      <p class="b"><span>Birth star</span><b>{{ NAKSHATRAS[chart.nakshatra] }}</b>pada {{ chart.pada }}</p>
-      <p class="c"><span>Rising</span><b>{{ chart.lagna === null ? 'Unknown' : RASHIS[rashiOf(chart.lagna)] }}</b>{{ chart.lagna === null ? 'needs a time' : SIGNS[rashiOf(chart.lagna)] }}</p>
-    </div>
-
+    <h2>Moon in {{ RASHIS[chart.rashi] }}, born under {{ NAKSHATRAS[chart.nakshatra] }}<template v-if="chart.lagna !== null">, {{ RASHIS[rashiOf(chart.lagna)] }} rising</template>.</h2>
     <svg viewBox="0 0 400 400" role="group" aria-label="Your birth chart wheel">
       <circle cx="200" cy="200" r="196" fill="#17181B" />
       <g v-for="(r, i) in RASHIS" :key="r">
@@ -53,6 +51,15 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
 
     <p class="sk__pick" aria-live="polite"><b>{{ one.id }}</b> in {{ RASHIS[rashiOf(one.lon)] }} {{ deg(one.lon) }}, {{ NAKSHATRAS[nakshatraOf(one.lon)] }} {{ padaOf(one.lon) }}<template v-if="house(one.lon)">, house {{ house(one.lon) }}</template><template v-if="one.retro">, retrograde</template></p>
 
+    <section class="sk__era">
+      <p class="sk__big">{{ d.major.lord }} <span>/ {{ d.minor.lord }}</span></p>
+      <p>Your chapter. Traditionally about {{ DASHA_LINES[d.major.lord] }}, with a side of {{ DASHA_LINES[d.minor.lord] }}, until {{ month(d.minor.to) }}.</p>
+      <p><b>Saturn</b> is number {{ a.saturn.house }} from your Moon. {{ a.saturn.sadeSati ? 'That is Sade Sati: seven and a half years the tradition treats as a long exam. Exams can be passed.' : a.saturn.dhaiya ? 'That is a Dhaiya, a shorter testing stretch.' : a.saturn.good ? 'One of its helpful seats.' : 'No special alarm.' }}</p>
+      <p><b>Jupiter</b> is number {{ a.jupiter.house }} from your Moon. {{ a.jupiter.good ? 'One of its helpful seats. Grow something.' : 'Quieter for Jupiter. Keep learning anyway.' }}</p>
+    </section>
+
+    <details>
+    <summary>Every planet, to the minute</summary>
     <table>
       <caption>Born {{ born }}</caption>
       <thead><tr><th scope="col">Planet</th><th scope="col">Sign</th><th scope="col">Star</th><th v-if="chart.lagna !== null" scope="col">House</th></tr></thead>
@@ -65,6 +72,7 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
         </tr>
       </tbody>
     </table>
+    </details>
     <p class="sk__how">Sidereal zodiac, Lahiri ayanamsha, whole-sign houses, mean Rahu. Positions agree with Swiss Ephemeris to within half an arc minute in our tests (1940 to 2040). A birth time that is a few minutes off can still change your rising sign.</p>
     <div class="sk__do">
       <button type="button" @click="$emit('edit')">Change my details</button>
@@ -76,11 +84,10 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
 <style scoped>
 .sk { display: grid; gap: 14px; min-width: 0; }
 p { margin: 0; }
-.sk__three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sk__three p { display: grid; align-content: start; gap: 4px; padding: 12px 10px; border-radius: 18px; font-size: 13px; overflow-wrap: anywhere; }
-.sk__three span { font-weight: 500; }
-.sk__three b { font: 400 clamp(17px, 5vw, 26px)/1.05 var(--font-display); letter-spacing: -0.02em; }
-.a { background: #c8b8ff; } .b { background: #ffcf33; } .c { background: #ff4a1c; }
+h2 { margin: 6px 0; font: 400 clamp(32px, 8.6vw, 46px)/1.02 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
+.sk__era { display: grid; gap: 10px; padding: 20px; border-radius: 24px; background: #ffcf33; line-height: 1.5; }
+.sk__big { font: 400 clamp(36px, 10vw, 54px)/1 var(--font-display); letter-spacing: -0.03em; }
+summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 500; font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; }
 svg { width: 100%; max-width: 480px; justify-self: center; display: block; }
 svg text { font: 500 12px var(--font-ui); pointer-events: none; }
 .sk__r { font-size: 11.5px; fill: #17181b; }

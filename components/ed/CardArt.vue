@@ -45,17 +45,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       </g>
     </svg>
 
-    <!-- AstroClock: the sky as a dial, with the planets going round. -->
-    <svg v-else-if="id === 'astroclock'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#C8B8FF" />
-      <circle cx="400" cy="250" r="204" fill="#17181B" />
-      <g fill="none" stroke="#C8B8FF" stroke-width="3"><circle cx="400" cy="250" r="160" /><path d="M400 46V90M400 410V454M196 250H240M560 250H604M502 73L480 111M298 427L320 389M577 148L539 170M223 352L261 330M577 352L539 330M223 148L261 170M502 427L480 389M298 73L320 111" /></g>
-      <circle cx="400" cy="250" r="54" fill="#FF4A1C" />
-      <g class="a-orbit"><circle cx="400" cy="250" r="105" fill="none" stroke="#FDFBF5" stroke-width="3" stroke-dasharray="1 14" stroke-linecap="round" /><circle cx="505" cy="250" r="24" fill="#FFCF33" /></g>
-      <g class="a-orbit is-slow"><circle cx="400" cy="250" r="160" fill="none" /><circle cx="287" cy="137" r="19" fill="#2257F5" /><circle cx="513" cy="363" r="12" fill="#FDFBF5" /></g>
-      <path d="M660 74 C722 82 744 136 722 172 C718 130 690 104 650 106 C644 94 648 80 660 74Z" fill="#FDFBF5" />
-      <path d="M96 352 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10Z M142 92 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7Z" fill="#17181B" />
-    </svg>
+    <!-- AstroClock: its own day clock. -->
+    <div v-else-if="id === 'astroclock'" class="art__clock"><EdAstroDial /></div>
 
     <!-- The series title, over four pigeons on a wire and the one who runs it. -->
     <svg v-else-if="id === 'poub'" viewBox="0 0 800 500">
@@ -167,9 +158,9 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 
 .art [class^="a-"] { transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
 .is-live [class^="a-"] { animation-play-state: running; }
-.art .a-orbit { transform-box: view-box; transform-origin: 400px 250px; animation: orbit 12s linear infinite; }
-.art .a-orbit.is-slow { animation-duration: 36s; }
-@keyframes orbit { to { transform: rotate(360deg); } }
+.art__clock { position: absolute; inset: 0; background: #ff4a1c; --play: paused; }
+.art .art__clock .dial { position: absolute; inset: 8% auto auto 23.75%; width: 52.5%; height: 84%; }
+.is-live .art__clock { --play: running; }
 .a-blink { animation: blink 4.6s linear infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.06); } }
 .a-slip { transform: translateX(var(--x)); animation: slip 5s cubic-bezier(0.7, 0, 0.2, 1) infinite; }

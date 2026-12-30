@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
         <template v-if="ready">
           <EdAstroTruth v-if="tab === 'truth'" />
           <EdAstroSetup v-else-if="!saved || editing" :saved="saved" @done="done" />
-          <EdAstroSky v-else-if="tab === 'sky'" :saved="saved" :chart="mine!" @edit="editing = true; top()" @erase="erase" />
+          <EdAstroSky v-else-if="tab === 'sky'" :saved="saved" :chart="mine!" :now="now" @edit="editing = true; top()" @erase="erase" />
           <EdAstroToday v-else :saved="saved" :chart="mine!" :now="now" @wish="wish" />
         </template>
         <p v-else class="ep__wait">Reading the sky.</p>

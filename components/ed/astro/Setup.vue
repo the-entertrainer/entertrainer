@@ -23,6 +23,7 @@ function go() {
 
 <template>
   <form class="su" @submit.prevent="go">
+    <EdAstroDial class="su__art" />
     <h2>When did you show up?</h2>
     <p>Three things, and the sky of that minute is yours. It all stays on this device.</p>
     <label class="su__f">Date of birth<input v-model="date" type="date" min="1900-01-01" :max="today" required></label>
@@ -38,6 +39,7 @@ function go() {
 
 <style scoped>
 .su { display: grid; gap: 14px; }
+.su__art { width: 190px; justify-self: center; margin: 12px 0; }
 h2 { margin: 0; font: 400 clamp(38px, 10vw, 58px)/0.95 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.035em; }
 p { margin: 0; line-height: 1.5; }
 .su__f { display: grid; gap: 6px; font-weight: 500; }

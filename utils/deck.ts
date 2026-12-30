@@ -7,7 +7,8 @@ import { FILMS, type Film } from '~/content/films'
 
 /** `originals` is a kind of series, and holds their cards. `pigeons` is one opened: its episodes. */
 export type Group = 'originals' | 'pigeons' | 'mind-glitch' | 'about'
-export interface Card { id: string; group: Group; title: string; note: string; film?: Film; opens?: Group }
+/** `page` is a card that grows into something other than a film. */
+export interface Card { id: string; group: Group | 'astroclock'; title: string; note: string; film?: Film; opens?: Group; page?: boolean }
 
 /** The hand a film is dealt in. */
 export const handOf = (v: Film): Group => (v.series === 'originals' ? 'pigeons' : v.series)
@@ -24,6 +25,7 @@ function series(id: string, group: Group, opens: Group, title: string, empty: st
 export const CARDS: Card[] = [
   series('poub', 'originals', 'pigeons', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
   series('glitch', 'mind-glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
+  { id: 'astroclock', group: 'astroclock', title: 'AstroClock', note: 'Your day in the sky', page: true },
   films.find((c) => c.id === 'naveen')!,
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
 ]

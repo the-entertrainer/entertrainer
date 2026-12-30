@@ -13,6 +13,7 @@ import { FILMS } from '~/content/films'
 import { haptic } from '~/utils/haptic'
 import { playPress } from '~/utils/pressSound'
 import { useContentStore } from '~/stores/content'
+import { load } from '~/utils/astro/saved'
 
 const Link = resolveComponent('NuxtLink')
 const props = defineProps<{ slug?: string; waiting?: boolean; markless?: boolean }>()
@@ -32,6 +33,8 @@ const startAt = Math.max(0, hand.value.findIndex((c) => c.id === props.slug))
 const front = ref(startAt)
 const current = computed(() => hand.value[front.value % hand.value.length]!)
 const turned = ref<string | null>(null)
+/** Once your birth details are saved, the AstroClock card turns over to your day. */
+const hasChart = ref(false)
 const dragging = ref(false)
 const swapping = ref(false)
 /** A series card turning into its films, or back: first half, then second. */
@@ -164,6 +167,17 @@ function open(card: Card, e?: Event) {
   const d = hand.value.length < 2 ? 0 : Math.round(mod(i - goal + 1, hand.value.length) - 1)
   if (d !== 0) { e?.preventDefault(); playPress('page'); move(d); return }
   if (card.film) { playNow.value = true; playPress('page'); return }
+  if (card.page) {
+    // Turning the card is a tap; a new tab or window still follows the link.
+    const me = e as MouseEvent | undefined
+    if (!hasChart.value || me?.metaKey || me?.ctrlKey || me?.shiftKey) { playPress('page'); return }
+    e?.preventDefault()
+    playPress('toggle')
+    const turning = turned.value !== card.id
+    turned.value = turning ? card.id : null
+    if (turning) setTimeout(() => els.get(card.id)?.querySelector<HTMLElement>('.card__back a')?.focus({ preventScroll: true }), 500)
+    return
+  }
   if (card.opens) { playPress('page'); turn(card.opens); return }
   playPress('toggle')
   turned.value = turned.value === card.id ? null : card.id
@@ -226,6 +240,7 @@ watch(current, async (card) => {
 
 /* A film opened from its own link: have its card ready at the front. */
 watch(() => props.slug, (slug) => {
+  hasChart.value = !!load()
   if (!slug) return
   turned.value = null
   let i = hand.value.findIndex((c) => c.id === slug)
@@ -305,6 +320,7 @@ function fit() {
   wake()
 }
 onMounted(() => {
+  hasChart.value = !!load()
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)')
   const heed = () => { reduced.value = quiet.matches || document.documentElement.getAttribute('data-reduce-motion') === 'on' }
   heed()
@@ -346,15 +362,18 @@ onMounted(() => {
       <article v-for="card in hand" :key="card.id" :ref="keep(card.id)" class="card" :class="{ 'is-front': card === current, 'is-turned': turned === card.id }" :aria-hidden="card !== current || undefined">
         <div class="card__body">
           <component
-            :is="card.film ? Link : 'button'" class="card__face"
-            v-bind="card.film ? { to: `/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
-            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
+            :is="card.film || card.page ? Link : 'button'" class="card__face"
+            v-bind="card.film || card.page ? { to: `/${card.id}` } : { type: 'button', 'aria-expanded': card.opens ? undefined : turned === card.id }"
+            :tabindex="card === current && turned !== card.id ? 0 : -1" :aria-label="card.film ? `Watch ${card.title}, ${card.note}` : card.page ? `Open ${card.title}, ${card.note}` : card.opens ? `${card.title}, ${card.note}. Open the series` : `${card.title}. Turn the card over`"
             draggable="false" @click.capture="open(card, $event)"
           >
             <EdCardArt :id="card.id" :live="card === current && !away && !waiting && !paused" />
             <i class="card__shine" />
           </component>
-          <div v-if="!card.film && !card.opens" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
+          <div v-if="card.page && hasChart" class="card__back is-astroclock" :inert="turned !== card.id || undefined" @click="open(card)">
+            <LazyEdAstroWidget v-if="turned === card.id" />
+          </div>
+          <div v-if="!card.film && !card.opens && !card.page" class="card__back" :class="`is-${card.id}`" :inert="turned !== card.id || undefined" @click="open(card)">
             <template v-if="card.id === 'poub'">
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>
@@ -436,6 +455,7 @@ onMounted(() => {
   background: #f7f3e9; color: #17181b; font: 400 clamp(14px, calc(var(--w, 420px) * 0.034), 20px)/1.45 var(--font-ui);
 }
 .card__back.is-hello { background: #17181b; color: #f4eedf; }
+.card__back.is-astroclock { background: #17181b; color: #f4eedf; padding: 5% 6%; }
 .card__back p { margin: 0; max-width: 40ch; text-wrap: pretty; }
 .card__back .card__big { font: 400 clamp(24px, calc(var(--w, 420px) * 0.079), 50px)/1.02 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; max-width: 16ch; text-wrap: balance; }
 .card__back a { display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; color: inherit; font-weight: 500; text-underline-offset: 5px; text-decoration-thickness: 1px; }

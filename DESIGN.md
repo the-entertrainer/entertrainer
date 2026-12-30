@@ -18,6 +18,9 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - Every film and episode gets its own drawing in this style, never a frame of the film and never an AI image. The same drawing is its poster, and its link preview (`node scripts/build-share-art.mjs` draws `public/share/` from the running site; run it after changing art or adding a film).
 - Neighbouring cards never share a ground colour.
 
+## AstroClock
+Its card grows into its page like a film. Inside, Today is one drawing, the day clock (`components/ed/astro/Dial.vue`): noon at the top, blue daylight on ink night, the Sun at the time it is, the Moon in its true shape, Abhijit as a yellow band and Rahu as an orange one marked with the coiled snake. Under it are the verdict, one small drawing for each of the five checks, and your wish. Add to the drawing before adding a panel. The card is the same clock. Positions are astronomy-engine with the Lahiri ayanamsha (`utils/astro/engine.ts`). Places come from GeoNames, built by `scripts/build-cities.py` into `public/astro/places.json`.
+
 ## Naveen's film (`studio/about`)
 - It opens on Naveen talking, who splits into other styles of art until they fill a room, then a drawn Naveen in the card style. The paintings were made on Sogni, and the voiceover is the one he supplied (`studio/about/README.md`). Every scene is timed to one piano performance, and something in each picture always becomes the next, so nothing is simply cut. The opening shot is AI video he made from his own photo and supplied himself. Every other version of him must read as artwork at first glance. Never make a new realistic picture of him. Its sounds are all CC0 recordings (`studio/about/sfx/SOURCES.md`), never synthesized.
 - He is drawn over the photograph: blue suit, black shirt, cream buttons, moustache, short beard, his own skin tone (`#8A4B2C`). Keep every style true to that tone.
@@ -53,6 +56,7 @@ The coiled snake `e` in [`utils/brandMark.ts`](utils/brandMark.ts). The preloade
 |---|---|
 | `/` | The deck |
 | `/[slug]` | A film with sound and subtitles. Adult films ask your age first |
+| `/astroclock` | AstroClock. Asks for your birth details once, then opens on your day. Sky wheel, and the honest page about astrology |
 | `/elevate/...` | Old links. They redirect to the same film |
 | anything else | A real 404 with a gap in the deck |
 

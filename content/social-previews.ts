@@ -39,6 +39,14 @@ export const SOCIAL_PREVIEWS: Record<string, SocialPreview> = {
     image: share('home'),
     imageAlt: 'Entertrainer: a stack of bright cards, one for each film.'
   },
+  '/astroclock': {
+    key: 'astroclock',
+    label: 'AstroClock · Entertrainer',
+    title: 'AstroClock · Entertrainer',
+    description: 'Your day by Vedic astrology, with the sky worked out properly and the honest truth about what it can tell you.',
+    image: share('astroclock'),
+    imageAlt: 'AstroClock'
+  },
   ...episodeEntries
 }
 

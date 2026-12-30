@@ -19,13 +19,12 @@ const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, '../../public/videos')
 const [folder, ...asked] = process.argv.slice(2)
 const names = asked.length ? asked : Object.keys(FILMS)
-const FPS = 24
 const mark = readFileSync(join(here, '../../utils/brandMark.ts'), 'utf8').match(/SNAKE_MARK_PATH\s*=\s*['"`]([^'"`]+)/)[1]
 const run = (bin, args) => execFileSync(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 })
 const length = (file) => Number(run('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', file]))
 
 /** Draw the opening card, frame by frame. */
-async function openingCard(browser, cards, file) {
+async function openingCard(browser, cards, file, FPS) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 960 } })
   await page.goto(pathToFileURL(join(here, 'disclaimer.html')).href)
   if (!await page.evaluate(([c, m]) => window.deal(c, m), [cards, mark])) throw new Error('Words run off a card')
@@ -59,11 +58,12 @@ function captions(file, opening, starts) {
 
 async function stitch(browser, name) {
   const film = FILMS[name]
+  const FPS = film.fps ?? 24
   const tmp = mkdtempSync(join(tmpdir(), 'stitch-'))
   const shots = film.shots.map((s) => join(folder, s))
   const lengths = shots.map(length)
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((a, b) => a + b, 0))
-  const opening = await openingCard(browser, film.open, join(tmp, 'open.mp4'))
+  const opening = await openingCard(browser, film.open, join(tmp, 'open.mp4'), FPS)
   // Sound first, to measure it: every shot cut to the length of its picture, joins softened.
   const cut = lengths.map((l, i) => `[${i}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${l},afade=t=in:d=0.02,afade=t=out:st=${l - 0.03}:d=0.03[a${i}]`)
   run('ffmpeg', ['-loglevel', 'error', '-y', ...shots.flatMap((s) => ['-i', s]), '-filter_complex', `${cut.join(';')};${shots.map((_, i) => `[a${i}]`).join('')}concat=n=${shots.length}:v=0:a=1,adelay=${opening * 1000}:all=1[a]`, '-map', '[a]', join(tmp, 'a.wav')])

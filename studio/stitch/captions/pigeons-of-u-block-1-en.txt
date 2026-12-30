@@ -1,45 +1,48 @@
-== Shot 1, the street
-== Shot 2, Room 30035
-10.70 13.70 Bro, it's two in the morning.
-13.76 17.40 There's no doorbell, so you'll break the door down?
-17.78 21.50 Hello, brother. The broker sent me.
-21.62 26.60 Room 30035, for sharing. I'm Ramesh.
-30.12 34.00 Don't climb on the shoes of the human upstairs.
-34.22 37.10 Come in. Have a look at your new home.
-38.19 41.00 This is our room.
-41.25 44.90 30035. See? A fully sustainable vibe.
-44.98 46.70 That's my sponge bed.
-46.74 49.45 That's my incense and therapy corner.
-49.52 52.88 And that Marle-G wrapper lying in the corner?
-52.92 53.90 That's your side.
-53.94 57.10 Don't bring any plastic. I'm a bit conscious.
-57.16 59.38 You sleep on the wrapper.
-59.42 63.00 And what's all this smoke, brother?
-63.07 64.90 Forget all that.
-66.36 67.60 One second.
-68.03 69.80 Who are you?
-70.38 72.20 And at this time of night,
-72.24 75.40 what brings you to U Block?
-== Shot 3, the balcony
-3.34 5.20 What was that? / Quiet.
-5.44 7.60 Get to the balcony. Look down.
-9.60 11.80 Who is that? A white pigeon...
-12.50 14.50 There's a gun in his hand!
-33.80 36.40 If you want to stay alive in U Block,
-36.50 41.60 never look Safed Khan's pigeons in the eye.
-== Shot 4, where he came from
-0.05 3.45 Who is this Safed Khan?
-3.99 8.30 Safed Khan wasn't always like this.
-9.29 16.00 Five years ago he was just a waiter / in a big hotel in Gurugram.
-16.57 18.60 Everyone made fun of him.
-19.33 24.10 For years he washed dirty dishes, scrubbed floors,
-24.67 27.00 and slept in a dark little room.
-28.09 31.00 All to pay for his mother's medicine.
-31.53 35.00 Then one night he opened the wrong door.
-35.71 41.30 The old pigeon gang had killed someone, / and they put the gun in his hand.
-42.19 47.10 When word reached him in Bhondsi Jail / that his mother was gone,
-47.17 52.00 that simple, honest boy died right there.
-52.09 56.80 In jail he found one true friend.
-56.87 63.40 Kaalu, a wounded crow, / who is still his right hand today.
-63.59 68.30 Once they got out, / the two of them overthrew the old order.
-68.35 75.60 Today, the king of all U Block / is Safed Khan.
+== The final cut, timed from its first frame
+37.80 39.90 Who's there, bro?
+40.10 45.20 It's two at night. No doorbell, / so you'll break the door down?
+45.25 46.45 Hello, brother.
+46.50 48.90 The broker sent me.
+48.98 52.95 For sharing Room 30035.
+53.00 55.00 I'm Ramesh.
+58.10 61.60 Don't climb on the shoes / of the human upstairs.
+62.60 65.60 Come in. Have a look at your new home.
+66.70 68.90 This is our room.
+69.30 72.90 30035. See? A fully sustainable vibe.
+72.96 74.70 That's my sponge bed.
+74.75 77.45 That's my incense and therapy corner.
+77.50 80.90 And that Marle-G wrapper / lying in the corner?
+80.94 81.92 That's your side.
+81.96 85.15 Don't bring any plastic in. / I'm a bit conscious.
+85.20 87.35 You sleep on the wrapper.
+87.40 91.00 And what's all this smoke, brother?
+91.05 93.20 Forget all that.
+94.30 95.80 One second.
+96.40 98.20 Who are you?
+98.75 101.90 And what brings you to U Block / at this time of night?
+103.90 104.75 What was that?
+104.80 107.80 Quiet. Get to the balcony. Look down.
+109.40 111.60 Who is that? A white pigeon...
+112.90 115.40 There's a gun in his hand!
+125.70 127.80 Get down! Inside, quick.
+127.90 130.30 He's looking up.
+133.80 136.25 If you want to stay alive in U Block,
+136.30 141.70 never look Safed Khan's pigeons / in the eye.
+141.90 146.30 Who is this Safed Khan?
+146.70 150.90 Safed Khan wasn't always like this.
+150.95 156.15 Five years ago, in a big hotel / in Gurugram,
+156.20 158.70 he was just an ordinary waiter.
+158.75 161.60 Everyone made fun of him.
+162.10 166.70 For years he washed dirty dishes, / scrubbed floors,
+166.75 169.20 and slept in a dark little room.
+169.25 173.40 All to pay for his mother's medicine.
+173.45 177.60 Then one night he opened the wrong door.
+178.30 180.80 The old pigeon gang had killed someone,
+180.85 184.20 and they put the gun in his hand.
+184.85 189.80 When word reached him in Bhondsi Jail / that his mother was gone,
+189.90 195.00 that simple, honest boy died right there.
+195.80 199.60 In jail he found one true friend.
+199.65 203.05 Kaalu, a wounded crow,
+203.10 206.60 who is still his right hand today.
+207.30 210.85 Once they got out, / the two of them overthrew the old order.
+210.90 218.00 Today, the king of all U Block / is Safed Khan.

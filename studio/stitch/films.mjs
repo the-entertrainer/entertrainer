@@ -44,7 +44,9 @@ const DISCLAIMER = {
 export const FILMS = {
   'pigeons-of-u-block-1': {
     open: DISCLAIMER.poub,
-    shots: ['ep01_shot01.mp4', 'ep01_shot02.mp4', 'ep01_shot03.mp4', 'ep01_shot04.mp4'],
+    // Naveen's own final cut, with its music. It runs at 30 frames a second.
+    fps: 30,
+    shots: ['ep01_final.mp4'],
     captions: { 'pigeons-of-u-block-1-en': 'pigeons-of-u-block-1-en.txt' }
   },
   'pigeons-of-u-block-2': {

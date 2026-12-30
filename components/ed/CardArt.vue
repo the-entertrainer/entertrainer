@@ -13,7 +13,7 @@ const film = computed(() => getFilm(props.id))
 
 const uid = useId()
 /** Bands of the picture, and how far each one slips. */
-const SLICES = [{ y: 0, h: 150, x: 0 }, { y: 150, h: 48, x: 74 }, { y: 198, h: 70, x: -34 }, { y: 268, h: 40, x: 112 }, { y: 308, h: 62, x: -66 }, { y: 370, h: 130, x: 18 }]
+const SLICES = [{ y: 0, h: 224, x: 0 }, { y: 224, h: 46, x: 74 }, { y: 270, h: 60, x: -34 }, { y: 330, h: 36, x: 112 }, { y: 366, h: 52, x: -66 }, { y: 418, h: 82, x: 18 }]
 /** The pigeons who only watch: place on the wire, and the way they face. */
 const FLOCK = [{ x: 92, y: 432, s: 1 }, { x: 206, y: 439, s: -1 }, { x: 596, y: 439, s: -1 }, { x: 712, y: 430, s: 1 }]
 /** The street, minding its own business. */
@@ -26,8 +26,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
   <div class="art" :class="[`is-${id}`, { 'is-live': live }]" aria-hidden="true">
     <!-- Naveen, taking a closer look. -->
     <svg v-if="id === 'naveen'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#FFCF33" /><circle cx="560" cy="206" r="150" fill="#FF4A1C" />
-      <g transform="translate(66 46) scale(.6)">
+      <rect width="800" height="500" fill="#FFCF33" /><circle cx="540" cy="250" r="150" fill="#FF4A1C" />
+      <g transform="translate(-14 46) scale(.6)">
         <path d="M150 820 C170 640 200 540 300 494 C370 464 424 430 462 366 L700 396 L758 456 C850 478 900 520 914 610 L950 820Z" fill="#17181B" />
         <path d="M664 470 L700 396 L758 456 L742 640Z" fill="#FBF1DC" />
         <path d="M448 312 L684 380 L690 452 L664 486 L520 440Z" fill="#6B3620" />
@@ -45,10 +45,20 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
         <path d="M536 462 Q600 490 664 474 C700 510 690 590 640 660 L520 820 L300 820 C400 720 460 560 536 462Z" fill="#2257F5" />
         <g fill="#FBF1DC"><circle cx="622" cy="552" r="10" /><circle cx="606" cy="586" r="10" /><circle cx="588" cy="620" r="10" /></g>
       </g>
+      <!-- Signed, the way his note is. -->
+      <text class="a-sign t-hand" x="756" y="104" text-anchor="end" font-size="104" fill="#17181B">Naveen</text>
+      <path class="a-flourish" d="M482 132 Q612 106 758 120" fill="none" stroke="#17181B" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2" />
     </svg>
 
     <!-- AstroClock: its own day clock. -->
-    <div v-else-if="id === 'astroclock'" class="art__clock"><EdAstroDial /></div>
+    <template v-else-if="id === 'astroclock'">
+      <div class="art__clock"><EdAstroDial /></div>
+      <svg viewBox="0 0 800 500">
+        <text class="t-serif" x="400" y="90" text-anchor="middle" font-size="84" fill="#FBF1DC"><tspan v-for="(l, i) in 'AstroClock'" :key="i" class="a-dawn" :style="{ animationDelay: `${i * 0.13}s` }">{{ l }}</tspan></text>
+        <g transform="translate(150 62)"><path class="a-star" d="M0 -26 Q4 -4 26 0 Q4 4 0 26 Q-4 4 -26 0 Q-4 -4 0 -26Z" fill="#FFCF33" /></g>
+        <g transform="translate(652 62)"><path class="a-star" d="M0 -18 Q3 -3 18 0 Q3 3 0 18 Q-3 3 -18 0 Q-3 -3 0 -18Z" fill="#FFCF33" /></g>
+      </svg>
+    </template>
 
     <!-- The series title, over four pigeons on a wire and the one who runs it. -->
     <svg v-else-if="id === 'poub'" viewBox="0 0 800 500">
@@ -78,9 +88,14 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <rect width="800" height="500" fill="#2257F5" />
       <g v-for="(s, i) in SLICES" :key="i" class="a-slip" :style="{ '--x': `${s.x}px` }">
         <g :clip-path="`url(#slice-${uid}-${i})`">
-          <circle cx="400" cy="250" r="188" fill="#FFCF33" />
-          <g fill="none" stroke="#17181B" stroke-width="15" stroke-linecap="round"><path d="M318 176 V222 M482 176 V222" /><path d="M296 304 q104 92 208 0" /></g>
+          <circle cx="400" cy="314" r="160" fill="#FFCF33" />
+          <g fill="none" stroke="#17181B" stroke-width="14" stroke-linecap="round"><path d="M330 250 V290 M470 250 V290" /><path d="M312 358 q88 78 176 0" /></g>
         </g>
+      </g>
+      <g class="t-glitch" text-anchor="middle" font-size="90">
+        <text class="a-fringe-l" x="400" y="108" fill="#FF4A1C">MIND GLITCH</text>
+        <text class="a-fringe-r" x="400" y="108" fill="#C8B8FF">MIND GLITCH</text>
+        <text class="a-tear" x="400" y="108" fill="#FBF1DC">MIND GLITCH</text>
       </g>
     </svg>
 
@@ -219,6 +234,8 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 /* The number and the name of a film. */
 .t-ep { font: 700 32px/1 var(--font-ui); letter-spacing: 0.04em; }
 .t-name { font: 500 32px/1 var(--font-ui); letter-spacing: -0.01em; }
+.t-hand { font-family: 'Kalam', cursive; font-weight: 400; letter-spacing: -0.02em; }
+.t-glitch { font-family: var(--font-ui); font-weight: 800; letter-spacing: -0.01em; }
 /* A little tooth, like ink on board. */
 .art__grain {
   position: absolute; inset: 0; opacity: 0.2; mix-blend-mode: soft-light; pointer-events: none;
@@ -228,7 +245,7 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 .art [class^="a-"] { transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
 .is-live [class^="a-"] { animation-play-state: running; }
 .art__clock { position: absolute; inset: 0; background: #ff4a1c; --play: paused; }
-.art .art__clock .dial { position: absolute; inset: 8% auto auto 23.75%; width: 52.5%; height: 84%; }
+.art .art__clock .dial { position: absolute; inset: 23% auto auto 27.25%; width: 45.5%; height: 72.8%; }
 .is-live .art__clock { --play: running; }
 .a-blink { animation: blink 4.6s linear infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.06); } }
@@ -259,6 +276,21 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 @keyframes sap { to { stroke-dashoffset: -72; } }
 .a-shoot { transform-origin: 50% 100% !important; animation: shoot 5s cubic-bezier(0.3, 0, 0.1, 1) infinite; }
 @keyframes shoot { 0% { transform: translateY(300px); } 40%, 100% { transform: none; } }
+/* The three names. Each rests whole, so it reads on a card that is standing still. */
+.a-sign { animation: sign 7s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+@keyframes sign { 0%, 68% { clip-path: inset(-30% -5% -30% -5%); opacity: 1; } 74% { clip-path: inset(-30% -5% -30% -5%); opacity: 0; } 75% { clip-path: inset(-30% 105% -30% -5%); opacity: 1; } 92%, 100% { clip-path: inset(-30% -5% -30% -5%); } }
+.a-flourish { animation: flourish 7s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+@keyframes flourish { 0%, 68% { stroke-dashoffset: 0; opacity: 1; } 74% { opacity: 0; } 75%, 90% { stroke-dashoffset: 1.01; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; } }
+.a-dawn { animation: dawn 4.2s ease-in-out infinite; }
+@keyframes dawn { 0%, 30%, 100% { fill: #fbf1dc; } 12% { fill: #ffcf33; } }
+.a-star { animation: star 4.2s ease-in-out infinite; }
+@keyframes star { 0%, 100% { transform: none; } 50% { transform: rotate(90deg) scale(0.6); } }
+.a-tear { animation: tear 4.4s steps(1, end) infinite; }
+@keyframes tear { 0%, 71%, 79%, 100% { transform: none; clip-path: none; } 72% { transform: translateX(18px); clip-path: inset(0 0 52% 0); } 74% { transform: translateX(-22px); clip-path: inset(46% 0 0 0); } 76% { transform: translateX(8px); clip-path: inset(28% 0 30% 0); } 77% { transform: none; clip-path: none; } }
+.a-fringe-l { transform: translateX(-5px); animation: fringe-l 4.4s steps(1, end) infinite; }
+@keyframes fringe-l { 0%, 71%, 79%, 100% { transform: translateX(-5px); } 72% { transform: translate(-30px, 4px); } 74% { transform: translateX(16px); } 76% { transform: translate(-14px, -3px); } }
+.a-fringe-r { transform: translateX(5px); animation: fringe-r 4.4s steps(1, end) infinite; }
+@keyframes fringe-r { 0%, 71%, 79%, 100% { transform: translateX(5px); } 72% { transform: translate(28px, -4px); } 74% { transform: translateX(-20px); } 76% { transform: translate(14px, 3px); } }
 @media (prefers-reduced-motion: reduce) { .art [class^="a-"] { animation: none !important; } }
 html[data-reduce-motion="on"] .art [class^="a-"] { animation: none !important; }
 </style>

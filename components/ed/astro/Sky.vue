@@ -53,9 +53,9 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
 
     <section class="sk__era">
       <p class="sk__big">{{ d.major.lord }} <span>/ {{ d.minor.lord }}</span></p>
-      <p>Your chapter. Traditionally about {{ DASHA_LINES[d.major.lord] }}, with a side of {{ DASHA_LINES[d.minor.lord] }}, until {{ month(d.minor.to) }}.</p>
-      <p><b>Saturn</b> is number {{ a.saturn.house }} from your Moon. {{ a.saturn.sadeSati ? 'That is Sade Sati: seven and a half years the tradition treats as a long exam. Exams can be passed.' : a.saturn.dhaiya ? 'That is a Dhaiya, a shorter testing stretch.' : a.saturn.good ? 'One of its helpful seats.' : 'No special alarm.' }}</p>
-      <p><b>Jupiter</b> is number {{ a.jupiter.house }} from your Moon. {{ a.jupiter.good ? 'One of its helpful seats. Grow something.' : 'Quieter for Jupiter. Keep learning anyway.' }}</p>
+      <p>Your life chapter right now. In these years {{ DASHA_LINES[d.major.lord] }}. Until {{ month(d.minor.to) }}, {{ DASHA_LINES[d.minor.lord] }}.</p>
+      <p><b>Saturn:</b> {{ a.saturn.sadeSati ? 'You are in Sade Sati. Life may ask more patience of you for a few years. Steady effort carries you through.' : a.saturn.dhaiya ? 'This is a testing stretch. Go slow and finish what you start.' : a.saturn.good ? 'It is well placed for you. Hard work can pay off now.' : 'Nothing special to worry about right now.' }}</p>
+      <p><b>Jupiter:</b> {{ a.jupiter.good ? 'It is well placed for you. A good period to learn and grow.' : 'Growth may feel slower for a while. Keep learning anyway.' }}</p>
     </section>
 
     <details>

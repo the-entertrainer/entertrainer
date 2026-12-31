@@ -55,6 +55,12 @@ export const FILMS = {
     shots: ['ep02_final.mp4'],
     captions: { 'pigeons-of-u-block-2-en': 'pigeons-of-u-block-2-en.txt' }
   },
+  'pigeons-of-u-block-3': {
+    open: DISCLAIMER.poub,
+    // The finished film, with its score, the act-break ident and the end card.
+    shots: ['ep03_final.mp4'],
+    captions: { 'pigeons-of-u-block-3-en': 'pigeons-of-u-block-3-en.txt' }
+  },
   'sunk-cost-hi': { open: DISCLAIMER['glitch-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
   'sunk-cost-en': { open: DISCLAIMER['glitch-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
   'spotlight-hi': { open: DISCLAIMER['glitch-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },

@@ -226,6 +226,16 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <g fill="#17181B" stroke="#FFCF33" stroke-width="8"><circle cx="212" cy="404" r="40" /><circle cx="318" cy="404" r="40" /><circle cx="606" cy="404" r="40" /></g>
     </svg>
 
+    <!-- Something is at the window. Two of them can see it. -->
+    <svg v-else-if="id === 'pigeons-of-u-block-3'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#C8B8FF" /><rect x="120" y="44" width="560" height="318" fill="#17181B" />
+      <g class="a-blink"><path d="M160 214 C270 64 530 64 640 194 C540 344 280 354 160 214Z" fill="#FFCF33" /><path d="M412 92 C462 150 460 268 404 318 C352 262 356 146 412 92Z" fill="#17181B" /><path d="M322 148 q20 -22 46 -26 q-4 28 -28 40Z" fill="#FBF1DC" /></g>
+      <path d="M232 44 V362 M344 44 V362 M456 44 V362 M568 44 V362 M120 150 H680 M120 256 H680" stroke="#C8B8FF" stroke-width="9" /><rect x="96" y="352" width="608" height="24" fill="#FF4A1C" />
+      <rect y="430" width="800" height="70" fill="#17181B" />
+      <g transform="translate(300 432)"><path d="M-46 0 C-54 -58 -34 -92 0 -92 C34 -92 54 -58 46 0Z" fill="#FBF1DC" /><circle cx="-30" cy="-98" r="24" fill="#FBF1DC" /><circle cx="30" cy="-98" r="24" fill="#FBF1DC" /></g>
+      <g transform="translate(480 432)"><path d="M-46 0 C-54 -58 -34 -92 0 -92 C34 -92 54 -58 46 0Z" fill="#2257F5" /><circle cx="-30" cy="-98" r="24" fill="#2257F5" /><circle cx="30" cy="-98" r="24" fill="#2257F5" /></g>
+    </svg>
+
     <svg v-else viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
       <g transform="translate(220 70) scale(1.5)"><path :d="SNAKE_MARK_PATH" fill="#EDE8DB" fill-rule="evenodd" /></g>

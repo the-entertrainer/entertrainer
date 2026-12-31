@@ -3,6 +3,9 @@ import type { Graha } from './engine'
 
 export type BuddyKind = 'star' | 'moon' | 'dawn' | 'pair' | 'half' | 'coil' | 'planet'
 
+/** One colour per character, on its body and on the panel it speaks from. */
+export const BODY_FILL: Record<BuddyKind, string> = { star: '#FFCF33', moon: '#C8B8FF', dawn: '#FF9A3D', pair: '#8FCBA8', half: '#FDFBF5', coil: '#FF4A1C', planet: '#FDFBF5' }
+
 /** In the order of the five checks in reading.ts. */
 export const CREW: ReadonlyArray<{ kind: BuddyKind; name: string; job: string }> = [
   { kind: 'star', name: 'Tara', job: "I count from your birth star to today's, to see how luck sits with you." },

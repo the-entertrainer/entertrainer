@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Today, as three screens: the clock you can turn, the crew, and the reading. */
 import { VARAS, type Chart, type Span } from '~/utils/astro/engine'
+import { hangsAt } from './Mobile.vue'
 import { reading } from '~/utils/astro/reading'
 import type { Saved } from '~/utils/astro/saved'
 import { playPress } from '~/utils/pressSound'
@@ -31,28 +32,31 @@ function jump(s: Span | null) {
 const inside = (s: Span) => shown.value >= s.from && shown.value < s.to
 
 /** What the clock is pointing at, in words. */
-const told = computed<{ title: string; text: string }>(() => {
+const told = computed<{ title: string; text: string; fill: string; light?: boolean }>(() => {
   if (moon.value) {
     const lit = Math.round(((1 - Math.cos((p.value.elongation * Math.PI) / 180)) / 2) * 100)
-    return { title: 'Tonight\'s Moon', text: `About ${lit}% lit and ${p.value.elongation < 180 ? 'growing' : 'shrinking'}, just as it looks in the sky.` }
+    return { title: 'Tonight\'s Moon', text: `About ${lit}% lit and ${p.value.elongation < 180 ? 'growing' : 'shrinking'}, just as it looks in the sky.`, fill: '#C8B8FF' }
   }
   const d = day.value
-  if (!d) return { title: clock(shown.value), text: 'No sunrise where you are today, so there are no hours to give.' }
+  if (!d) return { title: clock(shown.value), text: 'No sunrise where you are today, so there are no hours to give.', fill: '#17181B', light: true }
   const at = turned.value === null ? 'Now' : clock(shown.value)
-  if (inside(d.rahu)) return { title: `${at}: Rahu Kalam`, text: `${range(d.rahu)}. Tradition says avoid starting anything new.` }
-  if (inside(d.abhijit)) return { title: `${at}: midday window`, text: `${range(d.abhijit)}. A good time to begin${d.vara === 3 ? ', though usually skipped on Wednesday' : ''}.` }
-  if (inside(d.yama)) return { title: `${at}: Yamaganda`, text: `${range(d.yama)}. Also usually avoided for new starts.` }
-  if (inside(d.gulika)) return { title: `${at}: Gulika`, text: `${range(d.gulika)}. Tradition says what begins now tends to repeat.` }
-  if (shown.value >= d.rise && shown.value < d.set) return { title: `${at}: open daylight`, text: `Sunrise ${clock(d.rise)}, sunset ${clock(d.set)}. Nothing special to mind.` }
-  return { title: `${at}: night`, text: `Sunrise ${clock(d.rise)}, sunset ${clock(d.set)}. The hour rules are for daylight.` }
+  if (inside(d.rahu)) return { title: `${at}: Rahu Kalam`, text: `${range(d.rahu)}. Tradition says avoid starting anything new.`, fill: '#FF4A1C' }
+  if (inside(d.abhijit)) return { title: `${at}: midday window`, text: `${range(d.abhijit)}. A good time to begin${d.vara === 3 ? ', though usually skipped on Wednesday' : ''}.`, fill: '#FFCF33' }
+  if (inside(d.yama)) return { title: `${at}: Yamaganda`, text: `${range(d.yama)}. Also usually avoided for new starts.`, fill: '#FF9A3D' }
+  if (inside(d.gulika)) return { title: `${at}: Gulika`, text: `${range(d.gulika)}. Tradition says what begins now tends to repeat.`, fill: '#8FCBA8' }
+  if (shown.value >= d.rise && shown.value < d.set) return { title: `${at}: open daylight`, text: `Sunrise ${clock(d.rise)}, sunset ${clock(d.set)}. Nothing special to mind.`, fill: '#2257F5', light: true }
+  return { title: `${at}: night`, text: `Sunrise ${clock(d.rise)}, sunset ${clock(d.set)}. The hour rules are for daylight.`, fill: '#17181B', light: true }
 })
 const chips = computed(() => {
   const d = day.value
-  return d ? [['Rahu', d.rahu, '#ff4a1c'], ['Midday', d.abhijit, '#ffcf33'], ['Yama', d.yama, ''], ['Gulika', d.gulika, '']] as const : []
+  return d ? [['Rahu', d.rahu, '#ff4a1c'], ['Midday', d.abhijit, '#ffcf33'], ['Yama', d.yama, '#ff9a3d'], ['Gulika', d.gulika, '#8fcba8']] as const : []
 })
 
 const AREA = ref('General')
 const area = computed(() => r.value.areas.find((x) => x.name === AREA.value))
+const FILLS: Record<string, string> = { General: '#FDFBF5', Love: '#F7A8C4', Career: '#FF9A3D', Money: '#FFCF33', Health: '#8FCBA8', Wish: '#C8B8FF' }
+const topics = computed(() => [...r.value.areas.map((a) => a.name), 'Wish'].map((name) => ({ key: name, label: name, shape: name })))
+const chosen = computed(() => topics.value.findIndex((t) => t.key === AREA.value))
 const todayKey = computed(() => r.value.dayKey)
 const wish = computed(() => (props.saved.wish?.date === todayKey.value ? props.saved.wish.text : ''))
 const draft = ref('')
@@ -71,85 +75,75 @@ const rahuSays = computed(() => {
   <div class="td">
     <template v-if="view === 'clock'">
       <p class="td__date">{{ heading }}<template v-if="day">, {{ VARAS[day.weekday] }}{{ day.weekday === day.vara ? '' : ' until sunrise' }}</template></p>
-      <button type="button" class="td__verdict" @click="emit('go', 'crew')">{{ r.headline }}<span>Meet your crew</span></button>
+      <button type="button" class="td__verdict" @click="emit('go', 'crew')"><b>{{ r.headline }}</b><span>Meet your crew</span></button>
       <div class="td__dial">
         <EdAstroDial live :now="shown" :zone="saved.here.zone" :rise="day?.rise" :set="day?.set" :rahu="day?.rahu" :abhijit="day?.abhijit" :elongation="p.elongation" :south="saved.here.lat < 0" label="A day clock. Drag round it to move through the day." @turn="turn" @moon="moon = !moon" />
       </div>
-      <div class="td__told" aria-live="polite">
-        <b>{{ told.title }}</b>
-        <span>{{ told.text }}</span>
-      </div>
+      <EdAstroSay class="td__told" :title="told.title" :fill="told.fill" :light="told.light">
+        <p>{{ told.text }}</p>
+      </EdAstroSay>
       <div class="td__chips">
         <button type="button" :aria-pressed="turned === null" @click="jump(null)">Now</button>
-        <button v-for="[name, span, colour] in chips" :key="name" type="button" :aria-pressed="turned !== null && inside(span)" @click="jump(span)"><i v-if="colour" :style="{ background: colour }" />{{ name }}</button>
+        <button v-for="[name, span, colour] in chips" :key="name" type="button" :style="{ '--c': colour }" :aria-pressed="turned !== null && inside(span)" @click="jump(span)">{{ name }}</button>
       </div>
     </template>
 
     <template v-else-if="view === 'crew'">
-      <h2>{{ r.headline }}</h2>
-      <p class="td__lead">{{ r.summary }}</p>
-      <EdAstroCrew :checks="r.checks" :score="r.score" :rahu="rahuSays" />
+      <EdAstroCrew :headline="r.headline" :checks="r.checks" :score="r.score" :rahu="rahuSays" />
       <p v-if="chart.moonSure === false" class="td__note">The Moon changed star on your birthday, so without a birth time this is a best guess.</p>
     </template>
 
     <template v-else>
-      <div class="td__areas">
-        <button v-for="x in [...r.areas.map((a) => a.name), 'Wish']" :key="x" type="button" :aria-pressed="AREA === x" @click="pick(x)">{{ x }}</button>
-      </div>
-      <section v-if="area" class="read" aria-live="polite">
-        <EdAstroStage kind="moon" :glum="!r.a.chandra.good" name="Chandra" :say="area.text" />
-        <p class="td__note">Read from your Moon sign and birth star by Vedic tradition. It is a mirror, not a promise.</p>
-      </section>
-      <section v-else class="wish">
-        <template v-if="wish">
+      <EdAstroMobile class="td__areas" :items="topics" :active="chosen" @pick="pick(topics[$event]!.key)" />
+      <EdAstroSay class="td__say" :title="area ? area.name : 'Your wish'" :fill="FILLS[AREA]!" :at="hangsAt(chosen)">
+        <template v-if="area">
+          <p>{{ area.text }}</p>
+          <p class="td__mirror">Read from your Moon sign and birth star by Vedic tradition. It is a mirror, not a promise.</p>
+        </template>
+        <template v-else-if="wish">
           <p class="wish__text">{{ wish }}</p>
           <button type="button" class="wish__again" @click="emit('wish', '')">Set. Now look for it. Change</button>
         </template>
-        <form v-else @submit.prevent="keep">
+        <form v-else class="wish" @submit.prevent="keep">
           <label for="wish">What do you wish to see today?</label>
-          <input id="wish" v-model="draft" type="text" maxlength="90" enterkeyhint="done" placeholder="I want to see...">
-          <button type="submit">Set it</button>
+          <div><input id="wish" v-model="draft" type="text" maxlength="90" enterkeyhint="done" placeholder="I want to see..."><button type="submit">Set it</button></div>
         </form>
-      </section>
+      </EdAstroSay>
     </template>
   </div>
 </template>
 
 <style scoped>
-.td { display: flex; flex-direction: column; gap: 10px; min-height: 100%; text-align: center; }
-p, h2 { margin: 0; }
-h2, .wish__text, .td__verdict { font-family: var(--font-display); font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; }
-h2 { font-size: clamp(32px, 6dvh, 52px); line-height: 1; text-wrap: balance; }
+.td { display: flex; flex-direction: column; gap: 12px; min-height: 100%; text-align: center; }
+p { margin: 0; }
+.wish__text, .td__verdict b { font-family: var(--font-display); font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; }
 .td__date { font-size: 14px; font-weight: 500; }
-.td__verdict { display: grid; gap: 4px; justify-items: center; padding: 0; border: 0; background: none; color: #17181b; font-size: clamp(30px, 6dvh, 48px); line-height: 1; cursor: pointer; }
-.td__verdict span { font: 500 13px/1.3 var(--font-ui); letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; }
-.td__dial { position: relative; flex: 1 1 0; min-height: 150px; margin: 6px 14px; }
+.td__verdict { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #17181b; text-align: left; cursor: pointer; }
+.td__verdict b { font-size: clamp(32px, 6dvh, 46px); line-height: 1; }
+.td__verdict span { flex: none; font: 500 14px/1.3 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; }
+.td__dial { position: relative; flex: 1 1 0; min-height: 150px; }
 .td__dial .dial { position: absolute; inset: 0; height: 100%; }
-.td__told { display: grid; gap: 2px; align-content: center; min-height: 76px; padding: 10px 14px; border-radius: 18px; background: #17181b; color: #f4eedf; line-height: 1.4; }
-.td__told span { font-size: 13.5px; }
-.td__chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.td__chips button, .td__areas button { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 44px; padding: 0 4px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
-.td__chips button[aria-pressed="true"], .td__areas button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
-.td__chips i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-.td__lead { line-height: 1.4; text-wrap: balance; }
+.td__told { min-height: 112px; }
+.td__chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.td__chips button { min-width: 0; min-height: 44px; padding: 0 2px; border: 2.5px solid #17181b; border-radius: 999px; background: var(--c, #fdfbf5); color: #17181b; font: 500 13px/1 var(--font-ui); cursor: pointer; }
+.td__chips button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
 .td__note { font-size: 13px; color: #55534d; line-height: 1.45; }
-.td__areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.read { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 18px; font-size: clamp(17px, 2.6dvh, 21px); }
-.wish { margin: auto 0; padding: 26px 18px; border-radius: 28px; background: #c8b8ff; }
-.wish form { display: grid; gap: 10px; }
-.wish label { font: 400 26px/1.1 var(--font-display); letter-spacing: -0.02em; }
-.wish input { min-height: 50px; min-width: 0; padding: 0 18px; border: 0; border-radius: 999px; background: #fdfbf5; color: #17181b; text-align: center; font: 400 16px/1 var(--font-ui); }
-.wish button { min-height: 48px; border: 0; border-radius: 999px; background: #17181b; color: #fdfbf5; font: 500 15px/1 var(--font-ui); cursor: pointer; }
-.wish__text { font-size: clamp(30px, 8vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
-.wish .wish__again { min-height: 44px; margin-top: 8px; padding: 0; background: none; color: #17181b; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
+.td__areas { flex: 1 1 0; }
+.td__say { min-height: clamp(168px, 27dvh, 212px); font-size: clamp(16px, 2.3dvh, 18px); }
+.td__mirror { font-size: 13px; line-height: 1.4; }
+.wish, .wish div { display: grid; gap: 10px; }
+.wish div { grid-template-columns: minmax(0, 1fr) auto; }
+.wish input { min-height: 48px; min-width: 0; padding: 0 16px; border: 2.5px solid #17181b; border-radius: 999px; background: #fdfbf5; color: #17181b; font: 400 16px/1 var(--font-ui); }
+.wish button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #17181b; color: #fdfbf5; font: 500 15px/1 var(--font-ui); cursor: pointer; }
+.wish__text { font-size: clamp(24px, 6.4vw, 32px); line-height: 1.08; overflow-wrap: anywhere; }
+.wish__again { min-height: 44px; padding: 0; border: 0; background: none; color: #17181b; font: 400 15px/1 var(--font-ui); text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (max-height: 660px) {
-  .td { gap: 6px; }
-  .td__lead { display: none; }
-  .td__date { font-size: 12.5px; }
-  .td__told { min-height: 62px; padding: 7px 12px; }
+  .td { gap: 7px; }
+  .td__date { font-size: 12.5px; text-align: left; padding-left: 4px; }
+  .td__verdict b { font-size: 28px; }
+  .td__told { min-height: 86px; }
+  .td__say { min-height: 160px; font-size: 14.5px; }
+  .td__mirror { font-size: 12px; }
 }
-@media (max-width: 340px) {
-  .td__chips i { display: none; }
-  .td__chips button { font-size: 11.5px; }
-}
+@media (max-width: 340px) { .td__chips button { font-size: 11.5px; } }
 </style>

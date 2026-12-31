@@ -37,7 +37,8 @@ function go() {
   <form class="su" @submit.prevent="go">
     <p class="su__step">Step {{ step + 1 }} of 3</p>
     <h2>{{ ['When did you show up?', 'What time was it?', 'Where did it happen?'][step] }}</h2>
-    <EdAstroStage kind="moon" name="Chandra" :say="say" />
+    <div class="su__who"><EdAstroBuddy :key="step" kind="moon" talking /></div>
+    <EdAstroSay title="Chandra" fill="#C8B8FF" :at="0.5"><p>{{ say }}</p></EdAstroSay>
     <label v-if="step === 0" class="su__f">Date of birth<input v-model="date" type="date" min="1900-01-01" :max="today" required></label>
     <template v-else-if="step === 1">
       <label class="su__f">Time on the clock there<input v-model="time" type="time" :disabled="noTime" :required="!noTime"></label>
@@ -58,8 +59,10 @@ function go() {
 
 <style scoped>
 .su { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.su__who { position: relative; flex: 1 1 0; min-height: 84px; }
+.su__who .bd { position: absolute; inset: 0; width: 100%; height: 100%; }
 .su__step { font-size: 13px; color: #55534d; }
-.su__do { display: flex; gap: 8px; margin-top: auto; }
+.su__do { display: flex; gap: 8px; margin-top: 4px; }
 .su__do button[type="submit"] { flex: 1; }
 .su__do .su__back { padding: 0 24px; border: 2px solid #17181b; background: none; color: #17181b; }
 h2 { margin: 0; font: 400 clamp(38px, 10vw, 58px)/0.95 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.035em; }

@@ -19,7 +19,7 @@ onMounted(() => { if (props.live) leave = bringToLife(svg.value!) })
 onBeforeUnmount(() => leave())
 /** Where a finger is on the face, as an hour of the day and a distance from the middle. */
 function place(e: PointerEvent) {
-  const box = svg.value!.getBoundingClientRect(), k = 464 / Math.min(box.width, box.height)
+  const box = svg.value!.getBoundingClientRect(), k = 480 / Math.min(box.width, box.height)
   const x = (e.clientX - box.x - box.width / 2) * k, y = (e.clientY - box.y - box.height / 2) * k
   const h = (12 + (Math.atan2(x, -y) / (2 * Math.PI)) * 24 + 24) % 24
   return { h: Math.round(h * 12) / 12, r: Math.hypot(x, y) }
@@ -48,7 +48,7 @@ const arc = (from: number, to: number, r: number) => { const a = xy(from, r), b 
 const up = computed(() => (props.rise ? hour(props.rise) : 6))
 const down = computed(() => (props.set ? hour(props.set) : 18))
 const sky = computed(() => `M200 200L${xy(up.value, 178).x} ${xy(up.value, 178).y}${arc(up.value, down.value, 178).replace(/^M[^A]+/, '')}Z`)
-const sun = computed(() => xy(props.now && props.zone ? hour(props.now) : 10, 200))
+const sun = computed(() => xy(props.now && props.zone ? hour(props.now) : 10, 211))
 const bands = computed(() => {
   const [a, b] = props.rahu ? [hour(props.rahu.from), hour(props.rahu.to)] : [13.5, 15]
   const [c, d] = props.abhijit ? [hour(props.abhijit.from), hour(props.abhijit.to)] : [11.6, 12.4]
@@ -68,7 +68,7 @@ const STARS = [[112, 272], [150, 318], [204, 292], [262, 326], [296, 262], [238,
 
 <template>
   <svg
-    ref="svg" class="dial" :class="{ 'is-live': live, 'is-held': held, 'is-poked': poked }" viewBox="-32 -32 464 464"
+    ref="svg" class="dial" :class="{ 'is-live': live, 'is-held': held, 'is-poked': poked }" viewBox="-40 -40 480 480"
     :role="live ? 'slider' : label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : true"
     :tabindex="live ? 0 : undefined" :aria-valuemin="live ? 0 : undefined" :aria-valuemax="live ? 24 : undefined"
     :aria-valuenow="live && now && zone ? Math.round(hour(now) * 4) / 4 : undefined" :data-noswipe="live ? '' : undefined"
@@ -97,8 +97,8 @@ const STARS = [[112, 272], [150, 318], [204, 292], [262, 326], [296, 262], [238,
     </g>
 
     <g :transform="`translate(${sun.x} ${sun.y})`">
-      <g class="dial__rays" stroke="#FFCF33" stroke-width="6" stroke-linecap="round"><path v-for="i in 8" :key="i" d="M0 -26V-32" :transform="`rotate(${i * 45})`" /></g>
-      <circle r="19" fill="#FFCF33" stroke="#17181B" stroke-width="4" />
+      <g class="dial__rays" stroke="#FFCF33" stroke-width="6" stroke-linecap="round"><path v-for="i in 8" :key="i" d="M0 -22.5V-26" :transform="`rotate(${i * 45})`" /></g>
+      <circle r="16" fill="#FFCF33" stroke="#17181B" stroke-width="3.5" />
     </g>
   </svg>
 </template>

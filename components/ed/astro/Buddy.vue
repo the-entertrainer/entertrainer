@@ -2,7 +2,7 @@
 /** One small shape with a face. It breathes, watches you (utils/astro/alive.ts) and talks. */
 import type { Graha } from '~/utils/astro/engine'
 import { COLORS } from '~/utils/astro/words'
-import type { BuddyKind } from '~/utils/astro/cast'
+import { BODY_FILL, type BuddyKind } from '~/utils/astro/cast'
 import { bringToLife, speaking } from '~/utils/astro/alive'
 
 const props = defineProps<{ kind: BuddyKind; planet?: Graha; glum?: boolean; talking?: boolean }>()
@@ -10,15 +10,15 @@ const props = defineProps<{ kind: BuddyKind; planet?: Graha; glum?: boolean; tal
 /** The Moon and Rahu are the same characters wherever they turn up. */
 const as = computed<BuddyKind>(() => (props.kind !== 'planet' ? props.kind : props.planet === 'Moon' ? 'moon' : props.planet === 'Rahu' ? 'coil' : 'planet'))
 
-const BODIES: Record<Exclude<BuddyKind, 'planet'>, { fill: string; d: string }> = {
-  star: { fill: '#FFCF33', d: 'M50 6Q54 6 57 13L65 31L85 33Q95 35 89 43L75 57L79 78Q80 89 70 85L50 74L30 85Q20 89 21 78L25 57L11 43Q5 35 15 33L35 31L43 13Q46 6 50 6Z' },
-  moon: { fill: '#C8B8FF', d: 'M50 12a40 40 0 1 1 0 80a40 40 0 1 1 0-80Z' },
-  dawn: { fill: '#FF9A3D', d: 'M8 78C8 46 27 24 50 24S92 46 92 78Q92 86 84 86H16Q8 86 8 78Z' },
-  pair: { fill: '#8FCBA8', d: 'M30 24C41 24 46 34 50 34S59 24 70 24C85 24 94 39 94 56S85 88 70 88C59 88 54 80 50 80S41 88 30 88C15 88 6 73 6 56S15 24 30 24Z' },
-  half: { fill: '#FDFBF5', d: 'M32 16H68Q88 16 88 36V68Q88 88 68 88H32Q12 88 12 68V36Q12 16 32 16Z' },
-  coil: { fill: '#FF4A1C', d: 'M50 20C56 4 76 6 72 18C70 23 64 21 66 17C60 15 58 20 62 23C80 28 90 44 90 58C90 78 72 90 50 90S10 78 10 58S28 20 50 20Z' }
+const BODIES: Record<Exclude<BuddyKind, 'planet'>, string> = {
+  star: 'M50 6Q54 6 57 13L65 31L85 33Q95 35 89 43L75 57L79 78Q80 89 70 85L50 74L30 85Q20 89 21 78L25 57L11 43Q5 35 15 33L35 31L43 13Q46 6 50 6Z',
+  moon: 'M50 12a40 40 0 1 1 0 80a40 40 0 1 1 0-80Z',
+  dawn: 'M8 78C8 46 27 24 50 24S92 46 92 78Q92 86 84 86H16Q8 86 8 78Z',
+  pair: 'M30 24C41 24 46 34 50 34S59 24 70 24C85 24 94 39 94 56S85 88 70 88C59 88 54 80 50 80S41 88 30 88C15 88 6 73 6 56S15 24 30 24Z',
+  half: 'M32 16H68Q88 16 88 36V68Q88 88 68 88H32Q12 88 12 68V36Q12 16 32 16Z',
+  coil: 'M50 20C56 4 76 6 72 18C70 23 64 21 66 17C60 15 58 20 62 23C80 28 90 44 90 58C90 78 72 90 50 90S10 78 10 58S28 20 50 20Z'
 }
-const body = computed(() => (as.value === 'planet' ? { fill: COLORS[props.planet ?? 'Moon'], d: 'M50 14a37 37 0 1 1 0 74a37 37 0 1 1 0-74Z' } : BODIES[as.value]))
+const body = computed(() => (as.value === 'planet' ? { fill: COLORS[props.planet ?? 'Moon'], d: 'M50 14a37 37 0 1 1 0 74a37 37 0 1 1 0-74Z' } : { fill: BODY_FILL[as.value], d: BODIES[as.value] }))
 const saturn = computed(() => props.kind === 'planet' && props.planet === 'Saturn')
 /** Features are drawn light on the dark bodies. */
 const line = computed(() => (as.value === 'planet' && ['Mars', 'Saturn'].includes(props.planet ?? '') ? '#FDFBF5' : '#17181B'))

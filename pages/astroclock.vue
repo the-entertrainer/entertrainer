@@ -76,11 +76,11 @@ onBeforeUnmount(() => {
             <EdAstroTruth v-if="tab === 'truth'" />
             <EdAstroSetup v-else-if="!saved || editing" :saved="saved" @done="done" />
             <EdAstroSky v-else-if="tab === 'sky'" :saved="saved" :chart="mine!" :now="now" @edit="editing = true; top()" @erase="erase" />
-            <EdAstroToday v-else :saved="saved" :chart="mine!" :now="now" :view="tab" @wish="wish" @go="show" />
+            <EdAstroToday v-else :key="tab" :saved="saved" :chart="mine!" :now="now" :view="tab" @wish="wish" @go="show" />
           </template>
           <p v-else class="ep__wait">Reading the sky.</p>
         </div>
-        <nav v-if="ready && saved && !editing" aria-label="AstroClock">
+        <nav v-if="ready && saved && !editing" aria-label="AstroClock" :style="{ '--i': TABS.findIndex(([id]) => id === tab) }">
           <button v-for="[id, label] in TABS" :key="id" type="button" :aria-pressed="tab === id" @click="show(id)">{{ label }}</button>
         </nav>
       </div>
@@ -100,9 +100,14 @@ h1 { flex: 1; margin: 0; font: 400 28px/1 var(--font-display); font-variation-se
 .ep__why { min-height: 44px; padding: 0; border: 0; background: none; color: #17181b; font: 500 14px/1 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* One screen at a time. It only scrolls if a very small phone or an open keyboard leaves no room. */
 .ep__screen { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 4px 14px 12px; }
-nav { display: flex; flex: none; gap: 2px; padding: 6px; border-top: 1px solid #dcd7c9; background: #fdfbf5; }
-nav button { flex: 1; min-width: 0; min-height: 48px; border: 0; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
-nav button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
+.ep__screen > * { animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+nav { position: relative; display: flex; flex: none; padding: 6px; border-top: 1px solid #dcd7c9; background: #fdfbf5; }
+nav::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 999px; background: #17181b; transform: translateX(calc(var(--i) * 100%)); transition: transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1); }
+nav button { position: relative; flex: 1; min-width: 0; min-height: 48px; border: 0; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
+nav button { transition: color 200ms; }
+nav button[aria-pressed="true"] { color: #fdfbf5; }
+@media (prefers-reduced-motion: reduce) { .ep__screen > * { animation: none; } nav::before { transition: none; } }
 .ep__wait { margin: 0; padding: 20px 4px; }
 .ep__close { position: fixed; z-index: 2; top: calc(50% - var(--tall) / 2 + 10px); right: calc(50vw - var(--sheet) / 2 + 12px); width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #fdfbf5; background: #17181b; }
 .ep__close :deep(.ps-icon) { width: 16px; height: 16px; }

@@ -132,11 +132,11 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
 p { margin: 0; }
 h2 { margin: 0; font: 400 clamp(22px, 3.6dvh, 34px)/1.05 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
 .sk__views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.sk__views button { min-height: 44px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 13px/1 var(--font-ui); cursor: pointer; }
+.sk__views button { min-height: 44px; border: 2.5px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 13px/1 var(--font-ui); cursor: pointer; }
 .sk__views button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
 .sk__hang { flex: 1 1 0; min-height: 100px; }
-@media (max-height: 660px) { .sk__hang { display: none; } }
-.sk__era { display: grid; gap: 14px; margin: 0; padding: 22px; border-radius: 24px; background: #ffcf33; line-height: 1.5; }
+@media (max-height: 660px) { .sk__hang { display: none; } .sk__era { gap: 8px; padding: 14px 16px; font-size: 14.5px; line-height: 1.4; } }
+.sk__era { display: grid; gap: 14px; margin: 0; border: 2.5px solid #17181b; padding: 22px; border-radius: 24px; background: #ffcf33; line-height: 1.5; }
 .sk__big { font: 400 clamp(36px, 10vw, 54px)/1 var(--font-display); letter-spacing: -0.03em; }
 .sk__wheel { position: relative; flex: 1 1 0; min-height: 170px; }
 .sk__wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }

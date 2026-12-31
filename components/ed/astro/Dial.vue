@@ -6,8 +6,40 @@
  */
 import { offsetAt, type Span } from '~/utils/astro/engine'
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
+import { bringToLife } from '~/utils/astro/alive'
 
-const props = defineProps<{ now?: Date; zone?: string; rise?: Date; set?: Date; rahu?: Span; abhijit?: Span; elongation?: number; south?: boolean; label?: string }>()
+const props = defineProps<{ now?: Date; zone?: string; rise?: Date; set?: Date; rahu?: Span; abhijit?: Span; elongation?: number; south?: boolean; label?: string; live?: boolean }>()
+/** When live, drag round the face to move the Sun; tap the Moon to meet it. */
+const emit = defineEmits<{ turn: [number]; moon: [] }>()
+const svg = ref<SVGSVGElement>()
+const held = ref(false)
+const poked = ref(false)
+let leave = () => {}
+onMounted(() => { if (props.live) leave = bringToLife(svg.value!) })
+onBeforeUnmount(() => leave())
+/** Where a finger is on the face, as an hour of the day and a distance from the middle. */
+function place(e: PointerEvent) {
+  const box = svg.value!.getBoundingClientRect(), k = 400 / Math.min(box.width, box.height)
+  const x = (e.clientX - box.x - box.width / 2) * k, y = (e.clientY - box.y - box.height / 2) * k
+  const h = (12 + (Math.atan2(x, -y) / (2 * Math.PI)) * 24 + 24) % 24
+  return { h: Math.round(h * 12) / 12, r: Math.hypot(x, y) }
+}
+function press(e: PointerEvent) {
+  if (!props.live) return
+  const at = place(e)
+  if (at.r < 80) { poked.value = true; setTimeout(() => (poked.value = false), 600); emit('moon'); return }
+  held.value = true
+  svg.value!.setPointerCapture(e.pointerId)
+  emit('turn', at.h)
+}
+const drag = (e: PointerEvent) => { if (held.value) emit('turn', place(e).h) }
+const lift = () => { held.value = false }
+function key(e: KeyboardEvent) {
+  const step = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]
+  if (!props.live || !step || !props.now || !props.zone) return
+  e.preventDefault(); e.stopPropagation()
+  emit('turn', (hour(props.now) + step + 24) % 24)
+}
 
 const hour = (t: Date) => { const d = new Date(t.getTime() + offsetAt(t.getTime(), props.zone!)); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 const xy = (h: number, r: number) => { const a = ((h - 12) / 24) * 2 * Math.PI; return { x: +(200 + r * Math.sin(a)).toFixed(2), y: +(200 - r * Math.cos(a)).toFixed(2) } }
@@ -35,10 +67,16 @@ const STARS = [[112, 272], [150, 318], [204, 292], [262, 326], [296, 262], [238,
 </script>
 
 <template>
-  <svg class="dial" viewBox="0 0 400 400" :role="label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : true">
+  <svg
+    ref="svg" class="dial" :class="{ 'is-live': live, 'is-held': held, 'is-poked': poked }" viewBox="0 0 400 400"
+    :role="live ? 'slider' : label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : true"
+    :tabindex="live ? 0 : undefined" :aria-valuemin="live ? 0 : undefined" :aria-valuemax="live ? 24 : undefined"
+    :aria-valuenow="live && now && zone ? Math.round(hour(now) * 4) / 4 : undefined" :data-noswipe="live ? '' : undefined"
+    @pointerdown="press" @pointermove="drag" @pointerup="lift" @pointercancel="lift" @keydown="key"
+  >
     <circle cx="200" cy="200" r="178" fill="#17181B" />
     <path :d="sky" fill="#2257F5" />
-    <path v-for="([x, y], i) in STARS" :key="i" :d="`M${x} ${y! - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z`" fill="#FDFBF5" />
+    <path v-for="([x, y], i) in STARS" :key="i" class="dial__star" :style="{ animationDelay: `${-i * 0.7}s` }" :d="`M${x} ${y! - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z`" fill="#FDFBF5" />
     <g stroke="#FDFBF5" stroke-width="2.5" stroke-linecap="round" opacity="0.55">
       <line v-for="h in 24" :key="h" :x1="xy(h, 168).x" :y1="xy(h, 168).y" :x2="xy(h, h % 6 ? 163 : 156).x" :y2="xy(h, h % 6 ? 163 : 156).y" />
     </g>
@@ -52,9 +90,11 @@ const STARS = [[112, 272], [150, 318], [204, 292], [262, 326], [296, 262], [238,
       <path :d="SNAKE_MARK_PATH" transform="scale(0.155) translate(-120 -120)" fill="#FDFBF5" fill-rule="evenodd" />
     </g>
 
+    <g class="dial__moon">
     <circle cx="200" cy="200" r="70" fill="#C8B8FF" />
     <circle cx="200" cy="200" r="62" fill="#3A3650" />
     <path :d="lit" fill="#FDFBF5" :transform="south ? 'matrix(-1 0 0 1 400 0)' : undefined" />
+    </g>
 
     <g :transform="`translate(${sun.x} ${sun.y})`">
       <g class="dial__rays" stroke="#FFCF33" stroke-width="6" stroke-linecap="round"><path v-for="i in 8" :key="i" d="M0 -26V-32" :transform="`rotate(${i * 45})`" /></g>
@@ -66,7 +106,15 @@ const STARS = [[112, 272], [150, 318], [204, 292], [262, 326], [296, 262], [238,
 <style scoped>
 .dial { display: block; width: 100%; overflow: visible; }
 .dial__rays { animation: rays 24s linear infinite; animation-play-state: var(--play, running); }
+.is-live { cursor: grab; touch-action: none; outline-offset: 6px; border-radius: 50%; }
+.is-held { cursor: grabbing; }
+.is-held .dial__rays { animation-duration: 3s; }
+/* The Moon leans after you and the stars drift the other way, so the face has depth. */
+.dial__moon { transform-box: fill-box; transform-origin: center; translate: calc(var(--lx, 0px) * 1.8) calc(var(--ly, 0px) * 1.8); transition: translate 500ms cubic-bezier(0.3, 1.5, 0.4, 1), scale 300ms cubic-bezier(0.3, 1.8, 0.4, 1); }
+.is-poked .dial__moon { scale: 1.16; }
+.is-live .dial__star { transform-box: fill-box; transform-origin: center; translate: calc(var(--lx, 0px) * -1.6) calc(var(--ly, 0px) * -1.6); transition: translate 700ms ease-out; animation: twinkle 3.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { scale: 0.45; opacity: 0.6; } }
 @keyframes rays { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .dial__rays { animation: none; } }
-html[data-reduce-motion="on"] .dial__rays { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dial__rays, .dial__star { animation: none !important; } .dial__moon { transition: none; } }
+html[data-reduce-motion="on"] .dial__rays, html[data-reduce-motion="on"] .dial__star { animation: none !important; }
 </style>

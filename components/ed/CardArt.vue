@@ -226,22 +226,6 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <g fill="#17181B" stroke="#FFCF33" stroke-width="8"><circle cx="212" cy="404" r="40" /><circle cx="318" cy="404" r="40" /><circle cx="606" cy="404" r="40" /></g>
     </svg>
 
-    <!-- She fills the sky. He is the small one, looking up. -->
-    <svg v-else-if="id === 'pigeons-of-u-block-3'" viewBox="0 0 800 500">
-      <rect width="800" height="500" fill="#FF4A1C" /><circle cx="452" cy="196" r="172" fill="#FFCF33" />
-      <path d="M352 88 C236 62 168 150 184 236 C194 296 128 330 60 318 C104 372 176 372 214 336 C206 384 170 408 132 410 C206 446 292 402 300 326 L330 250Z" fill="#17181B" />
-      <path d="M322 104 C236 106 206 170 220 236 C230 288 190 330 136 342 M330 138 C262 150 250 204 256 252 C262 306 236 356 194 382" fill="none" stroke="#C8B8FF" stroke-width="9" stroke-linecap="round" />
-      <path d="M306 470 C296 408 318 366 330 318 C296 296 282 254 288 208 C296 132 352 92 420 100 C482 108 512 150 510 202 C506 252 470 286 418 300 C420 356 470 392 476 470Z" fill="#17181B" />
-      <path d="M500 168 C548 164 592 190 612 238 C576 236 536 246 494 242Z" fill="#17181B" /><path d="M484 226 C520 222 562 226 592 232" fill="none" stroke="#FF4A1C" stroke-width="5" stroke-linecap="round" />
-      <path d="M286 190 C278 112 356 72 436 92 L484 118 L478 140 C420 116 332 116 314 196Z" fill="#FBF1DC" />
-      <path d="M296 122 C276 40 386 -2 474 48 C518 76 510 116 478 122 C474 108 440 98 404 98 C360 100 322 112 292 136Z" fill="#17181B" /><path d="M322 82 C346 38 412 28 460 62" fill="none" stroke="#C8B8FF" stroke-width="9" stroke-linecap="round" />
-      <g class="a-blink"><path d="M386 214 C404 184 452 180 480 198 C466 232 416 240 386 214Z" fill="#FBF1DC" /><path d="M416 189 C432 183 452 184 466 190 C468 214 456 228 440 228 C424 228 412 212 416 189Z" fill="#FFCF33" /><circle cx="442" cy="204" r="9" fill="#17181B" /><path d="M356 190 L384 210 C408 184 452 182 484 198 C456 164 402 166 380 194Z" fill="#17181B" /></g>
-      <path d="M362 200 C396 160 450 156 486 190" fill="none" stroke="#C8B8FF" stroke-width="7" stroke-linecap="round" />
-      <circle cx="338" cy="314" r="33" fill="none" stroke="#FFCF33" stroke-width="12" />
-      <rect y="420" width="800" height="80" fill="#17181B" />
-      <g transform="translate(676 422) scale(.8)"><path d="M-46 0 C-54 -58 -34 -92 0 -92 C34 -92 54 -58 46 0Z" fill="#FBF1DC" /><circle cx="-30" cy="-98" r="24" fill="#FBF1DC" /><circle cx="30" cy="-98" r="24" fill="#FBF1DC" /></g>
-    </svg>
-
     <svg v-else viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
       <g transform="translate(220 70) scale(1.5)"><path :d="SNAKE_MARK_PATH" fill="#EDE8DB" fill-rule="evenodd" /></g>

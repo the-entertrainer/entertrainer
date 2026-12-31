@@ -11,7 +11,7 @@ node studio/stitch/stitch.mjs SHOTS_FOLDER [film ...]
 - `captions/`: English subtitles, timed within each shot. The tool moves them to the right place in the finished film.
 - `stitch.mjs`: 1280x960, 24 fps (or the film's own `fps`), sound at -14 LUFS. Writes to `public/videos`.
 
-The shots are not in this repository. `ep01_final.mp4` is Naveen's final cut of episode 1, `ep02_final.mp4` and `ep03_final.mp4` are the finished episodes 2 and 3, and `sunk_cost-en.mp4` comes from `studio/poub/render.sh`.
+The shots are not in this repository. `ep01_final.mp4` is Naveen's final cut of episode 1, `ep02_final.mp4` is the finished episode 2, and `sunk_cost-en.mp4` comes from `studio/poub/render.sh`.
 
 To add an episode, put its shots in the folder, add it to `films.mjs`, write its captions, then follow the note in `content/films.ts`.
 

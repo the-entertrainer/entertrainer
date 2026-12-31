@@ -70,21 +70,6 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'pigeons-of-u-block-3',
-    series: 'originals',
-    seriesLabel: 'Pigeons of U Block',
-    title: 'The Pick-Up',
-    episode: 3,
-    dek: 'You said one name to save your life, and now everyone in the city wants to pick someone up. A black car follows the coolest girl in college home, a very large policeman gets out of a very small jeep, and you have just seen her at a red light.',
-    poster: '/videos/pigeons-of-u-block-3-poster.jpg',
-    shape: 4 / 3,
-    adult: 'Violence, drug use, smoking and crime.',
-    opening: 17,
-    tracks: {
-      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-3.mp4', vtt: '/videos/pigeons-of-u-block-3-en.vtt', subtitles: 'en', duration: '6:25' }
-    }
-  },
-  {
     slug: 'mind-glitch-sunk-cost-fallacy',
     series: 'mind-glitch',
     seriesLabel: 'Mind Glitch',

@@ -81,7 +81,7 @@ export const FILMS: Film[] = [
     adult: 'Violence, drug use, smoking and crime.',
     opening: 17,
     tracks: {
-      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-3.mp4', vtt: '/videos/pigeons-of-u-block-3-en.vtt', subtitles: 'en', duration: '5:19' }
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-3.mp4', vtt: '/videos/pigeons-of-u-block-3-en.vtt', subtitles: 'en', duration: '6:25' }
     }
   },
   {

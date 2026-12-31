@@ -1,4 +1,5 @@
-== Shot 1, Sunday
+== The whole film, as released
+# Shot 1, Sunday
 0.82 3.55 Help! Help! Vikram, brother!
 3.62 7.20 Safed Khan! He fired his gun! Help!
 7.90 9.90 Oh, be quiet, man.
@@ -9,45 +10,61 @@
 27.62 29.60 Could you go and smoke it on the balcony?
 30.07 33.20 Fine, man. You're so delicate.
 33.74 36.60 Chill, man. Go to sleep.
-== Shot 2, the truck
-0.82 3.90 Vikram! Vikram, brother! Is everything all right?
-6.87 9.60 Oh no! Vikram fell into the garbage truck!
-9.67 11.60 He's out cold!
-17.02 21.60 Come on, man, it's six o'clock. Get the truck moving.
-24.76 27.20 Hey, stop! Stop the truck, brother!
-27.33 30.40 Vikram! I'm coming!
-== Shot 3, the chase
-1.04 3.90 Vikram! Hey, Vikram! Wait, brother!
-4.02 5.70 Hey, driver, stop the truck!
-5.74 7.60 My friend is in there!
-9.96 14.40 Well, well. A hot breakfast, / running to me first thing in the morning.
-14.54 17.40 Today's feast is guaranteed.
-18.33 22.20 Hey, let go, brother! Help! Put me down!
-22.34 23.24 Quiet, rat!
-23.28 27.80 Struggle too much / and you'll fall straight down.
-27.86 29.60 Come on, into my breakfast.
-29.68 31.80 Brother, don't eat me!
-31.84 35.30 I'm a dried-up little rat. / There's nothing on me but bones.
-35.50 39.70 Down there, in that garbage truck, / my friend Vikram is out cold.
-39.75 41.60 Wait.
-42.27 45.00 Down there... / there's blood coming out of that black bag.
-45.38 47.10 This is no ordinary garbage.
-47.20 48.26 Go on. Go to your friend.
-48.30 50.00 I'll see what's going on.
-50.08 52.60 Hey, you could have dropped me more gently!
-== Shot 4, the dump
-0.21 7.00 Vikram! Hey, Vikram, get up! We're in a garbage truck, / and this dog is taking us straight to the dump!
-10.35 14.00 Ramesh... what a lovely breeze, man.
-15.15 19.40 Are we going to Goa? / Did you book an open-top cab?
-19.53 26.70 Yes, brother. It's a Clean India convertible. / Look behind you. That's garbage, not Goa.
-30.10 36.10 This is Safed Khan. / Those two rats are in the truck with the goods.
-36.80 44.80 Tip it all onto the garbage mountain at Kharidabad / and leave without looking back.
-44.90 46.70 Yes, boss. Understood.
-46.80 50.90 I'll empty it at the Kharidabad yard / in five minutes and go.
-57.28 58.60 Vikram, get up, brother!
-58.66 62.30 This dog has thrown us / onto the garbage mountain at Kharidabad.
-62.42 66.80 And look up. / Every crow in the city is coming this way.
-== Shot 5, the crows
-0.60 5.60 [crows cawing]
-6.30 7.40 [the crow calls the others]
-7.60 11.60 [loud music]
+# Shot 2, the truck
+52.82 55.90 Vikram! Vikram, brother! Is everything all right?
+58.87 61.60 Oh no! Vikram fell into the garbage truck!
+61.67 63.60 He's out cold!
+69.02 73.60 Come on, man, it's six o'clock. Get the truck moving.
+76.76 79.20 Hey, stop! Stop the truck, brother!
+79.33 82.40 Vikram! I'm coming!
+# Shot 3, the chase
+89.04 91.90 Vikram! Hey, Vikram! Wait, brother!
+92.02 93.70 Hey, driver, stop the truck!
+93.74 95.60 My friend is in there!
+97.96 102.40 Well, well. A hot breakfast, / running to me first thing in the morning.
+102.54 105.40 Today's feast is guaranteed.
+106.33 110.20 Hey, let go, brother! Help! Put me down!
+110.34 111.24 Quiet, rat!
+111.28 115.80 Struggle too much / and you'll fall straight down.
+115.86 117.60 Come on, into my breakfast.
+117.68 119.80 Brother, don't eat me!
+119.84 123.30 I'm a dried-up little rat. / There's nothing on me but bones.
+123.50 127.70 Down there, in that garbage truck, / my friend Vikram is out cold.
+127.75 129.60 Wait.
+130.27 133.00 Down there... / there's blood coming out of that black bag.
+133.38 135.10 This is no ordinary garbage.
+135.20 136.26 Go on. Go to your friend.
+136.30 138.00 I'll see what's going on.
+138.08 140.60 Hey, you could have dropped me more gently!
+# Shot 4, the dump
+153.71 160.50 Vikram! Hey, Vikram, get up! We're in a garbage truck, / and this dog is taking us straight to the dump!
+163.85 167.50 Ramesh... what a lovely breeze, man.
+168.65 172.90 Are we going to Goa? / Did you book an open-top cab?
+173.03 180.20 Yes, brother. It's a Clean India convertible. / Look behind you. That's garbage, not Goa.
+183.60 189.60 This is Safed Khan. / Those two rats are in the truck with the goods.
+190.30 198.30 Tip it all onto the garbage mountain at Kharidabad / and leave without looking back.
+198.40 200.20 Yes, boss. Understood.
+200.30 204.40 I'll empty it at the Kharidabad yard / in five minutes and go.
+210.78 212.10 Vikram, get up, brother!
+212.16 215.80 This dog has thrown us / onto the garbage mountain at Kharidabad.
+215.92 220.30 And look up. / Every crow in the city is coming this way.
+# Shot 5, the dead crow
+239.61 241.61 Bittu... my brother.
+245.51 249.71 His blood. / Right next to you.
+250.41 253.61 Brother, we don't know anything! / We just came in the garbage truck!
+254.51 257.61 Who... who died?
+259.11 260.71 Kill them.
+# Shot 6, the attack
+275.81 277.81 Aah! Ramesh!
+281.91 283.91 Let go! Let go of us!
+291.61 298.01 Ramesh... enough. I can't any more. / You run.
+# Shot 7, Ramesh's stand
+302.79 305.61 Get away... from my roommate.
+322.91 324.91 A lone rat?
+326.13 328.11 Yes. Alone.
+335.51 337.81 Get up. Let's go home.
+# Shot 8, home
+352.71 354.31 Over?
+355.81 357.31 Over.
+362.61 365.71 What's that sound?
+380.41 382.11 No...

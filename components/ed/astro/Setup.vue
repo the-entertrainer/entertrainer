@@ -14,6 +14,14 @@ const moved = ref(!!props.saved && props.saved.here.name !== props.saved.birth.p
 const here = ref<Place | null>(props.saved?.here ?? null)
 const today = new Date().toISOString().slice(0, 10)
 const ready = computed(() => !!date.value && (noTime.value || !!time.value) && !!born.value && (!moved.value || !!here.value))
+/** Chandra keeps you company while you fill this in. */
+const say = computed(() => {
+  if (!date.value) return 'Hi, I am your Moon guide. Tell me when you showed up, and I will fetch the sky of that day.'
+  if (!noTime.value && !time.value) return 'Lovely date. What did the clock say? A birth certificate or a parent usually knows.'
+  if (!born.value) return `${noTime.value ? 'No worries, I will use noon.' : 'Got the time.'} Now which town or city was it? The sky looks different from each one.`
+  if (moved.value && !here.value) return 'And where are you these days? Sunrise depends on it.'
+  return 'That is everything I need. Press the button and meet the others.'
+})
 function go() {
   if (!ready.value) return
   playPress('page')
@@ -23,8 +31,8 @@ function go() {
 
 <template>
   <form class="su" @submit.prevent="go">
-    <EdAstroDial class="su__art" />
     <h2>When did you show up?</h2>
+    <EdAstroStage kind="moon" name="Chandra" :say="say" />
     <p>Three things, and the sky of that minute is yours. It all stays on this device.</p>
     <label class="su__f">Date of birth<input v-model="date" type="date" min="1900-01-01" :max="today" required></label>
     <label class="su__f">Time on the clock there<input v-model="time" type="time" :disabled="noTime" :required="!noTime"></label>
@@ -39,7 +47,6 @@ function go() {
 
 <style scoped>
 .su { display: grid; gap: 14px; }
-.su__art { width: 190px; justify-self: center; margin: 12px 0; }
 h2 { margin: 0; font: 400 clamp(38px, 10vw, 58px)/0.95 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.035em; }
 p { margin: 0; line-height: 1.5; }
 .su__f { display: grid; gap: 6px; font-weight: 500; }

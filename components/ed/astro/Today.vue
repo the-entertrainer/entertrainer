@@ -15,7 +15,6 @@ const checks = computed(() => r.value.checks)
 const clock = (t: Date) => r.value.clock(t)
 const range = (s: { from: Date; to: Date }) => r.value.range(s)
 const heading = computed(() => minute.value.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: props.saved.here.zone }))
-const open = ref(-1)
 /** The one thing about the hour you are in, or the next one. */
 const hourLine = computed(() => {
   const d = day.value
@@ -43,6 +42,8 @@ function keep() { const t = draft.value.trim(); if (t) { emit('wish', `${todayKe
     <h2>{{ r.headline }}</h2>
     <p class="td__lead">{{ r.summary }}</p>
 
+    <EdAstroCrew :checks="checks" :score="r.score" :rahu="hourLine" />
+
     <article class="read">
       <section v-for="x in r.areas" :key="x.name">
         <h3>{{ x.name }}</h3>
@@ -51,18 +52,6 @@ function keep() { const t = draft.value.trim(); if (t) { emit('wish', `${todayKe
       <p class="read__note">Read from your Moon sign and birth star by Vedic tradition. It is a mirror, not a promise.</p>
     </article>
 
-    <p class="td__sub">Why? {{ r.score }} of 5 old checks are in your favour. Tap one.</p>
-    <div class="five">
-      <button v-for="(c, i) in checks" :key="c.key" type="button" :class="{ good: c.good }" :aria-expanded="open === i" :aria-label="`${c.key}, ${c.good ? 'in your favour' : 'go easy'}`" @click="open = open === i ? -1 : i">
-        <EdAstroEmblem :name="c.icon" />
-        <span>{{ c.key }}</span>
-      </button>
-    </div>
-    <section v-if="checks[open]" class="one" aria-live="polite">
-      <h3>{{ checks[open]!.good ? 'In your favour' : 'Go easy' }}</h3>
-      <p>{{ checks[open]!.line }}</p>
-      <p class="one__why">{{ checks[open]!.when }}. {{ checks[open]!.sa }}.</p>
-    </section>
     <p v-if="chart.moonSure === false" class="td__sub">The Moon changed star on your birthday, so without a birth time this is a best guess.</p>
 
     <section class="wish">
@@ -107,14 +96,7 @@ h2 { margin-top: 18px; font-size: clamp(38px, 11vw, 60px); line-height: 1; text-
 .read section p { line-height: 1.55; text-wrap: pretty; }
 .read__note { padding-top: 14px; font-size: 13px; color: #55534d; line-height: 1.45; }
 .td__sub { font-size: 14.5px; color: #55534d; }
-.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; }
-.five button { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 14px 2px 10px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 11.5px/1.2 var(--font-ui); cursor: pointer; transition: transform 300ms cubic-bezier(0.3, 1.6, 0.4, 1); }
-.five button.good { background: #ffcf33; border-color: #ffcf33; }
-.five button[aria-expanded="true"] { background: #17181b; border-color: #17181b; color: #fdfbf5; transform: translateY(-5px); }
-.five svg { width: 30px; height: 30px; }
-.one { display: grid; gap: 8px; width: 100%; padding: 18px; border-radius: 24px; background: #fdfbf5; line-height: 1.45; }
 h3 { font-size: 30px; line-height: 1.05; }
-.one__why { font-size: 13px; color: #55534d; }
 .wish { width: 100%; margin-top: 14px; padding: 26px 18px; border-radius: 28px; background: #c8b8ff; }
 .wish form { display: grid; gap: 10px; }
 .wish label { font: 400 26px/1.1 var(--font-display); letter-spacing: -0.02em; }

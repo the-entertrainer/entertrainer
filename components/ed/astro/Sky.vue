@@ -2,6 +2,7 @@
 /** Your birth sky as a wheel: Mesha at the top, every planet where it really was. */
 import { GRAHAS, NAKSHATRAS, RASHIS, against, dasha, nakshatraOf, padaOf, rashiOf, type Chart, type Graha } from '~/utils/astro/engine'
 import { COLORS, DASHA_LINES, SHORT } from '~/utils/astro/words'
+import { GRAHA_SAYS } from '~/utils/astro/cast'
 import type { Saved } from '~/utils/astro/saved'
 
 const props = defineProps<{ saved: Saved; chart: Chart; now: Date }>()
@@ -27,6 +28,8 @@ const deg = (lon: number) => { const x = lon % 30; return `${Math.floor(x)}° ${
 const house = (lon: number) => (props.chart.lagna === null ? null : ((rashiOf(lon) - rashiOf(props.chart.lagna) + 12) % 12) + 1)
 const rows = computed(() => GRAHAS.map((id) => props.chart.planets.find((g) => g.id === id)!))
 const one = computed(() => props.chart.planets.find((g) => g.id === picked.value)!)
+/** Where the picked planet was when you were born, as it would say it. */
+const here = computed(() => `When you were born I was in ${RASHIS[rashiOf(one.value.lon)]}, ${NAKSHATRAS[nakshatraOf(one.value.lon)]}${house(one.value.lon) ? `, in your house ${house(one.value.lon)}` : ''}${one.value.retro && one.value.id !== 'Rahu' && one.value.id !== 'Ketu' ? ', moving backwards' : ''}.`)
 const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: props.saved.birth.place.zone })}${props.saved.birth.time ? `, ${props.saved.birth.time}` : ', time unknown'}, ${props.saved.birth.place.name}`)
 </script>
 
@@ -49,7 +52,9 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
       </g>
     </svg>
 
-    <p class="sk__pick" aria-live="polite"><b>{{ one.id }}</b> in {{ RASHIS[rashiOf(one.lon)] }} {{ deg(one.lon) }}, {{ NAKSHATRAS[nakshatraOf(one.lon)] }} {{ padaOf(one.lon) }}<template v-if="house(one.lon)">, house {{ house(one.lon) }}</template><template v-if="one.retro">, retrograde</template></p>
+    <EdAstroStage kind="planet" :planet="one.id" :name="one.id" :say="`${GRAHA_SAYS[one.id]} ${here}`">
+      <p class="sk__tap">Tap another planet on the wheel.</p>
+    </EdAstroStage>
 
     <section class="sk__era">
       <p class="sk__big">{{ d.major.lord }} <span>/ {{ d.minor.lord }}</span></p>
@@ -94,7 +99,7 @@ svg text { font: 500 12px var(--font-ui); pointer-events: none; }
 .sk__asc { fill: #fdfbf5; }
 .sk__dot { cursor: pointer; outline: none; }
 .sk__dot:focus-visible circle { stroke: #fdfbf5; stroke-width: 5; }
-.sk__pick { min-height: 3em; padding: 12px 16px; border-radius: 16px; background: #17181b; color: #f4eedf; line-height: 1.5; }
+.sk__tap { font-size: 13px; color: #55534d; }
 table { width: 100%; border-collapse: collapse; background: #fdfbf5; border-radius: 18px; overflow: hidden; font-size: 13.5px; text-align: left; }
 caption { padding: 4px 2px 10px; text-align: left; font-size: 14px; color: #55534d; }
 th, td { padding: 10px 8px; border-bottom: 1px solid #ebe7dc; vertical-align: top; text-align: left; font-weight: 400; }

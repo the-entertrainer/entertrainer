@@ -27,4 +27,8 @@ p { margin: 0; animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.4, 1); }
 @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { p { animation: none; } }
 :global(html[data-reduce-motion="on"] .st p) { animation: none; }
+@media (max-height: 660px) {
+  .st { grid-template-columns: 62px minmax(0, 1fr); gap: 12px; font-size: 14px; }
+  .st__say { gap: 6px; padding: 10px 12px; border-radius: 18px; line-height: 1.35; }
+}
 </style>

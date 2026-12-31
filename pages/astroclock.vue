@@ -11,15 +11,30 @@ const router = useRouter()
 const ready = ref(false)
 const saved = ref<Saved | null>(null)
 const editing = ref(false)
-const tab = ref<'today' | 'sky' | 'truth'>('today')
-const TABS = [['today', 'Today'], ['sky', 'My sky'], ['truth', 'The truth']] as const
+type Tab = 'clock' | 'crew' | 'read' | 'sky' | 'truth'
+const tab = ref<Tab>('clock')
+const TABS = [['clock', 'Clock'], ['crew', 'Crew'], ['read', 'Reading'], ['sky', 'My sky'], ['truth', 'Truth']] as const
 const now = ref(new Date())
 const mine = computed(() => saved.value && chart(saved.value.birth))
 
-const page = ref<HTMLElement | null>(null)
-const top = () => page.value?.scrollTo({ top: 0 })
-function show(t: typeof tab.value) { if (tab.value !== t) { playPress('toggle'); tab.value = t; editing.value = false; top() } }
-function done(s: Saved) { saved.value = s; save(s); editing.value = false; tab.value = 'today'; now.value = new Date(); top() }
+const screen = ref<HTMLElement | null>(null)
+const top = () => screen.value?.scrollTo({ top: 0 })
+function show(t: Tab) { if (tab.value !== t) { playPress('toggle'); tab.value = t; editing.value = false; top() } }
+/** A sideways swipe moves to the next screen, unless it began on something you drag. */
+let from: { x: number; y: number } | null = null
+function grab(e: TouchEvent) {
+  const t = e.touches[0]!
+  from = !saved.value || editing.value || (e.target as Element).closest('[data-noswipe], input') ? null : { x: t.clientX, y: t.clientY }
+}
+function drop(e: TouchEvent) {
+  if (!from) return
+  const dx = e.changedTouches[0]!.clientX - from.x, dy = e.changedTouches[0]!.clientY - from.y
+  from = null
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+  const next = TABS[TABS.findIndex(([id]) => id === tab.value) + (dx < 0 ? 1 : -1)]
+  if (next) show(next[0])
+}
+function done(s: Saved) { saved.value = s; save(s); editing.value = false; tab.value = 'clock'; now.value = new Date(); top() }
 function wish(v: string) {
   if (!saved.value) return
   const [date, ...text] = v.split('|')
@@ -28,7 +43,7 @@ function wish(v: string) {
 }
 function erase() {
   if (!window.confirm('Erase your birth details from this device?')) return
-  forget(); saved.value = null; tab.value = 'today'; top()
+  forget(); saved.value = null; tab.value = 'clock'; top()
 }
 function close() { playPress('page'); top(); void router.push('/') }
 function onKey(e: KeyboardEvent) { if (e.key === 'Escape') { e.preventDefault(); close() } }
@@ -49,21 +64,25 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="page" class="ep" @click.self="close">
+  <div class="ep" @click.self="close">
     <article class="ep__sheet">
       <div class="ep__words">
-        <h1>AstroClock</h1>
-        <nav v-if="ready" aria-label="AstroClock">
+        <header>
+          <h1>AstroClock</h1>
+          <button v-if="ready && (!saved || editing)" type="button" class="ep__why" @click="tab = tab === 'truth' ? 'clock' : 'truth'">{{ tab === 'truth' ? 'Back' : 'The truth' }}</button>
+        </header>
+        <div ref="screen" class="ep__screen" @touchstart.passive="grab" @touchend.passive="drop">
+          <template v-if="ready">
+            <EdAstroTruth v-if="tab === 'truth'" />
+            <EdAstroSetup v-else-if="!saved || editing" :saved="saved" @done="done" />
+            <EdAstroSky v-else-if="tab === 'sky'" :saved="saved" :chart="mine!" :now="now" @edit="editing = true; top()" @erase="erase" />
+            <EdAstroToday v-else :saved="saved" :chart="mine!" :now="now" :view="tab" @wish="wish" @go="show" />
+          </template>
+          <p v-else class="ep__wait">Reading the sky.</p>
+        </div>
+        <nav v-if="ready && saved && !editing" aria-label="AstroClock">
           <button v-for="[id, label] in TABS" :key="id" type="button" :aria-pressed="tab === id" @click="show(id)">{{ label }}</button>
         </nav>
-        <template v-if="ready">
-          <EdAstroTruth v-if="tab === 'truth'" />
-          <EdAstroSetup v-else-if="!saved || editing" :saved="saved" @done="done" />
-          <EdAstroSky v-else-if="tab === 'sky'" :saved="saved" :chart="mine!" :now="now" @edit="editing = true; top()" @erase="erase" />
-          <EdAstroToday v-else :saved="saved" :chart="mine!" :now="now" @wish="wish" />
-        </template>
-        <p v-else class="ep__wait">Reading the sky.</p>
-        <p class="ep__credit">Sky maths by astronomy-engine. Places from GeoNames (CC BY 4.0).</p>
       </div>
       <div class="ep__art"><EdCardArt id="astroclock" /></div>
     </article>
@@ -72,17 +91,25 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ep { --sheet: min(100vw - 20px, 620px); position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; padding: max(10px, env(safe-area-inset-top, 0px)) 10px 30px; color: #17181b; touch-action: pan-y; }
-.ep__sheet { position: relative; width: var(--sheet); min-height: calc(100svh - 40px); margin: 0 auto; border-radius: 26px; overflow: hidden; background: #f4f1e8; box-shadow: 0 30px 80px -40px #17181b66; }
+.ep { --sheet: min(100vw - 16px, 520px); --tall: min(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 920px); position: fixed; inset: 0; display: grid; align-content: center; overflow: hidden; padding: env(safe-area-inset-top, 0px) 8px env(safe-area-inset-bottom, 0px); color: #17181b; }
+.ep__sheet { position: relative; width: var(--sheet); height: var(--tall); margin: 0 auto; border-radius: 26px; overflow: hidden; background: #f4f1e8; box-shadow: 0 30px 80px -40px #17181b66; }
 .ep__art { position: absolute; inset: 0 0 auto; aspect-ratio: 8 / 5; opacity: 0; pointer-events: none; }
-.ep__words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 14px 34px; font: 400 16px/1.45 var(--font-ui); }
-h1 { margin: 0; padding: 8px 56px 0 4px; font: 400 34px/1 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; }
-nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #dcd7c9; }
-nav button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: none; color: #17181b; font: 500 15px/1 var(--font-ui); cursor: pointer; }
-nav button[aria-pressed="true"] { background: #fdfbf5; }
-.ep__wait { min-height: 50vh; margin: 0; padding: 20px 4px; }
-.ep__credit { margin: 8px 0 0; font-size: 12.5px; color: #55534d; text-align: center; }
-.ep__close { position: fixed; z-index: 2; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 12px); right: calc(50vw - var(--sheet) / 2 + 12px); width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #fdfbf5; background: #17181b; }
+.ep__words { display: flex; flex-direction: column; height: 100%; font: 400 16px/1.45 var(--font-ui); }
+header { display: flex; flex: none; align-items: center; gap: 10px; padding: 14px 70px 8px 18px; min-height: 68px; }
+h1 { flex: 1; margin: 0; font: 400 28px/1 var(--font-display); font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -0.03em; }
+.ep__why { min-height: 44px; padding: 0; border: 0; background: none; color: #17181b; font: 500 14px/1 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* One screen at a time. It only scrolls if a very small phone or an open keyboard leaves no room. */
+.ep__screen { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 4px 14px 12px; }
+nav { display: flex; flex: none; gap: 2px; padding: 6px; border-top: 1px solid #dcd7c9; background: #fdfbf5; }
+nav button { flex: 1; min-width: 0; min-height: 48px; border: 0; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
+nav button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
+.ep__wait { margin: 0; padding: 20px 4px; }
+.ep__close { position: fixed; z-index: 2; top: calc(50% - var(--tall) / 2 + 10px); right: calc(50vw - var(--sheet) / 2 + 12px); width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #fdfbf5; background: #17181b; }
 .ep__close :deep(.ps-icon) { width: 16px; height: 16px; }
 .ep :deep(:is(a, button, input, [tabindex]):focus-visible) { outline: 2.5px solid #17181b; outline-offset: 3px; }
+@media (max-height: 660px) {
+  header { min-height: 58px; padding-top: 8px; }
+  h1 { font-size: 24px; }
+  .ep__screen { padding-bottom: 8px; }
+}
 </style>

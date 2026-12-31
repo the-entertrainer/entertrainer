@@ -35,10 +35,17 @@ const hello = computed(() => `Hello! We read your day, and ${props.score} of the
 </template>
 
 <style scoped>
-.cr { display: grid; gap: 14px; width: 100%; }
+.cr { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: clamp(10px, 2.4dvh, 22px); width: 100%; }
 .cr__note { margin: 0; font-size: 13px; color: #55534d; text-align: left; }
 .cr__next { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #17181b; color: #fdfbf5; font: 500 14.5px/1 var(--font-ui); cursor: pointer; }
-.cr__row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.cr__row button { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; min-height: 44px; padding: 8px 2px; border: 0; border-radius: 18px; background: none; color: #17181b; font: 500 11.5px/1.2 var(--font-ui); cursor: pointer; }
+.cr__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cr__row .bd { width: min(72px, 7.6dvh); }
+.cr__row button { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; min-height: 44px; padding: 8px 2px 6px; border: 0; border-radius: 18px; background: none; color: #17181b; font: 500 11.5px/1.2 var(--font-ui); cursor: pointer; }
 .cr__row button[aria-pressed="true"] { background: #ffcf33; }
+@media (max-height: 660px) {
+  .cr { gap: 8px; }
+  .cr__row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .cr__row .bd { width: min(44px, 100%); }
+  .cr__row button { padding: 6px 0; font-size: 10px; }
+}
 </style>

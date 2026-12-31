@@ -7,6 +7,9 @@ import { bringToLife, speaking } from '~/utils/astro/alive'
 
 const props = defineProps<{ kind: BuddyKind; planet?: Graha; glum?: boolean; talking?: boolean }>()
 
+/** The Moon and Rahu are the same characters wherever they turn up. */
+const as = computed<BuddyKind>(() => (props.kind !== 'planet' ? props.kind : props.planet === 'Moon' ? 'moon' : props.planet === 'Rahu' ? 'coil' : 'planet'))
+
 const BODIES: Record<Exclude<BuddyKind, 'planet'>, { fill: string; d: string }> = {
   star: { fill: '#FFCF33', d: 'M50 6Q54 6 57 13L65 31L85 33Q95 35 89 43L75 57L79 78Q80 89 70 85L50 74L30 85Q20 89 21 78L25 57L11 43Q5 35 15 33L35 31L43 13Q46 6 50 6Z' },
   moon: { fill: '#C8B8FF', d: 'M50 12a40 40 0 1 1 0 80a40 40 0 1 1 0-80Z' },
@@ -15,14 +18,14 @@ const BODIES: Record<Exclude<BuddyKind, 'planet'>, { fill: string; d: string }> 
   half: { fill: '#FDFBF5', d: 'M32 16H68Q88 16 88 36V68Q88 88 68 88H32Q12 88 12 68V36Q12 16 32 16Z' },
   coil: { fill: '#FF4A1C', d: 'M50 20C56 4 76 6 72 18C70 23 64 21 66 17C60 15 58 20 62 23C80 28 90 44 90 58C90 78 72 90 50 90S10 78 10 58S28 20 50 20Z' }
 }
-const body = computed(() => (props.kind === 'planet' ? { fill: COLORS[props.planet ?? 'Moon'], d: 'M50 14a37 37 0 1 1 0 74a37 37 0 1 1 0-74Z' } : BODIES[props.kind]))
+const body = computed(() => (as.value === 'planet' ? { fill: COLORS[props.planet ?? 'Moon'], d: 'M50 14a37 37 0 1 1 0 74a37 37 0 1 1 0-74Z' } : BODIES[as.value]))
 const saturn = computed(() => props.kind === 'planet' && props.planet === 'Saturn')
 /** Features are drawn light on the dark bodies. */
-const line = computed(() => (props.kind === 'planet' && ['Mars', 'Saturn', 'Rahu'].includes(props.planet ?? '') ? '#FDFBF5' : '#17181B'))
+const line = computed(() => (as.value === 'planet' && ['Mars', 'Saturn'].includes(props.planet ?? '') ? '#FDFBF5' : '#17181B'))
 /** Where the face sits, low enough that brows stay inside the outline. Saturn's is raised clear of its ring. */
-const face = computed(() => (saturn.value ? 42 : { star: 52, moon: 50, dawn: 58, pair: 57, half: 49, coil: 54, planet: 49 }[props.kind]))
+const face = computed(() => (saturn.value ? 42 : { star: 52, moon: 50, dawn: 58, pair: 57, half: 49, coil: 54, planet: 49 }[as.value]))
 /** So a row of them never blinks or bobs in step. */
-const beat = computed(() => ({ star: 0, moon: 1.3, dawn: 2.1, pair: 0.7, half: 2.8, coil: 1.8, planet: 0.4 })[props.kind])
+const beat = computed(() => ({ star: 0, moon: 1.3, dawn: 2.1, pair: 0.7, half: 2.8, coil: 1.8, planet: 0.4 })[as.value])
 
 const svg = ref<SVGSVGElement>()
 let leave = () => {}
@@ -45,8 +48,8 @@ onBeforeUnmount(() => leave())
         <path d="M2 70A48 11 0 0 1 98 70" stroke="#FFCF33" stroke-width="4.5" />
       </g>
       <path :d="body.d" :fill="body.fill" stroke="#17181B" stroke-width="3.5" stroke-linejoin="round" />
-      <g v-if="kind === 'moon'" fill="#A995EE"><circle cx="30" cy="22" r="4.5" /><circle cx="73" cy="70" r="8" /><circle cx="71" cy="22" r="3.5" /></g>
-      <path v-if="kind === 'half'" d="M13.5 70H86.5Q85 86.5 68 86.5H32Q15 86.5 13.5 70Z" fill="#FFCF33" />
+      <g v-if="as === 'moon'" fill="#A995EE"><circle cx="30" cy="22" r="4.5" /><circle cx="73" cy="70" r="8" /><circle cx="71" cy="22" r="3.5" /></g>
+      <path v-if="as === 'half'" d="M13.5 70H86.5Q85 86.5 68 86.5H32Q15 86.5 13.5 70Z" fill="#FFCF33" />
       <g v-if="saturn" transform="rotate(-9 50 70)" fill="none">
         <path d="M2 70A48 11 0 0 0 98 70" stroke="#17181B" stroke-width="9" />
         <path d="M2 70A48 11 0 0 0 98 70" stroke="#FFCF33" stroke-width="4.5" />
@@ -60,11 +63,11 @@ onBeforeUnmount(() => leave())
             <circle :cx="x + 1.6" cy="-4.8" r="1.4" fill="#FDFBF5" />
           </g>
           <!-- Rahu looks at you from under heavy lids. -->
-          <path v-if="kind === 'coil'" :d="`M${x - 9.5} -5A8.5 10 0 0 1 ${x + 9.5} -5Z`" fill="#FF4A1C" stroke="#17181B" stroke-width="2" />
+          <path v-if="as === 'coil'" :d="`M${x - 9.5} -5A8.5 10 0 0 1 ${x + 9.5} -5Z`" fill="#FF4A1C" stroke="#17181B" stroke-width="2" />
         </g>
-        <path v-if="glum && kind !== 'coil'" d="M31 -17l11 -4M69 -17l-11 -4" :stroke="line" stroke-width="3" stroke-linecap="round" />
+        <path v-if="glum && as !== 'coil'" d="M31 -17l11 -4M69 -17l-11 -4" :stroke="line" stroke-width="3" stroke-linecap="round" />
         <ellipse class="bd__mouth--open" cx="50" cy="14" rx="7" ry="6" :fill="line" />
-        <path class="bd__mouth" :d="kind === 'coil' ? 'M40 14Q52 20 62 9' : glum ? 'M41 17Q50 10 59 17' : 'M39 11Q50 23 61 11'" fill="none" :stroke="line" stroke-width="3.5" stroke-linecap="round" />
+        <path class="bd__mouth" :d="as === 'coil' ? 'M40 14Q52 20 62 9' : glum ? 'M41 17Q50 10 59 17' : 'M39 11Q50 23 61 11'" fill="none" :stroke="line" stroke-width="3.5" stroke-linecap="round" />
         </g>
       </g>
     </g>

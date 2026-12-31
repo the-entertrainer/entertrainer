@@ -57,5 +57,6 @@ export const DASHA_LINES: Record<Graha, string> = {
   Ketu: 'you may step back from things that used to matter'
 }
 
-export const COLORS: Record<Graha, string> = { Sun: '#FF4A1C', Moon: '#FDFBF5', Mars: '#C2331A', Mercury: '#4E9A72', Jupiter: '#FFCF33', Venus: '#C8B8FF', Saturn: '#2257F5', Rahu: '#6D6A63', Ketu: '#A9A49A' }
+/** One colour per planet everywhere: on the wheel, on its character and on the clock. */
+export const COLORS: Record<Graha, string> = { Sun: '#FFCF33', Moon: '#C8B8FF', Mars: '#C2331A', Mercury: '#4E9A72', Jupiter: '#E0A458', Venus: '#F7A8C4', Saturn: '#2257F5', Rahu: '#FF4A1C', Ketu: '#A9A49A' }
 export const SHORT: Record<Graha, string> = { Sun: 'Su', Moon: 'Mo', Mars: 'Ma', Mercury: 'Me', Jupiter: 'Ju', Venus: 'Ve', Saturn: 'Sa', Rahu: 'Ra', Ketu: 'Ke' }

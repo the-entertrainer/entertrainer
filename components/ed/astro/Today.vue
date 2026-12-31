@@ -53,6 +53,8 @@ const chips = computed(() => {
 
 const AREA = ref('General')
 const area = computed(() => r.value.areas.find((x) => x.name === AREA.value))
+const TAGS = ['#FDFBF5', '#F7A8C4', '#FFCF33', '#8FCBA8', '#C8B8FF', '#FF9A3D']
+const tags = computed(() => [...r.value.areas.map((a) => a.name), 'Wish'].map((name, i) => ({ key: name, label: name, fill: TAGS[i]! })))
 const todayKey = computed(() => r.value.dayKey)
 const wish = computed(() => (props.saved.wish?.date === todayKey.value ? props.saved.wish.text : ''))
 const draft = ref('')
@@ -93,9 +95,7 @@ const rahuSays = computed(() => {
     </template>
 
     <template v-else>
-      <div class="td__areas">
-        <button v-for="x in [...r.areas.map((a) => a.name), 'Wish']" :key="x" type="button" :aria-pressed="AREA === x" @click="pick(x)">{{ x }}</button>
-      </div>
+      <EdAstroMobile class="td__areas" :items="tags" :active="tags.findIndex((t) => t.key === AREA)" @pick="pick(tags[$event]!.key)" />
       <section v-if="area" class="read" aria-live="polite">
         <EdAstroStage kind="moon" :glum="!r.a.chandra.good" name="Chandra" :say="area.text" />
         <p class="td__note">Read from your Moon sign and birth star by Vedic tradition. It is a mirror, not a promise.</p>
@@ -128,14 +128,14 @@ h2 { font-size: clamp(32px, 6dvh, 52px); line-height: 1; text-wrap: balance; }
 .td__told { display: grid; gap: 2px; align-content: center; min-height: 76px; padding: 10px 14px; border-radius: 18px; background: #17181b; color: #f4eedf; line-height: 1.4; }
 .td__told span { font-size: 13.5px; }
 .td__chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.td__chips button, .td__areas button { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 44px; padding: 0 4px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
-.td__chips button[aria-pressed="true"], .td__areas button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
+.td__chips button { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 44px; padding: 0 4px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
+.td__chips button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
 .td__chips i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .td__lead { line-height: 1.4; text-wrap: balance; }
 .td__note { font-size: 13px; color: #55534d; line-height: 1.45; }
-.td__areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.read { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 18px; font-size: clamp(17px, 2.6dvh, 21px); }
-.wish { margin: auto 0; padding: 26px 18px; border-radius: 28px; background: #c8b8ff; }
+.td__areas { flex: 1 1 0; }
+.read { display: flex; flex-direction: column; gap: 12px; min-height: 45%; justify-content: flex-end; font-size: clamp(16px, 2.3dvh, 19px); }
+.wish { flex: none; margin: 0; padding: 26px 18px; border-radius: 28px; background: #c8b8ff; }
 .wish form { display: grid; gap: 10px; }
 .wish label { font: 400 26px/1.1 var(--font-display); letter-spacing: -0.02em; }
 .wish input { min-height: 50px; min-width: 0; padding: 0 18px; border: 0; border-radius: 999px; background: #fdfbf5; color: #17181b; text-align: center; font: 400 16px/1 var(--font-ui); }
@@ -145,6 +145,8 @@ h2 { font-size: clamp(32px, 6dvh, 52px); line-height: 1; text-wrap: balance; }
 @media (max-height: 660px) {
   .td { gap: 6px; }
   .td__lead { display: none; }
+  .td__areas { min-height: 150px; }
+  .read { font-size: 15px; }
   .td__date { font-size: 12.5px; }
   .td__told { min-height: 62px; padding: 7px 12px; }
 }

@@ -7,6 +7,8 @@ import type { Saved } from '~/utils/astro/saved'
 
 const props = defineProps<{ saved: Saved; chart: Chart; now: Date }>()
 const d = computed(() => dasha(props.chart, props.now))
+/** The planet or two running your chapter, each shown once. */
+const lords = computed(() => [...new Set([d.value.major.lord, d.value.minor.lord])].map((id) => ({ key: id, kind: 'planet' as const, planet: id, label: id })))
 const a = computed(() => against(props.chart, props.now))
 const month = (t: Date) => t.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
 defineEmits<{ edit: []; erase: [] }>()
@@ -76,11 +78,12 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
       </g>
       <g v-if="chart.lagna !== null">
         <path :d="`M200 200L${xy(chart.lagna, 152).x} ${xy(chart.lagna, 152).y}`" stroke="#FDFBF5" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round" />
-        <text v-bind="xy(chart.lagna, 40)" text-anchor="middle" dominant-baseline="central" class="sk__asc">Asc</text>
+        <rect :x="xy(chart.lagna, 58).x - 24" :y="xy(chart.lagna, 58).y - 10" width="48" height="20" rx="4" fill="#17181B" stroke="#FDFBF5" stroke-width="1.5" />
+        <text v-bind="xy(chart.lagna, 58)" text-anchor="middle" dominant-baseline="central" class="sk__asc">Rising</text>
       </g>
       <g v-for="g in dots" :key="g.id" class="sk__dot" role="button" tabindex="0" :aria-label="g.id" :aria-pressed="picked === g.id" @keydown.enter.prevent="pick(g.id)" @keydown.space.prevent="pick(g.id)">
         <circle :cx="g.x" :cy="g.y" :r="sign === null && picked === g.id ? 20 : 16" :fill="COLORS[g.id]" :stroke="picked === g.id ? '#FDFBF5' : '#17181B'" :stroke-width="picked === g.id ? 4 : 2" />
-        <text :x="g.x" :y="g.y" text-anchor="middle" dominant-baseline="central" :fill="['Saturn', 'Mars', 'Rahu'].includes(g.id) ? '#FDFBF5' : '#17181B'">{{ SHORT[g.id] }}</text>
+        <text :x="g.x" :y="g.y" text-anchor="middle" dominant-baseline="central" :fill="['Saturn', 'Mars'].includes(g.id) ? '#FDFBF5' : '#17181B'">{{ SHORT[g.id] }}</text>
       </g>
     </svg>
       </div>
@@ -89,6 +92,7 @@ const born = computed(() => `${props.chart.at.toLocaleDateString('en-IN', { day:
     </template>
 
     <template v-else-if="view === 'chapter'">
+    <EdAstroMobile class="sk__hang" :items="lords" />
     <section class="sk__era">
       <p class="sk__big">{{ d.major.lord }} <span>/ {{ d.minor.lord }}</span></p>
       <p>Your life chapter right now. In these years {{ DASHA_LINES[d.major.lord] }}. Until {{ month(d.minor.to) }}, {{ DASHA_LINES[d.minor.lord] }}.</p>
@@ -130,7 +134,9 @@ h2 { margin: 0; font: 400 clamp(22px, 3.6dvh, 34px)/1.05 var(--font-display); fo
 .sk__views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .sk__views button { min-height: 44px; border: 2px solid #17181b; border-radius: 999px; background: none; color: #17181b; font: 500 13px/1 var(--font-ui); cursor: pointer; }
 .sk__views button[aria-pressed="true"] { background: #17181b; color: #fdfbf5; }
-.sk__era { display: grid; gap: 14px; margin: auto 0; padding: 22px; border-radius: 24px; background: #ffcf33; line-height: 1.5; }
+.sk__hang { flex: 1 1 0; min-height: 100px; }
+@media (max-height: 660px) { .sk__hang { display: none; } }
+.sk__era { display: grid; gap: 14px; margin: 0; padding: 22px; border-radius: 24px; background: #ffcf33; line-height: 1.5; }
 .sk__big { font: 400 clamp(36px, 10vw, 54px)/1 var(--font-display); letter-spacing: -0.03em; }
 .sk__wheel { position: relative; flex: 1 1 0; min-height: 170px; }
 .sk__wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }

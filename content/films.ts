@@ -70,6 +70,21 @@ export const FILMS: Film[] = [
     }
   },
   {
+    slug: 'pigeons-of-u-block-3',
+    series: 'originals',
+    seriesLabel: 'Pigeons of U Block',
+    title: 'Say His Name',
+    episode: 3,
+    dek: 'Your room is full of crows, and there is one name you must never say out loud. So you say it. Now you are a witness, there is a benefits package, and somebody is laying the table for forty.',
+    poster: '/videos/pigeons-of-u-block-3-poster.jpg',
+    shape: 4 / 3,
+    adult: 'Violence, drug use, smoking and crime.',
+    opening: 17,
+    tracks: {
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-3.mp4', vtt: '/videos/pigeons-of-u-block-3-en.vtt', subtitles: 'en', duration: '5:19' }
+    }
+  },
+  {
     slug: 'mind-glitch-sunk-cost-fallacy',
     series: 'mind-glitch',
     seriesLabel: 'Mind Glitch',

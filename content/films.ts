@@ -16,6 +16,8 @@ export interface VideoTrack {
 
 export interface Film {
   slug: string
+  /** When its video last changed, in UTC, like `2027-01-02T17:13Z`. The newest card is dealt in front, so change this with every new cut. */
+  updated: string
   series: FilmSeries
   seriesLabel: string
   title: string
@@ -35,7 +37,7 @@ export interface Film {
 }
 
 /**
- * Films on the site, in the order they are dealt within a series. Adding one here gives it a card, a page, a
+ * Films on the site, in story order, which `Up next` follows. Cards are dealt newest first, by `updated`. Adding one here gives it a card, a page, a
  * share preview and a place in the menu. It also needs artwork in
  * `components/ed/CardArt.vue` and a line in `public/sitemap.xml`; if it reuses
  * an old address, take that address out of `RESTING_FILMS` in `nuxt.config.ts`.
@@ -44,6 +46,7 @@ export interface Film {
 export const FILMS: Film[] = [
   {
     slug: 'pigeons-of-u-block-1',
+    updated: '2026-12-30T12:32Z',
     series: 'originals',
     seriesLabel: 'Pigeons of U Block',
     title: 'The New Roommate',
@@ -59,6 +62,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'pigeons-of-u-block-2',
+    updated: '2026-12-31T09:35Z',
     series: 'originals',
     seriesLabel: 'Pigeons of U Block',
     title: 'Sunday, 6 AM',
@@ -74,6 +78,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'pigeons-of-u-block-3',
+    updated: '2027-01-02T13:18Z',
     series: 'originals',
     seriesLabel: 'Pigeons of U Block',
     title: 'Can You Say It?',
@@ -89,6 +94,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'sunk-cost-fallacy',
+    updated: '2027-01-02T11:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Sunk Cost Fallacy',
@@ -104,6 +110,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'spotlight-effect',
+    updated: '2027-01-02T11:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Spotlight Effect',
@@ -119,6 +126,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'dunning-kruger-effect',
+    updated: '2027-01-02T11:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Dunning-Kruger Effect',
@@ -134,6 +142,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'zeigarnik-effect',
+    updated: '2027-01-02T11:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Zeigarnik Effect',
@@ -149,6 +158,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'bamboo-principle',
+    updated: '2027-01-02T11:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Bamboo Tree Principle',
@@ -164,6 +174,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'curse-of-knowledge',
+    updated: '2027-01-02T12:22Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Curse of Knowledge',
@@ -179,6 +190,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'people-pleasing',
+    updated: '2027-01-02T12:59Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'People-Pleasing',
@@ -194,6 +206,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'inattentional-blindness',
+    updated: '2027-01-02T13:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'Inattentional Blindness',
@@ -209,6 +222,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'survivorship-bias',
+    updated: '2027-01-02T13:20Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'Survivorship Bias',
@@ -224,6 +238,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'peak-end-rule',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Peak-End Rule',
@@ -239,6 +254,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'pluralistic-ignorance',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'Pluralistic Ignorance',
@@ -254,6 +270,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'planning-fallacy',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Planning Fallacy',
@@ -269,6 +286,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'frequency-illusion',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Frequency Illusion',
@@ -284,6 +302,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'goal-gradient',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'The Goal Gradient',
@@ -299,6 +318,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'perfectionism',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'Perfectionism',
@@ -314,6 +334,7 @@ export const FILMS: Film[] = [
   },
   {
     slug: 'social-comparison',
+    updated: '2027-01-02T17:13Z',
     series: 'mind',
     seriesLabel: MIND_SERIES,
     title: 'Social Comparison',
@@ -330,6 +351,7 @@ export const FILMS: Film[] = [
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',
+    updated: '2026-12-29T23:57Z',
     series: 'about',
     seriesLabel: 'About',
     title: 'Naveen',

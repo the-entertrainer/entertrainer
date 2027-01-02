@@ -8,27 +8,34 @@ import { FILMS, MIND_SERIES, type Film } from '~/content/films'
 /** `originals` is a kind of series, and holds their cards. `pigeons` is one opened: its episodes. */
 export type Group = 'originals' | 'pigeons' | 'mind' | 'about'
 /** `page` is a card that grows into something other than a film. */
-export interface Card { id: string; group: Group | 'astroclock'; title: string; note: string; film?: Film; opens?: Group; page?: boolean }
+export interface Card { id: string; group: Group | 'astroclock'; title: string; note: string; film?: Film; opens?: Group; page?: boolean; updated: string }
 
 /** The hand a film is dealt in. */
 export const handOf = (v: Film): Group => (v.series === 'originals' ? 'pigeons' : v.series)
 
-const films: Card[] = FILMS.map((v) => ({ id: v.slug, group: handOf(v), title: v.title, note: (v.tracks.en ?? v.tracks.hi)!.duration, film: v }))
+/** The latest in front. Films that went up together keep the later episode in front. */
+const newestFirst = (a: Card, b: Card) => Date.parse(b.updated) - Date.parse(a.updated) || (b.film?.episode ?? 0) - (a.film?.episode ?? 0)
 
-/** The card of a series. With films it opens onto them, one card each. Without, it turns over. */
+const films: Card[] = FILMS.map((v) => ({ id: v.slug, updated: v.updated, group: handOf(v), title: v.title, note: (v.tracks.en ?? v.tracks.hi)!.duration, film: v })).sort(newestFirst)
+
+/** For cards with nothing new to show: they stay at the back. */
+const LONG_AGO = '2000-01-01T00:00Z'
+
+/** The card of a series. With films it opens onto them, one card each, and is as new as its newest. Without, it turns over. */
 function series(id: string, group: Group, opens: Group, title: string, empty: string, unit = 'film', lead = ''): Card {
-  const n = films.filter((c) => c.group === opens).length
-  return n ? { id, group, title, note: `${lead}${n} ${unit}${n === 1 ? '' : 's'}`, opens } : { id, group, title, note: empty }
+  const inside = films.filter((c) => c.group === opens), n = inside.length
+  return n ? { id, group, title, note: `${lead}${n} ${unit}${n === 1 ? '' : 's'}`, opens, updated: inside[0]!.updated } : { id, group, title, note: empty, updated: LONG_AGO }
 }
 
-/** The deck you land on. */
-export const CARDS: Card[] = [
+/** The deck you land on, newest first. Change AstroClock's `updated` when it gets something new. */
+const DECK: Card[] = [
   series('poub', 'originals', 'pigeons', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
   series('mind', 'mind', 'mind', MIND_SERIES, 'Being remade'),
-  { id: 'astroclock', group: 'astroclock', title: 'AstroClock', note: 'Your day in the sky', page: true },
+  { id: 'astroclock', group: 'astroclock', title: 'AstroClock', note: 'Your day in the sky', page: true, updated: '2026-12-31T08:54Z' },
   films.find((c) => c.id === 'naveen')!,
-  { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
+  { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over', updated: LONG_AGO }
 ]
+export const CARDS: Card[] = DECK.sort(newestFirst)
 
 /** The cards dealt for a choice in the menu, or for an opened series. */
 export const cardsFor = (id: 'all' | Group) => (id === 'all' ? CARDS : id === 'about' || id === 'originals' ? CARDS.filter((c) => c.group === id) : films.filter((c) => c.group === id))

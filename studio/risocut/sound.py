@@ -25,6 +25,7 @@ voice, fx, music = (np.zeros((N, 2)) for _ in range(3))
 
 # Each film's pieces of music: which one, from, to, how loud, from what second of it, and how long it takes to come and go.
 SCORE = {
+    'braincurd': lambda: [('braincurd', 0, END, .11, 0, .02, .02)],
     'sunk_cost': lambda: [('sunk_cost', 0, END, None, 0, .02, .5)],
     'spotlight': lambda: [('spotlight_open', 0, past('foot', .72), .050, 0, .3, .25), ('spotlight_main', at('above', -.6), at('glare', .3), .046, 0, 1, .6), ('spotlight_main', at('shirt', -.2), at('yours', .2), .044, 22, 1.2, 1.5), ('spotlight_end', at('yours', .4), END, .060, 0, 1.4, 1)],
     'dunning_kruger': lambda: [('dunning_kruger_open', 0, past('marble', -1.05), .048, 0, .2, .08), ('dunning_kruger_main', at('title', -.4), at('good'), .044, 0, .6, 2), ('dunning_kruger_end', at('lends', .3), past('sees', -.8), .036, 0, 1, .15), ('dunning_kruger_end', at('sinking', .3), END, .056, 8, 1.6, 1)],
@@ -49,7 +50,7 @@ for t, k, a, b in clock['voice']:
     if k not in takes: takes[k] = load(VOICE / f'voice/{k}.m4a', 'highpass=f=70', 'equalizer=f=250:t=q:w=1:g=-1.5', 'equalizer=f=3600:t=q:w=1.2:g=1.5', 'acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:makeup=1')
     y = takes[k][max(0, int((a - lead) * SR)):int((b + tail) * SR)].copy(); n = int(soft * SR)
     y[:n] *= ramp(0, 1, n); y[-n:] *= ramp(1, 0, n); put(voice, y, t - lead)
-voice /= np.sqrt((voice[np.abs(voice[:, 0]) > .01] ** 2).mean())
+if takes: voice /= np.sqrt((voice[np.abs(voice[:, 0]) > .01] ** 2).mean())
 
 # ── The effects, each as loud as its loudest twentieth of a second says ──
 kept = {}
@@ -65,7 +66,7 @@ for n, t, level, *more in json.loads((OUT / 'sounds.json').read_text()):
 
 # ── The music ──────────────────────────────────────────────
 for n, a, b, level, start, up, down in SCORE[film]():
-    x = load(VOICE / f'music/{n}.m4a')
+    x = load(HERE / 'braincurd.m4a' if n == 'braincurd' else VOICE / f'music/{n}.m4a')
     if level: x *= level / np.sqrt((x ** 2).mean())
     x = x[int(start * SR):int((start + b - a) * SR)].copy(); f, g = (min(len(x) // 2, int(v * SR)) for v in (up, down))
     x[:f] *= np.sqrt(ramp(0, 1, f)); x[len(x) - g:] *= ramp(1, 0, g) ** 1.5; put(music, x, a)
@@ -81,10 +82,10 @@ for i in range(len(loud)):  # looks 80 ms ahead, holds, lets go slowly
     on = loud[max(0, i - 22):i + 8].any(); v += (on - v) * (.22 if on else .035); duck[i] = v
 duck = np.interp(np.arange(N), np.arange(len(loud)) * hop, duck)[:, None]
 back = fx * (1 - .5 * duck) + music * (1 - .62 * duck)
-out = np.tanh((voice * .13 + back) * np.interp(np.arange(N) / SR, [0, .05, END - 1.2, END], [0, 1, 1, 0])[:, None] * 1.15) * .85
+out = np.tanh((voice * .13 + back) * np.interp(np.arange(N) / SR, [0, .05, END - (1.2 if takes else .1), END], [0, 1, 1, 0])[:, None] * 1.15) * .85
 db = lambda x: 10 * np.log10((x ** 2).mean() + 1e-12)
 over = [(db(voice[int(t * SR):int((t + b - a) * SR)] * .13) - db(back[int(t * SR):int((t + b - a) * SR)]), t) for t, _, a, b in clock['voice']]
-print(f'{film} {lang}: the narrator stands {min(over)[0]:.0f} to {max(over)[0]:.0f} dB above the rest, closest at {min(over)[1]:.0f}s')
+if over: print(f'{film} {lang}: the narrator stands {min(over)[0]:.0f} to {max(over)[0]:.0f} dB above the rest, closest at {min(over)[1]:.0f}s')
 with wave.open(str(OUT / 'sound.wav'), 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype('<i2').tobytes())
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(OUT / 'picture.mp4'), '-i', str(OUT / 'sound.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', str(work / f'{film}-{lang}.mp4')], check=True)
 
@@ -93,11 +94,11 @@ stamp = lambda s: f'{int(s // 60):02d}:{s % 60:06.3f}'
 cues = []
 if film == 'sunk_cost': cues = [(a, b, en if lang == 'en' else hi) for a, b, en, hi in first.SUBS]
 else:
-    for id_, _, en, hi in LINES[film]:
+    for id_, _, en, hi in LINES.get(film, []):
         parts = [en if lang == 'en' else hi]; t, e = clock['lines'][id_]
         while max(map(len, parts)) > 84:
             p = max(parts, key=len); cut = min((m.end() for m in re.finditer(r'[.,?:।…] ', p)), key=lambda c: abs(c - len(p) / 2), default=None) or p.rfind(' ', 0, len(p) // 2 + 8) + 1
             i = parts.index(p); parts[i:i + 1] = [p[:cut].strip(), p[cut:].strip()]
         n, d = sum(map(len, parts)), e - t
         for p in parts: x = d * len(p) / n; cues.append((t, t + x + (.35 if p is parts[-1] else 0), p)); t += x
-(work / f'{film}-{lang}.vtt').write_text('WEBVTT\n\n' + '\n'.join(f'{stamp(a)} --> {stamp(b)}\n{w}\n' for a, b, w in cues))
+if cues: (work / f'{film}-{lang}.vtt').write_text('WEBVTT\n\n' + '\n'.join(f'{stamp(a)} --> {stamp(b)}\n{w}\n' for a, b, w in cues))

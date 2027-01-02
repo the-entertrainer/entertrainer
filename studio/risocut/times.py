@@ -14,6 +14,8 @@ import sunk_cost_lines as first  # noqa: E402
 
 
 def times(film, lang):
+    if film == 'braincurd':  # the intro says nothing
+        return dict(lang=lang, end=5.6, lines={}, voice=[])
     if film == 'sunk_cost':
         said = first.VOICE[lang]
         lines = {f'{a:g}': [a, b] for a, b, *_ in first.SUBS}

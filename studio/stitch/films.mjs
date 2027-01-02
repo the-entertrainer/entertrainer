@@ -1,5 +1,5 @@
 /**
- * What goes into each film: the opening card, then the shots in order.
+ * What goes into each film: its series' intro if it has one, the opening card, then the shots in order.
  * `at` in a captions file is counted from the first shot; the tool moves it on
  * by the length of the opening card.
  */
@@ -55,14 +55,14 @@ export const FILMS = {
     shots: ['ep02_final.mp4'],
     captions: { 'pigeons-of-u-block-2-en': 'pigeons-of-u-block-2-en.txt' }
   },
-  'sunk-cost-hi': { open: DISCLAIMER['mind-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
-  'sunk-cost-en': { open: DISCLAIMER['mind-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
-  'spotlight-hi': { open: DISCLAIMER['mind-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },
-  'spotlight-en': { open: DISCLAIMER['mind-en'], shots: ['spotlight-en.mp4'], captions: { 'spotlight-en': 'spotlight-en.vtt' } },
-  'dunning-kruger-hi': { open: DISCLAIMER['mind-hi'], shots: ['dunning_kruger-hi.mp4'], captions: { 'dunning-kruger-hi': 'dunning_kruger-hi.vtt' } },
-  'dunning-kruger-en': { open: DISCLAIMER['mind-en'], shots: ['dunning_kruger-en.mp4'], captions: { 'dunning-kruger-en': 'dunning_kruger-en.vtt' } },
-  'zeigarnik-hi': { open: DISCLAIMER['mind-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
-  'zeigarnik-en': { open: DISCLAIMER['mind-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
-  'bamboo-hi': { open: DISCLAIMER['mind-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
-  'bamboo-en': { open: DISCLAIMER['mind-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
+  'sunk-cost-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
+  'sunk-cost-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
+  'spotlight-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },
+  'spotlight-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['spotlight-en.mp4'], captions: { 'spotlight-en': 'spotlight-en.vtt' } },
+  'dunning-kruger-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['dunning_kruger-hi.mp4'], captions: { 'dunning-kruger-hi': 'dunning_kruger-hi.vtt' } },
+  'dunning-kruger-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['dunning_kruger-en.mp4'], captions: { 'dunning-kruger-en': 'dunning_kruger-en.vtt' } },
+  'zeigarnik-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
+  'zeigarnik-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
+  'bamboo-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
+  'bamboo-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
 }

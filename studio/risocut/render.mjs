@@ -12,6 +12,7 @@ import { createRequire } from 'node:module'
 import { cpus } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import * as LOGO from '../../utils/braincurd.ts'
 
 const here = dirname(fileURLToPath(import.meta.url)), [dir, film, lang, ...rest] = process.argv.slice(2)
 const work = join(resolve(dir), `${film}-${lang}`); mkdirSync(work, { recursive: true })
@@ -23,6 +24,7 @@ async function open() {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 960 } })
   page.on('pageerror', (e) => { console.error(film, e); process.exit(1) })
   await page.goto(pathToFileURL(join(here, 'page.html')).href)
+  await page.evaluate((l) => { window.LOGO = l }, { ...LOGO })
   await page.addScriptTag({ path: join(here, `films/${film}.js`) })
   const sounds = await page.evaluate((t) => window.setup(t), time)
   return { browser, page, sounds }

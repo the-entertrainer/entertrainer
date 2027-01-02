@@ -5,15 +5,16 @@
  */
 import { SNAKE_MARK_PATH } from '~/utils/brandMark'
 import { POUB_TITLE_PATH } from '~/utils/poubTitle'
-import { getFilm, MIND_SERIES } from '~/content/films'
+import { LOGO_BITS, LOGO_BOLT, LOGO_BRAIN, LOGO_CURD, LOGO_EDGE, LOGO_FAT, LOGO_POT, LOGO_SUB } from '~/utils/braincurd'
+import { getFilm } from '~/content/films'
 
 const props = defineProps<{ id: string; live?: boolean }>()
 /** A film card prints its number and name along the foot. */
 const film = computed(() => getFilm(props.id))
 
 const uid = useId()
-/** Bands of the picture, and how far each one slips. */
-const SLICES = [{ y: 0, h: 224, x: 0 }, { y: 224, h: 46, x: 74 }, { y: 270, h: 60, x: -34 }, { y: 330, h: 36, x: 112 }, { y: 366, h: 52, x: -66 }, { y: 418, h: 82, x: 18 }]
+/** The two words of the Braincurd logo. */
+const LOGO_ROWS = [{ letters: LOGO_BRAIN, paper: '#C8B8FF', mark: '#A28CEB' }, { letters: LOGO_CURD, paper: '#FBF1DC', mark: '#D8CFBB' }]
 /** The pigeons who only watch: place on the wire, and the way they face. */
 const FLOCK = [{ x: 92, y: 432, s: 1 }, { x: 206, y: 439, s: -1 }, { x: 596, y: 439, s: -1 }, { x: 712, y: 430, s: 1 }]
 /** The street, minding its own business. */
@@ -91,22 +92,33 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       </g>
     </svg>
 
-    <!-- A face, slipping out of line and back. -->
+    <!-- Braincurd: your mind, churned. The same drawing opens every film in the series. -->
     <svg v-else-if="id === 'mind'" viewBox="0 0 800 500">
-      <defs>
-        <clipPath v-for="(s, i) in SLICES" :id="`slice-${uid}-${i}`" :key="i"><rect x="0" :y="s.y" width="800" :height="s.h + 0.6" /></clipPath>
-      </defs>
       <rect width="800" height="500" fill="#2257F5" />
-      <g v-for="(s, i) in SLICES" :key="i" class="a-slip" :style="{ '--x': `${s.x}px` }">
-        <g :clip-path="`url(#slice-${uid}-${i})`">
-          <circle cx="400" cy="314" r="160" fill="#FFCF33" />
-          <g fill="none" stroke="#17181B" stroke-width="14" stroke-linecap="round"><path d="M330 250 V290 M470 250 V290" /><path d="M312 358 q88 78 176 0" /></g>
-        </g>
+      <g class="a-rays"><path v-for="i in 12" :key="i" d="M400 250 L330 -410 H470Z" fill="#173FBF" :transform="`rotate(${i * 30 + 14} 400 250)`" /></g>
+      <g fill="#FFCF33" stroke="#17181B" stroke-width="7" stroke-linejoin="round"><path v-for="(b, i) in LOGO_BITS.bolts" :key="i" :d="LOGO_BOLT" :transform="`translate(${b[0]} ${b[1]}) rotate(${b[2]}) scale(${b[3]})`" /></g>
+      <g v-for="(t, i) in LOGO_BITS.twinkles" :key="`t${i}`" :transform="`translate(${t[0]} ${t[1]}) scale(${t[2]! / 20})`"><path class="a-twinkle" d="M0 -20 L4 -4 L20 0 L4 4 L0 20 L-4 4 L-20 0 L-4 -4Z" fill="#FFCF33" /></g>
+      <path v-for="(d, i) in LOGO_BITS.drops" :key="`d${i}`" d="M0 -22 C16 2 14 18 0 18 S-16 2 0 -22Z" fill="#FBF1DC" stroke="#17181B" stroke-width="6" stroke-linejoin="round" :transform="`translate(${d[0]} ${d[1]}) rotate(${d[2]}) scale(.82)`" />
+      <g :transform="`translate(${LOGO_POT.x} ${LOGO_POT.y}) rotate(${LOGO_POT.r}) scale(${LOGO_POT.s})`" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="translate(46 -66) rotate(30)" fill="none"><g class="a-churn"><path :d="LOGO_POT.stick" stroke="#17181B" stroke-width="25" /><path :d="LOGO_POT.stick" stroke="#EFAE12" stroke-width="13" /><path :d="LOGO_POT.grip" stroke="#D93A10" stroke-width="13" /></g></g>
+        <g transform="translate(-12 -136)"><g class="a-bob">
+          <path :d="LOGO_POT.brain" fill="#17181B" stroke="#17181B" stroke-width="20" /><path :d="LOGO_POT.brain" fill="#C8B8FF" /><path :d="LOGO_POT.folds" fill="none" stroke="#A28CEB" stroke-width="5" />
+          <g v-for="x in [-18, 18]" :key="x" :transform="`translate(${x} -6)`"><circle r="14" fill="#FBF1DC" /><g class="a-dizzy"><circle r="14" fill="none" /><path :d="LOGO_POT.spiral" fill="none" stroke="#17181B" stroke-width="3.4" /></g></g>
+          <path :d="LOGO_POT.grin" fill="#17181B" /><circle cx="2" cy="31" r="6" fill="#FF4A1C" />
+        </g></g>
+        <path :d="LOGO_POT.body + LOGO_POT.rim + LOGO_POT.curd" fill="#17181B" stroke="#17181B" stroke-width="20" />
+        <path :d="LOGO_POT.body" fill="#FF4A1C" /><path :d="LOGO_POT.shade" fill="#D93A10" /><path :d="LOGO_POT.trim" fill="none" stroke="#FFCF33" stroke-width="6" /><path :d="LOGO_POT.rim" fill="#D93A10" /><path :d="LOGO_POT.curd" fill="#FBF1DC" /><path d="M-66 -62 q20 -12 40 -6 M30 -70 q18 -4 30 4" fill="none" stroke="#D8CFBB" stroke-width="5" />
       </g>
-      <g class="t-mind" text-anchor="middle" font-size="76">
-        <text class="a-fringe-l" x="400" y="108" fill="#FF4A1C">{{ MIND_SERIES.toUpperCase() }}</text>
-        <text class="a-fringe-r" x="400" y="108" fill="#C8B8FF">{{ MIND_SERIES.toUpperCase() }}</text>
-        <text class="a-tear" x="400" y="108" fill="#FBF1DC">{{ MIND_SERIES.toUpperCase() }}</text>
+      <!-- Every edge first, then the paper, so the letters of a word share one outline. -->
+      <g v-for="(row, n) in LOGO_ROWS" :key="`r${n}`" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g v-for="edge in [true, false]" :key="String(edge)"><g v-for="l in row.letters" :key="l.ch" :transform="`translate(${l.x} ${l.y}) rotate(${l.r}) scale(${l.s})`">
+          <path v-if="l.drips" :d="l.drips.map(([x, y, far]) => `M${x} ${y} v${far}`).join('')" :stroke="edge ? '#17181B' : row.paper" :stroke-width="edge ? 34 : 15" />
+          <path :d="l.bone" :stroke="edge ? '#17181B' : row.paper" :stroke-width="edge ? LOGO_EDGE : LOGO_FAT" /><path v-if="!edge" :d="l.marks" :stroke="row.mark" stroke-width="6" />
+        </g></g>
+      </g>
+      <g transform="translate(404 446) rotate(-2)">
+        <g stroke="#17181B" stroke-width="9" stroke-linejoin="round"><path d="M-226 -18 L-276 -10 L-252 16 L-280 44 L-206 36Z M226 -18 L276 -10 L252 16 L280 44 L206 36Z" fill="#EFAE12" /><path d="M-232 -30 Q0 -42 232 -30 V30 Q0 18 -232 30Z" fill="#FFCF33" /></g>
+        <text class="t-mind" y="10" text-anchor="middle" font-size="47" fill="#17181B">{{ LOGO_SUB.en }}</text>
       </g>
     </svg>
 
@@ -260,8 +272,16 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 .is-live .art__clock { --play: running; }
 .a-blink { animation: blink 4.6s linear infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.06); } }
-.a-slip { transform: translateX(var(--x)); animation: slip 5s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
-@keyframes slip { 0%, 38%, 100% { transform: translateX(var(--x)); } 48%, 82% { transform: none; } 86% { transform: translateX(calc(var(--x) * -0.5)); } }
+/* The churner goes round, the brain goes with it, and its eyes have given up. */
+.a-churn { transform-origin: 50% 100% !important; animation: churn 1.5s ease-in-out infinite; }
+@keyframes churn { 0%, 100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+.a-bob { animation: bob 1.5s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateX(-7px) rotate(-8deg); } 50% { transform: translateX(7px) rotate(8deg); } }
+.a-dizzy { animation: dizzy 1.4s linear infinite; }
+@keyframes dizzy { to { transform: rotate(360deg); } }
+.a-rays { transform-origin: 400px 250px !important; transform-box: view-box !important; animation: dizzy 90s linear infinite; }
+.a-twinkle { animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { transform: scale(0.55); } }
 .a-tongue { transform-origin: 0 50% !important; animation: tongue 3.2s ease-in-out infinite; }
 @keyframes tongue { 0%, 50%, 100% { transform: scaleX(0); } 58%, 66%, 74% { transform: scaleX(1) rotate(-7deg); } 62%, 70% { transform: scaleX(0.92) rotate(9deg); } 84% { transform: scaleX(0); } }
 .a-stare { animation: stare 5s ease-in-out infinite; }

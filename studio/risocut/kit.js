@@ -166,7 +166,7 @@ window.setup = async (time) => {
   s.fillStyle = C.cream; t.fillStyle = C.ink
   for (let i = 0; i < 5200; i++) { s.globalAlpha = .08 + hash(i) * .26; s.beginPath(); s.arc(hash(i + .1) * 1280, hash(i + .2) * 960, .5 + hash(i + .3) ** 5 * 1.9, 0, 7); s.fill() }
   for (let i = 0; i < 9000; i++) { t.globalAlpha = .03 + hash(i + .4) * .1; t.fillRect(hash(i + .5) * 1280, hash(i + .6) * 960, 1 + hash(i + .7) * 1.6, 1 + hash(i + .8) * 1.2) }
-  await Promise.all(['100px Fraunces', '500 100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a')))
+  await Promise.all(['100px Fraunces', '500 100px Fraunces', '100px Archivo', '100px Hand', '600 50px Deva', '800 50px Archivo'].map((f) => document.fonts.load(f, f.includes('Deva') ? 'यस्' : 'a')))
   return FILM.sounds?.() ?? []
 }
 window.at = (t) => {
@@ -174,6 +174,6 @@ window.at = (t) => {
   const S = FILM.scenes, head = (i) => S[i]?.[2] ? S[i][0] - S[i][2][1] / 2 : S[i]?.[0] ?? 1e9
   let i = S.length - 1; while (i && t < head(i)) i--
   const turn = i ? S[i][2] : null, p = turn ? prog(t, head(i), turn[1]) : 1
-  const close = prog(t, TIME.end - 1.1, 1), start = 1 - prog(t, 0, .3)
+  const close = FILM.bare ? 0 : prog(t, TIME.end - 1.1, 1), start = FILM.bare ? 0 : 1 - prog(t, 0, .3)
   document.getElementById('flat').innerHTML = (p < 1 ? turn[0](p, S[i - 1][1], S[i][1]) : S[i][1]()) + (FILM.over?.() ?? '') + (close + start > 0 ? `<rect width="1280" height="960" fill="${C.ink}" opacity="${Math.max(close, start)}"/>` : '')
 }

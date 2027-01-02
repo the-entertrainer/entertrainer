@@ -222,6 +222,111 @@ export const FILMS: Film[] = [
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/survivorship-bias-hi.mp4', vtt: '/videos/survivorship-bias-hi.vtt', duration: '2:02' }
     }
   },
+  {
+    slug: 'peak-end-rule',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'The Peak-End Rule',
+    episode: 10,
+    dek: 'Seven lovely days by the sea, and three hours in the wrong queue. Guess which one he remembers. Meet the small editor in your head, and learn how to hand him a better ending.',
+    poster: '/videos/peak-end-rule-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/peak-end-rule-en.mp4', vtt: '/videos/peak-end-rule-en.vtt', duration: '1:53' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/peak-end-rule-hi.mp4', vtt: '/videos/peak-end-rule-hi.vtt', duration: '2:04' }
+    }
+  },
+  {
+    slug: 'pluralistic-ignorance',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'Pluralistic Ignorance',
+    episode: 11,
+    dek: 'Any questions? Nobody moves, so everybody must have understood. Everybody but you. Now open the heads and look inside.',
+    poster: '/videos/pluralistic-ignorance-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/pluralistic-ignorance-en.mp4', vtt: '/videos/pluralistic-ignorance-en.vtt', duration: '1:35' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/pluralistic-ignorance-hi.mp4', vtt: '/videos/pluralistic-ignorance-hi.vtt', duration: '1:38' }
+    }
+  },
+  {
+    slug: 'planning-fallacy',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'The Planning Fallacy',
+    episode: 12,
+    dek: 'Five minutes, he says. He is still in bed. See why every plan looks small while it is folded, and the one question that gets you there on time.',
+    poster: '/videos/planning-fallacy-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/planning-fallacy-en.mp4', vtt: '/videos/planning-fallacy-en.vtt', duration: '1:39' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/planning-fallacy-hi.mp4', vtt: '/videos/planning-fallacy-hi.vtt', duration: '1:45' }
+    }
+  },
+  {
+    slug: 'frequency-illusion',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'The Frequency Illusion',
+    episode: 13,
+    dek: 'On Monday she decides to buy a red scooter. On Tuesday the city is full of them. Count them with her, and see what really changed overnight.',
+    poster: '/videos/frequency-illusion-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/frequency-illusion-en.mp4', vtt: '/videos/frequency-illusion-en.vtt', duration: '1:38' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/frequency-illusion-hi.mp4', vtt: '/videos/frequency-illusion-hi.vtt', duration: '1:46' }
+    }
+  },
+  {
+    slug: 'goal-gradient',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'The Goal Gradient',
+    episode: 14,
+    dek: 'Two tea cards, and both need eight more cups. So why do you want the one with two free stamps? See how a small push gets you running, and how to use it on yourself.',
+    poster: '/videos/goal-gradient-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/goal-gradient-en.mp4', vtt: '/videos/goal-gradient-en.vtt', duration: '1:37' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/goal-gradient-hi.mp4', vtt: '/videos/goal-gradient-hi.vtt', duration: '1:43' }
+    }
+  },
+  {
+    slug: 'perfectionism',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'Perfectionism',
+    episode: 15,
+    dek: 'One thread in her web is off, so she cuts it. Then the next one is loose. See why fixing can make the hole bigger, and what a web with eleven mistakes caught for dinner.',
+    poster: '/videos/perfectionism-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/perfectionism-en.mp4', vtt: '/videos/perfectionism-en.vtt', duration: '1:41' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/perfectionism-hi.mp4', vtt: '/videos/perfectionism-hi.vtt', duration: '1:51' }
+    }
+  },
+  {
+    slug: 'social-comparison',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'Social Comparison',
+    episode: 16,
+    dek: 'He has a hot, very good roti. Then he looks at the next plate, and his roti shrinks. See what your mind measures a good life with, and why bronze can look happier than silver.',
+    poster: '/videos/social-comparison-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/social-comparison-en.mp4', vtt: '/videos/social-comparison-en.vtt', duration: '1:30' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/social-comparison-hi.mp4', vtt: '/videos/social-comparison-hi.vtt', duration: '1:43' }
+    }
+  },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',

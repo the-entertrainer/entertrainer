@@ -113,8 +113,8 @@ export const FILMS: Film[] = [
     shape: 4 / 3,
     opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/dunning-kruger-en.mp4', vtt: '/videos/dunning-kruger-en.vtt', duration: '2:15' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/dunning-kruger-hi.mp4', vtt: '/videos/dunning-kruger-hi.vtt', duration: '2:15' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/dunning-kruger-en.mp4', vtt: '/videos/dunning-kruger-en.vtt', duration: '2:14' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/dunning-kruger-hi.mp4', vtt: '/videos/dunning-kruger-hi.vtt', duration: '2:14' }
     }
   },
   {

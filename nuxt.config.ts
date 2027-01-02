@@ -14,6 +14,14 @@ const OLD_POSTS = [
   'can-you-reverse-the-spin-of-a-schwarz-surface',
   'the-sacred-frequencies-are-not-a-scale'
 ]
+/** Films that have moved. The series used to be called Mind Glitch, and its name was in the address. */
+const MOVED = {
+  'mind-glitch-sunk-cost-fallacy': 'sunk-cost-fallacy',
+  'mind-glitch-spotlight-effect': 'spotlight-effect',
+  'mind-glitch-dunning-kruger': 'dunning-kruger-effect',
+  'mind-glitch-zeigarnik-effect': 'zeigarnik-effect',
+  'mind-glitch-bamboo-principle': 'bamboo-principle'
+}
 const toDeck = (slugs: string[], statusCode: 301 | 307) => Object.fromEntries(slugs.map((s) => [`/elevate/${s}`, { redirect: { to: '/', statusCode } }]))
 
 export default defineNuxtConfig({
@@ -113,6 +121,7 @@ export default defineNuxtConfig({
     // Skills, tools and games are gone for good, so those addresses are real 404s.
     ...toDeck(RESTING_FILMS, 307),
     ...toDeck(OLD_POSTS, 301),
+    ...Object.fromEntries(Object.entries(MOVED).flatMap(([from, to]) => ['', '/elevate'].map((p) => [`${p}/${from}`, { redirect: { to: `/${to}`, statusCode: 301 as const } }]))),
     // Films used to live under /elevate.
     '/elevate': { redirect: { to: '/', statusCode: 301 } },
     '/elevate/**': { redirect: { to: '/**', statusCode: 301 } },

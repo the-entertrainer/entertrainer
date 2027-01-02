@@ -1,5 +1,8 @@
+/** The name of the series about your mind. Its logo is in `utils/braincurd.ts`. */
+export const MIND_SERIES = 'Braincurd'
+
 export type VideoLang = 'en' | 'hi'
-export type FilmSeries = 'originals' | 'mind-glitch' | 'about'
+export type FilmSeries = 'originals' | 'mind' | 'about'
 
 export interface VideoTrack {
   label: string
@@ -70,78 +73,78 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-sunk-cost-fallacy',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'sunk-cost-fallacy',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Sunk Cost Fallacy',
     episode: 1,
     dek: 'A crow waits in the rain for a bus that never comes, and every minute makes it harder to leave. See why your mind holds on to what is already gone, and the one question that sets you free.',
     poster: '/videos/sunk-cost-poster.jpg',
     shape: 4 / 3,
-    opening: 6,
+    opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/sunk-cost-en.mp4', vtt: '/videos/sunk-cost-en.vtt', duration: '2:36' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/sunk-cost-hi.mp4', vtt: '/videos/sunk-cost-hi.vtt', duration: '2:36' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/sunk-cost-en.mp4', vtt: '/videos/sunk-cost-en.vtt', duration: '2:42' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/sunk-cost-hi.mp4', vtt: '/videos/sunk-cost-hi.vtt', duration: '2:42' }
     }
   },
   {
-    slug: 'mind-glitch-spotlight-effect',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'spotlight-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Spotlight Effect',
     episode: 2,
     dek: 'A pigeon gets a slice of bread stuck round his neck, and he still has to walk past everyone. See why it feels like the whole street is watching you, and who is really holding the lamp.',
     poster: '/videos/spotlight-poster.jpg',
     shape: 4 / 3,
-    opening: 6,
+    opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/spotlight-en.mp4', vtt: '/videos/spotlight-en.vtt', duration: '1:50' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/spotlight-hi.mp4', vtt: '/videos/spotlight-hi.vtt', duration: '1:50' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/spotlight-en.mp4', vtt: '/videos/spotlight-en.vtt', duration: '1:56' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/spotlight-hi.mp4', vtt: '/videos/spotlight-hi.vtt', duration: '1:56' }
     }
   },
   {
-    slug: 'mind-glitch-dunning-kruger',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'dunning-kruger-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Dunning-Kruger Effect',
     episode: 3,
     dek: 'His shelf is perfectly straight. He checked it himself, with the ruler he used to build it. See why your mistakes can be so hard to spot, and why a borrowed ruler helps.',
     poster: '/videos/dunning-kruger-poster.jpg',
     shape: 4 / 3,
-    opening: 6,
+    opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/dunning-kruger-en.mp4', vtt: '/videos/dunning-kruger-en.vtt', duration: '2:09' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/dunning-kruger-hi.mp4', vtt: '/videos/dunning-kruger-hi.vtt', duration: '2:09' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/dunning-kruger-en.mp4', vtt: '/videos/dunning-kruger-en.vtt', duration: '2:14' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/dunning-kruger-hi.mp4', vtt: '/videos/dunning-kruger-hi.vtt', duration: '2:14' }
     }
   },
   {
-    slug: 'mind-glitch-zeigarnik-effect',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'zeigarnik-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Zeigarnik Effect',
     episode: 4,
     dek: 'It is two in the morning and a letter you never finished is flying round the light. See why unfinished things keep you awake, and the one line that lets you sleep.',
     poster: '/videos/zeigarnik-poster.jpg',
     shape: 4 / 3,
-    opening: 6,
+    opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/zeigarnik-en.mp4', vtt: '/videos/zeigarnik-en.vtt', duration: '2:02' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/zeigarnik-hi.mp4', vtt: '/videos/zeigarnik-hi.vtt', duration: '2:02' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/zeigarnik-en.mp4', vtt: '/videos/zeigarnik-en.vtt', duration: '2:08' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/zeigarnik-hi.mp4', vtt: '/videos/zeigarnik-hi.vtt', duration: '2:08' }
     }
   },
   {
-    slug: 'mind-glitch-bamboo-principle',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'bamboo-principle',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Bamboo Tree Principle',
     episode: 5,
     dek: 'He waters bare earth for four years, and then one morning it is taller than the house. It is a beautiful story, and only half true. The other half is underground.',
     poster: '/videos/bamboo-poster.jpg',
     shape: 4 / 3,
-    opening: 6,
+    opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/bamboo-en.mp4', vtt: '/videos/bamboo-en.vtt', duration: '1:58' },
-      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/bamboo-hi.mp4', vtt: '/videos/bamboo-hi.vtt', duration: '1:58' }
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/bamboo-en.mp4', vtt: '/videos/bamboo-en.vtt', duration: '2:04' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/bamboo-hi.mp4', vtt: '/videos/bamboo-hi.vtt', duration: '2:04' }
     }
   },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.

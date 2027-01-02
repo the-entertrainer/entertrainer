@@ -13,7 +13,7 @@ const video = found
 /** Naveen's own film has a note from him in place of the usual words, and leads on to the films about your mind. */
 const me = video.series === 'about'
 const films = FILMS.filter((v) => v.series !== 'about')
-const next = me ? films.find((v) => v.series === 'mind-glitch') ?? films[0]! : films[(films.indexOf(video) + 1) % films.length]!
+const next = me ? films.find((v) => v.series === 'mind') ?? films[0]! : films[(films.indexOf(video) + 1) % films.length]!
 // Set when you opened the card yourself, so the film starts at once.
 const playNow = useState<boolean>('et-play-now', () => false)
 const autoplay = playNow.value

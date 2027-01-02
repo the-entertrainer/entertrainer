@@ -56,6 +56,15 @@ function captions(file, opening, starts) {
   return `WEBVTT\n\n${cues.join('\n')}`
 }
 
+/** How loud a sound is, in LUFS. */
+async function loudness(file) {
+  const heard = spawn('ffmpeg', ['-i', file, '-af', 'ebur128', '-f', 'null', '-'])
+  let log = ''
+  heard.stderr.on('data', (d) => { log += d })
+  await once(heard, 'close')
+  return Number([...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)[1])
+}
+
 async function stitch(browser, name) {
   const film = FILMS[name]
   const FPS = film.fps ?? 24
@@ -63,19 +72,18 @@ async function stitch(browser, name) {
   const shots = film.shots.map((s) => join(folder, s))
   const lengths = shots.map(length)
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((a, b) => a + b, 0))
-  const opening = await openingCard(browser, film.open, join(tmp, 'open.mp4'), FPS)
+  const intro = film.intro && join(folder, film.intro), before = intro ? length(intro) : 0
+  const opening = before + await openingCard(browser, film.open, join(tmp, 'open.mp4'), FPS)
   // Sound first, to measure it: every shot cut to the length of its picture, joins softened.
   const cut = lengths.map((l, i) => `[${i}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${l},afade=t=in:d=0.02,afade=t=out:st=${l - 0.03}:d=0.03[a${i}]`)
   run('ffmpeg', ['-loglevel', 'error', '-y', ...shots.flatMap((s) => ['-i', s]), '-filter_complex', `${cut.join(';')};${shots.map((_, i) => `[a${i}]`).join('')}concat=n=${shots.length}:v=0:a=1,adelay=${opening * 1000}:all=1[a]`, '-map', '[a]', join(tmp, 'a.wav')])
-  const heard = spawn('ffmpeg', ['-i', join(tmp, 'a.wav'), '-af', 'ebur128', '-f', 'null', '-'])
-  let log = ''
-  heard.stderr.on('data', (d) => { log += d })
-  await once(heard, 'close')
-  const gain = -14 - Number([...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)[1])
-  const all = [join(tmp, 'open.mp4'), ...shots]
+  const gain = -14 - await loudness(join(tmp, 'a.wav'))
+  // The intro is as loud as the film, and no louder.
+  const lift = intro ? -14 - await loudness(intro) : 0
+  const all = [...(intro ? [intro] : []), join(tmp, 'open.mp4'), ...shots]
   const fit = all.map((_, i) => `[${i}:v]fps=${FPS},scale=1280:960:flags=lanczos:force_original_aspect_ratio=decrease,pad=1280:960:-1:-1,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[v${i}]`)
   const file = join(out, `${name}.mp4`)
-  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', ...all.flatMap((s) => ['-i', s]), '-i', join(tmp, 'a.wav'), '-filter_complex', `${fit.join(';')};${all.map((_, i) => `[v${i}]`).join('')}concat=n=${all.length}:v=1[v];[${all.length}:a]volume=${gain}dB,alimiter=limit=0.84:level=false[a]`,
+  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', ...all.flatMap((s) => ['-i', s]), '-i', join(tmp, 'a.wav'), '-filter_complex', `${fit.join(';')};${all.map((_, i) => `[v${i}]`).join('')}concat=n=${all.length}:v=1[v];[${all.length}:a]volume=${gain}dB[film];${intro ? `[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${lift}dB[hello];[film][hello]amix=inputs=2:duration=first:normalize=0` : '[film]anull'},alimiter=limit=0.84:level=false[a]`,
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '25', '-preset', 'slow', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', file], { stdio: ['ignore', 'inherit', 'inherit'] })
   if ((await once(ff, 'close'))[0]) throw new Error(`${name} did not encode`)
   for (const [to, from] of Object.entries(film.captions)) writeFileSync(join(out, `${to}.vtt`), captions(from, opening, starts))

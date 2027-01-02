@@ -308,7 +308,7 @@ function onKey(e: KeyboardEvent) {
   if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); move(1) }
   if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1) }
   if (e.key === 'Home') home()
-  if (e.key === 'Escape') { if (turned.value || filter.value === 'all') turned.value = null; else if (filter.value === 'pigeons' || filter.value === 'mind-glitch') turn(cameFrom); else pick('all') }
+  if (e.key === 'Escape') { if (turned.value || filter.value === 'all') turned.value = null; else if (filter.value === 'pigeons' || filter.value === 'mind') turn(cameFrom); else pick('all') }
 }
 function fit() {
   if (!stage.value) return
@@ -378,8 +378,8 @@ onMounted(() => {
               <p class="card__big">The curtain is still down.</p>
               <p>A new animated series is being made. You'll find it in this deck when it's ready.</p>
             </template>
-            <template v-else-if="card.id === 'glitch'">
-              <p class="card__big">Mind Glitch is being remade.</p>
+            <template v-else-if="card.id === 'mind'">
+              <p class="card__big">{{ card.title }} is being remade.</p>
               <p>The short films about the tricks your mind plays on you are being made again from scratch.</p>
             </template>
             <template v-else>
@@ -490,6 +490,7 @@ onMounted(() => {
 .deck__mark.is-hidden { visibility: hidden; }
 .is-arriving:not(.is-waiting) .deck__foot { transition-delay: 620ms; }
 @media (max-width: 420px) { .deck__menu button { padding: 0 13px; font-size: 14.5px; } }
+@media (max-width: 355px) { .deck__menu button { padding: 0 8px; font-size: 13.5px; } }
 @media (max-height: 560px) { .deck__foot { gap: 4px; bottom: 6px; } .deck__mark { top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .card__body, .deck__stack, .deck__foot, .cap-enter-active { transition-duration: 1ms !important; } .is-turning-in .is-front .card__body { animation: none; } }
 </style>

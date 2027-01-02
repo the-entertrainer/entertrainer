@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The stage for the risocut films. render.mjs adds the clock and a film from films/, then calls at(seconds) for every frame. -->
+<style>
+@font-face { font-family: Fraunces; font-weight: 100 900; src: url(../../public/fonts/webfonts/fraunces-var-latin.woff2) }
+@font-face { font-family: Archivo; font-weight: 100 900; src: url(../../public/fonts/webfonts/archivo-var-latin.woff2) }
+@font-face { font-family: Hand; src: url(../../public/fonts/webfonts/kalam-400-latin.woff2) }
+@font-face { font-family: Deva; font-weight: 100 900; src: url(../stitch/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2) }
+* { margin: 0; box-sizing: border-box }
+body { width: 1280px; height: 960px; overflow: hidden; background: #17181B; position: relative }
+#flat { position: absolute; inset: 0; width: 1280px; height: 960px; display: block }
+.grain { position: absolute; inset: 0; width: 1280px; height: 960px; pointer-events: none }
+.serif { font-family: Fraunces, Deva; font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.035em }
+.hi .serif { font-family: Deva; font-weight: 600; letter-spacing: -.01em }
+.hi .num, .num { font-family: Fraunces; font-weight: 500; font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 0; letter-spacing: -.05em }
+.logo { font-family: Archivo, Deva; font-weight: 800; letter-spacing: -.01em }
+.cut { filter: drop-shadow(7px 9px 0 rgba(23,24,27,.2)) }
+</style>
+<svg id="flat" viewBox="0 0 1280 960"></svg>
+<canvas id="specks" class="grain" width="1280" height="960"></canvas>
+<canvas id="tooth" class="grain" width="1280" height="960" style="mix-blend-mode:multiply"></canvas>
+<script src="kit.js"></script>

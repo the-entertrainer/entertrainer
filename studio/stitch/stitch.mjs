@@ -84,7 +84,7 @@ async function stitch(browser, name) {
   const fit = all.map((_, i) => `[${i}:v]fps=${FPS},scale=1280:960:flags=lanczos:force_original_aspect_ratio=decrease,pad=1280:960:-1:-1,setsar=1,format=yuv420p,setpts=PTS-STARTPTS[v${i}]`)
   const file = join(out, `${name}.mp4`)
   const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', ...all.flatMap((s) => ['-i', s]), '-i', join(tmp, 'a.wav'), '-filter_complex', `${fit.join(';')};${all.map((_, i) => `[v${i}]`).join('')}concat=n=${all.length}:v=1[v];[${all.length}:a]volume=${gain}dB[film];${intro ? `[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${lift}dB[hello];[film][hello]amix=inputs=2:duration=first:normalize=0` : '[film]anull'},alimiter=limit=0.84:level=false[a]`,
-    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '25', '-preset', 'slow', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', file], { stdio: ['ignore', 'inherit', 'inherit'] })
+    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '25', '-preset', 'medium', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', file], { stdio: ['ignore', 'inherit', 'inherit'] })
   if ((await once(ff, 'close'))[0]) throw new Error(`${name} did not encode`)
   for (const [to, from] of Object.entries(film.captions)) writeFileSync(join(out, `${to}.vtt`), captions(from, opening, starts))
   rmSync(tmp, { recursive: true })

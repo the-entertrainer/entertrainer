@@ -173,7 +173,7 @@ export const FILMS: Film[] = [
     shape: 4 / 3,
     opening: 11.6,
     tracks: {
-      en: { label: 'English', nativeLabel: 'English', video: '/videos/people-pleasing-en.mp4', vtt: '/videos/people-pleasing-en.vtt', duration: '0:00' },
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/people-pleasing-en.mp4', vtt: '/videos/people-pleasing-en.vtt', duration: '2:12' },
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/people-pleasing-hi.mp4', vtt: '/videos/people-pleasing-hi.vtt', duration: '2:22' }
     }
   },

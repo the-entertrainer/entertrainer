@@ -121,7 +121,7 @@ const shadow = (i, c, k = C.ink, o = {}) => (i % 2 ? pigeon : rat)({ c, d: c, k,
 const TURN = {
   cut: (p, a, b) => b(),
   /** The next scene opens from a point. */
-  iris: (x, y, c) => (p, a, b) => a() + (c ? circ(x, y, out(cl(p * 1.25)) * 1620, c) : '') + clip('tn', circ(x, y, io(p) * 1620 + .1, '#000'), b()),
+  iris: (x, y, c) => (p, a, b) => a() + (c ? circ(x, y, io(cl(p * 1.4)) * 1620, c) : '') + clip('tn', circ(x, y, io(cl((p - .1) / .9)) * 1620 + .1, '#000'), b()),
   /** Sheets of coloured paper sweep across. */
   sheets: (c1, c2, dir = 1) => (p, a, b) => {
     const q = (k) => io(cl((p - k) / .62)), X = (v) => dir > 0 ? mix(-120, 1420, v) : mix(1400, -140, v)
@@ -139,7 +139,7 @@ const TURN = {
   /** One picture melts into the next, in place. */
   melt: (p, a, b) => a() + fade(io(p), b()),
   /** The camera moves on. dx, dy is where the next scene lies. */
-  push: (dx, dy) => (p, a, b) => { const q = io(p); return g(`translate(${-dx * 1280 * q} ${-dy * 960 * q})`, a()) + g(`translate(${dx * 1280 * (1 - q)} ${dy * 960 * (1 - q)})`, b()) },
+  push: (dx, dy) => (p, a, b) => { const q = io(p); return g(`translate(${-dx * 1280 * q} ${-dy * 960 * q})`, a()) + g(`translate(${dx * 1280 * (1 - q)} ${dy * 960 * (1 - q)})`, clip('tn', rect(-1, -1, 1282, 962, '#000'), b())) },
   /** The old scene becomes a card and is dealt away. */
   deal: (c = C.ground) => (p, a, b) => { const q = io(cl(p * 1.9)), r = io(cl(p * 1.7 - .7)); return b() + fade(1 - cl(r * 1.4 - .4), rect(-40, -40, 1360, 1040, c, 0, `opacity="${1 - r}"`)) + `<g class="cut" transform="translate(${-1500 * r} ${120 * r}) rotate(${-16 * r} 640 900) translate(640 480) scale(${1 - .28 * q}) translate(-640 -480)"><clipPath id="tn"><rect width="1280" height="960" rx="${54 * q}"/></clipPath><g clip-path="url(#tn)">${a()}</g></g>` },
   /** Torn down the middle. */

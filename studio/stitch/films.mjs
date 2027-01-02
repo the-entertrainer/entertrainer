@@ -23,7 +23,7 @@ const DISCLAIMER = {
       foot: ['Made in India, under the freedom of speech and expression in Article 19(1)(a) of the Constitution.']
     }
   ],
-  'glitch-en': [
+  'mind-en': [
     {
       ground: '#FFCF33', ink: '#17181B', seconds: 6,
       title: 'A made-up story about a real habit.',
@@ -31,7 +31,7 @@ const DISCLAIMER = {
       foot: ['Set in the world of Pigeons of U Block, a series inspired by HBO’s Animals. Not connected to it or endorsed by it.']
     }
   ],
-  'glitch-hi': [
+  'mind-hi': [
     {
       ground: '#FFCF33', ink: '#17181B', seconds: 6, hindi: true,
       title: 'कहानी बनाई हुई है, आदत असली है।',
@@ -55,14 +55,14 @@ export const FILMS = {
     shots: ['ep02_final.mp4'],
     captions: { 'pigeons-of-u-block-2-en': 'pigeons-of-u-block-2-en.txt' }
   },
-  'sunk-cost-hi': { open: DISCLAIMER['glitch-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
-  'sunk-cost-en': { open: DISCLAIMER['glitch-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
-  'spotlight-hi': { open: DISCLAIMER['glitch-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },
-  'spotlight-en': { open: DISCLAIMER['glitch-en'], shots: ['spotlight-en.mp4'], captions: { 'spotlight-en': 'spotlight-en.vtt' } },
-  'dunning-kruger-hi': { open: DISCLAIMER['glitch-hi'], shots: ['dunning_kruger-hi.mp4'], captions: { 'dunning-kruger-hi': 'dunning_kruger-hi.vtt' } },
-  'dunning-kruger-en': { open: DISCLAIMER['glitch-en'], shots: ['dunning_kruger-en.mp4'], captions: { 'dunning-kruger-en': 'dunning_kruger-en.vtt' } },
-  'zeigarnik-hi': { open: DISCLAIMER['glitch-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
-  'zeigarnik-en': { open: DISCLAIMER['glitch-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
-  'bamboo-hi': { open: DISCLAIMER['glitch-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
-  'bamboo-en': { open: DISCLAIMER['glitch-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
+  'sunk-cost-hi': { open: DISCLAIMER['mind-hi'], shots: ['sunk_cost-hi.mp4'], captions: { 'sunk-cost-hi': 'sunk_cost-hi.vtt' } },
+  'sunk-cost-en': { open: DISCLAIMER['mind-en'], shots: ['sunk_cost-en.mp4'], captions: { 'sunk-cost-en': 'sunk_cost-en.vtt' } },
+  'spotlight-hi': { open: DISCLAIMER['mind-hi'], shots: ['spotlight-hi.mp4'], captions: { 'spotlight-hi': 'spotlight-hi.vtt' } },
+  'spotlight-en': { open: DISCLAIMER['mind-en'], shots: ['spotlight-en.mp4'], captions: { 'spotlight-en': 'spotlight-en.vtt' } },
+  'dunning-kruger-hi': { open: DISCLAIMER['mind-hi'], shots: ['dunning_kruger-hi.mp4'], captions: { 'dunning-kruger-hi': 'dunning_kruger-hi.vtt' } },
+  'dunning-kruger-en': { open: DISCLAIMER['mind-en'], shots: ['dunning_kruger-en.mp4'], captions: { 'dunning-kruger-en': 'dunning_kruger-en.vtt' } },
+  'zeigarnik-hi': { open: DISCLAIMER['mind-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
+  'zeigarnik-en': { open: DISCLAIMER['mind-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
+  'bamboo-hi': { open: DISCLAIMER['mind-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
+  'bamboo-en': { open: DISCLAIMER['mind-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
 }

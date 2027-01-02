@@ -1,5 +1,8 @@
+/** The name of the series about your mind. Change it here and it changes on the card, in the menu and on every film. */
+export const MIND_SERIES = 'Nice Try, Brain'
+
 export type VideoLang = 'en' | 'hi'
-export type FilmSeries = 'originals' | 'mind-glitch' | 'about'
+export type FilmSeries = 'originals' | 'mind' | 'about'
 
 export interface VideoTrack {
   label: string
@@ -70,9 +73,9 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-sunk-cost-fallacy',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'sunk-cost-fallacy',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Sunk Cost Fallacy',
     episode: 1,
     dek: 'A crow waits in the rain for a bus that never comes, and every minute makes it harder to leave. See why your mind holds on to what is already gone, and the one question that sets you free.',
@@ -85,9 +88,9 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-spotlight-effect',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'spotlight-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Spotlight Effect',
     episode: 2,
     dek: 'A pigeon gets a slice of bread stuck round his neck, and he still has to walk past everyone. See why it feels like the whole street is watching you, and who is really holding the lamp.',
@@ -100,9 +103,9 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-dunning-kruger',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'dunning-kruger-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Dunning-Kruger Effect',
     episode: 3,
     dek: 'His shelf is perfectly straight. He checked it himself, with the ruler he used to build it. See why your mistakes can be so hard to spot, and why a borrowed ruler helps.',
@@ -115,9 +118,9 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-zeigarnik-effect',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'zeigarnik-effect',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Zeigarnik Effect',
     episode: 4,
     dek: 'It is two in the morning and a letter you never finished is flying round the light. See why unfinished things keep you awake, and the one line that lets you sleep.',
@@ -130,9 +133,9 @@ export const FILMS: Film[] = [
     }
   },
   {
-    slug: 'mind-glitch-bamboo-principle',
-    series: 'mind-glitch',
-    seriesLabel: 'Mind Glitch',
+    slug: 'bamboo-principle',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
     title: 'The Bamboo Tree Principle',
     episode: 5,
     dek: 'He waters bare earth for four years, and then one morning it is taller than the house. It is a beautiful story, and only half true. The other half is underground.',

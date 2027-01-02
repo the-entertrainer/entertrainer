@@ -3,10 +3,10 @@
  * card stands at each depth. Shared by the deck itself and by the film page,
  * which grows out of the front card and folds back into it.
  */
-import { FILMS, type Film } from '~/content/films'
+import { FILMS, MIND_SERIES, type Film } from '~/content/films'
 
 /** `originals` is a kind of series, and holds their cards. `pigeons` is one opened: its episodes. */
-export type Group = 'originals' | 'pigeons' | 'mind-glitch' | 'about'
+export type Group = 'originals' | 'pigeons' | 'mind' | 'about'
 /** `page` is a card that grows into something other than a film. */
 export interface Card { id: string; group: Group | 'astroclock'; title: string; note: string; film?: Film; opens?: Group; page?: boolean }
 
@@ -24,7 +24,7 @@ function series(id: string, group: Group, opens: Group, title: string, empty: st
 /** The deck you land on. */
 export const CARDS: Card[] = [
   series('poub', 'originals', 'pigeons', 'Pigeons of U Block', 'Coming soon', 'episode', 'Original, '),
-  series('glitch', 'mind-glitch', 'mind-glitch', 'Mind Glitch', 'Being remade'),
+  series('mind', 'mind', 'mind', MIND_SERIES, 'Being remade'),
   { id: 'astroclock', group: 'astroclock', title: 'AstroClock', note: 'Your day in the sky', page: true },
   films.find((c) => c.id === 'naveen')!,
   { id: 'hello', group: 'about', title: 'Say hello', note: 'Turn it over' }
@@ -36,7 +36,7 @@ export const cardsFor = (id: 'all' | Group) => (id === 'all' ? CARDS : id === 'a
 const MENU: Array<{ id: 'all' | Group; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'originals', label: 'Originals' },
-  { id: 'mind-glitch', label: 'Mind Glitch' },
+  { id: 'mind', label: MIND_SERIES },
   { id: 'about', label: 'About' }
 ]
 /** A kind of film joins the menu with its first film. No films, no menu. */

@@ -26,7 +26,7 @@ Its card grows into its page like a film. Inside it is one screen tall, like a n
 - He is drawn over the photograph: blue suit, black shirt, cream buttons, moustache, short beard, his own skin tone (`#8A4B2C`). Keep every style true to that tone.
 
 ## Opening card on films
-Every film but Naveen's own starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Mind Glitch says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
+Every film but Naveen's own starts with cards from the same deck: `studio/stitch` draws them and joins them to the shots. Nice Try, Brain says it is a made-up story about a real habit. Pigeons of U Block says it is for adults, that it is fiction, and that it is inspired by HBO's *Animals.*
 
 ## Colour
 | Use | Value |

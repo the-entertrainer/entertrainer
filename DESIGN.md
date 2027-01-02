@@ -8,7 +8,7 @@ One deck of cards on a quiet ground. All the colour is on the cards.
 - A film card grows into its page and folds back into the same card (`utils/grow.ts`). The other cards turn over.
 - Scroll, drag, arrow keys, or tap a card behind to bring it forward. The menu deals only one kind of card (Originals holds one card per series, not its episodes), and only appears once there are films.
 - The front card leans toward the pointer and catches the light. Nothing else reacts.
-- Card order, sizes and depth live in `utils/deck.ts`.
+- The newest card is always in front: in the deck you land on, and inside every series. A series is as new as its newest film. Order, sizes and depth live in `utils/deck.ts`; a film's `updated` time is in `content/films.ts`.
 
 ## Artwork (`components/ed/CardArt.vue`)
 - One idea per card, in two or three flat colours, readable at thumbnail size. If the joke needs explaining, redraw it.

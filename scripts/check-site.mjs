@@ -37,6 +37,13 @@ for (const directory of sourceRoots) {
   }
 }
 
+// Cards are dealt newest first, so every film needs a real time.
+const films = await readFile(join(root, 'content/films.ts'), 'utf8')
+for (const [, slug, next] of films.matchAll(/^    slug: '([^']+)',\n(.*)$/gm)) {
+  const at = next.match(/^    updated: '(\d{4}-\d\d-\d\dT\d\d:\d\dZ)',$/)
+  if (!at || Number.isNaN(Date.parse(at[1]))) issues.push(`content/films.ts: ${slug} needs \`updated: 'YYYY-MM-DDTHH:MMZ'\` right under its slug.`)
+}
+
 if (issues.length) {
   console.error('Site check failed:\n' + issues.map(issue => `- ${issue}`).join('\n'))
   process.exitCode = 1

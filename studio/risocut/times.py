@@ -12,6 +12,8 @@ sys.path.insert(0, str(VOICE))
 from lines import LINES  # noqa: E402
 import sunk_cost_lines as first  # noqa: E402
 
+SHARED = 'spotlight', 'dunning_kruger', 'zeigarnik', 'bamboo'
+
 
 def times(film, lang):
     if film == 'braincurd':  # the intro says nothing
@@ -20,7 +22,8 @@ def times(film, lang):
         said = first.VOICE[lang]
         lines = {f'{a:g}': [a, b] for a, b, *_ in first.SUBS}
         return dict(lang=lang, end=first.END, lines=lines, voice=[[t, f'sunk_cost_{lang}_{k}', a, b] for t, k, a, b in said])
-    takes = {k: json.loads((VOICE / f'voice/{film}_{k}.json').read_text()) for k in ('hi', 'en')}
+    # The films made for risocut keep a clock for each language, so one can be recorded without moving the other.
+    takes = {k: json.loads((VOICE / f'voice/{film}_{k}.json').read_text()) for k in (('hi', 'en') if film in SHARED else (lang,))}
     t, lines, voice = .8, {}, []
     for id_, gap, *_ in LINES[film]:
         a, b = takes[lang][id_]

@@ -64,5 +64,9 @@ export const FILMS = {
   'zeigarnik-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['zeigarnik-hi.mp4'], captions: { 'zeigarnik-hi': 'zeigarnik-hi.vtt' } },
   'zeigarnik-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['zeigarnik-en.mp4'], captions: { 'zeigarnik-en': 'zeigarnik-en.vtt' } },
   'bamboo-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['bamboo-hi.mp4'], captions: { 'bamboo-hi': 'bamboo-hi.vtt' } },
-  'bamboo-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } }
+  'bamboo-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['bamboo-en.mp4'], captions: { 'bamboo-en': 'bamboo-en.vtt' } },
+  'curse-of-knowledge-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['song-hi.mp4'], captions: { 'curse-of-knowledge-hi': 'song-hi.vtt' } },
+  'curse-of-knowledge-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['song-en.mp4'], captions: { 'curse-of-knowledge-en': 'song-en.vtt' } },
+  'people-pleasing-hi': { intro: 'braincurd-hi.mp4', open: DISCLAIMER['mind-hi'], shots: ['feathers-hi.mp4'], captions: { 'people-pleasing-hi': 'feathers-hi.vtt' } },
+  'people-pleasing-en': { intro: 'braincurd-en.mp4', open: DISCLAIMER['mind-en'], shots: ['feathers-en.mp4'], captions: { 'people-pleasing-en': 'feathers-en.vtt' } }
 }

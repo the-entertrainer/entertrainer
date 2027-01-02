@@ -208,6 +208,29 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       <g fill="#17181B"><path d="M112 254 Q92 224 66 232 Q82 262 112 254 Q136 224 160 236 Q142 262 112 254Z M226 214 Q202 178 172 188 Q194 224 226 214 Q252 176 284 192 Q258 224 226 214Z M356 162 Q328 118 290 132 Q318 172 356 162 Q388 116 424 136 Q394 172 356 162Z M494 100 Q462 48 418 64 Q450 112 494 100 Q532 48 574 70 Q538 112 494 100Z" /></g>
     </svg>
 
+    <!-- What they hear is the dots. What you hear is the stars. -->
+    <svg v-else-if="id === 'curse-of-knowledge'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#10256B" /><circle cx="676" cy="92" r="50" fill="#FBF1DC" /><rect y="424" width="800" height="76" fill="#17181B" />
+      <path d="M104 384 V330 M147 384 V330 M190 384 V190 M233 384 V190 M276 384 V150 M319 384 V150 M362 384 V190 M448 384 V230 M491 384 V230 M534 384 V250 M577 384 V250 M620 384 V290 M663 384 V290 M706 384 V330" stroke="#FF4A1C" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round" />
+      <g fill="#FF4A1C"><circle cx="104" cy="384" r="9" /> <circle cx="147" cy="384" r="9" /> <circle cx="190" cy="384" r="9" /> <circle cx="233" cy="384" r="9" /> <circle cx="276" cy="384" r="9" /> <circle cx="319" cy="384" r="9" /> <circle cx="362" cy="384" r="9" /> <circle cx="448" cy="384" r="9" /> <circle cx="491" cy="384" r="9" /> <circle cx="534" cy="384" r="9" /> <circle cx="577" cy="384" r="9" /> <circle cx="620" cy="384" r="9" /> <circle cx="663" cy="384" r="9" /> <circle cx="706" cy="384" r="9" /></g>
+      <g fill="#FFCF33">
+        <g transform="translate(104 300)"><path class="a-note" style="animation-delay: 0.00s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(147 300)"><path class="a-note" style="animation-delay: 0.28s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(190 160)"><path class="a-note" style="animation-delay: 0.56s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(233 160)"><path class="a-note" style="animation-delay: 0.84s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(276 120)"><path class="a-note" style="animation-delay: 1.12s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(319 120)"><path class="a-note" style="animation-delay: 1.40s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(362 160)"><path class="a-note" style="animation-delay: 1.68s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(448 200)"><path class="a-note" style="animation-delay: 1.96s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(491 200)"><path class="a-note" style="animation-delay: 2.24s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(534 220)"><path class="a-note" style="animation-delay: 2.52s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(577 220)"><path class="a-note" style="animation-delay: 2.80s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(620 260)"><path class="a-note" style="animation-delay: 3.08s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(663 260)"><path class="a-note" style="animation-delay: 3.36s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+        <g transform="translate(706 300)"><path class="a-note" style="animation-delay: 3.64s" d="M0 -21 L6 -8 L20 -6 L9 3 L12 17 L0 10 L-12 17 L-9 3 L-20 -6 L-6 -8Z" /></g>
+      </g>
+    </svg>
+
     <!-- New in the block, and already noticed. -->
     <svg v-else-if="id === 'pigeons-of-u-block-1'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
@@ -307,6 +330,9 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 @keyframes sap { to { stroke-dashoffset: -72; } }
 .a-shoot { transform-origin: 50% 100% !important; animation: shoot 5s cubic-bezier(0.3, 0, 0.1, 1) infinite; }
 @keyframes shoot { 0% { transform: translateY(300px); } 40%, 100% { transform: none; } }
+/* A tap lifts into a star. */
+.a-note { animation: note 6s ease-in-out infinite; }
+@keyframes note { 0%, 10%, 100% { transform: none; } 4% { transform: scale(1.5) rotate(14deg); } }
 /* The three names. Each rests whole, so it reads on a card that is standing still. */
 .a-sign { animation: 8s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
 .a-sign.is-1 { animation-name: sign-1; }

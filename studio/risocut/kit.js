@@ -14,6 +14,8 @@ const hit = (a, w = .12) => NOW < a ? 0 : Math.exp(-(NOW - a) / w)
 const key = (...k) => { if (NOW <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (NOW < k[i][0]) return mix(k[i - 1][1], k[i][1], io((NOW - k[i - 1][0]) / (k[i][0] - k[i - 1][0]))); return k.at(-1)[1] }
 const sin = (s, a = 1, o = 0) => Math.sin(NOW * s + o) * a, hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
+/** The same, kept as a list: for sounds. */
+const list = (n, f) => Array.from({ length: n }, (_, i) => f(i))
 const blinkNow = (seed = 0) => { const k = (NOW + seed * 1.7) % (3.1 + hash(seed) * 1.6); return k < .14 ? Math.sin(k / .14 * Math.PI) : 0 }
 
 /* ── Shapes ── */

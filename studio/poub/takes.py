@@ -50,6 +50,11 @@ said = ['' for _ in bits]
 for w in (w for s in heard for w in s.words):
     mid = (w.start + w.end) * 50
     said[min(range(len(bits)), key=lambda i: max(bits[i][0] - mid, mid - bits[i][1], 0))] += w.word
+# The long pass can skip a few seconds and hear nothing there, which would leave the cuts to guesswork: hear those bits again, each on its own.
+for i, (a, b) in enumerate(bits):
+    if said[i].strip(): continue
+    y = np.r_[np.zeros(SR * 3 // 10), x[a * hop:b * hop], np.zeros(SR // 2)]
+    said[i] = ' '.join(s.text for s in ear.transcribe(resample_poly(y, 1, 3).astype(np.float32), language=lang, beam_size=3, condition_on_previous_text=False)[0])
 # Hand the bits out to the lines in order, so that each line sounds most like its words, lasts about as long as they should, and ends in a long pause.
 n, m = len(bits), len(lines)
 pace = sum(b - a for a, b in bits) / sum(len(t) for _, t in lines)

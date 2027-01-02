@@ -147,6 +147,21 @@ export const FILMS: Film[] = [
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/bamboo-hi.mp4', vtt: '/videos/bamboo-hi.vtt', duration: '2:04' }
     }
   },
+  {
+    slug: 'curse-of-knowledge',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'The Curse of Knowledge',
+    episode: 6,
+    dek: 'A crow taps out a song everyone knows, and the rat next door hears only knocking. See why the things you know best are the hardest to explain, and the one question that helps.',
+    poster: '/videos/curse-of-knowledge-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/curse-of-knowledge-en.mp4', vtt: '/videos/curse-of-knowledge-en.vtt', duration: '2:09' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/curse-of-knowledge-hi.mp4', vtt: '/videos/curse-of-knowledge-hi.vtt', duration: '2:28' }
+    }
+  },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',

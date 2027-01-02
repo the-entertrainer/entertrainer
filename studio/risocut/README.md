@@ -12,7 +12,7 @@ node studio/stitch/stitch.mjs WORK spotlight-en               # the intro, the o
 
 `braincurd` is the intro that opens every film: your mind in a pot of curd, churned until the name splashes out. Render it in `en` and `hi` before you stitch. The logo itself is `utils/braincurd.ts`, which also draws the card on the site. Its music, `braincurd.m4a`, is cut from a clip of logo music Naveen made with Gemini.
 
-The films are `sunk_cost`, `spotlight`, `dunning_kruger`, `zeigarnik` and `bamboo`, each in `en` and `hi`. The words in the picture are in the language you hear, so each language is drawn on its own.
+The films are `sunk_cost`, `spotlight`, `dunning_kruger`, `zeigarnik`, `bamboo` and `song` (The Curse of Knowledge), each in `en` and `hi`. The words in the picture are in the language you hear, so each language is drawn on its own.
 
 - `films/FILM.js`: the scenes, when each one starts, how it turns into the next, and the sounds it makes. Everything is timed to a line of the script by name: `on('cafe', .5)` is half a second after the line called cafe starts, `off` is when it ends, `during('cafe', .3)` is part of the way through.
 - `kit.js`: the colours, easing, shapes, characters (`rat`, `pigeon`, `crow`) and turns (`TURN`). A frame depends only on its time, so any moment can be drawn alone.

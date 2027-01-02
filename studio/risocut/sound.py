@@ -26,6 +26,11 @@ voice, fx, music = (np.zeros((N, 2)) for _ in range(3))
 # Each film's pieces of music: which one, from, to, how loud, from what second of it, and how long it takes to come and go.
 SCORE = {
     'braincurd': lambda: [('braincurd', 0, END, .11, 0, .02, .02)],
+    'song': lambda: [('song_main', at('title', -.1), past('three', .9), .044, 0, .6, 1.2), ('song_main', at('curse', -.3), past('ask', .4), .044, 40, 1.4, 1.5)],
+    'reel': lambda: [('reel_open', 0, past('queue', .5), .048, 0, .4, .6), ('reel_main', at('asks', -.2), past('fine', .9), .04, 0, .8, .6), ('reel_main', at('title', -.1), past('sack', .4), .042, 12, .6, 1.5), ('reel_end', at('last', -.3), END, .056, 0, 1.4, 1.2)],
+    'holes': lambda: [('holes_main', 0, past('fewer', .9), .044, 2, .8, .6), ('holes_main', at('old', -.2), past('gone', .2), .034, 40, .8, .1), ('holes_main', at('map', -.2), past('ask', .5), .044, 46, 1, 1), ('holes_end', at('chest', -.3), END, .056, 0, 1.2, 1.2)],
+    'elephant': lambda: [('elephant_game', 0, past('only', 15.6), .075, 0, .4, .08), ('elephant_main', at('title', -.1), past('up', .8), .044, 0, 1, 1), ('elephant_game', at('curtain', -.2), END, .06, 18, .6, 1.2)],
+    'feathers': lambda: [('feathers_open', 0, past('quiet', .8), .046, 0, .6, 1.2), ('feathers_main', at('small', -.3), past('why', .1), .042, 0, 1, .05), ('feathers_main', at('study', -.2), past('no', .8), .042, 14, 1, 1.5), ('feathers_end', at('back', -.3), END, .056, 0, 1.6, 1.2)],
     'sunk_cost': lambda: [('sunk_cost', 0, END, None, 0, .02, .5)],
     'spotlight': lambda: [('spotlight_open', 0, past('foot', .72), .050, 0, .3, .25), ('spotlight_main', at('above', -.6), at('glare', .3), .046, 0, 1, .6), ('spotlight_main', at('shirt', -.2), at('yours', .2), .044, 22, 1.2, 1.5), ('spotlight_end', at('yours', .4), END, .060, 0, 1.4, 1)],
     'dunning_kruger': lambda: [('dunning_kruger_open', 0, past('marble', -1.05), .048, 0, .2, .08), ('dunning_kruger_main', at('title', -.4), at('good'), .044, 0, .6, 2), ('dunning_kruger_end', at('lends', .3), past('sees', -.8), .036, 0, 1, .15), ('dunning_kruger_end', at('sinking', .3), END, .056, 8, 1.6, 1)],

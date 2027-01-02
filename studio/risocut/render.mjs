@@ -4,6 +4,7 @@
  *   node studio/risocut/render.mjs WORK FILM LANG            the picture and its list of sounds
  *   node studio/risocut/render.mjs WORK FILM LANG 3 20.5     only these moments, as one contact sheet
  *   node studio/risocut/render.mjs WORK FILM LANG every 2    a contact sheet with a picture every 2 seconds
+ *   node studio/risocut/render.mjs WORK FILM LANG again 74 95   draw only this stretch again, after a small fix
  */
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -31,7 +32,7 @@ async function open() {
 }
 const shot = async (page, t) => { await page.evaluate((s) => window.at(s), t); return page.screenshot({ type: 'jpeg', quality: 95 }) }
 
-if (rest.length) {
+if (rest.length && rest[0] !== 'again') {
   const at = rest[0] === 'every' ? Array.from({ length: Math.floor((Number(rest[3] ?? time.end) - Number(rest[2] ?? 0)) / rest[1]) }, (_, i) => Number(rest[2] ?? 0) + i * rest[1]) : rest.map(Number)
   const lot = at.length, pages = await Promise.all(Array.from({ length: Math.min(hands, lot) }, open)), got = []
   let n = 0
@@ -41,10 +42,11 @@ if (rest.length) {
   ff.stdin.end(); await once(ff, 'close'); console.log(join(work, 'sheet.jpg'))
 } else {
   const part = 48, parts = Math.ceil(frames / part), name = (i) => join(work, `part-${String(i).padStart(3, '0')}.mp4`)
-  let next = 0, sounds
+  const [lo, hi] = rest.length ? [Math.floor(rest[1] * FPS / part), Math.min(parts, Math.ceil(rest[2] * FPS / part))] : [0, parts]
+  let next = lo, sounds
   await Promise.all(Array.from({ length: hands }, async () => {
     const { browser, page, sounds: s } = await open(); sounds = s
-    for (let i = next++; i < parts; i = next++) {
+    for (let i = next++; i < hi; i = next++) {
       const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', FPS, '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', name(i)], { stdio: ['pipe', 'inherit', 'inherit'] })
       for (let f = i * part; f < Math.min(frames, (i + 1) * part); f++) if (!ff.stdin.write(await shot(page, f / FPS))) await once(ff.stdin, 'drain')
       ff.stdin.end()

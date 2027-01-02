@@ -1,6 +1,6 @@
 """takes.py WORK FILM LANG FILE: cuts one long reading into the lines of the script, and checks every one of them by ear of machine.
 
-The Hindi narrator of the films after bamboo is read in one go by ElevenLabs (model eleven_v4, voice Niraj), with a long pause after every line, which keeps
+The narrator of the films after bamboo (Hindi from song on, English from feathers on) is ElevenLabs (model eleven_v4, voice Niraj), read in one go with a long pause after every line, which keeps
 the lines sounding like one person telling one story. The cuts fall in the silences; Whisper says which silence is which. Writes voice/FILM_LANG.m4a
 and .json, {id: [from, to]}, like voice.py. Lines that do not match are listed at the end: listen to them, or read them again.
 Needs faster-whisper, soundfile and scipy.

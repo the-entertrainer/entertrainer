@@ -24,6 +24,13 @@ ramp = lambda a, b, n: np.linspace(a, b, n)[:, None]
 voice, fx, music = (np.zeros((N, 2)) for _ in range(3))
 
 # Each film's pieces of music: which one, from, to, how loud, from what second of it, and how long it takes to come and go.
+# Films eight to sixteen borrow the series' own pieces, picked by mood.
+BORROWED = {
+    'elephant_game': 'dunning_kruger_open', 'elephant_main': 'spotlight_main', 'holes_main': 'feathers_main', 'holes_end': 'bamboo_end',
+    'reel_open': 'feathers_open', 'reel_main': 'zeigarnik_main', 'reel_end': 'zeigarnik_end', 'lost_main': 'dunning_kruger_main', 'lost_end': 'dunning_kruger_end',
+    'tents_main': 'song_main', 'tents_end': 'spotlight_end', 'scooters_main': 'spotlight_main', 'scooters_end': 'feathers_end',
+    'stamps_main': 'dunning_kruger_main', 'stamps_end': 'bamboo_main', 'web_main': 'zeigarnik_main', 'web_end': 'bamboo_end', 'roti_main': 'song_main', 'roti_end': 'feathers_end',
+}
 SCORE = {
     'braincurd': lambda: [('braincurd', 0, END, .11, 0, .02, .02)],
     'lost': lambda: [('lost_main', 0, past('same', .9), .044, 0, .6, .6), ('lost_main', at('title', -.1), past('ask', .5), .044, 34, .8, 1.5), ('lost_end', at('breath', -.3), END, .056, 0, 1.4, 1.2)],
@@ -77,8 +84,11 @@ for n, t, level, *more in json.loads((OUT / 'sounds.json').read_text()):
 
 # ── The music ──────────────────────────────────────────────
 for n, a, b, level, start, up, down in SCORE[film]():
-    x = load(HERE / 'braincurd.m4a' if n == 'braincurd' else VOICE / f'music/{n}.m4a')
+    x = load(HERE / 'braincurd.m4a' if n == 'braincurd' else VOICE / f'music/{BORROWED.get(n, n)}.m4a')
     if level: x *= level / np.sqrt((x ** 2).mean())
+    if n in BORROWED:  # a piece that is too short comes round again, one pass melting into the next
+        m, once = 3 * SR, x
+        while len(x) < (start + b - a) * SR: x = np.r_[x[:-m], x[-m:] * np.sqrt(ramp(1, 0, m)) + once[:m] * np.sqrt(ramp(0, 1, m)), once[m:]]
     x = x[int(start * SR):int((start + b - a) * SR)].copy(); f, g = (min(len(x) // 2, int(v * SR)) for v in (up, down))
     x[:f] *= np.sqrt(ramp(0, 1, f)); x[len(x) - g:] *= ramp(1, 0, g) ** 1.5; put(music, x, a)
 

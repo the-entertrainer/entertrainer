@@ -26,6 +26,12 @@ voice, fx, music = (np.zeros((N, 2)) for _ in range(3))
 # Each film's pieces of music: which one, from, to, how loud, from what second of it, and how long it takes to come and go.
 SCORE = {
     'braincurd': lambda: [('braincurd', 0, END, .11, 0, .02, .02)],
+    'lost': lambda: [('lost_main', 0, past('same', .9), .044, 0, .6, .6), ('lost_main', at('title', -.1), past('ask', .5), .044, 34, .8, 1.5), ('lost_end', at('breath', -.3), END, .056, 0, 1.4, 1.2)],
+    'tents': lambda: [('tents_main', 0, past('tents', .9), .044, 0, .6, .6), ('tents_main', at('title', -.1), past('unfold', .5), .044, 34, .8, 1.5), ('tents_end', at('friend', -.3), END, .056, 0, 1.4, 1.2)],
+    'scooters': lambda: [('scooters_main', 0, past('changed', .9), .044, 0, .6, .6), ('scooters_main', at('title', -.1), past('choose', .5), .044, 34, .8, 1.5), ('scooters_end', at('kind', -.3), END, .056, 0, 1.4, 1.2)],
+    'stamps': lambda: [('stamps_main', 0, past('gift', .9), .044, 0, .6, .6), ('stamps_main', at('title', -.1), past('ask', .5), .044, 34, .8, 1.5), ('stamps_end', at('use', -.3), END, .056, 0, 1.4, 1.2)],
+    'web': lambda: [('web_main', 0, past('hole', .9), .044, 0, .6, .6), ('web_main', at('title', -.1), past('enough', .5), .044, 34, .8, 1.5), ('web_end', at('stop', -.3), END, .056, 0, 1.4, 1.2)],
+    'roti': lambda: [('roti_main', 0, past('measure', .9), .044, 0, .6, .6), ('roti_main', at('title', -.1), past('year', .5), .044, 34, .8, 1.5), ('roti_end', at('tear', -.3), END, .056, 0, 1.4, 1.2)],
     'song': lambda: [('song_main', at('title', -.1), past('three', .9), .044, 0, .6, 1.2), ('song_main', at('curse', -.3), past('ask', .4), .044, 40, 1.4, 1.5)],
     'reel': lambda: [('reel_open', 0, past('queue', .5), .048, 0, .4, .6), ('reel_main', at('asks', -.2), past('fine', .9), .04, 0, .8, .6), ('reel_main', at('title', -.1), past('sack', .4), .042, 12, .6, 1.5), ('reel_end', at('last', -.3), END, .056, 0, 1.4, 1.2)],
     'holes': lambda: [('holes_main', 0, past('fewer', .9), .044, 2, .8, .6), ('holes_main', at('old', -.2), past('gone', .2), .034, 40, .8, .1), ('holes_main', at('map', -.2), past('ask', .5), .044, 46, 1, 1), ('holes_end', at('chest', -.3), END, .056, 0, 1.2, 1.2)],

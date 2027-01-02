@@ -177,6 +177,21 @@ export const FILMS: Film[] = [
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/people-pleasing-hi.mp4', vtt: '/videos/people-pleasing-hi.vtt', duration: '2:22' }
     }
   },
+  {
+    slug: 'inattentional-blindness',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'Inattentional Blindness',
+    episode: 8,
+    dek: 'Two rats in white are passing a samosa. Count the passes. It is easy, and that is the trap. See what your eyes do with everything you were not told to look at.',
+    poster: '/videos/inattentional-blindness-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/inattentional-blindness-en.mp4', vtt: '/videos/inattentional-blindness-en.vtt', duration: '2:11' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/inattentional-blindness-hi.mp4', vtt: '/videos/inattentional-blindness-hi.vtt', duration: '2:21' }
+    }
+  },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',

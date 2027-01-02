@@ -73,6 +73,21 @@ export const FILMS: Film[] = [
     }
   },
   {
+    slug: 'pigeons-of-u-block-3',
+    series: 'originals',
+    seriesLabel: 'Pigeons of U Block',
+    title: 'Can You Say It?',
+    episode: 3,
+    dek: 'You have one hour to walk into a police station and say one name out loud. First there is a market to cross, and you have just run straight into the last person you should shout at.',
+    poster: '/videos/pigeons-of-u-block-3-poster.jpg',
+    shape: 4 / 3,
+    adult: 'Violence, drug use, smoking and crime.',
+    opening: 17,
+    tracks: {
+      hi: { label: 'English', nativeLabel: 'हिन्दी', video: '/videos/pigeons-of-u-block-3.mp4', vtt: '/videos/pigeons-of-u-block-3-en.vtt', subtitles: 'en', duration: '6:20' }
+    }
+  },
+  {
     slug: 'sunk-cost-fallacy',
     series: 'mind',
     seriesLabel: MIND_SERIES,

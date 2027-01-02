@@ -231,6 +231,19 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
       </g>
     </svg>
 
+    <!-- One more feather. It hardly hurts. -->
+    <svg v-else-if="id === 'people-pleasing'" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#C8B8FF" /><rect y="404" width="800" height="96" fill="#17181B" />
+      <g transform="translate(250 408) scale(1.56)">
+        <path d="M-62 -70 L-150 -30 L-136 -6 L-40 -30Z" fill="#D63A10" /><ellipse cy="-92" rx="88" ry="84" fill="#D9D0BB" />
+        <path d="M-27 -122 q7 7 14 0 M-5 -90 q7 7 14 0 M31 -88 q7 7 14 0 M-25 -54 q7 7 14 0 M13 -54 q7 7 14 0 M15 -24 q7 7 14 0" fill="none" stroke="#B9AE97" stroke-width="5" stroke-linecap="round" /><g fill="#FF4A1C"><path transform="translate(-34 -150) rotate(7)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(2 -158) rotate(-0)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(38 -148) rotate(-8)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(-58 -118) rotate(13)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(20 -124) rotate(-4)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(58 -116) rotate(-13)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(-70 -86) rotate(15)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(-34 -90) rotate(7)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(72 -84) rotate(-16)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(-56 -54) rotate(12)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(56 -52) rotate(-12)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /><path transform="translate(-20 -26) rotate(4)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" /></g>
+        <path d="M-34 -166 v40 M2 -174 v40 M38 -164 v40 M-58 -134 v40 M20 -140 v40 M58 -132 v40 M-70 -102 v40 M-34 -106 v40 M72 -100 v40 M-56 -70 v40 M56 -68 v40 M-20 -42 v40" stroke="#D63A10" stroke-width="4" stroke-linecap="round" />
+        <g transform="translate(8 -196)"><circle r="54" fill="#D63A10" /><ellipse cx="16" cy="10" rx="36" ry="32" fill="#FBF1DC" /><path d="M46 -12 L92 -2 L48 8Z" fill="#FFCF33" /><path d="M4 -2 q14 -14 28 0" fill="none" stroke="#17181B" stroke-width="6" stroke-linecap="round" /><circle cx="-8" cy="20" r="9" fill="#FF4A1C" opacity=".7" /></g>
+      </g>
+      <g transform="translate(470 196) rotate(64)"><g class="a-give"><path transform="scale(1.56)" d="M0 -32 C24 -18 20 18 0 34 C-20 18 -24 -18 0 -32Z" fill="#FF4A1C" /><path d="M0 -26 V38" stroke="#D63A10" stroke-width="6" stroke-linecap="round" /></g></g>
+      <g transform="translate(640 392)"><path d="M-112 -34 C-100 54 100 54 112 -34 Q0 -6 -112 -34Z" fill="#6B3620" /><g transform="translate(-10 -62)"><circle r="44" fill="#2257F5" /><path d="M-16 -38 Q-22 -64 -2 -60 Q4 -74 14 -38Z" fill="#2257F5" /><path d="M-34 -8 L-72 2 L-34 14Z" fill="#FFCF33" /><g class="a-blink"><circle cx="-12" cy="-8" r="13" fill="#FBF1DC" /><circle cx="-17" cy="-9" r="6" fill="#17181B" /></g></g><path d="M-110 -36 C-98 52 98 52 110 -36 Q0 -2 -110 -36Z" fill="#6B3620" /><path d="M-90 -18 q40 30 84 18 M-40 6 q50 22 100 -12 M10 -14 q40 12 84 -6" fill="none" stroke="#8A4B2C" stroke-width="7" stroke-linecap="round" /></g>
+    </svg>
+
     <!-- New in the block, and already noticed. -->
     <svg v-else-if="id === 'pigeons-of-u-block-1'" viewBox="0 0 800 500">
       <rect width="800" height="500" fill="#17181B" />
@@ -330,9 +343,11 @@ const LINKS = [[150, 184, 80], [152, 220, 100], [148, 256, 75], [156, 292, 100],
 @keyframes sap { to { stroke-dashoffset: -72; } }
 .a-shoot { transform-origin: 50% 100% !important; animation: shoot 5s cubic-bezier(0.3, 0, 0.1, 1) infinite; }
 @keyframes shoot { 0% { transform: translateY(300px); } 40%, 100% { transform: none; } }
-/* A tap lifts into a star. */
+/* A tap lifts into a star, and a feather leaves. */
 .a-note { animation: note 6s ease-in-out infinite; }
 @keyframes note { 0%, 10%, 100% { transform: none; } 4% { transform: scale(1.5) rotate(14deg); } }
+.a-give { animation: give 4.4s ease-in-out infinite; }
+@keyframes give { 0%, 100% { transform: translate(-6px, 16px) rotate(-10deg); } 50% { transform: translate(8px, -18px) rotate(12deg); } }
 /* The three names. Each rests whole, so it reads on a card that is standing still. */
 .a-sign { animation: 8s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
 .a-sign.is-1 { animation-name: sign-1; }

@@ -162,6 +162,21 @@ export const FILMS: Film[] = [
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/curse-of-knowledge-hi.mp4', vtt: '/videos/curse-of-knowledge-hi.vtt', duration: '2:28' }
     }
   },
+  {
+    slug: 'people-pleasing',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'People-Pleasing',
+    episode: 7,
+    dek: 'A bird gives away her feathers, one small yes at a time, until winter comes. See why saying no feels so much louder than it is, and one question that buys you time.',
+    poster: '/videos/people-pleasing-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/people-pleasing-en.mp4', vtt: '/videos/people-pleasing-en.vtt', duration: '2:12' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/people-pleasing-hi.mp4', vtt: '/videos/people-pleasing-hi.vtt', duration: '2:22' }
+    }
+  },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',

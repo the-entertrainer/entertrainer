@@ -24,8 +24,21 @@ ramp = lambda a, b, n: np.linspace(a, b, n)[:, None]
 voice, fx, music = (np.zeros((N, 2)) for _ in range(3))
 
 # Each film's pieces of music: which one, from, to, how loud, from what second of it, and how long it takes to come and go.
+# Films eight to sixteen borrow the series' own pieces, picked by mood.
+BORROWED = {
+    'elephant_game': 'dunning_kruger_open', 'elephant_main': 'spotlight_main', 'holes_main': 'feathers_main', 'holes_end': 'bamboo_end',
+    'reel_open': 'feathers_open', 'reel_main': 'zeigarnik_main', 'reel_end': 'zeigarnik_end', 'lost_main': 'dunning_kruger_main', 'lost_end': 'dunning_kruger_end',
+    'tents_main': 'song_main', 'tents_end': 'spotlight_end', 'scooters_main': 'spotlight_main', 'scooters_end': 'feathers_end',
+    'stamps_main': 'dunning_kruger_main', 'stamps_end': 'bamboo_main', 'web_main': 'zeigarnik_main', 'web_end': 'bamboo_end', 'roti_main': 'song_main', 'roti_end': 'feathers_end',
+}
 SCORE = {
     'braincurd': lambda: [('braincurd', 0, END, .11, 0, .02, .02)],
+    'lost': lambda: [('lost_main', 0, past('same', .9), .044, 0, .6, .6), ('lost_main', at('title', -.1), past('ask', .5), .044, 34, .8, 1.5), ('lost_end', at('breath', -.3), END, .056, 0, 1.4, 1.2)],
+    'tents': lambda: [('tents_main', 0, past('tents', .9), .044, 0, .6, .6), ('tents_main', at('title', -.1), past('unfold', .5), .044, 34, .8, 1.5), ('tents_end', at('friend', -.3), END, .056, 0, 1.4, 1.2)],
+    'scooters': lambda: [('scooters_main', 0, past('changed', .9), .044, 0, .6, .6), ('scooters_main', at('title', -.1), past('choose', .5), .044, 34, .8, 1.5), ('scooters_end', at('kind', -.3), END, .056, 0, 1.4, 1.2)],
+    'stamps': lambda: [('stamps_main', 0, past('gift', .9), .044, 0, .6, .6), ('stamps_main', at('title', -.1), past('ask', .5), .044, 34, .8, 1.5), ('stamps_end', at('use', -.3), END, .056, 0, 1.4, 1.2)],
+    'web': lambda: [('web_main', 0, past('hole', .9), .044, 0, .6, .6), ('web_main', at('title', -.1), past('enough', .5), .044, 34, .8, 1.5), ('web_end', at('stop', -.3), END, .056, 0, 1.4, 1.2)],
+    'roti': lambda: [('roti_main', 0, past('measure', .9), .044, 0, .6, .6), ('roti_main', at('title', -.1), past('year', .5), .044, 34, .8, 1.5), ('roti_end', at('tear', -.3), END, .056, 0, 1.4, 1.2)],
     'song': lambda: [('song_main', at('title', -.1), past('three', .9), .044, 0, .6, 1.2), ('song_main', at('curse', -.3), past('ask', .4), .044, 40, 1.4, 1.5)],
     'reel': lambda: [('reel_open', 0, past('queue', .5), .048, 0, .4, .6), ('reel_main', at('asks', -.2), past('fine', .9), .04, 0, .8, .6), ('reel_main', at('title', -.1), past('sack', .4), .042, 12, .6, 1.5), ('reel_end', at('last', -.3), END, .056, 0, 1.4, 1.2)],
     'holes': lambda: [('holes_main', 0, past('fewer', .9), .044, 2, .8, .6), ('holes_main', at('old', -.2), past('gone', .2), .034, 40, .8, .1), ('holes_main', at('map', -.2), past('ask', .5), .044, 46, 1, 1), ('holes_end', at('chest', -.3), END, .056, 0, 1.2, 1.2)],
@@ -71,8 +84,11 @@ for n, t, level, *more in json.loads((OUT / 'sounds.json').read_text()):
 
 # ── The music ──────────────────────────────────────────────
 for n, a, b, level, start, up, down in SCORE[film]():
-    x = load(HERE / 'braincurd.m4a' if n == 'braincurd' else VOICE / f'music/{n}.m4a')
+    x = load(HERE / 'braincurd.m4a' if n == 'braincurd' else VOICE / f'music/{BORROWED.get(n, n)}.m4a')
     if level: x *= level / np.sqrt((x ** 2).mean())
+    if n in BORROWED:  # a piece that is too short comes round again, one pass melting into the next
+        m, once = 3 * SR, x
+        while len(x) < (start + b - a) * SR: x = np.r_[x[:-m], x[-m:] * np.sqrt(ramp(1, 0, m)) + once[:m] * np.sqrt(ramp(0, 1, m)), once[m:]]
     x = x[int(start * SR):int((start + b - a) * SR)].copy(); f, g = (min(len(x) // 2, int(v * SR)) for v in (up, down))
     x[:f] *= np.sqrt(ramp(0, 1, f)); x[len(x) - g:] *= ramp(1, 0, g) ** 1.5; put(music, x, a)
 

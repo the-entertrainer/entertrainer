@@ -207,6 +207,21 @@ export const FILMS: Film[] = [
       hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/inattentional-blindness-hi.mp4', vtt: '/videos/inattentional-blindness-hi.vtt', duration: '2:21' }
     }
   },
+  {
+    slug: 'survivorship-bias',
+    series: 'mind',
+    seriesLabel: MIND_SERIES,
+    title: 'Survivorship Bias',
+    episode: 9,
+    dek: 'Every evening the pigeons come home with holes in their wings. So where should the armour go? See why the answer is hiding in the ones who never came back.',
+    poster: '/videos/survivorship-bias-poster.jpg',
+    shape: 4 / 3,
+    opening: 11.6,
+    tracks: {
+      en: { label: 'English', nativeLabel: 'English', video: '/videos/survivorship-bias-en.mp4', vtt: '/videos/survivorship-bias-en.vtt', duration: '1:54' },
+      hi: { label: 'Hindi', nativeLabel: 'हिन्दी', video: '/videos/survivorship-bias-hi.mp4', vtt: '/videos/survivorship-bias-hi.vtt', duration: '2:02' }
+    }
+  },
   // Naveen himself. Made by studio/about, and it opens from his own card with a note under it.
   {
     slug: 'naveen',
